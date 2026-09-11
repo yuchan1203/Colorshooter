@@ -148,12 +148,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fd50b958cc5d334dbf83d2be2a01081, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
-  _respawnTime: 1
+  _respawnTime: 2
   _maxPositionX: 2
   _playerTransform: {fileID: 1491475982}
   _spawnTable:
   - {fileID: 2729569105245499470, guid: 7c25dd6f4c3b2f648824933407c64588, type: 3}
-  - {fileID: 0}
+  _difficulty: 3
 --- !u!4 &40334332
 Transform:
   m_ObjectHideFlags: 0
@@ -163,7 +163,7 @@ Transform:
   m_GameObject: {fileID: 40334330}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -496,9 +496,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 618141432}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: FirePoint
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -623,9 +623,11 @@ GameObject:
   - component: {fileID: 1491475986}
   - component: {fileID: 1491475988}
   - component: {fileID: 1491475987}
-  m_Layer: 0
+  - component: {fileID: 1491475989}
+  - component: {fileID: 1491475990}
+  m_Layer: 9
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -768,6 +770,7 @@ MonoBehaviour:
   _firePoint: {fileID: 618141432}
   _bulletPrefab: {fileID: 8770327233455672874, guid: af46ca9cb97c2424786fbffea6e57525, type: 3}
   _playerColor: {fileID: 1491475986}
+  _coolDownTime: 0.5
 --- !u!114 &1491475986
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -842,7 +845,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 1
+  m_GravityScale: 0
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -854,6 +857,31 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &1491475989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1491475980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a33192fdc9cd3dc4d846dad4bc9bf5ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealthComponent
+  _maxHealth: 10
+--- !u!114 &1491475990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1491475980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da4c7e409d365504c9676ffc0e5b98c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player
 --- !u!1001 &1560439062
 PrefabInstance:
   m_ObjectHideFlags: 0

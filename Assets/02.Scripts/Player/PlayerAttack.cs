@@ -5,8 +5,7 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private Transform _firePoint;
     [SerializeField] private GameObject _bulletPrefab;
     [SerializeField] private PlayerColor _playerColor;
-
-    private float _coolDownTime = 0.1f;
+    [SerializeField] private float _coolDownTime = 0.1f;
     private float _coolDown = 0;
 
     private void CoolDownTimer()
