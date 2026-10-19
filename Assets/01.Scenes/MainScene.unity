@@ -1253,7 +1253,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: "\uB09C\uC774\uB3C4 1"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: db6bfc0f15da40340893a80c83fa0f8d, type: 2}
   m_sharedMaterial: {fileID: 555967915455828331, guid: db6bfc0f15da40340893a80c83fa0f8d, type: 2}
