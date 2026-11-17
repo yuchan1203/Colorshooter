@@ -18,20 +18,34 @@ MonoBehaviour:
   - Hint: "\uC8FC\uC758! \uC774\uC81C\uBD80\uD130 \uC801\uC5D0\uAC8C \uC5C6\uB294
       \uC0C9\uC744 \uC3D8\uBA74 \uC0C9\uC774 \uB354\uD574\uC838\uC694\n(\uB178\uB791
       + \uD30C\uB791 = \uD770\uC0C9)"
+    Kind: 0
     Colors: 010000000200000004000000
+    Formations: []
+    MirrorRandomly: 1
     Count: 6
     Interval: 2
     SpeedMultiplier: 1
     DelayAfter: 2
+    SupplyItems: 
   - Hint: 
+    Kind: 0
     Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
     Count: 12
     Interval: 1.5
     SpeedMultiplier: 1
     DelayAfter: 2
+    SupplyItems: 
   - Hint: 
+    Kind: 0
     Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
     Count: 16
     Interval: 1.2
     SpeedMultiplier: 1.1
     DelayAfter: 3
+    SupplyItems: 
+  ItemDropChance: 0
+  ItemPool: 

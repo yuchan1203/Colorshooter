@@ -120,8 +120,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d5de023b59911d45bbb0d2777a374a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bullet
-  _matchDamage: 10
-  _mismatchDamage: 1
   _destroyTime: 5
 --- !u!58 &6138213526177317422
 CircleCollider2D:

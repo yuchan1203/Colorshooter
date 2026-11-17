@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 3011282281912827464}
   - component: {fileID: 5016446938954202260}
   - component: {fileID: 9035910552651319797}
-  - component: {fileID: -923106820562979401}
   - component: {fileID: -281391891516485911}
   - component: {fileID: -2138109215135716381}
   m_Layer: 0
@@ -112,19 +111,6 @@ MonoBehaviour:
   _despawnY: -6
   _punchDuration: 0.15
   _punchScale: 1.3
---- !u!114 &-923106820562979401
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2729569105245499470}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a33192fdc9cd3dc4d846dad4bc9bf5ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HealthComponent
-  _maxHealth: 10
 --- !u!61 &-281391891516485911
 BoxCollider2D:
   m_ObjectHideFlags: 0

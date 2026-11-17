@@ -48,6 +48,7 @@ MonoBehaviour:
     Interval: 3.5
     SpeedMultiplier: 0.8
     DelayAfter: 2
+    SupplyItems: 
   - Hint: "\uC0C9\uC774 \uB2E4\uB978 \uD3B8\uB300\uB294 \uD558\uB098\uC529 \uC0C9\uC744
       \uBC14\uAFD4\uAC00\uBA70 \uCC98\uB9AC\uD558\uC138\uC694"
     Kind: 0
@@ -94,6 +95,7 @@ MonoBehaviour:
     Interval: 3.5
     SpeedMultiplier: 0.9
     DelayAfter: 2
+    SupplyItems: 
   - Hint: "2\uCC28\uC0C9 \uD3B8\uB300\uB3C4 \uB098\uC640\uC694"
     Kind: 0
     Colors: 
@@ -131,6 +133,7 @@ MonoBehaviour:
     Interval: 3.8
     SpeedMultiplier: 0.9
     DelayAfter: 2
+    SupplyItems: 
   - Hint: 
     Kind: 0
     Colors: 
@@ -226,3 +229,6 @@ MonoBehaviour:
     Interval: 3.2
     SpeedMultiplier: 1
     DelayAfter: 3
+    SupplyItems: 
+  ItemDropChance: 0
+  ItemPool: 
