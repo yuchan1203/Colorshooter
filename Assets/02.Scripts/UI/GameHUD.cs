@@ -61,6 +61,11 @@ public class GameHUD : MonoBehaviour
         {
             _builder.AppendLine($"안전 구역 {_playerEffects.SafeZoneRemaining:0.0}초");
         }
+        if (_playerEffects.PierceRemaining > 0f) _builder.AppendLine($"관통 {_playerEffects.PierceRemaining:0.0}초");
+        if (_playerEffects.SpreadRemaining > 0f) _builder.AppendLine($"분광 {_playerEffects.SpreadRemaining:0.0}초");
+        if (_playerEffects.SlowRemaining > 0f) _builder.AppendLine($"감속 {_playerEffects.SlowRemaining:0.0}초");
+        if (PlayerEffects.WildCharges > 0) _builder.AppendLine($"필살탄 x{PlayerEffects.WildCharges}");
+        if (GameRules.Flipped) _builder.AppendLine("규칙 반전 중");
         _effectText.text = _builder.ToString();
     }
 

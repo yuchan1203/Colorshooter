@@ -1,12 +1,18 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// 색을 가진 탄. 적에게 맞으면 관통하지 않고 항상 소멸한다.
+// 색을 가진 탄. 기본은 적에게 맞으면 항상 소멸한다.
+// 관통탄 아이템이 켜져 있으면 적을 맞히고도 계속 날아가며(같은 적은 한 번만), 필살탄은 색과 무관하게 적을 처치한다.
 public class Bullet : MonoBehaviour
 {
+    private static readonly Color WildColor = new Color(1f, 0.85f, 0.2f);
+
     private SpriteRenderer _spriteRenderer;
     private bool _consumed;
+    private HashSet<Enemy> _pierced;
 
     public ColorType CurrentColor { get; private set; }
+    public bool IsWild { get; private set; }
 
     [SerializeField] private float _destroyTime = 5f;
 
@@ -56,18 +62,25 @@ public class Bullet : MonoBehaviour
         Destroy(gameObject, _destroyTime);
     }
 
-    public void Init(ColorType colorType)
+    public void Init(ColorType colorType, bool wild = false)
     {
         CurrentColor = colorType;
-        _spriteRenderer.color = colorType.ToColor();
+        IsWild = wild;
+
+        Color display = wild ? WildColor : colorType.ToColor();
+        _spriteRenderer.color = display;
+        if (wild) transform.localScale *= 1.5f;
+
         if (_trail != null) _trail.Clear();
-        SetTrailColor(colorType.ToColor());
+        SetTrailColor(display);
     }
 
     // 필터 게이트를 통과할 때 호출. 탄 색에 게이트 색을 OR로 합친다.
     public void AddColor(ColorType gateColor)
     {
         CurrentColor |= gateColor;
+        if (IsWild) return;
+
         if (_spriteRenderer != null) _spriteRenderer.color = CurrentColor.ToColor();
         SetTrailColor(CurrentColor.ToColor());
     }
@@ -76,13 +89,13 @@ public class Bullet : MonoBehaviour
     {
         if (_consumed) return;
 
-        // 탄 상쇄 (9번 스테이지~): 적 탄에도 같은 타격 규칙을 적용한다. 관통은 없다.
+        // 탄 상쇄 (9번 스테이지~): 적 탄에도 같은 타격 규칙을 적용한다. 관통탄도 적 탄에는 막힌다.
         if (other.TryGetComponent<EnemyBullet>(out var enemyBullet))
         {
             if (!EnemyBullet.CancelEnabled) return;
 
             _consumed = true;
-            enemyBullet.ApplyPlayerBullet(CurrentColor);
+            enemyBullet.ApplyPlayerBullet(CurrentColor, IsWild);
             Destroy(gameObject);
             return;
         }
@@ -90,8 +103,21 @@ public class Bullet : MonoBehaviour
         if (!other.CompareTag("Enemy")) return;
         if (!other.TryGetComponent<Enemy>(out var enemy)) return;
 
+        // 관통 중에는 같은 적을 두 번 맞히지 않는다. 필살탄은 관통하지 않는다.
+        bool pierce = PierceActive && !IsWild;
+        if (pierce)
+        {
+            _pierced ??= new HashSet<Enemy>();
+            if (!_pierced.Add(enemy)) return;
+        }
+
+        enemy.ApplyHit(CurrentColor, IsWild);
+
+        if (pierce) return;
+
         _consumed = true;
-        enemy.ApplyHit(CurrentColor);
         Destroy(gameObject);
     }
+
+    private static bool PierceActive => PlayerEffects.PierceActive;
 }

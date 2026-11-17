@@ -17,6 +17,7 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private float _combineWindow = 0.04f;
 
     private const float RecoilDuration = 0.1f;
+    private const float SpreadAngle = 15f;
 
     private float _cooldownTimer;
     private float _pendingTimer;
@@ -84,10 +85,15 @@ public class PlayerAttack : MonoBehaviour
         if (color == ColorType.None) return;
 
         Vector3 spawnPosition = _firePoint != null ? _firePoint.position : transform.position;
-        GameObject bulletObj = Instantiate(_bulletPrefab, spawnPosition, Quaternion.identity);
-        if (bulletObj.TryGetComponent<Bullet>(out var bullet))
+        // 필살탄이 남아 있으면 이번 발(분광이면 가운데 탄)이 필살탄이 된다.
+        bool wild = PlayerEffects.ConsumeWild();
+        SpawnBullet(spawnPosition, color, 0f, wild);
+
+        // 분광: 좌우 15도로 두 발 더
+        if (PlayerEffects.SpreadActive)
         {
-            bullet.Init(color);
+            SpawnBullet(spawnPosition, color, SpreadAngle, false);
+            SpawnBullet(spawnPosition, color, -SpreadAngle, false);
         }
 
         if (_playerColor != null) _playerColor.SetColor(color);
@@ -95,6 +101,15 @@ public class PlayerAttack : MonoBehaviour
 
         Juice.Fire(spawnPosition, color);
         _recoilTimer = RecoilDuration;
+    }
+
+    private void SpawnBullet(Vector3 position, ColorType color, float angle, bool wild)
+    {
+        GameObject bulletObj = Instantiate(_bulletPrefab, position, Quaternion.Euler(0f, 0f, angle));
+        if (bulletObj.TryGetComponent<Bullet>(out var bullet))
+        {
+            bullet.Init(color, wild);
+        }
     }
 
     // 발사 반동: 위로 길쭉해졌다가 돌아온다.
