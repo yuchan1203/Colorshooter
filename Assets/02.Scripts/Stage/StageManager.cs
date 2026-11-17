@@ -9,30 +9,34 @@ public enum GameState
     Playing,
     StageClear,
     GameOver,
-    AllClear
+    CampaignClear
 }
 
-// 스테이지 진행, 점수, 게임오버/재시작을 관리한다.
+// 스테이지 선택 화면에서 고른 "한 개" 스테이지를 진행한다.
 // 클리어 조건: 모든 웨이브를 스폰한 뒤 화면의 적이 전멸하면 클리어.
+// 사망하면 해당 스테이지만 다시 도전하거나, 스테이지 선택 화면으로 나가 이전 스테이지를 연습할 수 있다.
 public class StageManager : MonoBehaviour
 {
-    [SerializeField] private StageConfig[] _stages;
+    [SerializeField] private CampaignConfig _campaign;
     [SerializeField] private EnemySpawner _spawner;
     [SerializeField] private GameObject _player;
     [SerializeField] private GameHUD _hud;
     [SerializeField] private int _scorePerColorBit = 100;
     [SerializeField] private float _introTime = 2f;
-    [SerializeField] private float _clearTime = 2.5f;
 
     private HealthComponent _playerHealth;
+    private StageConfig _stage;
     private int _stageIndex;
     private int _score;
+    private bool _isPaused;
 
     public GameState State { get; private set; } = GameState.Intro;
 
     private void Awake()
     {
         Time.timeScale = 1f;
+        _stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
+        _stage = _campaign != null ? _campaign.GetStage(_stageIndex) : null;
         if (_player != null) _playerHealth = _player.GetComponent<HealthComponent>();
     }
 
@@ -50,8 +54,15 @@ public class StageManager : MonoBehaviour
 
     private void Start()
     {
+        if (_stage == null)
+        {
+            // 제작되지 않은 스테이지라면 선택 화면으로 돌려보낸다.
+            LoadScene(CampaignProgress.StageSelectSceneName);
+            return;
+        }
+
         _hud.SetScore(_score);
-        StartCoroutine(RunGame());
+        StartCoroutine(RunStage());
     }
 
     private void Update()
@@ -59,44 +70,63 @@ public class StageManager : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
 
-        bool isFinished = State == GameState.GameOver || State == GameState.AllClear;
-        if (isFinished && keyboard.rKey.wasPressedThisFrame)
+        if (_isPaused)
         {
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            if (keyboard.escapeKey.wasPressedThisFrame) SetPaused(false);
+            else if (keyboard.qKey.wasPressedThisFrame) LoadScene(CampaignProgress.StageSelectSceneName);
+            return;
+        }
+
+        bool isFinished = State == GameState.StageClear
+                          || State == GameState.GameOver
+                          || State == GameState.CampaignClear;
+
+        if (!isFinished)
+        {
+            if (keyboard.escapeKey.wasPressedThisFrame) SetPaused(true);
+            return;
+        }
+
+        if (keyboard.rKey.wasPressedThisFrame)
+        {
+            LoadScene(SceneManager.GetActiveScene().name);
+        }
+        else if (keyboard.escapeKey.wasPressedThisFrame)
+        {
+            LoadScene(CampaignProgress.StageSelectSceneName);
+        }
+        else if (keyboard.nKey.wasPressedThisFrame && State == GameState.StageClear && HasNextStage())
+        {
+            CampaignProgress.SelectedStageIndex = _stageIndex + 1;
+            LoadScene(CampaignProgress.GameSceneName);
         }
     }
 
-    private IEnumerator RunGame()
+    private bool HasNextStage()
     {
-        for (_stageIndex = 0; _stageIndex < _stages.Length; _stageIndex++)
-        {
-            yield return RunStage(_stages[_stageIndex]);
-            if (State == GameState.GameOver) yield break;
-        }
-
-        State = GameState.AllClear;
-        _hud.ShowCenter($"ALL CLEAR!\n점수 {_score}\n\nR 키로 다시 시작");
+        int next = _stageIndex + 1;
+        return next < CampaignProgress.TotalStages && _campaign.GetStage(next) != null;
     }
 
-    private IEnumerator RunStage(StageConfig stage)
+    private IEnumerator RunStage()
     {
         State = GameState.Intro;
-        _hud.SetStage($"STAGE {_stageIndex + 1}  {stage.StageName}");
+        string title = $"STAGE {_stageIndex + 1}  {_stage.StageName}";
+        _hud.SetStage(title);
         _hud.SetHint(string.Empty);
-        _hud.ShowCenter($"STAGE {_stageIndex + 1}\n{stage.StageName}");
+        _hud.ShowCenter($"STAGE {_stageIndex + 1}\n{_stage.StageName}");
         yield return new WaitForSeconds(_introTime);
         _hud.HideCenter();
 
         State = GameState.Playing;
-        foreach (WaveData wave in stage.Waves)
+        foreach (WaveData wave in _stage.Waves)
         {
             if (!string.IsNullOrEmpty(wave.Hint)) _hud.SetHint(wave.Hint);
 
             for (int i = 0; i < wave.Count; i++)
             {
                 ColorType color = wave.Colors[Random.Range(0, wave.Colors.Length)];
-                _spawner.Spawn(color, stage.HitMode, wave.SpeedMultiplier);
+                _spawner.Spawn(color, _stage.HitMode, wave.SpeedMultiplier);
                 yield return new WaitForSeconds(wave.Interval);
             }
 
@@ -106,11 +136,29 @@ public class StageManager : MonoBehaviour
         // 남은 적이 전멸할 때까지 대기
         yield return new WaitUntil(() => Enemy.ActiveCount == 0);
 
-        State = GameState.StageClear;
+        CompleteStage();
+    }
+
+    private void CompleteStage()
+    {
         _hud.SetHint(string.Empty);
-        _hud.ShowCenter("STAGE CLEAR!");
-        yield return new WaitForSeconds(_clearTime);
-        _hud.HideCenter();
+
+        CampaignProgress.MarkCleared(_stageIndex);
+        bool isNewBest = CampaignProgress.SubmitScore(_stageIndex, _score);
+        string scoreLine = isNewBest
+            ? $"점수 {_score}  (최고 기록!)"
+            : $"점수 {_score}  (최고 {CampaignProgress.GetBestScore(_stageIndex)})";
+
+        if (_stageIndex == CampaignProgress.TotalStages - 1)
+        {
+            State = GameState.CampaignClear;
+            _hud.ShowCenter($"CAMPAIGN CLEAR!\n{scoreLine}\n\nR 다시 도전\nEsc 스테이지 선택");
+            return;
+        }
+
+        State = GameState.StageClear;
+        string nextLine = HasNextStage() ? "N 다음 스테이지\n" : "(다음 스테이지는 준비 중)\n";
+        _hud.ShowCenter($"STAGE CLEAR!\n{scoreLine}\n\n{nextLine}R 다시 도전\nEsc 스테이지 선택");
     }
 
     private void HandleEnemyKilled(Enemy enemy)
@@ -128,13 +176,28 @@ public class StageManager : MonoBehaviour
         State = GameState.GameOver;
         StopAllCoroutines();
 
-        if (_player != null)
+        if (_player != null && _player.TryGetComponent<PlayerAttack>(out var attack))
         {
-            if (_player.TryGetComponent<PlayerAttack>(out var attack)) attack.enabled = false;
+            attack.enabled = false;
         }
 
         _hud.SetHint(string.Empty);
-        _hud.ShowCenter($"GAME OVER\n점수 {_score}\n\nR 키로 다시 시작");
+        _hud.ShowCenter($"GAME OVER\n점수 {_score}\n\nR 같은 스테이지 다시 도전\nEsc 스테이지 선택");
         Time.timeScale = 0f;
+    }
+
+    private void SetPaused(bool paused)
+    {
+        _isPaused = paused;
+        Time.timeScale = paused ? 0f : 1f;
+
+        if (paused) _hud.ShowCenter("일시정지\n\nEsc 계속\nQ 스테이지 선택");
+        else _hud.HideCenter();
+    }
+
+    private void LoadScene(string sceneName)
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(sceneName);
     }
 }

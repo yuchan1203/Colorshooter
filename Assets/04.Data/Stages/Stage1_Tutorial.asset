@@ -15,37 +15,24 @@ MonoBehaviour:
   StageName: "\uD29C\uD1A0\uB9AC\uC5BC"
   HitMode: 0
   Waves:
-  - Hint: "J = \uBE68\uAC15   K = \uCD08\uB85D   L = \uD30C\uB791\n\uAC19\uC740 \uC0C9
-      \uC801\uC744 \uC3D8\uBA74 \uC0AC\uB77C\uC838\uC694   (\uC774\uB3D9: WASD)"
+  - Hint: "\uC774\uB3D9: WASD\nJ = \uBE68\uAC15   K = \uCD08\uB85D   L = \uD30C\uB791\n\uAC19\uC740
+      \uC0C9 \uC801\uC744 \uC3D8\uBA74 \uC0AC\uB77C\uC838\uC694"
     Colors: 01000000
     Count: 3
     Interval: 2.5
     SpeedMultiplier: 0.8
     DelayAfter: 2
-  - Hint: "\uCD08\uB85D\uACFC \uD30C\uB791\uB3C4 \uC3F4\uBCF4\uC138\uC694"
+  - Hint: "\uCD08\uB85D\uACFC \uD30C\uB791\uB3C4 \uC3F4\uBCF4\uC138\uC694\n(\uC774
+      \uC2A4\uD14C\uC774\uC9C0\uB294 \uD2C0\uB9B0 \uC0C9\uC744 \uC3F4\uB3C4 \uC544\uBB34
+      \uC77C\uB3C4 \uC5C6\uC5B4\uC694)"
     Colors: 0200000004000000
-    Count: 4
+    Count: 5
     Interval: 2.2
     SpeedMultiplier: 0.8
     DelayAfter: 2
-  - Hint: "\uB178\uB791 = \uBE68\uAC15 + \uCD08\uB85D\n\uBE68\uAC15\uC73C\uB85C \uC3D8\uBA74
-      \uCD08\uB85D\uC774 \uB3FC\uC694. \uC774\uC81C \uCD08\uB85D\uC73C\uB85C \uCC98\uCE58\uD558\uC138\uC694!"
-    Colors: 03000000
-    Count: 3
-    Interval: 3.2
-    SpeedMultiplier: 0.8
-    DelayAfter: 2
-  - Hint: "\uC790\uD64D = \uBE68\uAC15 + \uD30C\uB791, \uCCAD\uB85D = \uCD08\uB85D
-      + \uD30C\uB791\n\uC774 \uC2A4\uD14C\uC774\uC9C0\uC5D0\uC11C\uB294 \uD2C0\uB9B0
-      \uC0C9\uC744 \uC3F4\uB3C4 \uC544\uBB34 \uC77C\uB3C4 \uC5C6\uC5B4\uC694"
-    Colors: 0500000006000000
-    Count: 4
-    Interval: 3.2
-    SpeedMultiplier: 0.8
-    DelayAfter: 2
-  - Hint: "\uBAA8\uB4E0 \uC0C9\uC774 \uC11E\uC5EC\uC11C \uB098\uC635\uB2C8\uB2E4"
-    Colors: 010000000200000004000000030000000500000006000000
-    Count: 6
-    Interval: 2.2
+  - Hint: "\uC138 \uAC00\uC9C0 \uC0C9\uC774 \uC11E\uC5EC\uC11C \uB098\uC640\uC694"
+    Colors: 010000000200000004000000
+    Count: 8
+    Interval: 1.8
     SpeedMultiplier: 0.9
     DelayAfter: 2

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 073635c2b303e0243a84faf1bda99901, type: 3}
+  m_Name: CampaignConfig
+  m_EditorClassIdentifier: Assembly-CSharp::CampaignConfig
+  _stages:
+  - {fileID: 11400000, guid: 9c30ae9a990dd5a42aa89b2f7569acb0, type: 2}
+  - {fileID: 11400000, guid: b8d2dbfcab6abbe41a3489dd4745af5c, type: 2}
+  - {fileID: 11400000, guid: b4fce24eb1c6cf64999e70943bbac168, type: 2}
+  - {fileID: 11400000, guid: ae52014e72ee912429c8f7fd9d1054bd, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
