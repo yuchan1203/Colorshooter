@@ -46,6 +46,7 @@ public class EnemyBullet : MonoBehaviour
         if (next == ColorType.None)
         {
             _consumed = true;
+            Juice.BulletCancel(transform.position, CurrentColor);
             Destroy(gameObject);
             return;
         }

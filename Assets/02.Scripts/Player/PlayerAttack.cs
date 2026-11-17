@@ -16,9 +16,18 @@ public class PlayerAttack : MonoBehaviour
     // (사람 손가락은 "동시에" 눌러도 몇 ms씩 어긋나기 때문)
     [SerializeField] private float _combineWindow = 0.04f;
 
+    private const float RecoilDuration = 0.1f;
+
     private float _cooldownTimer;
     private float _pendingTimer;
     private ColorType _pendingMask;
+    private float _recoilTimer;
+    private Vector3 _baseScale;
+
+    private void Awake()
+    {
+        _baseScale = transform.localScale;
+    }
 
     private void Update()
     {
@@ -83,5 +92,24 @@ public class PlayerAttack : MonoBehaviour
 
         if (_playerColor != null) _playerColor.SetColor(color);
         _cooldownTimer = _fireCooldown;
+
+        Juice.Fire(spawnPosition, color);
+        _recoilTimer = RecoilDuration;
+    }
+
+    // 발사 반동: 위로 길쭉해졌다가 돌아온다.
+    private void LateUpdate()
+    {
+        if (_recoilTimer <= 0f) return;
+
+        _recoilTimer -= Time.deltaTime;
+        float t = Mathf.Clamp01(_recoilTimer / RecoilDuration);
+        transform.localScale = new Vector3(_baseScale.x * (1f - 0.1f * t), _baseScale.y * (1f + 0.14f * t), _baseScale.z);
+    }
+
+    private void OnDisable()
+    {
+        transform.localScale = _baseScale;
+        _recoilTimer = 0f;
     }
 }

@@ -38,12 +38,15 @@ public class PlayerEffects : MonoBehaviour
         {
             SafeZoneRemaining = 0f;
             SafeZoneActive = false;
+            Juice.Sfx(SfxId.ItemPickup, 0.7f, 0.7f);
             Message?.Invoke("안전 구역 종료");
         }
     }
 
     public void Apply(ItemType type)
     {
+        Juice.ItemPickup(type, transform.position);
+
         switch (type)
         {
             case ItemType.PrismBomb:

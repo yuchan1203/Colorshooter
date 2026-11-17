@@ -34,7 +34,10 @@ public abstract class Enemy : MonoBehaviour
     private float _deflectTimer;
     private bool _isDead;
     private ShapeMarker _marker;
+    private float _spawnTimer;
+    private float _bobPhase;
 
+    private const float SpawnPopDuration = 0.22f;
     private const float FlashDuration = 0.18f;
     private const float DeflectDuration = 0.12f;
     private static readonly Color PenaltyFlashColor = new Color(0.12f, 0.12f, 0.12f);
@@ -43,6 +46,8 @@ public abstract class Enemy : MonoBehaviour
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
         _baseScale = transform.localScale;
+        _spawnTimer = SpawnPopDuration;
+        _bobPhase = UnityEngine.Random.value * Mathf.PI * 2f;
         // 색약 대응: 색과 별개로 모양 표식(원색 ●, 2차색 ◆, 흰색 ★)을 병기한다.
         if (_spriteRenderer != null) _marker = ShapeMarker.Attach(_spriteRenderer);
     }
@@ -78,6 +83,7 @@ public abstract class Enemy : MonoBehaviour
         if (next == CurrentColor)
         {
             _deflectTimer = DeflectDuration;
+            Juice.Deflect(transform.position);
             return;
         }
 
@@ -119,7 +125,11 @@ public abstract class Enemy : MonoBehaviour
     {
         if (next == ColorType.None)
         {
-            if (OnDepleted()) return;
+            if (OnDepleted())
+            {
+                Juice.ShellBreak(transform.position);
+                return;
+            }
             HandleDeath();
             return;
         }
@@ -131,13 +141,23 @@ public abstract class Enemy : MonoBehaviour
             CurrentColor = next;
             RefreshVisual();
             _punchTimer = _punchDuration;
-            if (penalty) _flashTimer = FlashDuration;
+            if (penalty)
+            {
+                _flashTimer = FlashDuration;
+                Juice.EnemyPenalty(transform.position);
+            }
+            else
+            {
+                Juice.EnemyHit(transform.position, next);
+            }
         }
     }
 
     protected virtual void HandleDeath()
     {
         _isDead = true;
+        // 점수 배율이 1보다 큰 적(보스)은 크게 터뜨린다.
+        Juice.EnemyKilled(transform.position, InitialColor, ScoreMultiplier > 1, KilledByItem);
         Killed?.Invoke(this);
         Destroy(gameObject);
     }
@@ -163,6 +183,7 @@ public abstract class Enemy : MonoBehaviour
     protected virtual void OnPlayerContact(Collider2D player)
     {
         _isDead = true;
+        Juice.EnemyCrash(transform.position, CurrentColor);
         HealthComponent healthComponent = player.GetComponentInParent<HealthComponent>();
         if (healthComponent != null) healthComponent.TakeDamage(_damage);
 
@@ -177,7 +198,7 @@ public abstract class Enemy : MonoBehaviour
     private void Update()
     {
         Move();
-        UpdatePunch();
+        UpdateScale();
         UpdateFlash();
 
         // 화면 아래로 빠져나간 적은 제거 (스테이지 클리어가 막히지 않도록)
@@ -188,17 +209,28 @@ public abstract class Enemy : MonoBehaviour
         }
     }
 
-    // 색이 바뀔 때 짧게 커졌다가 돌아오는 연출
-    private void UpdatePunch()
+    // 스케일 연출 합성: 등장 팝인 × 색 변경 펀치 × 헛탄 찌그러짐 × 숨쉬기
+    private void UpdateScale()
     {
-        if (_punchTimer <= 0f && _deflectTimer <= 0f) return;
-
         float scale = 1f;
+
+        // 등장: 작게 시작해 살짝 넘치게 커졌다가 자리 잡는다.
+        if (_spawnTimer > 0f)
+        {
+            _spawnTimer -= Time.deltaTime;
+            float t = 1f - Mathf.Clamp01(_spawnTimer / SpawnPopDuration);
+            float eased = 1f - (1f - t) * (1f - t) * (1f - t);
+            scale *= Mathf.Lerp(0.2f, 1f, eased) * (1f + 0.15f * Mathf.Sin(t * Mathf.PI));
+        }
+
+        // 가만히 있어도 살아있는 느낌이 나도록 아주 살짝 숨쉬게 한다.
+        scale *= 1f + 0.035f * Mathf.Sin(Time.time * 5f + _bobPhase);
+
         if (_punchTimer > 0f)
         {
             _punchTimer -= Time.deltaTime;
             float t = Mathf.Clamp01(_punchTimer / _punchDuration);
-            scale = Mathf.Lerp(1f, _punchScale, t);
+            scale *= Mathf.Lerp(1f, _punchScale, t);
         }
 
         // 헛탄 튕김: 옆으로 살짝 찌그러졌다 돌아온다.

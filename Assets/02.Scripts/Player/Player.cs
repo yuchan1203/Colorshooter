@@ -12,6 +12,7 @@ public class Player : MonoBehaviour
         {
             _healthComponent.OnDamaged += HandleDamaged;
             _healthComponent.OnDeath += HandleDied;
+            _healthComponent.OnShieldBroken += HandleShieldBroken;
         }
     }
     private void OnDisable()
@@ -20,14 +21,21 @@ public class Player : MonoBehaviour
         {
             _healthComponent.OnDamaged -= HandleDamaged;
             _healthComponent.OnDeath -= HandleDied;
+            _healthComponent.OnShieldBroken -= HandleShieldBroken;
         }
     }
     private void HandleDamaged(int damageAmount)
     {
         Debug.Log($"[Player] {damageAmount} 데미지를 입었습니다!");
+        Juice.PlayerHit(transform.position);
     }
     private void HandleDied()
     {
         Debug.Log("[Player] 플레이어가 사망했습니다!");
+        Juice.PlayerDeath(transform.position);
+    }
+    private void HandleShieldBroken()
+    {
+        Juice.ShieldBreak(transform.position);
     }
 }

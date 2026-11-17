@@ -10,9 +10,45 @@ public class Bullet : MonoBehaviour
 
     [SerializeField] private float _destroyTime = 5f;
 
+    private TrailRenderer _trail;
+    private static Material _trailMaterial;
+
     private void Awake()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
+        SetupTrail();
+    }
+
+    // 탄 뒤로 색 꼬리를 남긴다. (셰이더를 못 찾으면 꼬리 없이 동작)
+    private void SetupTrail()
+    {
+        if (_trailMaterial == null)
+        {
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader == null) return;
+            _trailMaterial = new Material(shader);
+        }
+
+        _trail = gameObject.AddComponent<TrailRenderer>();
+        _trail.sharedMaterial = _trailMaterial;
+        _trail.time = 0.16f;
+        _trail.minVertexDistance = 0.05f;
+        _trail.startWidth = 0.14f;
+        _trail.endWidth = 0f;
+        _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        _trail.receiveShadows = false;
+        if (_spriteRenderer != null)
+        {
+            _trail.sortingLayerID = _spriteRenderer.sortingLayerID;
+            _trail.sortingOrder = _spriteRenderer.sortingOrder - 1;
+        }
+    }
+
+    private void SetTrailColor(Color color)
+    {
+        if (_trail == null) return;
+        _trail.startColor = color;
+        _trail.endColor = new Color(color.r, color.g, color.b, 0f);
     }
 
     private void Start()
@@ -24,6 +60,8 @@ public class Bullet : MonoBehaviour
     {
         CurrentColor = colorType;
         _spriteRenderer.color = colorType.ToColor();
+        if (_trail != null) _trail.Clear();
+        SetTrailColor(colorType.ToColor());
     }
 
     // 필터 게이트를 통과할 때 호출. 탄 색에 게이트 색을 OR로 합친다.
@@ -31,6 +69,7 @@ public class Bullet : MonoBehaviour
     {
         CurrentColor |= gateColor;
         if (_spriteRenderer != null) _spriteRenderer.color = CurrentColor.ToColor();
+        SetTrailColor(CurrentColor.ToColor());
     }
 
     private void OnTriggerEnter2D(Collider2D other)

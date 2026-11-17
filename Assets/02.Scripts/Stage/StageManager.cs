@@ -36,6 +36,7 @@ public class StageManager : MonoBehaviour
     private void Awake()
     {
         Time.timeScale = 1f;
+        Juice.Warmup();
         _stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
         _stage = _campaign != null ? _campaign.GetStage(_stageIndex) : null;
         if (_player != null) _playerHealth = _player.GetComponent<HealthComponent>();
@@ -214,6 +215,7 @@ public class StageManager : MonoBehaviour
     {
         _hud.SetHint(string.Empty);
 
+        Juice.StageClear();
         CampaignProgress.MarkCleared(_stageIndex);
         bool isNewBest = CampaignProgress.SubmitScore(_stageIndex, _score);
         string scoreLine = isNewBest
