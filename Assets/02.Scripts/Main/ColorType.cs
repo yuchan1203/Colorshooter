@@ -1,7 +1,50 @@
+using System;
+using UnityEngine;
+
+// R/G/B 3비트 마스크로 색을 표현한다. 2차색은 원색의 합이다.
+[Flags]
 public enum ColorType
 {
-    Red,
-    Yellow,
-    Green,
-    Blue
+    None = 0,
+    Red = 1,
+    Green = 2,
+    Blue = 4,
+    Yellow = Red | Green,
+    Magenta = Red | Blue,
+    Cyan = Green | Blue,
+    White = Red | Green | Blue
+}
+
+// 탄이 적에게 맞았을 때의 규칙
+public enum HitMode
+{
+    Safe,   // 탄 색이 적에게 있으면 제거, 없으면 아무 일도 없음 (튜토리얼/초보자)
+    Toggle  // 탄 색이 있으면 제거, 없으면 추가 (본 스테이지)
+}
+
+public static class ColorTypeExtensions
+{
+    // 적 색(target)에 탄 색(bullet)을 적용한 결과 색을 돌려준다. None이면 처치.
+    public static ColorType Apply(this ColorType target, ColorType bullet, HitMode mode)
+    {
+        ColorType result = mode == HitMode.Toggle
+            ? target ^ bullet
+            : target & ~bullet;
+        return result & ColorType.White;
+    }
+
+    public static Color ToColor(this ColorType colorType)
+    {
+        return colorType switch
+        {
+            ColorType.Red => new Color(1f, 0f, 0f),
+            ColorType.Green => new Color(0f, 1f, 0f),
+            ColorType.Blue => new Color(0f, 0.25f, 1f),
+            ColorType.Yellow => new Color(1f, 1f, 0f),
+            ColorType.Magenta => new Color(1f, 0f, 1f),
+            ColorType.Cyan => new Color(0f, 1f, 1f),
+            ColorType.White => Color.white,
+            _ => Color.gray
+        };
+    }
 }

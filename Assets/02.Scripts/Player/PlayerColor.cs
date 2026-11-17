@@ -1,48 +1,30 @@
 using UnityEngine;
 
+// 기체 색 표시 전용. 마지막으로 발사한 색을 보여준다.
 public class PlayerColor : MonoBehaviour
 {
-    [SerializeField] private ColorType _currentColor = ColorType.Red;
+    [SerializeField] private ColorType _displayColor = ColorType.Red;
     private SpriteRenderer _spriteRenderer;
 
-    public ColorType CurrentColor => _currentColor;
+    public ColorType CurrentColor => _displayColor;
 
     private void Awake()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
-        ApplyColor(_currentColor);
-    }
-
-    private void Update()
-    {
-        // 숫자 키 1~4로 색상 변경
-        if (Input.GetKeyDown(KeyCode.Alpha1)) SetColor(ColorType.Red);
-        if (Input.GetKeyDown(KeyCode.Alpha2)) SetColor(ColorType.Yellow);
-        if (Input.GetKeyDown(KeyCode.Alpha3)) SetColor(ColorType.Green);
-        if (Input.GetKeyDown(KeyCode.Alpha4)) SetColor(ColorType.Blue);
+        ApplyColor();
     }
 
     public void SetColor(ColorType colorType)
     {
-        _currentColor = colorType;
-        ApplyColor(_currentColor);
+        _displayColor = colorType;
+        ApplyColor();
     }
 
-    private void ApplyColor(ColorType colorType)
+    private void ApplyColor()
     {
-        _spriteRenderer.color = GetUnityEngineColor(colorType);
-    }
-
-    // ColorType을 실제 UnityEngine.Color로 변환하는 헬퍼 메서드
-    public static Color GetUnityEngineColor(ColorType colorType)
-    {
-        return colorType switch
+        if (_spriteRenderer != null)
         {
-            ColorType.Red => Color.red,
-            ColorType.Yellow => Color.yellow,
-            ColorType.Green => Color.green,
-            ColorType.Blue => Color.blue,
-            _ => Color.white
-        };
+            _spriteRenderer.color = _displayColor.ToColor();
+        }
     }
 }

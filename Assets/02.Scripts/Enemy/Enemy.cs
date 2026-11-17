@@ -1,61 +1,63 @@
 using UnityEngine;
 
-// 적 스크립트
+// 적 스크립트. 체력은 곧 색 마스크이며, 마스크가 None이 되면 처치된다.
 public abstract class Enemy : MonoBehaviour
 {
     [SerializeField] protected float _moveSpeed = 1f;
     [SerializeField] protected int _damage = 1;
-    public ColorType CurrentColor { get; protected set; } = ColorType.Red;
-    
+    [SerializeField] private float _punchDuration = 0.15f;
+    [SerializeField] private float _punchScale = 1.3f;
+
+    public ColorType CurrentColor { get; private set; } = ColorType.Red;
+    public HitMode HitMode { get; private set; } = HitMode.Toggle;
+
     protected SpriteRenderer _spriteRenderer;
-    private HealthComponent _health;
+    private Vector3 _baseScale;
+    private float _punchTimer;
 
     protected virtual void Awake()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
-        _health = GetComponent<HealthComponent>();
+        _baseScale = transform.localScale;
     }
 
-    private void OnEnable()
-    {
-        // HealthComponent의 사망 이벤트 구독 (이벤트 이름이 다르면 프로젝트에 맞게 수정)
-        if (_health != null)
-        {
-            _health.OnDeath += HandleDeath;
-        }
-    }
-
-    private void OnDisable()
-    {
-        // 이벤트 구독 해제
-        if (_health != null)
-        {
-            _health.OnDeath -= HandleDeath;
-        }
-    }
-
-    public virtual void Init(Transform targetPlayer, ColorType colorType)
+    public virtual void Init(Transform targetPlayer, ColorType colorType, HitMode hitMode)
     {
         CurrentColor = colorType;
-        if (_spriteRenderer != null)
-        {
-            _spriteRenderer.color = PlayerColor.GetUnityEngineColor(colorType);
-        }
+        HitMode = hitMode;
+        RefreshVisual();
     }
 
-    // Bullet 등 외부에서 호출하여 HealthComponent로 데미지 전달
-    public void TakeDamage(int damage)
+    // 탄이 맞았을 때 호출. 색을 갱신하고, 마스크가 비면 처치한다.
+    public void ApplyHit(ColorType bulletColor)
     {
-        if (_health != null)
+        ColorType next = CurrentColor.Apply(bulletColor, HitMode);
+
+        if (next == ColorType.None)
         {
-            _health.TakeDamage(damage);
+            HandleDeath();
+            return;
+        }
+
+        if (next != CurrentColor)
+        {
+            CurrentColor = next;
+            RefreshVisual();
+            _punchTimer = _punchDuration;
         }
     }
 
-    // 체력이 0이 되어 사망 이벤트가 발생했을 때 실행
     protected virtual void HandleDeath()
     {
         Destroy(gameObject);
+    }
+
+    private void RefreshVisual()
+    {
+        if (_spriteRenderer != null)
+        {
+            _spriteRenderer.color = CurrentColor.ToColor();
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -73,5 +75,16 @@ public abstract class Enemy : MonoBehaviour
     private void Update()
     {
         Move();
+        UpdatePunch();
+    }
+
+    // 색이 바뀔 때 짧게 커졌다가 돌아오는 연출
+    private void UpdatePunch()
+    {
+        if (_punchTimer <= 0f) return;
+
+        _punchTimer -= Time.deltaTime;
+        float t = Mathf.Clamp01(_punchTimer / _punchDuration);
+        transform.localScale = _baseScale * Mathf.Lerp(1f, _punchScale, t);
     }
 }
