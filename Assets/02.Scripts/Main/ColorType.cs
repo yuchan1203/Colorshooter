@@ -33,6 +33,19 @@ public static class ColorTypeExtensions
         return result & ColorType.White;
     }
 
+    // 색을 이루는 원색 개수 (원색 1, 2차색 2, 흰색 3)
+    public static int BitCount(this ColorType colorType)
+    {
+        int value = (int)colorType & (int)ColorType.White;
+        int count = 0;
+        while (value != 0)
+        {
+            count += value & 1;
+            value >>= 1;
+        }
+        return count;
+    }
+
     public static Color ToColor(this ColorType colorType)
     {
         return colorType switch
