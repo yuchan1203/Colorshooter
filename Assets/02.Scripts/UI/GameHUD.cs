@@ -41,6 +41,8 @@ public class GameHUD : MonoBehaviour
         if (_playerHealth != null && _hpText != null)
         {
             _hpText.text = $"HP {_playerHealth.CurrentHealth}/{_playerHealth.MaxHealth}";
+            // 체력이 줄수록 붉게 표시한다.
+            _hpText.color = Color.Lerp(new Color(1f, 0.35f, 0.35f), Color.white, _playerHealth.HealthRatio);
         }
 
         UpdateEffectText();

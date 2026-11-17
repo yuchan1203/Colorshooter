@@ -110,7 +110,7 @@ MonoBehaviour:
     X: 1.4
     Y: -1.6
     Width: 1.4
-    MoveRange: 1.0
+    MoveRange: 0.5
     MoveSpeed: 0.9
   BulletCancel: 0
   ItemDropChance: 0.12

@@ -193,7 +193,7 @@ TextureImporter:
         height: 858
       alignment: 0
       pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 110, y: 110, z: 110, w: 110}
       customData: 
       outline: []
       physicsShape: []
@@ -215,7 +215,7 @@ TextureImporter:
         height: 197
       alignment: 0
       pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 95, y: 95, z: 95, w: 95}
       customData: 
       outline: []
       physicsShape: []
@@ -259,7 +259,7 @@ TextureImporter:
         height: 143
       alignment: 0
       pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 65, y: 65, z: 65, w: 65}
       customData: 
       outline: []
       physicsShape: []
@@ -281,7 +281,7 @@ TextureImporter:
         height: 780
       alignment: 0
       pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 130, y: 130, z: 130, w: 130}
       customData: 
       outline: []
       physicsShape: []
@@ -303,7 +303,7 @@ TextureImporter:
         height: 210
       alignment: 0
       pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 95, y: 95, z: 95, w: 95}
       customData: 
       outline: []
       physicsShape: []
@@ -391,7 +391,7 @@ TextureImporter:
         height: 142
       alignment: 0
       pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 58, y: 58, z: 58, w: 58}
       customData: 
       outline: []
       physicsShape: []
@@ -413,7 +413,7 @@ TextureImporter:
         height: 142
       alignment: 0
       pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 58, y: 58, z: 58, w: 58}
       customData: 
       outline: []
       physicsShape: []
@@ -545,7 +545,7 @@ TextureImporter:
         height: 131
       alignment: 0
       pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 60, y: 60, z: 60, w: 60}
       customData: 
       outline: []
       physicsShape: []
@@ -567,7 +567,7 @@ TextureImporter:
         height: 131
       alignment: 0
       pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 60, y: 60, z: 60, w: 60}
       customData: 
       outline: []
       physicsShape: []
