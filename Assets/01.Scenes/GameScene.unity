@@ -148,10 +148,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fd50b958cc5d334dbf83d2be2a01081, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
-  _maxPositionX: 2
+  _maxPositionX: 1.8
   _playerTransform: {fileID: 1491475982}
   _spawnTable:
   - {fileID: 2729569105245499470, guid: 7c25dd6f4c3b2f648824933407c64588, type: 3}
+  - {fileID: 2729569105245499470, guid: 5ce1e6feff8d3194093a0f35b70a9418, type: 3}
+  - {fileID: 2729569105245499470, guid: 40a1c0201cbce5e4084b57a90baf6ef6, type: 3}
 --- !u!4 &40334332
 Transform:
   m_ObjectHideFlags: 0
@@ -161,7 +163,7 @@ Transform:
   m_GameObject: {fileID: 40334330}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 5, z: 0}
+  m_LocalPosition: {x: 0, y: 6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

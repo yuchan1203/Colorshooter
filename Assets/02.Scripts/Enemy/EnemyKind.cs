@@ -1,0 +1,7 @@
+// 적 종류. EnemySpawner의 스폰 테이블 인덱스와 같은 순서를 유지한다.
+public enum EnemyKind
+{
+    Normal = 0,   // 직선 하강
+    ZigZag = 1,   // 좌우로 튕기며 하강
+    Elite = 2     // 크고 느린 엘리트 (주로 흰색)
+}

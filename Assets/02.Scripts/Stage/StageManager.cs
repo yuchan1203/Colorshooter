@@ -125,8 +125,15 @@ public class StageManager : MonoBehaviour
 
             for (int i = 0; i < wave.Count; i++)
             {
-                ColorType color = wave.Colors[Random.Range(0, wave.Colors.Length)];
-                _spawner.Spawn(color, _stage.HitMode, wave.SpeedMultiplier);
+                if (wave.Formations != null && wave.Formations.Length > 0)
+                {
+                    SpawnFormation(wave);
+                }
+                else
+                {
+                    ColorType color = wave.Colors[Random.Range(0, wave.Colors.Length)];
+                    _spawner.Spawn(wave.Kind, color, _stage.HitMode, wave.SpeedMultiplier);
+                }
                 yield return new WaitForSeconds(wave.Interval);
             }
 
@@ -137,6 +144,35 @@ public class StageManager : MonoBehaviour
         yield return new WaitUntil(() => Enemy.ActiveCount == 0);
 
         CompleteStage();
+    }
+
+    // 편대 하나를 화면 폭 안에 들어오도록 무작위 위치에 스폰한다.
+    private void SpawnFormation(WaveData wave)
+    {
+        FormationData formation = wave.Formations[Random.Range(0, wave.Formations.Length)];
+        if (formation == null || formation.Slots == null || formation.Slots.Length == 0) return;
+
+        float mirror = (wave.MirrorRandomly && Random.value < 0.5f) ? -1f : 1f;
+
+        float minX = float.MaxValue;
+        float maxX = float.MinValue;
+        foreach (FormationSlot slot in formation.Slots)
+        {
+            float x = slot.X * mirror;
+            minX = Mathf.Min(minX, x);
+            maxX = Mathf.Max(maxX, x);
+        }
+
+        float limit = _spawner.MaxPositionX;
+        float centerMin = -limit - minX;
+        float centerMax = limit - maxX;
+        float centerX = centerMin <= centerMax ? Random.Range(centerMin, centerMax) : 0f;
+
+        foreach (FormationSlot slot in formation.Slots)
+        {
+            _spawner.SpawnAt(wave.Kind, slot.Color, _stage.HitMode, wave.SpeedMultiplier,
+                centerX + slot.X * mirror, slot.Y);
+        }
     }
 
     private void CompleteStage()
