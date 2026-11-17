@@ -35,6 +35,20 @@ public class EnemySpawner : MonoBehaviour
         return enemy;
     }
 
+    // 월드 좌표를 직접 지정해 스폰 (분열형의 자식 등)
+    public Enemy SpawnWorld(EnemyKind kind, ColorType color, HitMode hitMode, float speedMultiplier, Vector2 position, GameObject prefabOverride = null)
+    {
+        GameObject prefab = prefabOverride != null ? prefabOverride : GetPrefab(kind);
+        if (prefab == null) return null;
+
+        GameObject enemyObj = Instantiate(prefab, position, Quaternion.identity);
+        if (!enemyObj.TryGetComponent<Enemy>(out var enemy)) return null;
+
+        enemy.SpeedMultiplier = speedMultiplier;
+        enemy.Init(_playerTransform, color, hitMode);
+        return enemy;
+    }
+
     private GameObject GetPrefab(EnemyKind kind)
     {
         if (_spawnTable == null || _spawnTable.Length == 0) return null;

@@ -37,12 +37,12 @@ public class EnemyBullet : MonoBehaviour
 
     // 플레이어 탄이 맞았을 때: 적과 같은 타격 규칙을 적용한다. (안전 구역 중에는 안전 규칙을 따른다)
     // 결과가 None이면 상쇄되어 사라지고, 아니면 색만 바뀐 채 계속 날아간다.
-    public void ApplyPlayerBullet(ColorType bulletColor)
+    public void ApplyPlayerBullet(ColorType bulletColor, bool wild = false)
     {
         if (_consumed) return;
 
-        HitMode mode = PlayerEffects.SafeZoneActive ? HitMode.Safe : HitMode;
-        ColorType next = CurrentColor.Apply(bulletColor, mode);
+        HitMode mode = PlayerEffects.SafeZoneActive ? HitMode.Safe : GameRules.Resolve(HitMode);
+        ColorType next = wild ? ColorType.None : CurrentColor.Apply(bulletColor, mode);
         if (next == ColorType.None)
         {
             _consumed = true;
@@ -57,7 +57,7 @@ public class EnemyBullet : MonoBehaviour
 
     private void Update()
     {
-        transform.Translate(_velocity * Time.deltaTime, Space.World);
+        transform.Translate(_velocity * (Time.deltaTime * GameClock.EnemyScale), Space.World);
     }
 
     private void OnTriggerEnter2D(Collider2D other)

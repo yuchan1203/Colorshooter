@@ -19,7 +19,13 @@ public enum SfxId
     ItemHeal,
     ItemBomb,
     GameOver,
-    StageClear
+    StageClear,
+    Split,
+    LaserWarn,
+    LaserFire,
+    RuleFlip,
+    DashWarn,
+    MedicHeal
 }
 
 // 인게임 연출(FEEL) 총괄. 파티클, 화면 흔들림, 히트스톱, 콤보, 효과음을 한곳에서 처리한다.
@@ -69,6 +75,14 @@ public class Juice : MonoBehaviour
     public static void ShieldBreak(Vector2 pos) => Instance?.DoShieldBreak(pos);
     public static void ItemPickup(ItemType type, Vector2 pos) => Instance?.DoItemPickup(type, pos);
     public static void StageClear() => Instance?.DoStageClear();
+    public static void Split(Vector2 pos, ColorType color) => Instance?.DoSplit(pos, color);
+    public static void Chameleon(Vector2 pos, ColorType color) => Instance?.DoChameleon(pos, color);
+    public static void MedicHeal(Vector2 from, Vector2 to) => Instance?.DoMedicHeal(from, to);
+    public static void LaserFire(float x) => Instance?.DoLaserFire(x);
+    public static void RuleFlip(bool nowToggle) => Instance?.DoRuleFlip(nowToggle);
+
+    // 이번 스테이지에서 달성한 최대 콤보 (별 평가용)
+    public static int MaxCombo => _instance != null ? _instance._maxCombo : 0;
     public static void Sfx(SfxId id, float pitch = 1f, float volume = 1f) => Instance?.PlaySfx(id, pitch, volume);
 
     // ---------- 설정 ----------
@@ -87,14 +101,16 @@ public class Juice : MonoBehaviour
     {
         "sfx_fire", "sfx_hit", "sfx_penalty", "sfx_deflect", "sfx_kill",
         "sfx_boss_shell_break", "sfx_boss_kill", "sfx_player_hit", "sfx_shield_break",
-        "sfx_item_pickup", "sfx_item_heal", "sfx_item_bomb", "sfx_game_over", "sfx_stage_clear"
+        "sfx_item_pickup", "sfx_item_heal", "sfx_item_bomb", "sfx_game_over", "sfx_stage_clear",
+        "sfx_split", "sfx_laser_warn", "sfx_laser_fire", "sfx_rule_flip", "sfx_dash_warn", "sfx_medic_heal"
     };
 
     private static readonly float[] SfxVolumes =
     {
         0.45f, 0.7f, 0.8f, 0.6f, 0.8f,
         1f, 1f, 1f, 0.9f,
-        0.8f, 0.8f, 1f, 1f, 1f
+        0.8f, 0.8f, 1f, 1f, 1f,
+        0.8f, 0.7f, 1f, 0.9f, 0.7f, 0.7f
     };
 
     // ---------- 상태 ----------
@@ -142,6 +158,7 @@ public class Juice : MonoBehaviour
     private float _hitStopEnd;
 
     private int _combo;
+    private int _maxCombo;
     private float _comboTimer;
 
     // ---------- 초기화 ----------
@@ -349,6 +366,12 @@ public class Juice : MonoBehaviour
         {
             _hurtRemaining -= dt;
             _vignette.color = new Color(1f, 0.05f, 0.05f, 0.8f * Mathf.Clamp01(_hurtRemaining / HurtDuration));
+        }
+        else if (GameRules.Flipped)
+        {
+            // 룰 반전 중: 주황색 테두리가 맥동한다.
+            float pulse = 0.3f + 0.1f * Mathf.Sin(Time.unscaledTime * 6f);
+            _vignette.color = new Color(1f, 0.5f, 0.1f, pulse);
         }
         else if (PlayerEffects.SafeZoneActive)
         {
@@ -622,6 +645,7 @@ public class Juice : MonoBehaviour
         }
 
         _combo++;
+        if (_combo > _maxCombo) _maxCombo = _combo;
         _comboTimer = ComboWindow;
 
         AddShake(0.12f + 0.05f * bits);
@@ -713,6 +737,43 @@ public class Juice : MonoBehaviour
                 PlaySfx(SfxId.ItemPickup, type == ItemType.SafeZone ? 1.2f : 1f, 1f);
                 break;
         }
+    }
+
+    private void DoSplit(Vector2 pos, ColorType color)
+    {
+        Color c = color.ToColor();
+        SpawnRing(pos, c, 0.5f, 2.2f, 0.3f);
+        SpawnBurst(pos, c, 10, 5f, 0.16f, 0.4f);
+        PlaySfx(SfxId.Split, 1f, 1f);
+    }
+
+    private void DoChameleon(Vector2 pos, ColorType color)
+    {
+        SpawnRing(pos, color.ToColor(), 0.4f, 1.3f, 0.22f);
+        SpawnBurst(pos, color.ToColor(), 4, 2.5f, 0.1f, 0.25f);
+    }
+
+    private void DoMedicHeal(Vector2 from, Vector2 to)
+    {
+        Color green = new Color(0.4f, 1f, 0.5f);
+        SpawnRing(from, green, 0.4f, 1.5f, 0.3f);
+        SpawnRing(to, green, 0.4f, 1.6f, 0.3f);
+        SpawnBurst(to, green, 6, 2.5f, 0.12f, 0.5f);
+        PlaySfx(SfxId.MedicHeal, 1f, 1f);
+    }
+
+    private void DoLaserFire(float x)
+    {
+        AddShake(0.4f);
+        Flash(new Color(1f, 0.3f, 0.3f, 0.18f), 0.15f);
+        PlaySfx(SfxId.LaserFire, 1f, 1f);
+    }
+
+    private void DoRuleFlip(bool nowToggle)
+    {
+        Flash(nowToggle ? new Color(1f, 0.4f, 0.1f, 0.4f) : new Color(0.4f, 0.8f, 1f, 0.35f), 0.35f);
+        AddShake(0.3f);
+        PlaySfx(SfxId.RuleFlip, nowToggle ? 0.9f : 1.15f, 1f);
     }
 
     private void DoStageClear()

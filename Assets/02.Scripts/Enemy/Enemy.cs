@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 
 // 적 스크립트. 체력은 곧 색 마스크이며, 마스크가 None이 되면 처치된다.
@@ -70,14 +71,18 @@ public abstract class Enemy : MonoBehaviour
         RefreshVisual();
     }
 
+    // 아이템 감속 배율이 반영된 이동용 시간 간격. 적의 이동과 타이머는 Time.deltaTime 대신 이것을 쓴다.
+    protected float Dt => Time.deltaTime * GameClock.EnemyScale;
+
     // 탄이 맞았을 때 호출. 색을 갱신하고, 마스크가 비면 처치한다.
-    public void ApplyHit(ColorType bulletColor)
+    // wild(필살탄)면 색 규칙과 무관하게 마스크를 비운다. (보스는 껍질 1겹만 깨진다)
+    public void ApplyHit(ColorType bulletColor, bool wild = false)
     {
         if (_isDead) return;
 
-        // 안전 구역 아이템이 켜져 있으면 스테이지 규칙과 무관하게 안전 모드로 처리한다.
-        HitMode mode = PlayerEffects.SafeZoneActive ? HitMode.Safe : HitMode;
-        ColorType next = ResolveHit(bulletColor, mode);
+        // 안전 구역 아이템이 켜져 있으면 스테이지 규칙과 무관하게 안전 모드로 처리한다. 룰 반전 중에는 반대 모드가 된다.
+        HitMode mode = PlayerEffects.SafeZoneActive ? HitMode.Safe : GameRules.Resolve(HitMode);
+        ColorType next = wild ? ResolveWild() : ResolveHit(bulletColor, mode);
 
         // 안전 모드의 헛탄: 색이 그대로면 튕겨 나가는 연출만 보여준다.
         if (next == CurrentColor)
@@ -88,12 +93,50 @@ public abstract class Enemy : MonoBehaviour
         }
 
         SetColor(next);
+        OnHitApplied(bulletColor, wild);
     }
 
     // 탄 색이 맞았을 때의 결과 색. 흡수형처럼 규칙이 다른 적은 이것을 재정의한다.
     protected virtual ColorType ResolveHit(ColorType bulletColor, HitMode mode)
     {
         return CurrentColor.Apply(bulletColor, mode);
+    }
+
+    // 필살탄이 맞았을 때의 결과 색. 기본은 처치(None), 보스는 무적 중이면 무효.
+    protected virtual ColorType ResolveWild()
+    {
+        return ColorType.None;
+    }
+
+    // 탄 적용이 끝난 뒤 호출. (쌍둥이가 짝에게 같은 탄을 전달하는 용도)
+    protected virtual void OnHitApplied(ColorType bulletColor, bool wild)
+    {
+    }
+
+    // 힐러가 호출: 색에 비트를 더한다. 규칙과 무관하게 항상 적용된다.
+    public void Heal(ColorType extra)
+    {
+        if (_isDead) return;
+
+        ColorType next = (CurrentColor | extra) & ColorType.White;
+        if (next != CurrentColor) ForceColor(next);
+    }
+
+    // 적 종류를 알아보도록 우상단에 작은 글자 표식을 붙인다. (색과 별개로 읽히는 정보)
+    protected void AttachBadge(string text, Color color)
+    {
+        GameObject obj = new GameObject("Badge");
+        obj.transform.SetParent(transform, false);
+        obj.transform.localPosition = new Vector3(0.4f, 0.4f, 0f);
+
+        TextMeshPro tmp = obj.AddComponent<TextMeshPro>();
+        tmp.text = text;
+        tmp.fontSize = 4f;
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = color;
+        tmp.rectTransform.sizeDelta = new Vector2(2f, 1f);
+        tmp.sortingOrder = (_spriteRenderer != null ? _spriteRenderer.sortingOrder : 0) + 3;
     }
 
     // 마스크가 비었을 때 호출. true를 돌려주면 처치되지 않는다. (보스의 껍질 파괴용)

@@ -28,20 +28,21 @@ public class ShooterEnemy : Enemy
     protected override void Move()
     {
         float multiplier = SpeedMultiplier;
+        float dt = Dt;
         Vector3 position = transform.position;
 
         if (!_leaving && position.y > _hoverY)
         {
-            position.y -= _enterSpeed * multiplier * Time.deltaTime;
+            position.y -= _enterSpeed * multiplier * dt;
         }
         else if (!_leaving)
         {
-            _hoverTimer += Time.deltaTime;
+            _hoverTimer += dt;
             if (_hoverTimer >= _hoverTime) _leaving = true;
         }
         else
         {
-            position.y -= _moveSpeed * multiplier * Time.deltaTime;
+            position.y -= _moveSpeed * multiplier * dt;
         }
 
         transform.position = position;
@@ -53,7 +54,7 @@ public class ShooterEnemy : Enemy
         // 화면에 들어온 뒤에만 쏜다.
         if (transform.position.y > _visibleTopY) return;
 
-        _fireTimer -= Time.deltaTime;
+        _fireTimer -= Dt;
         if (_fireTimer > 0f) return;
 
         _fireTimer = _fireInterval;

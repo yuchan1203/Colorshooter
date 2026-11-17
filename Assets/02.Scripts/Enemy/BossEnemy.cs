@@ -80,6 +80,15 @@ public class BossEnemy : Enemy
         return base.ResolveHit(bulletColor, mode);
     }
 
+    // 필살탄도 껍질이 새로 생긴 직후의 무적은 뚫지 못한다. 껍질 1겹만 깨진다.
+    protected override ColorType ResolveWild()
+    {
+        if (_invulnerableTimer > 0f) return CurrentColor;
+
+        _sinceLastHit = 0f;
+        return ColorType.None;
+    }
+
     protected override bool OnDepleted()
     {
         _shellsLeft--;
@@ -99,7 +108,7 @@ public class BossEnemy : Enemy
 
     protected override void Move()
     {
-        float dt = Time.deltaTime;
+        float dt = Dt;
         Vector3 position = transform.position;
 
         if (!_entered)

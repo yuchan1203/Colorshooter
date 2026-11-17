@@ -19,8 +19,9 @@ public class ZigZagEnemy : Enemy
         float multiplier = SpeedMultiplier;
         Vector3 position = transform.position;
 
-        position.y -= _moveSpeed * multiplier * Time.deltaTime;
-        position.x += _direction * _horizontalSpeed * multiplier * Time.deltaTime;
+        float dt = Dt;
+        position.y -= _moveSpeed * multiplier * dt;
+        position.x += _direction * _horizontalSpeed * multiplier * dt;
 
         if (position.x > _edgeX)
         {
