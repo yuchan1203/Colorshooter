@@ -33,6 +33,21 @@ public static class ColorTypeExtensions
         return result & ColorType.White;
     }
 
+    public static string ToKoreanName(this ColorType colorType)
+    {
+        return colorType switch
+        {
+            ColorType.Red => "빨강",
+            ColorType.Green => "초록",
+            ColorType.Blue => "파랑",
+            ColorType.Yellow => "노랑",
+            ColorType.Magenta => "자홍",
+            ColorType.Cyan => "청록",
+            ColorType.White => "흰색",
+            _ => "무색"
+        };
+    }
+
     // 색을 이루는 원색 개수 (원색 1, 2차색 2, 흰색 3)
     public static int BitCount(this ColorType colorType)
     {

@@ -1,15 +1,33 @@
+using System.Text;
 using TMPro;
 using UnityEngine;
 
-// 게임 씬 HUD: 체력, 점수, 스테이지 이름, 안내 문구, 중앙 메시지
+// 게임 씬 HUD: 체력, 점수, 스테이지 이름, 안내 문구, 아이템 효과, 알림, 중앙 메시지
 public class GameHUD : MonoBehaviour
 {
     [SerializeField] private HealthComponent _playerHealth;
+    [SerializeField] private PlayerEffects _playerEffects;
     [SerializeField] private TMP_Text _hpText;
     [SerializeField] private TMP_Text _scoreText;
     [SerializeField] private TMP_Text _stageText;
     [SerializeField] private TMP_Text _hintText;
     [SerializeField] private TMP_Text _centerText;
+    [SerializeField] private TMP_Text _effectText;
+    [SerializeField] private TMP_Text _toastText;
+    [SerializeField] private float _toastDuration = 2f;
+
+    private readonly StringBuilder _builder = new StringBuilder();
+    private float _toastTimer;
+
+    private void OnEnable()
+    {
+        if (_playerEffects != null) _playerEffects.Message += ShowToast;
+    }
+
+    private void OnDisable()
+    {
+        if (_playerEffects != null) _playerEffects.Message -= ShowToast;
+    }
 
     private void Update()
     {
@@ -17,6 +35,37 @@ public class GameHUD : MonoBehaviour
         {
             _hpText.text = $"HP {_playerHealth.CurrentHealth}/{_playerHealth.MaxHealth}";
         }
+
+        UpdateEffectText();
+        UpdateToast();
+    }
+
+    private void UpdateEffectText()
+    {
+        if (_effectText == null || _playerEffects == null) return;
+
+        _builder.Clear();
+        if (_playerEffects.HasShield) _builder.AppendLine("방어막");
+        if (_playerEffects.SafeZoneRemaining > 0f)
+        {
+            _builder.AppendLine($"안전 구역 {_playerEffects.SafeZoneRemaining:0.0}초");
+        }
+        _effectText.text = _builder.ToString();
+    }
+
+    private void UpdateToast()
+    {
+        if (_toastText == null || _toastTimer <= 0f) return;
+
+        _toastTimer -= Time.unscaledDeltaTime;
+        if (_toastTimer <= 0f) _toastText.text = string.Empty;
+    }
+
+    public void ShowToast(string text)
+    {
+        if (_toastText == null) return;
+        _toastText.text = text;
+        _toastTimer = _toastDuration;
     }
 
     public void SetScore(int score)

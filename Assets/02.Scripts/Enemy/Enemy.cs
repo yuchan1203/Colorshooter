@@ -21,6 +21,9 @@ public abstract class Enemy : MonoBehaviour
     public HitMode HitMode { get; private set; } = HitMode.Toggle;
     public float SpeedMultiplier { get; set; } = 1f;
 
+    // 폭탄 같은 아이템으로 처치되었는지 (아이템 드롭/연쇄 방지용)
+    public bool KilledByItem { get; private set; }
+
     protected SpriteRenderer _spriteRenderer;
     private Vector3 _baseScale;
     private float _punchTimer;
@@ -55,8 +58,24 @@ public abstract class Enemy : MonoBehaviour
     {
         if (_isDead) return;
 
-        ColorType next = CurrentColor.Apply(bulletColor, HitMode);
+        // 안전 구역 아이템이 켜져 있으면 스테이지 규칙과 무관하게 안전 모드로 처리한다.
+        HitMode mode = PlayerEffects.SafeZoneActive ? HitMode.Safe : HitMode;
+        SetColor(CurrentColor.Apply(bulletColor, mode));
+    }
 
+    // 프리즘 폭탄: 해당 색의 비트를 제거한다. (규칙과 무관하게 항상 제거)
+    public void ApplyBomb(ColorType color)
+    {
+        if (_isDead) return;
+
+        ColorType next = CurrentColor & ~color & ColorType.White;
+        if (next == ColorType.None) KilledByItem = true;
+        SetColor(next);
+    }
+
+    // 새 색으로 갱신. None이면 처치, 바뀌었으면 연출
+    private void SetColor(ColorType next)
+    {
         if (next == ColorType.None)
         {
             HandleDeath();

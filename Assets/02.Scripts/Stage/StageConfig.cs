@@ -31,6 +31,7 @@ public class WaveData
     public float Interval = 1.5f;
     public float SpeedMultiplier = 1f;
     public float DelayAfter = 2f;                  // 웨이브 종료 후 다음 웨이브까지 대기
+    public ItemType[] SupplyItems;                 // 웨이브 시작 때 위에서 떨어뜨릴 보급 아이템 (튜토리얼/보급용)
 }
 
 // 스테이지 데이터. 타격 모드와 웨이브 목록을 정의한다.
@@ -40,4 +41,7 @@ public class StageConfig : ScriptableObject
     public string StageName = "Stage";
     public HitMode HitMode = HitMode.Safe;
     public WaveData[] Waves;
+
+    [Range(0f, 1f)] public float ItemDropChance = 0f;   // 적 처치 시 아이템 드롭 확률
+    public ItemType[] ItemPool;                          // 드롭 후보 (같은 종류를 여러 번 넣어 가중치 조절)
 }

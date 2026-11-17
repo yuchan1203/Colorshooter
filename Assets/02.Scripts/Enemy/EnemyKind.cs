@@ -3,5 +3,6 @@ public enum EnemyKind
 {
     Normal = 0,   // 직선 하강
     ZigZag = 1,   // 좌우로 튕기며 하강
-    Elite = 2     // 크고 느린 엘리트 (주로 흰색)
+    Elite = 2,    // 크고 느린 엘리트 (주로 흰색)
+    Shooter = 3   // 멈춰서 색 탄을 쏘는 적
 }

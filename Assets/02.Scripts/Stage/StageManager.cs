@@ -21,6 +21,7 @@ public class StageManager : MonoBehaviour
     [SerializeField] private EnemySpawner _spawner;
     [SerializeField] private GameObject _player;
     [SerializeField] private GameHUD _hud;
+    [SerializeField] private ItemDropper _itemDropper;
     [SerializeField] private int _scorePerColorBit = 100;
     [SerializeField] private float _introTime = 2f;
 
@@ -119,9 +120,12 @@ public class StageManager : MonoBehaviour
         _hud.HideCenter();
 
         State = GameState.Playing;
+        if (_itemDropper != null) _itemDropper.Configure(_stage.ItemDropChance, _stage.ItemPool);
+
         foreach (WaveData wave in _stage.Waves)
         {
             if (!string.IsNullOrEmpty(wave.Hint)) _hud.SetHint(wave.Hint);
+            SpawnSupplyItems(wave);
 
             for (int i = 0; i < wave.Count; i++)
             {
@@ -144,6 +148,19 @@ public class StageManager : MonoBehaviour
         yield return new WaitUntil(() => Enemy.ActiveCount == 0);
 
         CompleteStage();
+    }
+
+    // 웨이브 시작 때 보급 아이템을 화면 위에서 떨어뜨린다.
+    private void SpawnSupplyItems(WaveData wave)
+    {
+        if (_itemDropper == null || wave.SupplyItems == null) return;
+
+        float limit = _spawner.MaxPositionX;
+        float y = _spawner.transform.position.y;
+        foreach (ItemType type in wave.SupplyItems)
+        {
+            _itemDropper.Spawn(type, new Vector2(Random.Range(-limit, limit), y));
+        }
     }
 
     // 편대 하나를 화면 폭 안에 들어오도록 무작위 위치에 스폰한다.
