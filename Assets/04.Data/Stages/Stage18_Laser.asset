@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
+  m_Name: Stage18_Laser
+  m_EditorClassIdentifier: Assembly-CSharp::StageConfig
+  StageName: "\uB808\uC774\uC800"
+  HitMode: 1
+  Waves:
+  - Hint: "\uB808\uC774\uC800! \uBD89\uC740 \uC608\uACE0\uC120\uC774 \uAE5C\uBE61\uC774\uBA74
+      \uADF8 \uC790\uB9AC\uB97C \uBC97\uC5B4\uB098\uC138\uC694\n\uBE54\uC5D0 \uB2FF\uC73C\uBA74
+      \uD53C\uD574\uB97C \uC785\uC5B4\uC694"
+    Kind: 0
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 6
+    Interval: 2.2
+    SpeedMultiplier: 1
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  - Hint: "\uB3CC\uC9C4\uD615(!)! \uBD89\uC740 \uC608\uACE0\uC120\uC774 \uAD73\uC73C\uBA74
+      \uACE7 \uB3CC\uC9C4\uD574\uC694\n\uC606\uC73C\uB85C \uD53C\uD558\uAC70\uB098
+      \uC0C9\uC744 \uB9DE\uCDB0 \uCC98\uCE58\uD558\uC138\uC694"
+    Kind: 9
+    Colors: 010000000200000004000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 4
+    Interval: 3.5
+    SpeedMultiplier: 1
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 2729569105245499470, guid: 38490a5812e178d4284c420e53b3a110, type: 3}
+    SupplyItems: 
+  - Hint: 
+    Kind: 0
+    Colors: 030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.6
+    SpeedMultiplier: 1
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  - Hint: 
+    Kind: 9
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 6
+    Interval: 2.8
+    SpeedMultiplier: 1.05
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 2729569105245499470, guid: 38490a5812e178d4284c420e53b3a110, type: 3}
+    SupplyItems: 
+  - Hint: 
+    Kind: 1
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.6
+    SpeedMultiplier: 1
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  - Hint: 
+    Kind: 9
+    Colors: 030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 5
+    Interval: 2.5
+    SpeedMultiplier: 1.1
+    DelayAfter: 3
+    PrefabOverride: {fileID: 2729569105245499470, guid: 38490a5812e178d4284c420e53b3a110, type: 3}
+    SupplyItems: 
+  GatePrefab: {fileID: 0}
+  Gates: []
+  BulletCancel: 1
+  RuleFlipPhase: 0
+  RuleFlipWarn: 2
+  Lasers:
+  - X: -1.4
+    SweepRange: 0
+    SweepSpeed: 1
+    StartDelay: 5
+    Interval: 4.5
+    WarnTime: 1.4
+    ActiveTime: 0.6
+    Width: 0.9
+  - X: 1.4
+    SweepRange: 0
+    SweepSpeed: 1
+    StartDelay: 7.5
+    Interval: 4.5
+    WarnTime: 1.4
+    ActiveTime: 0.6
+    Width: 0.9
+  - X: 0
+    SweepRange: 1.6
+    SweepSpeed: 0.8
+    StartDelay: 14
+    Interval: 7
+    WarnTime: 1.6
+    ActiveTime: 0.7
+    Width: 0.7
+  ComboGoal: 6
+  ItemDropChance: 0.14
+  ItemPool: 00000000000000000100000001000000020000000300000004000000050000000600000007000000

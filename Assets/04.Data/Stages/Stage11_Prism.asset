@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
+  m_Name: Stage11_Prism
+  m_EditorClassIdentifier: Assembly-CSharp::StageConfig
+  StageName: "\uD504\uB9AC\uC998"
+  HitMode: 1
+  Waves:
+  - Hint: "\uD544\uD130 \uAC8C\uC774\uD2B8! \uD0C4\uC774 \uD1B5\uACFC\uD558\uBA74
+      \uAC8C\uC774\uD2B8 \uC0C9\uC774 \uC11E\uC5EC\uC694\n\uCD08\uB85D \uAC8C\uC774\uD2B8\uB97C
+      \uC9C0\uB098\uBA74 \uBE68\uAC15 \uD0C4\uC774 \uB178\uB791 \uD0C4\uC774 \uB3FC\uC694\n\uAC8C\uC774\uD2B8
+      \uC544\uB798\uC5D0\uC11C \uC3F4 \uBCF4\uC138\uC694"
+    Kind: 0
+    Colors: 0300000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 5
+    Interval: 3
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  - Hint: 
+    Kind: 0
+    Colors: 
+    Formations:
+    - Name: "\uAC00\uB85C 2\uCC28\uC0C9"
+      Slots:
+      - X: -1
+        Y: 0
+        Color: 3
+      - X: 0
+        Y: 0
+        Color: 5
+      - X: 1
+        Y: 0
+        Color: 6
+    - Name: "V\uC790"
+      Slots:
+      - X: 0
+        Y: 0
+        Color: 3
+      - X: -0.9
+        Y: 0.8
+        Color: 1
+      - X: 0.9
+        Y: 0.8
+        Color: 2
+      - X: -1.8
+        Y: 1.6
+        Color: 1
+      - X: 1.8
+        Y: 1.6
+        Color: 2
+    MirrorRandomly: 1
+    Count: 3
+    Interval: 3.5
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  - Hint: 
+    Kind: 0
+    Colors: 030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.8
+    SpeedMultiplier: 1
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  - Hint: 
+    Kind: 1
+    Colors: 010000000200000004000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 6
+    Interval: 2
+    SpeedMultiplier: 1
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  GatePrefab: {fileID: 2729569105245499470, guid: ac0364e46210403fb3553ce3de0dc8a7, type: 3}
+  Gates:
+  - Color: 2
+    X: -1.6
+    Y: -1.6
+    Width: 1.6
+    MoveRange: 0
+    MoveSpeed: 1
+  BulletCancel: 0
+  RuleFlipPhase: 0
+  RuleFlipWarn: 2
+  Lasers: []
+  ComboGoal: 5
+  ItemDropChance: 0.14
+  ItemPool: 00000000000000000100000001000000020000000300000004000000050000000600000007000000

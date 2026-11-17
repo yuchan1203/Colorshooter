@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
+  m_Name: Stage12_MovingPrism
+  m_EditorClassIdentifier: Assembly-CSharp::StageConfig
+  StageName: "\uC774\uB3D9 \uD544\uD130"
+  HitMode: 1
+  Waves:
+  - Hint: "\uBCF4\uAE09\uD488\uC774 \uB5A8\uC5B4\uC838\uC694!\n\uAD00\uD1B5: \uD0C4\uC774
+      \uC801\uC744 \uB6AB\uACE0 \uC9C0\uB098\uAC00\uC694 / \uD544\uC0B4: \uB2E4\uC74C
+      1\uBC1C\uC740 \uC0C9\uACFC \uC0C1\uAD00\uC5C6\uC774 \uCC98\uCE58"
+    Kind: 0
+    Colors: 010000000200000004000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 0
+    Interval: 1
+    SpeedMultiplier: 1
+    DelayAfter: 4.5
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 0400000006000000
+  - Hint: "\uC6C0\uC9C1\uC774\uB294 \uAC8C\uC774\uD2B8\uB3C4 \uC788\uC5B4\uC694.
+      \uBE68\uAC15 \uAC8C\uC774\uD2B8\uB97C \uC9C0\uB098\uBA74 \uD30C\uB791 \uD0C4\uC774
+      \uC790\uD64D \uD0C4\uC774 \uB3FC\uC694"
+    Kind: 0
+    Colors: 0500000003000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 5
+    Interval: 2.8
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  - Hint: 
+    Kind: 1
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 6
+    Interval: 2.2
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  - Hint: 
+    Kind: 0
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 10
+    Interval: 1.6
+    SpeedMultiplier: 1.1
+    DelayAfter: 3
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  GatePrefab: {fileID: 2729569105245499470, guid: ac0364e46210403fb3553ce3de0dc8a7, type: 3}
+  Gates:
+  - Color: 2
+    X: -1.6
+    Y: -1.6
+    Width: 1.6
+    MoveRange: 0
+    MoveSpeed: 1
+  - Color: 1
+    X: 1.4
+    Y: -1.6
+    Width: 1.4
+    MoveRange: 0.5
+    MoveSpeed: 0.9
+  BulletCancel: 0
+  RuleFlipPhase: 0
+  RuleFlipWarn: 2
+  Lasers: []
+  ComboGoal: 6
+  ItemDropChance: 0.15
+  ItemPool: 00000000000000000100000001000000020000000300000004000000050000000600000007000000
