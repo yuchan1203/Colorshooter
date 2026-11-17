@@ -17,22 +17,46 @@ MonoBehaviour:
   Waves:
   - Hint: "\uC774\uB3D9: WASD\nJ = \uBE68\uAC15   K = \uCD08\uB85D   L = \uD30C\uB791\n\uAC19\uC740
       \uC0C9 \uC801\uC744 \uC3D8\uBA74 \uC0AC\uB77C\uC838\uC694"
+    Kind: 0
     Colors: 01000000
-    Count: 3
+    Formations: []
+    MirrorRandomly: 1
+    Count: 4
     Interval: 2.5
     SpeedMultiplier: 0.8
     DelayAfter: 2
+    SupplyItems: 
   - Hint: "\uCD08\uB85D\uACFC \uD30C\uB791\uB3C4 \uC3F4\uBCF4\uC138\uC694\n(\uC774
       \uC2A4\uD14C\uC774\uC9C0\uB294 \uD2C0\uB9B0 \uC0C9\uC744 \uC3F4\uB3C4 \uC544\uBB34
       \uC77C\uB3C4 \uC5C6\uC5B4\uC694)"
+    Kind: 0
     Colors: 0200000004000000
-    Count: 5
+    Formations: []
+    MirrorRandomly: 1
+    Count: 6
     Interval: 2.2
     SpeedMultiplier: 0.8
     DelayAfter: 2
+    SupplyItems: 
   - Hint: "\uC138 \uAC00\uC9C0 \uC0C9\uC774 \uC11E\uC5EC\uC11C \uB098\uC640\uC694"
+    Kind: 0
     Colors: 010000000200000004000000
-    Count: 8
+    Formations: []
+    MirrorRandomly: 1
+    Count: 10
     Interval: 1.8
     SpeedMultiplier: 0.9
     DelayAfter: 2
+    SupplyItems: 
+  - Hint: 
+    Kind: 0
+    Colors: 010000000200000004000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.5
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    SupplyItems: 
+  ItemDropChance: 0
+  ItemPool: 
