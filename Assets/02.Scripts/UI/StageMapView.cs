@@ -376,7 +376,7 @@ public class StageMapView : MonoBehaviour
         }
         else if (CampaignProgress.IsCleared(node.Index))
         {
-            label = $"{stage.StageName}\n<size=80%>★ {CampaignProgress.GetBestScore(node.Index):N0}</size>";
+            label = $"{stage.StageName}\n<size=80%>★{CampaignProgress.GetStars(node.Index)} {CampaignProgress.GetBestScore(node.Index):N0}</size>";
             fill = ClearedFill;
             numberColor = Color.white;
             interactable = true;

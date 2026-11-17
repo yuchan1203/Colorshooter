@@ -29,6 +29,7 @@ public class StageManager : MonoBehaviour
     private StageConfig _stage;
     private int _stageIndex;
     private int _score;
+    private int _hitsTaken;
     private bool _isPaused;
 
     public GameState State { get; private set; } = GameState.Intro;
@@ -36,6 +37,7 @@ public class StageManager : MonoBehaviour
     private void Awake()
     {
         Time.timeScale = 1f;
+        GameRules.Reset();
         Juice.Warmup();
         _stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
         _stage = _campaign != null ? _campaign.GetStage(_stageIndex) : null;
@@ -45,14 +47,29 @@ public class StageManager : MonoBehaviour
     private void OnEnable()
     {
         Enemy.Killed += HandleEnemyKilled;
-        if (_playerHealth != null) _playerHealth.OnDeath += HandlePlayerDied;
+        if (_playerHealth != null)
+        {
+            _playerHealth.OnDeath += HandlePlayerDied;
+            _playerHealth.OnDamaged += HandlePlayerDamaged;
+        }
     }
 
     private void OnDisable()
     {
         EnemyBullet.CancelEnabled = false;
+        GameRules.Reset();
         Enemy.Killed -= HandleEnemyKilled;
-        if (_playerHealth != null) _playerHealth.OnDeath -= HandlePlayerDied;
+        if (_playerHealth != null)
+        {
+            _playerHealth.OnDeath -= HandlePlayerDied;
+            _playerHealth.OnDamaged -= HandlePlayerDamaged;
+        }
+    }
+
+    // 별 평가용: 피격 횟수 (방어막으로 막은 피격은 세지 않는다)
+    private void HandlePlayerDamaged(int damage)
+    {
+        _hitsTaken++;
     }
 
     private void Start()
@@ -125,6 +142,8 @@ public class StageManager : MonoBehaviour
         if (_itemDropper != null) _itemDropper.Configure(_stage.ItemDropChance, _stage.ItemPool);
         EnemyBullet.CancelEnabled = _stage.BulletCancel;
         SpawnGates();
+        SpawnLasers();
+        if (_stage.RuleFlipPhase > 0f) StartCoroutine(RunRuleFlip());
 
         foreach (WaveData wave in _stage.Waves)
         {
@@ -166,6 +185,42 @@ public class StageManager : MonoBehaviour
             {
                 gate.Init(data.Color, data.Width, data.MoveRange, data.MoveSpeed);
             }
+        }
+    }
+
+    // 스테이지 시작 때 레이저 레인을 배치한다.
+    private void SpawnLasers()
+    {
+        if (_stage.Lasers == null) return;
+
+        Transform playerTransform = _player != null ? _player.transform : null;
+        foreach (LaserData data in _stage.Lasers)
+        {
+            GameObject obj = new GameObject("LaserLane");
+            obj.AddComponent<LaserLane>().Init(data, playerTransform);
+        }
+    }
+
+    // 룰 반전: RuleFlipPhase초마다 타격 모드가 안전 ↔ 토글로 바뀐다. 반전 직전에 경고를 띄운다.
+    private IEnumerator RunRuleFlip()
+    {
+        float phase = _stage.RuleFlipPhase;
+        float warn = Mathf.Clamp(_stage.RuleFlipWarn, 0.5f, phase * 0.5f);
+
+        while (State == GameState.Playing)
+        {
+            yield return new WaitForSeconds(phase - warn);
+            if (State != GameState.Playing) yield break;
+
+            bool toToggle = GameRules.Resolve(_stage.HitMode) == HitMode.Safe;
+            _hud.SetHint(toToggle ? "곧 규칙이 반전돼요! 틀린 색에 페널티가 붙어요" : "곧 안전 규칙으로 돌아가요");
+            yield return new WaitForSeconds(warn);
+            if (State != GameState.Playing) yield break;
+
+            GameRules.Flipped = !GameRules.Flipped;
+            bool nowToggle = GameRules.Resolve(_stage.HitMode) == HitMode.Toggle;
+            Juice.RuleFlip(nowToggle);
+            _hud.SetHint(nowToggle ? "위험 구간! 틀린 색을 쏘면 색이 더해져요" : "안전 구간! 틀린 색을 쏴도 괜찮아요");
         }
     }
 
@@ -216,13 +271,23 @@ public class StageManager : MonoBehaviour
         _hud.SetHint(string.Empty);
 
         Juice.StageClear();
+        GameRules.Reset();
         CampaignProgress.MarkCleared(_stageIndex);
         bool isNewBest = CampaignProgress.SubmitScore(_stageIndex, _score);
-        string scoreLine = isNewBest
-            ? $"점수 {_score}  (최고 기록!)"
-            : $"점수 {_score}  (최고 {CampaignProgress.GetBestScore(_stageIndex)})";
 
-        if (!HasNextStage() && _stageIndex >= 9)
+        // 별: 클리어 1, 피격 0회 +1, 피격 0회이면서 최대 콤보가 목표 이상 +1
+        int combo = Juice.MaxCombo;
+        int stars = 1;
+        if (_hitsTaken == 0) stars++;
+        if (_hitsTaken == 0 && combo >= _stage.ComboGoal) stars++;
+        CampaignProgress.SubmitStars(_stageIndex, stars);
+
+        string starLine = $"{new string('★', stars)}  (피격 {_hitsTaken}회, 최대 콤보 {combo}/{_stage.ComboGoal})";
+        string scoreLine = isNewBest
+            ? $"{starLine}\n점수 {_score}  (최고 기록!)"
+            : $"{starLine}\n점수 {_score}  (최고 {CampaignProgress.GetBestScore(_stageIndex)})";
+
+        if (!HasNextStage() && _stageIndex >= CampaignProgress.TotalStages - 1)
         {
             State = GameState.CampaignClear;
             _hud.ShowCenter($"CAMPAIGN CLEAR!\n모든 색을 되찾았습니다\n{scoreLine}\n캠페인 총점 {GetCampaignTotalScore()}\n\nR 다시 도전\nEsc 스테이지 선택");

@@ -11,6 +11,22 @@ public static class CampaignProgress
     private const string ClearedKey = "ColorShooter.ClearedStages";
     private const string DevUnlockKey = "ColorShooter.DevUnlockAll";
     private const string BestScoreKeyFormat = "ColorShooter.BestScore.{0}";
+    private const string StarsKeyFormat = "ColorShooter.Stars.{0}";
+    private const string SaveVersionKey = "ColorShooter.SaveVersion";
+
+    // 저장 버전. 스테이지 번호 체계가 바뀌면 올리고, 낮은 버전의 저장은 한 번 초기화한다.
+    // 1 → 2: 스테이지 10개 → 20개로 재구성 (번호가 어긋나므로 진행/점수 초기화)
+    private const int CurrentSaveVersion = 2;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void MigrateSave()
+    {
+        if (PlayerPrefs.GetInt(SaveVersionKey, 1) >= CurrentSaveVersion) return;
+
+        ResetAll();
+        PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
+        PlayerPrefs.Save();
+    }
 
     // 스테이지 선택 화면에서 고른 스테이지 (0부터 시작, 씬 간 전달용)
     public static int SelectedStageIndex { get; set; }
@@ -62,12 +78,27 @@ public static class CampaignProgress
         return true;
     }
 
+    // 스테이지별 최고 별 개수 (0~3)
+    public static int GetStars(int stageIndex)
+    {
+        return PlayerPrefs.GetInt(string.Format(StarsKeyFormat, stageIndex), 0);
+    }
+
+    public static void SubmitStars(int stageIndex, int stars)
+    {
+        if (stars <= GetStars(stageIndex)) return;
+
+        PlayerPrefs.SetInt(string.Format(StarsKeyFormat, stageIndex), stars);
+        PlayerPrefs.Save();
+    }
+
     public static void ResetAll()
     {
         PlayerPrefs.DeleteKey(ClearedKey);
         for (int i = 0; i < TotalStages; i++)
         {
             PlayerPrefs.DeleteKey(string.Format(BestScoreKeyFormat, i));
+            PlayerPrefs.DeleteKey(string.Format(StarsKeyFormat, i));
         }
         PlayerPrefs.Save();
         SelectedStageIndex = 0;

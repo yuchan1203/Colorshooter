@@ -30,6 +30,20 @@ public class GateData
     public float MoveSpeed = 1f;   // 왕복 속도 (라디안/초)
 }
 
+// 세로 레이저 레인 배치 정보. 대기 → 예고 → 발사를 반복하며, 발사 중 빔 안에 있으면 플레이어가 피해를 입는다.
+[Serializable]
+public class LaserData
+{
+    public float X = 0f;
+    public float SweepRange = 0f;   // 0보다 크면 좌우로 이 폭만큼 왕복
+    public float SweepSpeed = 1f;   // 왕복 속도 (라디안/초)
+    public float StartDelay = 4f;   // 스테이지 시작 후 첫 주기가 시작되기까지
+    public float Interval = 5f;     // 발사가 끝난 뒤 다음 예고까지 대기
+    public float WarnTime = 1.4f;   // 예고선 표시 시간
+    public float ActiveTime = 0.6f; // 빔이 켜져 있는 시간
+    public float Width = 0.9f;      // 빔 굵기
+}
+
 // 한 웨이브. 편대(Formations)가 있으면 편대를 Count번, 없으면 색 후보(Colors)에서 Count마리를 interval 간격으로 스폰한다.
 [Serializable]
 public class WaveData
@@ -57,7 +71,12 @@ public class StageConfig : ScriptableObject
 
     public GameObject GatePrefab;                        // 필터 게이트 프리팹 (Gates를 쓰는 스테이지에서 지정)
     public GateData[] Gates;                             // 스테이지 시작 때 배치할 필터 게이트
-    public bool BulletCancel;                            // 플레이어 탄으로 적 탄을 상쇄할 수 있는지 (9번~)
+    public bool BulletCancel;                            // 플레이어 탄으로 적 탄을 상쇄할 수 있는지 (15번~)
+
+    public float RuleFlipPhase = 0f;                     // 0보다 크면 이 간격(초)마다 타격 모드가 안전 ↔ 토글로 반전된다
+    public float RuleFlipWarn = 2f;                      // 반전 직전 경고 시간(초)
+    public LaserData[] Lasers;                           // 스테이지 시작 때 배치할 레이저 레인
+    public int ComboGoal = 6;                            // 별 3개 조건: 피격 0회 + 최대 콤보가 이 값 이상
 
     [Range(0f, 1f)] public float ItemDropChance = 0f;   // 적 처치 시 아이템 드롭 확률
     public ItemType[] ItemPool;                          // 드롭 후보 (같은 종류를 여러 번 넣어 가중치 조절)
