@@ -149,6 +149,9 @@ public class StageMapView : MonoBehaviour
             Transform child = transform.GetChild(i);
             if (child.name != RootName) continue;
 
+            // 먼저 비활성화해서 RectMask2D/그래픽이 CanvasRenderer가 살아 있을 때 정상적으로 해제되게 한다.
+            // (바로 파괴하면 이미 사라진 CanvasRenderer에 접근해 MissingComponentException이 난다)
+            child.gameObject.SetActive(false);
             if (Application.isPlaying) Destroy(child.gameObject);
             else DestroyImmediate(child.gameObject);
         }
