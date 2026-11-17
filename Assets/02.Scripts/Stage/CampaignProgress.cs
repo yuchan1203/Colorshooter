@@ -9,6 +9,7 @@ public static class CampaignProgress
     public const string GameSceneName = "GameScene";
 
     private const string ClearedKey = "ColorShooter.ClearedStages";
+    private const string DevUnlockKey = "ColorShooter.DevUnlockAll";
     private const string BestScoreKeyFormat = "ColorShooter.BestScore.{0}";
 
     // 스테이지 선택 화면에서 고른 스테이지 (0부터 시작, 씬 간 전달용)
@@ -17,8 +18,23 @@ public static class CampaignProgress
     // 지금까지 연속으로 클리어한 스테이지 수
     public static int ClearedCount => PlayerPrefs.GetInt(ClearedKey, 0);
 
-    // 1번 스테이지는 항상 열려 있고, N번은 N-1번을 클리어하면 열린다.
-    public static bool IsUnlocked(int stageIndex) => stageIndex <= ClearedCount;
+    // 개발용 우회: 켜면 이전 스테이지를 깨지 않아도 모든 스테이지에 입장할 수 있다.
+    // 에디터와 Development Build에서만 사용할 수 있고, 릴리스 빌드에서는 항상 꺼진 것으로 취급한다.
+    public static bool IsDevUnlockAvailable => Application.isEditor || Debug.isDebugBuild;
+
+    public static bool DevUnlockAll
+    {
+        get => IsDevUnlockAvailable && PlayerPrefs.GetInt(DevUnlockKey, 0) == 1;
+        set
+        {
+            if (!IsDevUnlockAvailable) return;
+            PlayerPrefs.SetInt(DevUnlockKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
+
+    // 1번 스테이지는 항상 열려 있고, N번은 N-1번을 클리어하면 열린다. (개발용 우회가 켜져 있으면 전부 열림)
+    public static bool IsUnlocked(int stageIndex) => DevUnlockAll || stageIndex <= ClearedCount;
 
     public static bool IsCleared(int stageIndex) => stageIndex < ClearedCount;
 

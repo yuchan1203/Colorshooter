@@ -12,6 +12,8 @@ public class StageSelectUI : MonoBehaviour
     [SerializeField] private Button _backButton;
     [SerializeField] private Button _resetButton;
     [SerializeField] private GridLayoutGroup _grid;
+    [SerializeField] private Button _devUnlockButton;
+    [SerializeField] private TMP_Text _devUnlockLabel;
 
     [Header("Colors")]
     [SerializeField] private Color _playableColor = new Color(0.85f, 0.9f, 1f);
@@ -37,6 +39,7 @@ public class StageSelectUI : MonoBehaviour
         _grid.spacing = spacing;
 
         RectTransform rect = (RectTransform)_grid.transform;
+        rect.anchoredPosition = new Vector2(0f, landscape ? 40f : -20f);
         rect.sizeDelta = new Vector2(
             columns * cell.x + (columns - 1) * spacing.x,
             rows * cell.y + (rows - 1) * spacing.y);
@@ -55,11 +58,29 @@ public class StageSelectUI : MonoBehaviour
         if (_backButton != null) _backButton.onClick.AddListener(() => SceneManager.LoadScene(CampaignProgress.MainSceneName));
         if (_resetButton != null) _resetButton.onClick.AddListener(OnResetClicked);
 
+        // 개발용 우회 버튼은 에디터/Development Build에서만 보인다.
+        if (_devUnlockButton != null)
+        {
+            _devUnlockButton.gameObject.SetActive(CampaignProgress.IsDevUnlockAvailable);
+            _devUnlockButton.onClick.AddListener(OnDevUnlockClicked);
+        }
+
+        Refresh();
+    }
+
+    private void OnDevUnlockClicked()
+    {
+        CampaignProgress.DevUnlockAll = !CampaignProgress.DevUnlockAll;
         Refresh();
     }
 
     private void Refresh()
     {
+        if (_devUnlockLabel != null)
+        {
+            _devUnlockLabel.text = CampaignProgress.DevUnlockAll ? "[DEV] 전체 해금 ON" : "[DEV] 전체 해금 OFF";
+        }
+
         for (int i = 0; i < _stageButtons.Length; i++)
         {
             StageConfig stage = _campaign != null ? _campaign.GetStage(i) : null;
