@@ -3,7 +3,7 @@ using UnityEngine;
 // 캠페인 진행 상황(선택한 스테이지, 클리어 수, 최고 점수)을 관리한다. 저장은 PlayerPrefs.
 public static class CampaignProgress
 {
-    public const int TotalStages = 10;
+    public const int TotalStages = 20;
     public const string MainSceneName = "MainScene";
     public const string StageSelectSceneName = "StageSelectScene";
     public const string GameSceneName = "GameScene";

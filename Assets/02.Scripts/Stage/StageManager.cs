@@ -220,7 +220,7 @@ public class StageManager : MonoBehaviour
             ? $"점수 {_score}  (최고 기록!)"
             : $"점수 {_score}  (최고 {CampaignProgress.GetBestScore(_stageIndex)})";
 
-        if (_stageIndex == CampaignProgress.TotalStages - 1)
+        if (!HasNextStage() && _stageIndex >= 9)
         {
             State = GameState.CampaignClear;
             _hud.ShowCenter($"CAMPAIGN CLEAR!\n모든 색을 되찾았습니다\n{scoreLine}\n캠페인 총점 {GetCampaignTotalScore()}\n\nR 다시 도전\nEsc 스테이지 선택");
