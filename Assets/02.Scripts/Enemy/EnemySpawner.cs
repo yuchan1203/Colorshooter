@@ -13,15 +13,16 @@ public class EnemySpawner : MonoBehaviour
     public float MaxPositionX => _maxPositionX;
 
     // 무작위 x 위치에 한 마리 스폰
-    public Enemy Spawn(EnemyKind kind, ColorType color, HitMode hitMode, float speedMultiplier = 1f)
+    public Enemy Spawn(EnemyKind kind, ColorType color, HitMode hitMode, float speedMultiplier = 1f, GameObject prefabOverride = null)
     {
-        return SpawnAt(kind, color, hitMode, speedMultiplier, Random.Range(-_maxPositionX, _maxPositionX), 0f);
+        return SpawnAt(kind, color, hitMode, speedMultiplier, Random.Range(-_maxPositionX, _maxPositionX), 0f, prefabOverride);
     }
 
     // 지정한 x 위치, 스포너 높이에서 yOffset만큼 위에 스폰 (편대용)
-    public Enemy SpawnAt(EnemyKind kind, ColorType color, HitMode hitMode, float speedMultiplier, float x, float yOffset)
+    public Enemy SpawnAt(EnemyKind kind, ColorType color, HitMode hitMode, float speedMultiplier, float x, float yOffset, GameObject prefabOverride = null)
     {
-        GameObject prefab = GetPrefab(kind);
+        // 웨이브가 프리팹을 직접 지정하면(흡수형, 보스) 스폰 테이블 대신 그것을 쓴다.
+        GameObject prefab = prefabOverride != null ? prefabOverride : GetPrefab(kind);
         if (prefab == null) return null;
 
         Vector2 spawnPosition = new Vector2(x, transform.position.y + yOffset);

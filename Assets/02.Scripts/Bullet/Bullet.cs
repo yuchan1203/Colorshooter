@@ -26,9 +26,28 @@ public class Bullet : MonoBehaviour
         _spriteRenderer.color = colorType.ToColor();
     }
 
+    // 필터 게이트를 통과할 때 호출. 탄 색에 게이트 색을 OR로 합친다.
+    public void AddColor(ColorType gateColor)
+    {
+        CurrentColor |= gateColor;
+        if (_spriteRenderer != null) _spriteRenderer.color = CurrentColor.ToColor();
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (_consumed) return;
+
+        // 탄 상쇄 (9번 스테이지~): 적 탄에도 같은 타격 규칙을 적용한다. 관통은 없다.
+        if (other.TryGetComponent<EnemyBullet>(out var enemyBullet))
+        {
+            if (!EnemyBullet.CancelEnabled) return;
+
+            _consumed = true;
+            enemyBullet.ApplyPlayerBullet(CurrentColor);
+            Destroy(gameObject);
+            return;
+        }
+
         if (!other.CompareTag("Enemy")) return;
         if (!other.TryGetComponent<Enemy>(out var enemy)) return;
 

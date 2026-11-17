@@ -22,11 +22,18 @@ public class GameHUD : MonoBehaviour
     private void OnEnable()
     {
         if (_playerEffects != null) _playerEffects.Message += ShowToast;
+        BossEnemy.ShellBroken += HandleBossShellBroken;
     }
 
     private void OnDisable()
     {
         if (_playerEffects != null) _playerEffects.Message -= ShowToast;
+        BossEnemy.ShellBroken -= HandleBossShellBroken;
+    }
+
+    private void HandleBossShellBroken(int shellsLeft)
+    {
+        ShowToast($"껍질 파괴! 남은 껍질 {shellsLeft}");
     }
 
     private void Update()
@@ -45,6 +52,8 @@ public class GameHUD : MonoBehaviour
         if (_effectText == null || _playerEffects == null) return;
 
         _builder.Clear();
+        BossEnemy boss = BossEnemy.Current;
+        if (boss != null) _builder.AppendLine($"BOSS 껍질 {boss.ShellsLeft}/{boss.ShellCount}");
         if (_playerEffects.HasShield) _builder.AppendLine("방어막");
         if (_playerEffects.SafeZoneRemaining > 0f)
         {

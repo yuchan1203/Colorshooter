@@ -74,7 +74,7 @@ public class ShooterEnemy : Enemy
         GameObject bulletObj = Instantiate(_bulletPrefab, transform.position, Quaternion.identity);
         if (bulletObj.TryGetComponent<EnemyBullet>(out var bullet))
         {
-            bullet.Init(CurrentColor, direction * _bulletSpeed);
+            bullet.Init(CurrentColor, direction * _bulletSpeed, HitMode);
         }
     }
 }

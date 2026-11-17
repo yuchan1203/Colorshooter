@@ -24,15 +24,27 @@ public abstract class Enemy : MonoBehaviour
     // 폭탄 같은 아이템으로 처치되었는지 (아이템 드롭/연쇄 방지용)
     public bool KilledByItem { get; private set; }
 
+    // 점수 계산용 배율 (보스처럼 여러 겹인 적은 1보다 크다)
+    public virtual int ScoreMultiplier => 1;
+
     protected SpriteRenderer _spriteRenderer;
     private Vector3 _baseScale;
     private float _punchTimer;
+    private float _flashTimer;
+    private float _deflectTimer;
     private bool _isDead;
+    private ShapeMarker _marker;
+
+    private const float FlashDuration = 0.18f;
+    private const float DeflectDuration = 0.12f;
+    private static readonly Color PenaltyFlashColor = new Color(0.12f, 0.12f, 0.12f);
 
     protected virtual void Awake()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
         _baseScale = transform.localScale;
+        // 색약 대응: 색과 별개로 모양 표식(원색 ●, 2차색 ◆, 흰색 ★)을 병기한다.
+        if (_spriteRenderer != null) _marker = ShapeMarker.Attach(_spriteRenderer);
     }
 
     private void OnEnable()
@@ -60,7 +72,36 @@ public abstract class Enemy : MonoBehaviour
 
         // 안전 구역 아이템이 켜져 있으면 스테이지 규칙과 무관하게 안전 모드로 처리한다.
         HitMode mode = PlayerEffects.SafeZoneActive ? HitMode.Safe : HitMode;
-        SetColor(CurrentColor.Apply(bulletColor, mode));
+        ColorType next = ResolveHit(bulletColor, mode);
+
+        // 안전 모드의 헛탄: 색이 그대로면 튕겨 나가는 연출만 보여준다.
+        if (next == CurrentColor)
+        {
+            _deflectTimer = DeflectDuration;
+            return;
+        }
+
+        SetColor(next);
+    }
+
+    // 탄 색이 맞았을 때의 결과 색. 흡수형처럼 규칙이 다른 적은 이것을 재정의한다.
+    protected virtual ColorType ResolveHit(ColorType bulletColor, HitMode mode)
+    {
+        return CurrentColor.Apply(bulletColor, mode);
+    }
+
+    // 마스크가 비었을 때 호출. true를 돌려주면 처치되지 않는다. (보스의 껍질 파괴용)
+    protected virtual bool OnDepleted()
+    {
+        return false;
+    }
+
+    // 규칙과 무관하게 색을 바로 바꾼다. (재생성, 다음 껍질 등)
+    protected void ForceColor(ColorType color)
+    {
+        CurrentColor = color;
+        RefreshVisual();
+        _punchTimer = _punchDuration;
     }
 
     // 프리즘 폭탄: 해당 색의 비트를 제거한다. (규칙과 무관하게 항상 제거)
@@ -74,19 +115,23 @@ public abstract class Enemy : MonoBehaviour
     }
 
     // 새 색으로 갱신. None이면 처치, 바뀌었으면 연출
-    private void SetColor(ColorType next)
+    protected void SetColor(ColorType next)
     {
         if (next == ColorType.None)
         {
+            if (OnDepleted()) return;
             HandleDeath();
             return;
         }
 
         if (next != CurrentColor)
         {
+            // 색이 늘어나는 변화(토글 모드의 페널티)는 경고 플래시로 실수임을 알린다.
+            bool penalty = next.BitCount() > CurrentColor.BitCount();
             CurrentColor = next;
             RefreshVisual();
             _punchTimer = _punchDuration;
+            if (penalty) _flashTimer = FlashDuration;
         }
     }
 
@@ -103,6 +148,7 @@ public abstract class Enemy : MonoBehaviour
         {
             _spriteRenderer.color = CurrentColor.ToColor();
         }
+        if (_marker != null) _marker.Refresh(CurrentColor.BitCount());
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -110,12 +156,21 @@ public abstract class Enemy : MonoBehaviour
         if (_isDead) return;
         if (!other.CompareTag("Player")) return;
 
+        OnPlayerContact(other);
+    }
+
+    // 플레이어와 닿았을 때: 기본은 피해를 주고 사라진다.
+    protected virtual void OnPlayerContact(Collider2D player)
+    {
         _isDead = true;
-        HealthComponent healthComponent = other.GetComponentInParent<HealthComponent>();
+        HealthComponent healthComponent = player.GetComponentInParent<HealthComponent>();
         if (healthComponent != null) healthComponent.TakeDamage(_damage);
 
         Destroy(gameObject);
     }
+
+    // 화면 아래로 빠졌을 때 제거할지 (보스는 제거하지 않는다)
+    protected virtual bool DespawnBelowScreen => true;
 
     protected abstract void Move();
 
@@ -123,9 +178,10 @@ public abstract class Enemy : MonoBehaviour
     {
         Move();
         UpdatePunch();
+        UpdateFlash();
 
         // 화면 아래로 빠져나간 적은 제거 (스테이지 클리어가 막히지 않도록)
-        if (transform.position.y < _despawnY)
+        if (DespawnBelowScreen && transform.position.y < _despawnY)
         {
             _isDead = true;
             Destroy(gameObject);
@@ -135,10 +191,35 @@ public abstract class Enemy : MonoBehaviour
     // 색이 바뀔 때 짧게 커졌다가 돌아오는 연출
     private void UpdatePunch()
     {
-        if (_punchTimer <= 0f) return;
+        if (_punchTimer <= 0f && _deflectTimer <= 0f) return;
 
-        _punchTimer -= Time.deltaTime;
-        float t = Mathf.Clamp01(_punchTimer / _punchDuration);
-        transform.localScale = _baseScale * Mathf.Lerp(1f, _punchScale, t);
+        float scale = 1f;
+        if (_punchTimer > 0f)
+        {
+            _punchTimer -= Time.deltaTime;
+            float t = Mathf.Clamp01(_punchTimer / _punchDuration);
+            scale = Mathf.Lerp(1f, _punchScale, t);
+        }
+
+        // 헛탄 튕김: 옆으로 살짝 찌그러졌다 돌아온다.
+        float squashX = 1f;
+        if (_deflectTimer > 0f)
+        {
+            _deflectTimer -= Time.deltaTime;
+            float t = Mathf.Clamp01(_deflectTimer / DeflectDuration);
+            squashX = Mathf.Lerp(1f, 0.78f, t);
+        }
+
+        transform.localScale = new Vector3(_baseScale.x * scale * squashX, _baseScale.y * scale, _baseScale.z);
+    }
+
+    // 페널티 경고 플래시: 어두운 색에서 원래 색으로 돌아온다.
+    private void UpdateFlash()
+    {
+        if (_flashTimer <= 0f || _spriteRenderer == null) return;
+
+        _flashTimer -= Time.deltaTime;
+        float t = Mathf.Clamp01(_flashTimer / FlashDuration);
+        _spriteRenderer.color = Color.Lerp(CurrentColor.ToColor(), PenaltyFlashColor, t);
     }
 }

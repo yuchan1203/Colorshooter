@@ -49,6 +49,7 @@ public class StageManager : MonoBehaviour
 
     private void OnDisable()
     {
+        EnemyBullet.CancelEnabled = false;
         Enemy.Killed -= HandleEnemyKilled;
         if (_playerHealth != null) _playerHealth.OnDeath -= HandlePlayerDied;
     }
@@ -121,6 +122,8 @@ public class StageManager : MonoBehaviour
 
         State = GameState.Playing;
         if (_itemDropper != null) _itemDropper.Configure(_stage.ItemDropChance, _stage.ItemPool);
+        EnemyBullet.CancelEnabled = _stage.BulletCancel;
+        SpawnGates();
 
         foreach (WaveData wave in _stage.Waves)
         {
@@ -136,7 +139,7 @@ public class StageManager : MonoBehaviour
                 else
                 {
                     ColorType color = wave.Colors[Random.Range(0, wave.Colors.Length)];
-                    _spawner.Spawn(wave.Kind, color, _stage.HitMode, wave.SpeedMultiplier);
+                    _spawner.Spawn(wave.Kind, color, _stage.HitMode, wave.SpeedMultiplier, wave.PrefabOverride);
                 }
                 yield return new WaitForSeconds(wave.Interval);
             }
@@ -148,6 +151,21 @@ public class StageManager : MonoBehaviour
         yield return new WaitUntil(() => Enemy.ActiveCount == 0);
 
         CompleteStage();
+    }
+
+    // 스테이지 시작 때 필터 게이트를 배치한다.
+    private void SpawnGates()
+    {
+        if (_stage.GatePrefab == null || _stage.Gates == null) return;
+
+        foreach (GateData data in _stage.Gates)
+        {
+            GameObject obj = Instantiate(_stage.GatePrefab, new Vector2(data.X, data.Y), Quaternion.identity);
+            if (obj.TryGetComponent<ColorGate>(out var gate))
+            {
+                gate.Init(data.Color, data.Width, data.MoveRange, data.MoveSpeed);
+            }
+        }
     }
 
     // 웨이브 시작 때 보급 아이템을 화면 위에서 떨어뜨린다.
@@ -188,7 +206,7 @@ public class StageManager : MonoBehaviour
         foreach (FormationSlot slot in formation.Slots)
         {
             _spawner.SpawnAt(wave.Kind, slot.Color, _stage.HitMode, wave.SpeedMultiplier,
-                centerX + slot.X * mirror, slot.Y);
+                centerX + slot.X * mirror, slot.Y, wave.PrefabOverride);
         }
     }
 
@@ -205,7 +223,7 @@ public class StageManager : MonoBehaviour
         if (_stageIndex == CampaignProgress.TotalStages - 1)
         {
             State = GameState.CampaignClear;
-            _hud.ShowCenter($"CAMPAIGN CLEAR!\n{scoreLine}\n\nR 다시 도전\nEsc 스테이지 선택");
+            _hud.ShowCenter($"CAMPAIGN CLEAR!\n모든 색을 되찾았습니다\n{scoreLine}\n캠페인 총점 {GetCampaignTotalScore()}\n\nR 다시 도전\nEsc 스테이지 선택");
             return;
         }
 
@@ -214,11 +232,19 @@ public class StageManager : MonoBehaviour
         _hud.ShowCenter($"STAGE CLEAR!\n{scoreLine}\n\n{nextLine}R 다시 도전\nEsc 스테이지 선택");
     }
 
+    // 모든 스테이지의 최고 점수 합 (엔딩 화면용)
+    private static int GetCampaignTotalScore()
+    {
+        int total = 0;
+        for (int i = 0; i < CampaignProgress.TotalStages; i++) total += CampaignProgress.GetBestScore(i);
+        return total;
+    }
+
     private void HandleEnemyKilled(Enemy enemy)
     {
         if (State == GameState.GameOver) return;
 
-        _score += enemy.InitialColor.BitCount() * _scorePerColorBit;
+        _score += enemy.InitialColor.BitCount() * enemy.ScoreMultiplier * _scorePerColorBit;
         _hud.SetScore(_score);
     }
 
