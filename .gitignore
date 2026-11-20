@@ -77,3 +77,6 @@ crashlytics-build.properties
 # vFolders (개인용 에디터 확장, 설정 데이터 포함)
 /[Aa]ssets/ThirdParty/vFolders/
 /[Aa]ssets/ThirdParty/vFolders.meta
+
+# 라이더 설정 파일 
+.idea
