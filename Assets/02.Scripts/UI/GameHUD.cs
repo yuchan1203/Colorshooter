@@ -30,6 +30,27 @@ public class GameHUD : MonoBehaviour
         BossEnemy.ShellBroken -= HandleBossShellBroken;
     }
 
+    private void Start()
+    {
+        ApplyTheme();
+    }
+
+    private void ApplyTheme()
+    {
+        UITheme theme = UIThemeStyle.Theme;
+        if (theme == null) return;
+
+        Color chip = new Color(1f, 1f, 1f, 0.95f);
+        Vector4 chipMargin = new Vector4(24f, 0f, 24f, 0f);
+        UIThemeStyle.AddBacking(_hpText, theme.Chip, chip, 2f, chipMargin);
+        UIThemeStyle.AddBacking(_scoreText, theme.Chip, chip, 2f, chipMargin);
+        UIThemeStyle.AddBacking(_stageText, theme.Chip, chip, 2f, chipMargin);
+        UIThemeStyle.AddBacking(_effectText, theme.Chip, chip, 2f, chipMargin);
+        UIThemeStyle.AddBacking(_hintText, theme.BarDark, new Color(1f, 1f, 1f, 0.85f), 1.5f, new Vector4(30f, 12f, 30f, 12f));
+        UIThemeStyle.AddBacking(_toastText, theme.PillPurple, Color.white, 1.5f, new Vector4(30f, 0f, 30f, 0f));
+        UIThemeStyle.AddBacking(_centerText, theme.PanelLarge, new Color(1f, 1f, 1f, 0.97f), 1f, new Vector4(60f, 60f, 60f, 60f));
+    }
+
     private void HandleBossShellBroken(int shellsLeft)
     {
         ShowToast($"껍질 파괴! 남은 껍질 {shellsLeft}");

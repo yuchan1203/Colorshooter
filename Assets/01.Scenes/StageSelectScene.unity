@@ -638,6 +638,7 @@ MonoBehaviour:
   _resetButton: {fileID: 603228860}
   _devUnlockButton: {fileID: 367912787}
   _devUnlockLabel: {fileID: 717077349}
+  _title: {fileID: 1180824853}
 --- !u!4 &1155528834
 Transform:
   m_ObjectHideFlags: 0

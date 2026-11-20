@@ -11,10 +11,13 @@ public class StageSelectUI : MonoBehaviour
     [SerializeField] private Button _resetButton;
     [SerializeField] private Button _devUnlockButton;
     [SerializeField] private TMP_Text _devUnlockLabel;
+    [SerializeField] private TMP_Text _title;
 
     private void Start()
     {
-        if (_backButton != null) _backButton.onClick.AddListener(() => SceneManager.LoadScene(CampaignProgress.MainSceneName));
+        ApplyTheme();
+
+        if (_backButton != null) _backButton.onClick.AddListener(() => SceneManager.LoadScene(CampaignProgress.TitleSceneName));
         if (_resetButton != null) _resetButton.onClick.AddListener(OnResetClicked);
 
         if (_devUnlockButton != null)
@@ -24,6 +27,23 @@ public class StageSelectUI : MonoBehaviour
         }
 
         Refresh();
+    }
+
+    private void ApplyTheme()
+    {
+        UITheme theme = UIThemeStyle.Theme;
+        if (theme == null) return;
+
+        UIThemeStyle.SetMenuBackground();
+        UIThemeStyle.StyleButton(_backButton, theme.ButtonOrange);
+        UIThemeStyle.StyleButton(_resetButton, theme.ButtonRed);
+        UIThemeStyle.StyleButton(_devUnlockButton, theme.ButtonNavy);
+
+        if (_title != null)
+        {
+            _title.color = Color.white;
+            UIThemeStyle.AddBacking(_title, theme.PillPurple, Color.white, 1f, new Vector4(30f, 0f, 30f, 0f));
+        }
     }
 
     private void OnDevUnlockClicked()
