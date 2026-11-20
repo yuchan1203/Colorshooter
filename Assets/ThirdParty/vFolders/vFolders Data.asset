@@ -13,7 +13,12 @@ MonoBehaviour:
   m_Name: vFolders Data
   m_EditorClassIdentifier: VFolders::VFolders.VFoldersData
   folderDatas_byGuid:
-    keys: []
-    values: []
+    keys:
+    - 109e9bdd0fcc649c5bc59085c35bdc83
+    values:
+    - iconNameOrGuid: 
+      colorIndex: 8
+      isIconRecursive: 0
+      isColorRecursive: 0
   bookmarks:
   - guid: 109e9bdd0fcc649c5bc59085c35bdc83

@@ -73,3 +73,7 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# vFolders (개인용 에디터 확장, 설정 데이터 포함)
+/[Aa]ssets/ThirdParty/vFolders/
+/[Aa]ssets/ThirdParty/vFolders.meta
