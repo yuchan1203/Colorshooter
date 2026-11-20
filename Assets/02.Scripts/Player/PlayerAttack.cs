@@ -1,9 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 수동 발사: J=빨강, K=초록, L=파랑
-// - 키를 꾹 누르고 있으면 쿨다운 간격으로 계속 발사한다.
-// - 여러 키를 동시에 누르면 색이 섞인 혼합탄이 나간다. (J+K=노랑, J+L=자홍, K+L=청록, J+K+L=흰색)
+// J=빨강, K=초록, L=파랑. 꾹 누르면 연사, 여러 키를 함께 누르면 혼합탄
+// (J+K=노랑, J+L=자홍, K+L=청록, J+K+L=흰색)
 public class PlayerAttack : MonoBehaviour
 {
     [SerializeField] private Transform _firePoint;
@@ -12,8 +11,7 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private float _fireCooldown = 0.15f;
     [SerializeField] private bool _allowHoldFire = true;
 
-    // 키를 새로 눌렀을 때 이 시간 동안 다른 키가 같이 눌리는지 기다렸다가 발사한다.
-    // (사람 손가락은 "동시에" 눌러도 몇 ms씩 어긋나기 때문)
+    // 손가락으로 "동시에" 눌러도 몇 ms씩 어긋나므로, 이 시간 동안 다른 키를 기다렸다가 발사한다.
     [SerializeField] private float _combineWindow = 0.04f;
 
     private const float RecoilDuration = 0.1f;
@@ -39,7 +37,6 @@ public class PlayerAttack : MonoBehaviour
 
         ColorType held = ReadHeld(keyboard);
 
-        // 조합 대기 중: 대기 시간 동안 눌린 키를 모두 합쳐서 발사
         if (_pendingTimer > 0f)
         {
             _pendingMask |= held;
@@ -63,7 +60,6 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-    // 현재 눌려 있는 키를 색 마스크로 합친다.
     private static ColorType ReadHeld(Keyboard keyboard)
     {
         ColorType mask = ColorType.None;
@@ -89,7 +85,6 @@ public class PlayerAttack : MonoBehaviour
         bool wild = PlayerEffects.ConsumeWild();
         SpawnBullet(spawnPosition, color, 0f, wild);
 
-        // 분광: 좌우 15도로 두 발 더
         if (PlayerEffects.SpreadActive)
         {
             SpawnBullet(spawnPosition, color, SpreadAngle, false);
@@ -112,7 +107,6 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-    // 발사 반동: 위로 길쭉해졌다가 돌아온다.
     private void LateUpdate()
     {
         if (_recoilTimer <= 0f) return;

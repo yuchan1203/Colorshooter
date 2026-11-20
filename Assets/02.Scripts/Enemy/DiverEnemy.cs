@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// 돌진형. 화면 위쪽에서 멈춰 플레이어를 조준하고(붉은 예고선), 잠시 뒤 그 방향으로 빠르게 돌진한다.
-// 돌진 직전 마지막 구간에서는 방향이 고정되므로, 예고선이 굳으면 옆으로 피하면 된다.
-// 돌진 중에도 색을 맞춰 쏘면 처치할 수 있다.
+// 플레이어를 조준(예고선)한 뒤 돌진하는 적. 돌진 직전 구간에서는 방향이 고정된다.
 public class DiverEnemy : Enemy
 {
     [SerializeField] private float _hoverY = 3.6f;
@@ -69,7 +67,7 @@ public class DiverEnemy : Enemy
             case State.Dash:
                 position += (Vector3)(_direction * (_dashSpeed * SpeedMultiplier * dt));
                 transform.position = position;
-                // 옆이나 위로 화면을 벗어났다면 제거한다. (아래쪽은 기본 처리)
+                // 옆이나 위로 벗어난 경우만 처리한다. (아래쪽은 기본 처리)
                 if (Mathf.Abs(position.x) > 7f || position.y > 8f) Destroy(gameObject);
                 break;
         }
@@ -101,7 +99,6 @@ public class DiverEnemy : Enemy
             _telegraph.sortingOrder = 30;
         }
 
-        // 고정 구간에서는 빠르게 깜빡여 곧 돌진함을 알린다.
         bool locked = _timer <= _lockTime;
         float blink = locked ? (Mathf.Sin(Time.time * 40f) > 0f ? 0.7f : 0.25f) : 0.3f;
         _telegraph.color = new Color(1f, 0.2f, 0.2f, blink);

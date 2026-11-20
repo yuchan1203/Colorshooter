@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 스테이지 지도용 절차적 그래픽. 별도 에셋 없이 원, 별, 세로 그라데이션을 실행 시 한 번만 만들어 공유한다.
+// 지도용 절차적 그래픽(원, 별, 세로 그라데이션). 실행 시 한 번만 만들어 공유한다.
 public static class MapArt
 {
     private const int ShapeSize = 128;
@@ -26,7 +26,7 @@ public static class MapArt
         }
     }
 
-    // 위치(y)에 따라 색이 변하는 세로 그라데이션 스프라이트. keys는 t(0~1, 아래→위) 오름차순.
+    // keys는 t(0~1, 아래→위) 오름차순
     public static Sprite CreateGradient(params (float t, Color color)[] keys)
     {
         const int height = 256;
@@ -66,7 +66,7 @@ public static class MapArt
         return keys[keys.Length - 1].color;
     }
 
-    // x, y는 중심 기준 -1~1. 반환값은 0~1 (가장자리 안티앨리어싱 포함)
+    // x, y는 중심 기준 -1~1, 반환값은 0~1 (가장자리 안티앨리어싱 포함)
     private delegate float Coverage(float x, float y);
 
     private static float Coverage_Circle(float x, float y)

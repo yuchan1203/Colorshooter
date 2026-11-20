@@ -1,11 +1,11 @@
 using UnityEngine;
 
-// 실행 시 한 번만 만들어 공유하는 절차적 스프라이트. (별도 에셋 불필요)
+// 실행 시 한 번만 만들어 공유하는 절차적 스프라이트
 public static class ProcSprites
 {
     private static Sprite _square;
 
-    // 1×1 유닛 흰색 사각형. 색과 스케일로 레이저, 연결선, 예고선을 그린다.
+    // 1×1 유닛 흰색 사각형 (레이저, 연결선, 예고선용)
     public static Sprite Square
     {
         get
@@ -29,7 +29,6 @@ public static class ProcSprites
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetOnLoad() => _square = null;
 
-    // 두 점을 잇는 가는 선 스프라이트를 배치한다. (a→b, 굵기 width)
     public static void PlaceLine(Transform t, Vector2 a, Vector2 b, float width)
     {
         Vector2 delta = b - a;

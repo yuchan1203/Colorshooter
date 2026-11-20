@@ -4,9 +4,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 스테이지 선택 지도. 1번이 아래, 마지막 스테이지가 위에 오고 구부러진 길을 따라 세로로 스크롤한다.
-// 지도는 이 컴포넌트가 코드로 만든다. 에디터에서도 미리 보이지만 씬에는 저장되지 않는다(DontSaveInEditor).
-// 모양을 바꾸려면 아래 SerializeField 값을 조정하고 컴포넌트 메뉴의 "Rebuild Map"을 누른다.
+// 스테이지 선택 지도. 코드로 생성하며, 에디터에서도 보이지만 씬에는 저장되지 않는다(DontSaveInEditor).
+// 모양을 바꾸려면 SerializeField 값을 조정하고 컴포넌트 메뉴의 "Rebuild Map"을 누른다.
 [ExecuteAlways]
 [RequireComponent(typeof(RectTransform))]
 public class StageMapView : MonoBehaviour
@@ -73,7 +72,6 @@ public class StageMapView : MonoBehaviour
         Build();
     }
 
-    // 리셋/개발용 해금 등으로 상태가 바뀐 뒤 노드를 다시 칠한다.
     public void Refresh()
     {
         if (_nodes.Count == 0) return;
@@ -92,7 +90,6 @@ public class StageMapView : MonoBehaviour
         FocusOn(GetFocusIndex());
     }
 
-    // ---------- 구성
     private void Build()
     {
         ClearMap();
@@ -149,8 +146,8 @@ public class StageMapView : MonoBehaviour
             Transform child = transform.GetChild(i);
             if (child.name != RootName) continue;
 
-            // 먼저 비활성화해서 RectMask2D/그래픽이 CanvasRenderer가 살아 있을 때 정상적으로 해제되게 한다.
-            // (바로 파괴하면 이미 사라진 CanvasRenderer에 접근해 MissingComponentException이 난다)
+            // CanvasRenderer가 살아 있을 때 RectMask2D/그래픽이 해제되도록 먼저 비활성화한다.
+            // (바로 파괴하면 MissingComponentException이 난다)
             child.gameObject.SetActive(false);
             if (Application.isPlaying) Destroy(child.gameObject);
             else DestroyImmediate(child.gameObject);
@@ -165,7 +162,6 @@ public class StageMapView : MonoBehaviour
 
     private float NodeY(int index) => _bottomMargin + index * _nodeSpacing;
 
-    // ---------- 배경과 장식
     private static readonly (float t, Color color)[] GroundKeys =
     {
         (0.00f, new Color(0.93f, 0.84f, 0.62f)), // 모래사장
@@ -188,7 +184,6 @@ public class StageMapView : MonoBehaviour
         System.Random rng = new System.Random(20240607);
         Transform parent = _content;
 
-        // 좌우 가장자리의 언덕과 덤불
         for (int i = 0; i < 30; i++)
         {
             float y = Mathf.Lerp(60f, _contentHeight - 360f, i / 30f) + Range(rng, -50f, 50f);
@@ -202,7 +197,6 @@ public class StageMapView : MonoBehaviour
             Place(NewImage("Hill", parent, MapArt.Circle, tint), new Vector2(0.5f, 0f), new Vector2(x, y), new Vector2(size * 1.3f, size));
         }
 
-        // 위쪽 구름
         for (int i = 0; i < 9; i++)
         {
             float y = _contentHeight - Range(rng, 80f, 700f);
@@ -217,7 +211,6 @@ public class StageMapView : MonoBehaviour
             }
         }
 
-        // 꽃, 조약돌 같은 작은 점
         Color[] sprinkles =
         {
             new Color(1f, 0.55f, 0.75f), Color.white, new Color(1f, 0.9f, 0.3f), new Color(0.75f, 0.55f, 1f)
@@ -233,7 +226,6 @@ public class StageMapView : MonoBehaviour
             Place(NewImage("Dot", parent, MapArt.Circle, color), new Vector2(0.5f, 0f), new Vector2(x, y), new Vector2(size, size));
         }
 
-        // 반짝이는 별
         for (int i = 0; i < 16; i++)
         {
             float y = Range(rng, 200f, _contentHeight - 200f);
@@ -246,7 +238,6 @@ public class StageMapView : MonoBehaviour
         }
     }
 
-    // ---------- 길
     private void BuildPath()
     {
         float startY = NodeY(0) - 150f;
@@ -268,7 +259,6 @@ public class StageMapView : MonoBehaviour
         return graphic;
     }
 
-    // 클리어한 구간까지만 금색으로 칠한다.
     private void UpdateDonePath()
     {
         if (_pathDone == null) return;
@@ -284,7 +274,6 @@ public class StageMapView : MonoBehaviour
         _pathDone.SetPath(done, _pathWidth - 22f, new Color(1f, 0.86f, 0.35f));
     }
 
-    // ---------- 노드
     private void BuildNodes()
     {
         for (int i = 0; i < StageCount; i++)
@@ -343,7 +332,7 @@ public class StageMapView : MonoBehaviour
         }
     }
 
-    // 현재 도전할 스테이지 (아직 깨지 않은 첫 스테이지, 준비 중이면 마지막 제작 스테이지)
+    // 현재 도전할 스테이지: 아직 깨지 않은 첫 스테이지 (준비 중이면 마지막 제작 스테이지)
     private int GetFocusIndex()
     {
         int focus = Mathf.Min(CampaignProgress.ClearedCount, StageCount - 1);
@@ -421,7 +410,6 @@ public class StageMapView : MonoBehaviour
         SceneManager.LoadScene(CampaignProgress.GameSceneName);
     }
 
-    // ---------- 생성 도구
     private static float Range(System.Random rng, float min, float max)
     {
         return min + (float)rng.NextDouble() * (max - min);

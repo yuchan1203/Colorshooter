@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// 화면 위쪽에서 멈춰 서서 플레이어를 향해 색 탄을 쏘는 적.
-// 일정 시간 머문 뒤에는 다시 아래로 내려간다. (계속 머무르면 스테이지가 끝나지 않으므로)
+// 멈춰서 플레이어를 향해 쏘는 적. 스테이지가 끝나도록 일정 시간 뒤 다시 내려간다.
 public class ShooterEnemy : Enemy
 {
     [SerializeField] private GameObject _bulletPrefab;
@@ -51,7 +50,6 @@ public class ShooterEnemy : Enemy
 
     private void TryFire()
     {
-        // 화면에 들어온 뒤에만 쏜다.
         if (transform.position.y > _visibleTopY) return;
 
         _fireTimer -= Dt;

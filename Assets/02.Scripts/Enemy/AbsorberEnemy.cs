@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// 흡수형 적. 맞은 탄의 틀린 색을 흡수해서 색이 두 비트 늘어난다. (토글 규칙의 변형)
-// 맞는 색은 평소처럼 지워진다. 안전 모드(안전 구역 포함)에서는 일반 적과 같다.
+// 틀린 색을 흡수해 색이 늘어나는 적. 안전 모드에서는 일반 적과 같다.
 public class AbsorberEnemy : NormalEnemy
 {
     [SerializeField] private int _absorbBits = 2;
@@ -14,7 +13,6 @@ public class AbsorberEnemy : NormalEnemy
         ColorType remaining = current & ~bulletColor;
         ColorType wrong = bulletColor & ~current & ColorType.White;
 
-        // 틀린 색이 없으면(= 맞는 색만) 일반 규칙과 같다.
         if (wrong == ColorType.None) return remaining & ColorType.White;
 
         // 틀린 색을 우선 흡수하고, 모자라면 아직 없는 다른 색으로 채워 총 _absorbBits개를 더한다.

@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 쌍둥이. 두 마리가 선으로 이어져 있고, 한쪽이 맞은 탄이 다른 쪽에도 똑같이 적용된다.
-// 같은 색 한 쌍이면 한 발에 둘 다 처치되지만, 틀린 색을 쏘면 둘 다 페널티를 받는다.
-// 편대(두 칸)로만 스폰한다: 연달아 스폰된 두 마리가 자동으로 짝이 된다.
+// 선으로 이어진 쌍둥이. 한쪽이 맞은 탄이 짝에게도 똑같이 적용된다.
+// 연달아 스폰된 두 마리가 자동으로 짝이 되므로 2칸 편대로만 스폰한다.
 public class TwinEnemy : NormalEnemy
 {
     private static readonly List<TwinEnemy> Unpaired = new List<TwinEnemy>();
@@ -57,7 +56,7 @@ public class TwinEnemy : NormalEnemy
     {
         base.Move();
 
-        // 선은 짝을 만든 쪽(링크를 가진 쪽)이 그린다.
+        // 선은 링크를 가진 쪽이 그린다.
         if (_link == null) return;
 
         if (_partner == null)

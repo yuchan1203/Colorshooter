@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 점 목록을 따라 일정한 폭으로 이어지는 띠를 그리는 UI 그래픽. (지도의 구부러진 길)
+// 점 목록을 따라 일정한 폭의 띠를 그리는 UI 그래픽 (지도의 길)
 // 점 좌표는 이 RectTransform 영역의 "아래 가운데"를 원점으로 한다.
 [RequireComponent(typeof(CanvasRenderer))]
 public class PathGraphic : MaskableGraphic

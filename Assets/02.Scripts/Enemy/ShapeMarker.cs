@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// 색약 유저 대응용 모양 표식. 적 위에 색과 별개로 원(원색) / 마름모(2차색) / 별(흰색)을 그린다.
-// 스프라이트는 실행 시 한 번만 절차적으로 만들어 공유한다. (별도 에셋 불필요)
+// 색약 대응 모양 표식: 원색 ●, 2차색 ◆, 흰색 ★. 스프라이트는 실행 시 한 번만 만들어 공유한다.
 public class ShapeMarker : MonoBehaviour
 {
     private const int TextureSize = 64;
@@ -27,7 +26,6 @@ public class ShapeMarker : MonoBehaviour
         return marker;
     }
 
-    // 원색 1비트 ●, 2차색 2비트 ◆, 흰색 3비트 ★
     public void Refresh(int bitCount)
     {
         if (_renderer == null) return;

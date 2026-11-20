@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 효과음 ID. 클립은 Resources/Sfx/<파일명>.wav 에서 불러오며, 없으면 조용히 건너뛴다.
+// 클립은 Resources/Sfx/<파일명>.wav에서 불러오며, 없으면 건너뛴다.
 public enum SfxId
 {
     Fire,
@@ -28,8 +28,7 @@ public enum SfxId
     MedicHeal
 }
 
-// 인게임 연출(FEEL) 총괄. 파티클, 화면 흔들림, 히트스톱, 콤보, 효과음을 한곳에서 처리한다.
-// 씬에 따로 배치할 필요 없이 처음 호출될 때 자동으로 만들어진다. (정적 메서드로 호출)
+// 인게임 연출(파티클, 흔들림, 히트스톱, 콤보, 효과음) 총괄. 처음 호출될 때 자동 생성된다.
 public class Juice : MonoBehaviour
 {
     private static Juice _instance;
@@ -57,10 +56,8 @@ public class Juice : MonoBehaviour
         }
     }
 
-    // 씬 시작 때 미리 만들어 첫 발사 때 끊기지 않게 한다.
+    // 첫 발사 때 끊기지 않도록 씬 시작 때 미리 만든다.
     public static void Warmup() => _ = Instance;
-
-    // ---------- 공개 API ----------
 
     public static void Fire(Vector2 pos, ColorType color) => Instance?.DoFire(pos, color);
     public static void EnemyHit(Vector2 pos, ColorType newColor) => Instance?.DoEnemyHit(pos, newColor);
@@ -81,11 +78,8 @@ public class Juice : MonoBehaviour
     public static void LaserFire(float x) => Instance?.DoLaserFire(x);
     public static void RuleFlip(bool nowToggle) => Instance?.DoRuleFlip(nowToggle);
 
-    // 이번 스테이지에서 달성한 최대 콤보 (별 평가용)
     public static int MaxCombo => _instance != null ? _instance._maxCombo : 0;
     public static void Sfx(SfxId id, float pitch = 1f, float volume = 1f) => Instance?.PlaySfx(id, pitch, volume);
-
-    // ---------- 설정 ----------
 
     private const int MaxParticles = 320;
     private const float ComboWindow = 2f;
@@ -94,7 +88,7 @@ public class Juice : MonoBehaviour
     private const float MasterVolume = 0.8f;
     private const int SourceCount = 12;
 
-    // 콤보가 쌓일수록 올라가는 음계 (펜타토닉, 반음 단위)
+    // 콤보 음계 (펜타토닉, 반음 단위)
     private static readonly int[] ComboSemitones = { 0, 2, 4, 7, 9, 12 };
 
     private static readonly string[] SfxFiles =
@@ -112,8 +106,6 @@ public class Juice : MonoBehaviour
         0.8f, 0.8f, 1f, 1f, 1f,
         0.8f, 0.7f, 1f, 0.9f, 0.7f, 0.7f
     };
-
-    // ---------- 상태 ----------
 
     private sealed class Particle
     {
@@ -161,8 +153,6 @@ public class Juice : MonoBehaviour
     private int _maxCombo;
     private float _comboTimer;
 
-    // ---------- 초기화 ----------
-
     private void Awake()
     {
         _circle = CreateSprite(64, (x, y) => Mathf.Clamp01((1f - Mathf.Sqrt(x * x + y * y)) * 6f));
@@ -195,7 +185,7 @@ public class Juice : MonoBehaviour
         ReleaseHitStop();
     }
 
-    // 알파 값 함수로 흰색 스프라이트를 만든다. (x, y는 -1~1)
+    // 알파 함수로 흰색 스프라이트를 만든다. (x, y는 -1~1)
     private static Sprite CreateSprite(int size, System.Func<float, float, float> alpha)
     {
         Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -271,8 +261,6 @@ public class Juice : MonoBehaviour
         }
     }
 
-    // ---------- 매 프레임 ----------
-
     private void Update()
     {
         UpdateParticles(Time.deltaTime);
@@ -347,7 +335,6 @@ public class Juice : MonoBehaviour
 
     private void UpdateOverlay(float dt)
     {
-        // 전체 화면 플래시
         if (_flashRemaining > 0f)
         {
             _flashRemaining -= dt;
@@ -361,7 +348,7 @@ public class Juice : MonoBehaviour
             _flash.color = Color.clear;
         }
 
-        // 가장자리 비네트: 피격(붉은색)이 우선, 아니면 안전 구역(청록색 맥동)
+        // 비네트: 피격(빨강) 우선, 아니면 안전 구역(청록)
         if (_hurtRemaining > 0f)
         {
             _hurtRemaining -= dt;
@@ -369,7 +356,6 @@ public class Juice : MonoBehaviour
         }
         else if (GameRules.Flipped)
         {
-            // 룰 반전 중: 주황색 테두리가 맥동한다.
             float pulse = 0.3f + 0.1f * Mathf.Sin(Time.unscaledTime * 6f);
             _vignette.color = new Color(1f, 0.5f, 0.1f, pulse);
         }
@@ -383,8 +369,6 @@ public class Juice : MonoBehaviour
             _vignette.color = Color.clear;
         }
     }
-
-    // ---------- 화면 흔들림 / 히트스톱 ----------
 
     private void AddShake(float amount)
     {
@@ -419,7 +403,7 @@ public class Juice : MonoBehaviour
         _shakeOffset = Vector3.zero;
     }
 
-    // 짧게 시간을 늦춘다. 일시정지/게임오버(timeScale 0) 중에는 건드리지 않는다.
+    // timeScale이 0(일시정지/게임오버)이면 건드리지 않는다.
     private void HitStop(float duration)
     {
         if (!_hitStopActive && Time.timeScale < 0.99f) return;
@@ -452,8 +436,6 @@ public class Juice : MonoBehaviour
         _flashDuration = duration;
         _flashRemaining = duration;
     }
-
-    // ---------- 파티클 ----------
 
     private Particle SpawnParticle(Sprite sprite, Vector2 pos, Color color, float scale0, float scale1,
         float life, Vector2 vel, float drag, int order)
@@ -541,8 +523,6 @@ public class Juice : MonoBehaviour
         _popups.Add(popup);
     }
 
-    // ---------- 효과음 ----------
-
     private void PlaySfx(SfxId id, float pitch, float volume)
     {
         int index = (int)id;
@@ -551,7 +531,7 @@ public class Juice : MonoBehaviour
         AudioClip clip = _clips[index];
         if (clip == null) return;
 
-        // 같은 소리가 한 프레임에 겹쳐 터지는 것을 막는다. (폭탄으로 여러 마리를 잡을 때 등)
+        // 같은 소리가 한 프레임에 겹치지 않게 한다. (폭탄 연쇄 등)
         float gap = id == SfxId.Fire ? 0.02f : 0.04f;
         if (Time.unscaledTime - _lastPlay[index] < gap) return;
         _lastPlay[index] = Time.unscaledTime;
@@ -581,8 +561,6 @@ public class Juice : MonoBehaviour
         int step = Mathf.Clamp(_combo - 1, 0, ComboSemitones.Length - 1);
         return Mathf.Pow(2f, ComboSemitones[step] / 12f);
     }
-
-    // ---------- 이벤트별 연출 ----------
 
     private void DoFire(Vector2 pos, ColorType color)
     {
@@ -639,7 +617,7 @@ public class Juice : MonoBehaviour
 
         if (byItem)
         {
-            // 폭탄 연쇄: 콤보, 히트스톱 없이 연출만. 소리는 쓰로틀로 한 번만 난다.
+            // 폭탄 연쇄: 콤보, 히트스톱 없이 연출만
             PlaySfx(SfxId.Kill, 1.2f, 0.8f);
             return;
         }

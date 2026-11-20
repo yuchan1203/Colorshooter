@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 색을 가진 탄. 기본은 적에게 맞으면 항상 소멸한다.
-// 관통탄 아이템이 켜져 있으면 적을 맞히고도 계속 날아가며(같은 적은 한 번만), 필살탄은 색과 무관하게 적을 처치한다.
 public class Bullet : MonoBehaviour
 {
     private static readonly Color WildColor = new Color(1f, 0.85f, 0.2f);
@@ -25,7 +23,7 @@ public class Bullet : MonoBehaviour
         SetupTrail();
     }
 
-    // 탄 뒤로 색 꼬리를 남긴다. (셰이더를 못 찾으면 꼬리 없이 동작)
+    // 셰이더를 못 찾으면 꼬리 없이 동작한다.
     private void SetupTrail()
     {
         if (_trailMaterial == null)
@@ -75,7 +73,7 @@ public class Bullet : MonoBehaviour
         SetTrailColor(display);
     }
 
-    // 필터 게이트를 통과할 때 호출. 탄 색에 게이트 색을 OR로 합친다.
+    // 필터 게이트 통과 시 호출된다.
     public void AddColor(ColorType gateColor)
     {
         CurrentColor |= gateColor;
@@ -89,7 +87,7 @@ public class Bullet : MonoBehaviour
     {
         if (_consumed) return;
 
-        // 탄 상쇄 (9번 스테이지~): 적 탄에도 같은 타격 규칙을 적용한다. 관통탄도 적 탄에는 막힌다.
+        // 탄 상쇄: 적 탄에도 같은 타격 규칙을 적용한다. 관통탄도 적 탄에는 막힌다.
         if (other.TryGetComponent<EnemyBullet>(out var enemyBullet))
         {
             if (!EnemyBullet.CancelEnabled) return;

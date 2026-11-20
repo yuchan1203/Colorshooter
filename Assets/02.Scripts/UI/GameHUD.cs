@@ -2,7 +2,6 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 
-// 게임 씬 HUD: 체력, 점수, 스테이지 이름, 안내 문구, 아이템 효과, 알림, 중앙 메시지
 public class GameHUD : MonoBehaviour
 {
     [SerializeField] private HealthComponent _playerHealth;
@@ -41,7 +40,6 @@ public class GameHUD : MonoBehaviour
         if (_playerHealth != null && _hpText != null)
         {
             _hpText.text = $"HP {_playerHealth.CurrentHealth}/{_playerHealth.MaxHealth}";
-            // 체력이 줄수록 붉게 표시한다.
             _hpText.color = Color.Lerp(new Color(1f, 0.35f, 0.35f), Color.white, _playerHealth.HealthRatio);
         }
 

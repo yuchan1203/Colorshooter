@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-// 체력이 있는 오브젝트의 피격과 회복 및 체력 관리 스크립트
 public class HealthComponent : MonoBehaviour
 {
     [SerializeField] private int _maxHealth = 1;
@@ -10,7 +9,6 @@ public class HealthComponent : MonoBehaviour
     public int CurrentHealth => _currentHealth;
     public float HealthRatio => (float)_currentHealth / _maxHealth;
 
-    // 방어막: 켜져 있으면 다음 피격 1회를 무효화하고 꺼진다.
     public bool HasShield { get; set; }
 
     public event Action<int> OnDamaged;
@@ -45,7 +43,7 @@ public class HealthComponent : MonoBehaviour
         }
     }
 
-    // 체력을 회복하고, 실제로 회복된 양을 돌려준다. (최대 체력까지만)
+    // 실제로 회복된 양을 돌려준다.
     public int Heal(int amount)
     {
         if (_currentHealth <= 0) return 0;

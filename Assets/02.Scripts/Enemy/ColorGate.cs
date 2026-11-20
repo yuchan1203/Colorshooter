@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// 필터 게이트. 플레이어 탄이 통과하면 탄 색에 게이트 색이 OR로 합쳐진다.
-// 예) 빨강 탄 + 초록 게이트 → 노랑 탄. 좌우로 왕복하는 이동형도 지원한다.
+// 통과한 플레이어 탄 색에 게이트 색을 OR로 합친다. (빨강 탄 + 초록 게이트 → 노랑)
 public class ColorGate : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer _sprite;

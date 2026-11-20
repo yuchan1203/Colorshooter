@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// 아래로 내려오면서 좌우 벽에 튕기며 움직이는 적
 public class ZigZagEnemy : Enemy
 {
     [SerializeField] private float _horizontalSpeed = 1.5f;

@@ -12,9 +12,7 @@ public enum GameState
     CampaignClear
 }
 
-// 스테이지 선택 화면에서 고른 "한 개" 스테이지를 진행한다.
-// 클리어 조건: 모든 웨이브를 스폰한 뒤 화면의 적이 전멸하면 클리어.
-// 사망하면 해당 스테이지만 다시 도전하거나, 스테이지 선택 화면으로 나가 이전 스테이지를 연습할 수 있다.
+// 선택한 스테이지 하나를 진행한다. 모든 웨이브를 스폰한 뒤 적이 전멸하면 클리어.
 public class StageManager : MonoBehaviour
 {
     [SerializeField] private CampaignConfig _campaign;
@@ -66,7 +64,7 @@ public class StageManager : MonoBehaviour
         }
     }
 
-    // 별 평가용: 피격 횟수 (방어막으로 막은 피격은 세지 않는다)
+    // 별 평가용 피격 횟수 (방어막으로 막은 피격은 제외)
     private void HandlePlayerDamaged(int damage)
     {
         _hitsTaken++;
@@ -76,7 +74,6 @@ public class StageManager : MonoBehaviour
     {
         if (_stage == null)
         {
-            // 제작되지 않은 스테이지라면 선택 화면으로 돌려보낸다.
             LoadScene(CampaignProgress.StageSelectSceneName);
             return;
         }
@@ -167,13 +164,11 @@ public class StageManager : MonoBehaviour
             yield return new WaitForSeconds(wave.DelayAfter);
         }
 
-        // 남은 적이 전멸할 때까지 대기
         yield return new WaitUntil(() => Enemy.ActiveCount == 0);
 
         CompleteStage();
     }
 
-    // 스테이지 시작 때 필터 게이트를 배치한다.
     private void SpawnGates()
     {
         if (_stage.GatePrefab == null || _stage.Gates == null) return;
@@ -188,7 +183,6 @@ public class StageManager : MonoBehaviour
         }
     }
 
-    // 스테이지 시작 때 레이저 레인을 배치한다.
     private void SpawnLasers()
     {
         if (_stage.Lasers == null) return;
@@ -201,7 +195,7 @@ public class StageManager : MonoBehaviour
         }
     }
 
-    // 룰 반전: RuleFlipPhase초마다 타격 모드가 안전 ↔ 토글로 바뀐다. 반전 직전에 경고를 띄운다.
+    // 룰 반전: RuleFlipPhase초마다 타격 모드가 바뀌며, 직전에 경고를 띄운다.
     private IEnumerator RunRuleFlip()
     {
         float phase = _stage.RuleFlipPhase;
@@ -224,7 +218,6 @@ public class StageManager : MonoBehaviour
         }
     }
 
-    // 웨이브 시작 때 보급 아이템을 화면 위에서 떨어뜨린다.
     private void SpawnSupplyItems(WaveData wave)
     {
         if (_itemDropper == null || wave.SupplyItems == null) return;
@@ -237,7 +230,6 @@ public class StageManager : MonoBehaviour
         }
     }
 
-    // 편대 하나를 화면 폭 안에 들어오도록 무작위 위치에 스폰한다.
     private void SpawnFormation(WaveData wave)
     {
         FormationData formation = wave.Formations[Random.Range(0, wave.Formations.Length)];
@@ -299,7 +291,6 @@ public class StageManager : MonoBehaviour
         _hud.ShowCenter($"STAGE CLEAR!\n{scoreLine}\n\n{nextLine}R 다시 도전\nEsc 스테이지 선택");
     }
 
-    // 모든 스테이지의 최고 점수 합 (엔딩 화면용)
     private static int GetCampaignTotalScore()
     {
         int total = 0;

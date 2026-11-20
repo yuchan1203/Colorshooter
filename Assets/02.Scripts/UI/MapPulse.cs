@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 현재 도전할 스테이지 노드의 빛무리를 부드럽게 맥동시킨다. (플레이 중에만 동작)
 public class MapPulse : MonoBehaviour
 {
     [SerializeField] private float _speed = 2.2f;

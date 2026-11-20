@@ -1,10 +1,9 @@
 using UnityEngine;
 
-// 적이 쏘는 색 탄. 플레이어에게 맞으면 색과 무관하게 데미지를 준다.
-// (9번 스테이지의 탄 상쇄에서 플레이어 탄과 색 규칙으로 상호작용할 예정이라 색을 보관한다.)
+// 플레이어에게는 색과 무관하게 피해를 준다. 색은 탄 상쇄 규칙에 쓰인다.
 public class EnemyBullet : MonoBehaviour
 {
-    // 탄 상쇄 기믹(9번 스테이지~)이 켜져 있는지. StageManager가 스테이지 시작 때 설정한다.
+    // StageManager가 스테이지 시작 때 설정한다.
     public static bool CancelEnabled { get; set; }
 
     [SerializeField] private int _damage = 1;
@@ -35,8 +34,7 @@ public class EnemyBullet : MonoBehaviour
         if (_spriteRenderer != null) _spriteRenderer.color = color.ToColor();
     }
 
-    // 플레이어 탄이 맞았을 때: 적과 같은 타격 규칙을 적용한다. (안전 구역 중에는 안전 규칙을 따른다)
-    // 결과가 None이면 상쇄되어 사라지고, 아니면 색만 바뀐 채 계속 날아간다.
+    // 플레이어 탄에 맞으면 적과 같은 타격 규칙을 적용한다. None이면 상쇄되어 사라진다.
     public void ApplyPlayerBullet(ColorType bulletColor, bool wild = false)
     {
         if (_consumed) return;

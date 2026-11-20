@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// 카멜레온. 일정 시간마다 색 비트가 한 칸씩 순환한다. (빨강 → 초록 → 파랑 → 빨강, 노랑 → 청록 → 자홍 → 노랑)
-// 바뀌기 직전에는 몸이 작게 떨려서 타이밍을 읽을 수 있다. 흰색은 바뀌지 않는다.
+// 일정 시간마다 색이 한 칸씩 순환하는 적 (R→G→B, Y→C→M). 흰색은 그대로다.
 public class ChameleonEnemy : NormalEnemy
 {
     [SerializeField] private float _cycleInterval = 2.2f;
@@ -29,7 +28,6 @@ public class ChameleonEnemy : NormalEnemy
 
         _timer -= Dt;
 
-        // 변신 직전 경고: 좌우로 잔떨림
         if (_timer < _warnTime && _timer > 0f)
         {
             if (!_baseXSet)

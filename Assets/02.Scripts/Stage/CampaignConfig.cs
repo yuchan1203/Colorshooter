@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 캠페인의 스테이지 슬롯 20개를 순서대로 가진다. 아직 제작되지 않은 슬롯은 비워 둔다(null = 준비 중).
+// 스테이지 슬롯 20개. 비어 있는(null) 슬롯은 준비 중이다.
 [CreateAssetMenu(menuName = "ColorShooter/Campaign Config", fileName = "CampaignConfig")]
 public class CampaignConfig : ScriptableObject
 {

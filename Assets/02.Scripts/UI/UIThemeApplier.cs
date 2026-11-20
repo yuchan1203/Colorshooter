@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 씬을 수정하지 않고, 씬이 열릴 때 기존 UI 오브젝트에 UITheme 스프라이트를 입힌다.
-// 오브젝트 이름으로 역할을 구분한다. (씬의 오브젝트 이름을 바꾸면 스타일이 적용되지 않는다)
+// 오브젝트 이름으로 역할을 구분하므로 씬의 오브젝트 이름을 바꾸면 스타일이 적용되지 않는다.
 public static class UIThemeApplier
 {
     private static readonly Color MenuBackground = new Color(0.04f, 0.06f, 0.15f);
@@ -51,7 +51,6 @@ public static class UIThemeApplier
         camera.backgroundColor = MenuBackground;
     }
 
-    // ---------- 메인 화면
     private static void StyleMain(UITheme theme)
     {
         Button[] buttons = Object.FindObjectsByType<Button>(FindObjectsSortMode.None);
@@ -67,7 +66,6 @@ public static class UIThemeApplier
         Transform canvas = buttons[0].transform.parent;
         if (label == null || canvas == null) return;
 
-        // 제목: COLOR는 색깔 글자, SHOOTER는 흰색
         const string title =
             "<color=#00FFFF>C</color><color=#FF3B3B>O</color><color=#3BFF6B>L</color>" +
             "<color=#3B8CFF>O</color><color=#FFE23B>R</color>\nSHOOTER";
@@ -79,7 +77,6 @@ public static class UIThemeApplier
             new Vector2(0.5f, 1f), new Vector2(0f, -740f), new Vector2(1000f, 90f));
     }
 
-    // ---------- 스테이지 선택 화면
     private static void StyleStageSelect(UITheme theme)
     {
         foreach (Button button in Object.FindObjectsByType<Button>(FindObjectsSortMode.None))
@@ -119,7 +116,6 @@ public static class UIThemeApplier
         }
     }
 
-    // ---------- 게임 HUD
     private static void StyleHud(UITheme theme)
     {
         Color chip = new Color(1f, 1f, 1f, 0.95f);
@@ -150,7 +146,6 @@ public static class UIThemeApplier
         }
     }
 
-    // ---------- 공용 도구
     private static void SetSliced(Image image, Sprite sprite, Color color, float pixelsPerUnitMultiplier)
     {
         if (image == null || sprite == null) return;
@@ -167,7 +162,6 @@ public static class UIThemeApplier
         if (label != null) label.color = color;
     }
 
-    // 텍스트와 같은 영역에 배경 이미지를 텍스트 바로 뒤에 만든다.
     private static void AddBacking(TMP_Text text, Sprite sprite, Color color, float pixelsPerUnitMultiplier)
     {
         if (sprite == null) return;

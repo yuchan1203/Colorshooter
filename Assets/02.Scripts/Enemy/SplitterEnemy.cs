@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 분열형. 처치되면 처음 색을 이루는 원색 개수만큼 작은 적으로 쪼개진다. (노랑 → 빨강 + 초록)
-// 폭탄 같은 아이템으로 처치되면 쪼개지지 않는다. (연쇄 방지)
+// 처치되면 원색 개수만큼 쪼개지는 적 (노랑 → 빨강 + 초록). 아이템으로 처치되면 쪼개지지 않는다.
 public class SplitterEnemy : NormalEnemy
 {
     [SerializeField] private float _childSpeedBoost = 1.15f;

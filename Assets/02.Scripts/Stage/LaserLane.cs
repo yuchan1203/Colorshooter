@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// 세로 레이저 레인. 대기 → 예고(가는 붉은 선) → 발사(굵은 빔) 순서를 반복한다.
-// 발사 중 플레이어가 빔 안에 있으면 한 번 피해를 입는다. 적과 탄에는 영향이 없다.
+// 대기 → 예고(가는 선) → 발사(굵은 빔)를 반복하는 세로 레이저. 발사 중 빔 안의 플레이어만 피해를 입는다.
 public class LaserLane : MonoBehaviour
 {
     private enum Phase { Delay, Idle, Warn, Fire }
@@ -39,7 +38,6 @@ public class LaserLane : MonoBehaviour
 
         float dt = Time.deltaTime * GameClock.EnemyScale;
 
-        // 좌우로 왕복하는 레이저
         if (_data.SweepRange > 0f)
         {
             _sweepPhase += dt * _data.SweepSpeed;
@@ -89,7 +87,6 @@ public class LaserLane : MonoBehaviour
 
     private void UpdateWarn()
     {
-        // 발사가 가까울수록 빠르게 깜빡이는 가는 선
         float urgency = 1f - Mathf.Clamp01(_timer / Mathf.Max(0.3f, _data.WarnTime));
         float blink = Mathf.Sin(Time.time * Mathf.Lerp(10f, 45f, urgency)) > 0f ? 0.6f : 0.2f;
         _renderer.color = new Color(1f, 0.2f, 0.2f, blink);
@@ -106,7 +103,6 @@ public class LaserLane : MonoBehaviour
 
     private void UpdateFire()
     {
-        // 발사 끝 무렵에는 빔이 가늘어지며 사라진다.
         float life = Mathf.Clamp01(_timer / Mathf.Max(0.2f, _data.ActiveTime));
         float fade = Mathf.Clamp01(life / 0.25f);
         float width = _data.Width * Mathf.Lerp(0.3f, 1f, fade);

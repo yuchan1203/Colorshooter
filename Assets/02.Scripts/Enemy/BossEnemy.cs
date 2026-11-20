@@ -2,15 +2,12 @@ using System;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-// 10번 스테이지 보스. 흰색 껍질 여러 겹을 하나씩 파괴해야 쓰러진다.
-// - 껍질 하나가 파괴되면(마스크가 0) 잠시 무적이 된 뒤 새 흰색 껍질이 생긴다.
-// - 한동안 맞지 않으면 색이 하나씩 재생성된다. (짧게 끊어서 처치해야 한다)
-// - 껍질이 줄어들수록 탄막이 촘촘해지고, 주기적으로 졸개를 소환한다. (앞 스테이지 요소 총동원)
+// 흰색 껍질 여러 겹을 차례로 깨야 하는 보스.
+// 껍질이 깨지면 잠시 무적 후 새 껍질이 생기고, 한동안 맞지 않으면 색이 재생성된다.
 public class BossEnemy : Enemy
 {
     public static BossEnemy Current { get; private set; }
 
-    // 껍질이 하나 파괴될 때 남은 껍질 수와 함께 발생 (HUD 알림용)
     public static event Action<int> ShellBroken;
 
     [SerializeField] private GameObject _bulletPrefab;
@@ -48,15 +45,12 @@ public class BossEnemy : Enemy
     public int ShellsLeft => _shellsLeft;
     public int ShellCount => _shellCount;
 
-    // 껍질 전체가 점수에 반영된다. (껍질 수 × 흰색 300점)
     public override int ScoreMultiplier => _shellCount;
 
-    // 보스는 화면 아래로 사라지지 않는다. 접촉 피해도 없다. (플레이어 이동 범위 밖에서 탄으로만 공격)
     protected override bool DespawnBelowScreen => false;
 
     public override void Init(Transform targetPlayer, ColorType colorType, HitMode hitMode)
     {
-        // 스폰 색과 무관하게 항상 흰색 껍질로 시작한다.
         base.Init(targetPlayer, ColorType.White, hitMode);
         _target = targetPlayer;
         _shellsLeft = _shellCount;
@@ -73,14 +67,13 @@ public class BossEnemy : Enemy
 
     protected override ColorType ResolveHit(ColorType bulletColor, HitMode mode)
     {
-        // 껍질이 새로 생긴 직후에는 무적
         if (_invulnerableTimer > 0f) return CurrentColor;
 
         _sinceLastHit = 0f;
         return base.ResolveHit(bulletColor, mode);
     }
 
-    // 필살탄도 껍질이 새로 생긴 직후의 무적은 뚫지 못한다. 껍질 1겹만 깨진다.
+    // 필살탄도 새 껍질 직후의 무적은 뚫지 못하고, 껍질 1겹만 깬다.
     protected override ColorType ResolveWild()
     {
         if (_invulnerableTimer > 0f) return CurrentColor;
@@ -103,7 +96,6 @@ public class BossEnemy : Enemy
 
     protected override void OnPlayerContact(Collider2D player)
     {
-        // 접촉으로는 아무 일도 없다.
     }
 
     protected override void Move()
@@ -123,7 +115,7 @@ public class BossEnemy : Enemy
             return;
         }
 
-        // 좌우로 천천히 흔들린다. (등장 위치에서 갑자기 튀지 않도록 이동 속도를 제한)
+        // 등장 위치에서 갑자기 튀지 않도록 이동 속도를 제한한다.
         _swayTime += dt;
         float targetX = Mathf.Sin(_swayTime * _swaySpeed) * _swayAmplitude;
         position.x = Mathf.MoveTowards(position.x, targetX, 4f * dt);
@@ -140,7 +132,6 @@ public class BossEnemy : Enemy
         if (_invulnerableTimer > 0f)
         {
             _invulnerableTimer -= dt;
-            // 무적 중에는 깜빡인다.
             if (_spriteRenderer != null) _spriteRenderer.enabled = ((int)(Time.time * 20f) % 2) == 0;
         }
         else if (_spriteRenderer != null && !_spriteRenderer.enabled)
@@ -168,7 +159,7 @@ public class BossEnemy : Enemy
         }
     }
 
-    // 껍질이 줄어들수록 발사 간격이 짧아지고 부채꼴 탄 수가 늘어난다. (1 → 3 → 5발)
+    // 껍질이 줄수록 발사 간격이 짧아지고 부채꼴 탄이 1 → 3 → 5발로 늘어난다.
     private void UpdateFire(float dt)
     {
         if (_bulletPrefab == null || _invulnerableTimer > 0f) return;
@@ -199,7 +190,6 @@ public class BossEnemy : Enemy
         }
     }
 
-    // 주기적으로 일반 적 두 마리를 소환한다. 이미 화면에 적이 많으면 건너뛴다.
     private void UpdateSummon(float dt)
     {
         if (_spawner == null || _invulnerableTimer > 0f) return;

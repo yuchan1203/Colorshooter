@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// UI 킷(300Mind 2D Game UI Kit)에서 고른 9-slice 스프라이트 모음.
-// Resources/UITheme.asset 으로 로드되어 UIThemeApplier가 씬 UI에 입힌다.
+// UI 킷(300Mind 2D Game UI Kit)의 9-slice 스프라이트 모음. Resources/UITheme.asset으로 로드된다.
 [CreateAssetMenu(menuName = "ColorShooter/UI Theme", fileName = "UITheme")]
 public class UITheme : ScriptableObject
 {

@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// 기체 색 표시 전용. 마지막으로 발사한 색을 보여준다.
 public class PlayerColor : MonoBehaviour
 {
     [SerializeField] private ColorType _displayColor = ColorType.Red;

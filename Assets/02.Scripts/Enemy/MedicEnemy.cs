@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// 힐러. 주기적으로 가까운 다른 적에게 색 한 비트를 되돌려준다. 우선 처치 대상.
-// 자신은 느리게 내려오고, 보스와 다른 힐러는 치료하지 않는다.
+// 주기적으로 가까운 적에게 색 한 비트를 되돌려주는 적. 보스와 다른 힐러는 치료하지 않는다.
 public class MedicEnemy : NormalEnemy
 {
     [SerializeField] private float _healInterval = 3f;
@@ -52,7 +51,6 @@ public class MedicEnemy : NormalEnemy
 
         if (best == null) return;
 
-        // 빠져 있는 원색 중 하나를 무작위로 되돌린다.
         ColorType missing = ColorType.White & ~best.CurrentColor;
         ColorType[] primaries = { ColorType.Red, ColorType.Green, ColorType.Blue };
         ColorType pick = ColorType.None;

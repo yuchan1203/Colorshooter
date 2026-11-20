@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// 적이 처치되면 확률로 아이템을 떨어뜨리고, 웨이브 보급 아이템도 스폰한다.
 public class ItemDropper : MonoBehaviour
 {
     [SerializeField] private GameObject _itemPrefab;
@@ -26,7 +25,6 @@ public class ItemDropper : MonoBehaviour
 
     private void HandleEnemyKilled(Enemy enemy)
     {
-        // 폭탄 등 아이템으로 처치된 적은 아이템을 떨어뜨리지 않는다. (연쇄 방지)
         if (enemy.KilledByItem) return;
         if (_pool == null || _pool.Length == 0 || _dropChance <= 0f) return;
         if (Random.value >= _dropChance) return;

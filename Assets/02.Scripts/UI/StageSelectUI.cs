@@ -3,8 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 스테이지 선택 화면의 고정 버튼(뒤로, 초기화, 개발용 해금)을 담당한다.
-// 스테이지 노드와 스크롤은 StageMapView가 만든다.
+// 고정 버튼(뒤로, 초기화, 개발용 해금)만 담당한다. 노드와 스크롤은 StageMapView가 만든다.
 public class StageSelectUI : MonoBehaviour
 {
     [SerializeField] private StageMapView _map;
@@ -18,7 +17,6 @@ public class StageSelectUI : MonoBehaviour
         if (_backButton != null) _backButton.onClick.AddListener(() => SceneManager.LoadScene(CampaignProgress.MainSceneName));
         if (_resetButton != null) _resetButton.onClick.AddListener(OnResetClicked);
 
-        // 개발용 우회 버튼은 에디터/Development Build에서만 보인다.
         if (_devUnlockButton != null)
         {
             _devUnlockButton.gameObject.SetActive(CampaignProgress.IsDevUnlockAvailable);

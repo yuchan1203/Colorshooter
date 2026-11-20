@@ -15,16 +15,15 @@ public enum ColorType
     White = Red | Green | Blue
 }
 
-// 탄이 적에게 맞았을 때의 규칙
 public enum HitMode
 {
-    Safe,   // 탄 색이 적에게 있으면 제거, 없으면 아무 일도 없음 (튜토리얼/초보자)
-    Toggle  // 탄 색이 있으면 제거, 없으면 추가 (본 스테이지)
+    Safe,   // 탄 색이 있으면 제거, 없으면 무시
+    Toggle  // 탄 색이 있으면 제거, 없으면 추가
 }
 
 public static class ColorTypeExtensions
 {
-    // 적 색(target)에 탄 색(bullet)을 적용한 결과 색을 돌려준다. None이면 처치.
+    // None이면 처치
     public static ColorType Apply(this ColorType target, ColorType bullet, HitMode mode)
     {
         ColorType result = mode == HitMode.Toggle
@@ -48,7 +47,6 @@ public static class ColorTypeExtensions
         };
     }
 
-    // 색을 이루는 원색 개수 (원색 1, 2차색 2, 흰색 3)
     public static int BitCount(this ColorType colorType)
     {
         int value = (int)colorType & (int)ColorType.White;

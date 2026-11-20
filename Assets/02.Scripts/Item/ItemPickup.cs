@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-// 아래로 떨어지는 아이템. 플레이어에게 닿으면 효과가 적용된다.
 public class ItemPickup : MonoBehaviour
 {
     [SerializeField] private float _fallSpeed = 1.5f;

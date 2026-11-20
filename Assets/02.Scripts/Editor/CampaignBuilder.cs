@@ -7,8 +7,8 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-// 캠페인 20스테이지 생성기. 기존 10개 스테이지(_Legacy 폴더로 옮겨 보관)를 쪼개 쓰고, 신규 스테이지를 코드로 정의한다.
-// 메뉴: ColorShooter/Build 20 Stages. 여러 번 실행해도 같은 결과가 나온다. (항상 _Legacy 원본에서 다시 만든다)
+// 캠페인 20스테이지 생성기 (메뉴: ColorShooter/Build 20 Stages).
+// 항상 _Legacy 원본에서 다시 만들기 때문에 여러 번 실행해도 결과가 같다.
 public static class CampaignBuilder
 {
     private const string StageDir = "Assets/04.Data/Stages";
@@ -31,7 +31,7 @@ public static class CampaignBuilder
         ColorType.Red, ColorType.Green, ColorType.Blue, ColorType.Yellow, ColorType.Magenta, ColorType.Cyan
     };
 
-    // 0단계 이후 아이템 풀: 기존 4종(가중치 유지) + 신규 4종
+    // 기존 4종(가중치 유지)
     private static readonly ItemType[] PoolOld =
     {
         ItemType.PrismBomb, ItemType.PrismBomb, ItemType.SafeZone, ItemType.SafeZone, ItemType.Shield, ItemType.Heart
@@ -59,21 +59,21 @@ public static class CampaignBuilder
 
         List<StageConfig> stages = new List<StageConfig>
         {
-            // ---------- 1막: 기초 ----------
+            // 1막: 기초
             Slice("Stage1_Tutorial", "01_Tutorial", "튜토리얼", 0, 2, s => { s.ComboGoal = 3; }),
             Slice("Stage1_Tutorial", "02_Rapid", "연사 연습", 2, 4, s => { s.ComboGoal = 4; }),
             Slice("Stage2_MixColors", "03_Mixing", "색 섞기", 0, 2, s => { s.ComboGoal = 4; }),
             Slice("Stage2_MixColors", "04_MixingPlus", "혼합 응용", 2, 4, s => { s.ComboGoal = 5; }),
             Slice("Stage3_Formation", "05_Formation", "편대", 0, 4, s => { s.ComboGoal = 5; }),
 
-            // ---------- 2막: 규칙 ----------
+            // 2막: 규칙
             Slice("Stage4_FirstPenalty", "06_FirstPenalty", "첫 대가", 0, 3, s => { s.ComboGoal = 5; }),
             Slice("Stage5_WhiteWall", "07_WhiteWall", "흰 장벽", 0, 6, s => { s.ComboGoal = 5; }),
             Slice("Stage6_Supply", "08_Supply", "보급", 0, 6, s => { s.ComboGoal = 5; }),
             Slice("Stage7_Counter", "09_Counter", "반격", 0, 3, s => { s.ComboGoal = 5; }),
             BuildMiniBoss(),
 
-            // ---------- 3막: 변주 ----------
+            // 3막: 변주
             BuildGateIntro(),
             BuildGateMoving(),
             BuildAbsorber(),
@@ -85,7 +85,7 @@ public static class CampaignBuilder
                 UseNewItems(s, 0.14f);
             }),
 
-            // ---------- 4막: 종합 ----------
+            // 4막: 종합
             BuildChameleon(),
             BuildRuleFlip(),
             BuildLaser(),
@@ -100,9 +100,7 @@ public static class CampaignBuilder
         Report(stages);
     }
 
-    // ---------- 보관/불러오기 ----------
-
-    // 기존 스테이지 에셋을 _Legacy 폴더로 옮긴다. (이미 옮겼으면 건너뜀)
+    // 이미 옮긴 에셋은 건너뛴다.
     private static void MoveLegacy()
     {
         if (!AssetDatabase.IsValidFolder(LegacyDir)) AssetDatabase.CreateFolder(StageDir, "_Legacy");
@@ -126,13 +124,12 @@ public static class CampaignBuilder
         return config;
     }
 
-    // 원본 스테이지를 복제해 웨이브 [from, to) 만 남긴다.
+    // 웨이브 [from, to)만 남긴 복제본
     private static StageConfig Slice(string legacy, string file, string title, int from, int to, Action<StageConfig> tweak = null)
     {
         return Pick(legacy, file, title, Enumerable.Range(from, to - from).ToArray(), tweak);
     }
 
-    // 원본 스테이지를 복제해 지정한 웨이브만 순서대로 남긴다.
     private static StageConfig Pick(string legacy, string file, string title, int[] indices, Action<StageConfig> tweak = null)
     {
         StageConfig stage = Object.Instantiate(Load(legacy));
@@ -143,8 +140,6 @@ public static class CampaignBuilder
         tweak?.Invoke(stage);
         return stage;
     }
-
-    // ---------- 신규 프리팹 ----------
 
     private static void BuildPrefabs()
     {
@@ -162,7 +157,7 @@ public static class CampaignBuilder
 
     private static readonly string[] CopiedFields = { "_moveSpeed", "_damage", "_despawnY", "_punchDuration", "_punchScale" };
 
-    // 기본 적 프리팹을 복제해 Enemy 컴포넌트만 새 종류로 바꾼다. (스프라이트/콜라이더/태그는 그대로)
+    // 기본 적 프리팹을 복제해 Enemy 컴포넌트만 교체한다. (스프라이트/콜라이더/태그 유지)
     private static GameObject MakeEnemy(string name, string basePath, Type newType, float speedScale, float sizeScale)
     {
         string path = $"{PrefabDir}/{name}.prefab";
@@ -204,7 +199,7 @@ public static class CampaignBuilder
         return AssetDatabase.LoadAssetAtPath<GameObject>(path);
     }
 
-    // 중간 보스: 기존 보스 프리팹을 복제해 껍질을 2겹으로 줄이고 탄막과 소환 주기를 늦춘다.
+    // 중간 보스: 기존 보스를 복제해 껍질 2겹, 느린 탄막과 소환 주기
     private static GameObject MakeMiniBoss()
     {
         string basePath = $"{PrefabDir}/Enemy_Boss.prefab";
@@ -247,8 +242,6 @@ public static class CampaignBuilder
         if (p != null) p.floatValue = value;
     }
 
-    // ---------- 웨이브/편대 헬퍼 ----------
-
     private static WaveData Wave(EnemyKind kind, ColorType[] colors, int count, float interval, float speed = 1f,
         float delayAfter = 2.5f, string hint = "", GameObject prefab = null, ItemType[] supply = null,
         FormationData[] formations = null)
@@ -269,7 +262,7 @@ public static class CampaignBuilder
         };
     }
 
-    // 아무것도 스폰하지 않고 안내와 보급 아이템만 보여주는 웨이브 (새 요소 소개용)
+    // 스폰 없이 안내와 보급 아이템만 보여주는 소개용 웨이브
     private static WaveData Intro(string hint, ItemType[] supply, float wait = 3.5f)
     {
         return Wave(EnemyKind.Normal, Prim, 0, 1f, 1f, wait, hint, null, supply);
@@ -304,8 +297,6 @@ public static class CampaignBuilder
         stage.ItemDropChance = dropChance;
         stage.ItemPool = PoolNew;
     }
-
-    // ---------- 스테이지 정의 ----------
 
     // 10. 중간 보스: 반격 후반(슈터, 지그재그) + 껍질 2겹 보스
     private static StageConfig BuildMiniBoss()
@@ -516,11 +507,9 @@ public static class CampaignBuilder
         });
     }
 
-    // ---------- 저장/연결 ----------
-
     private static void WriteStages(List<StageConfig> stages)
     {
-        // 이전 실행에서 만든 결과 파일을 지운다. (_Legacy는 건드리지 않음)
+        // 이전 실행 결과를 지운다. (_Legacy는 유지)
         foreach (string guid in AssetDatabase.FindAssets("t:StageConfig", new[] { StageDir }))
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
@@ -554,7 +543,7 @@ public static class CampaignBuilder
         EditorUtility.SetDirty(campaign);
     }
 
-    // 스테이지별 적 수와 예상 길이를 한 번에 보여준다. (밸런싱 참고용)
+    // 밸런싱 참고용: 스테이지별 적 수와 예상 길이 출력
     private static void Report(List<StageConfig> stages)
     {
         StringBuilder sb = new StringBuilder("[CampaignBuilder] 스테이지 20개 생성 완료\n");
