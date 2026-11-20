@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// WASD 이동 (프로토타입). 모바일 조이스틱은 이후 단계에서 다시 연결한다.
+// TODO: 모바일 조이스틱 연결
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float _moveSpeed = 5f;
