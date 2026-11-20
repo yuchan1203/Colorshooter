@@ -66,50 +66,20 @@ public static class MapArt
         return keys[keys.Length - 1].color;
     }
 
-    // x, y는 중심 기준 -1~1, 반환값은 0~1 (가장자리 안티앨리어싱 포함)
-    private delegate float Coverage(float x, float y);
-
     private static float Coverage_Circle(float x, float y)
     {
         float distance = Mathf.Sqrt(x * x + y * y);
-        return Mathf.Clamp01((0.98f - distance) * (ShapeSize * 0.5f));
+        return (0.98f - distance) * (ShapeSize * 0.5f);
     }
 
     private static float Coverage_Star(float x, float y)
     {
         float distance = Mathf.Sqrt(x * x + y * y);
-        float angle = Mathf.Atan2(y, x);
-        float spike = 0.5f + 0.5f * Mathf.Cos(5f * (angle - Mathf.PI / 2f));
-        float radius = Mathf.Lerp(0.38f, 1f, Mathf.Pow(spike, 1.6f));
-        return Mathf.Clamp01((radius - distance) * (ShapeSize * 0.5f));
+        return (ProcSprites.StarRadius(x, y, 0.38f) - distance) * (ShapeSize * 0.5f);
     }
 
-    private static Sprite CreateShape(Coverage coverage)
+    private static Sprite CreateShape(System.Func<float, float, float> coverage)
     {
-        Texture2D texture = new Texture2D(ShapeSize, ShapeSize, TextureFormat.RGBA32, false)
-        {
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp,
-            hideFlags = HideFlags.HideAndDontSave
-        };
-
-        Color32[] pixels = new Color32[ShapeSize * ShapeSize];
-        for (int py = 0; py < ShapeSize; py++)
-        {
-            for (int px = 0; px < ShapeSize; px++)
-            {
-                float x = (px + 0.5f) / ShapeSize * 2f - 1f;
-                float y = (py + 0.5f) / ShapeSize * 2f - 1f;
-                byte alpha = (byte)Mathf.RoundToInt(coverage(x, y) * 255f);
-                pixels[py * ShapeSize + px] = new Color32(255, 255, 255, alpha);
-            }
-        }
-
-        texture.SetPixels32(pixels);
-        texture.Apply();
-
-        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, ShapeSize, ShapeSize), new Vector2(0.5f, 0.5f), ShapeSize);
-        sprite.hideFlags = HideFlags.HideAndDontSave;
-        return sprite;
+        return ProcSprites.Create(ShapeSize, coverage, hideAndDontSave: true);
     }
 }

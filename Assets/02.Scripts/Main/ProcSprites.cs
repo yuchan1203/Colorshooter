@@ -1,33 +1,56 @@
+using System;
 using UnityEngine;
 
-// 실행 시 한 번만 만들어 공유하는 절차적 스프라이트
+// 실행 시 만들어 공유하는 절차적 스프라이트
 public static class ProcSprites
 {
     private static Sprite _square;
 
     // 1×1 유닛 흰색 사각형 (레이저, 연결선, 예고선용)
-    public static Sprite Square
-    {
-        get
-        {
-            if (_square != null) return _square;
-
-            Texture2D texture = new Texture2D(4, 4, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
-            };
-            Color32[] pixels = new Color32[16];
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, 255);
-            texture.SetPixels32(pixels);
-            texture.Apply();
-            _square = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
-            return _square;
-        }
-    }
+    public static Sprite Square => _square != null ? _square : _square = Create(4, (x, y) => 1f, 4f);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetOnLoad() => _square = null;
+
+    // 알파 함수로 흰색 정사각 스프라이트를 만든다. x, y는 중심 기준 -1~1, 반환값은 0~1.
+    // pixelsPerUnit을 생략하면 1유닛 크기가 된다. 에디터 미리보기용은 hideAndDontSave를 켠다.
+    public static Sprite Create(int size, Func<float, float, float> alpha, float pixelsPerUnit = 0f, bool hideAndDontSave = false)
+    {
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        if (hideAndDontSave) texture.hideFlags = HideFlags.HideAndDontSave;
+
+        Color32[] pixels = new Color32[size * size];
+        for (int py = 0; py < size; py++)
+        {
+            for (int px = 0; px < size; px++)
+            {
+                float x = (px + 0.5f) / size * 2f - 1f;
+                float y = (py + 0.5f) / size * 2f - 1f;
+                byte a = (byte)Mathf.RoundToInt(Mathf.Clamp01(alpha(x, y)) * 255f);
+                pixels[py * size + px] = new Color32(255, 255, 255, a);
+            }
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply();
+
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f),
+            pixelsPerUnit > 0f ? pixelsPerUnit : size);
+        if (hideAndDontSave) sprite.hideFlags = HideFlags.HideAndDontSave;
+        return sprite;
+    }
+
+    // 5각 별의 각도별 반지름. inner는 골짜기 반지름(0~1).
+    public static float StarRadius(float x, float y, float inner)
+    {
+        float angle = Mathf.Atan2(y, x);
+        float spike = 0.5f + 0.5f * Mathf.Cos(5f * (angle - Mathf.PI / 2f));
+        return Mathf.Lerp(inner, 1f, Mathf.Pow(spike, 1.6f));
+    }
 
     public static void PlaceLine(Transform t, Vector2 a, Vector2 b, float width)
     {

@@ -173,9 +173,13 @@ public class StageMapView : MonoBehaviour
         (1.00f, new Color(0.60f, 0.80f, 0.96f))
     };
 
+    // 다시 빌드할 때마다 텍스처가 새로 생기지 않도록 한 번만 만든다.
+    private static Sprite _groundSprite;
+
     private void BuildBackground()
     {
-        Image background = NewImage("Background", _content, MapArt.CreateGradient(GroundKeys), Color.white);
+        if (_groundSprite == null) _groundSprite = MapArt.CreateGradient(GroundKeys);
+        Image background = NewImage("Background", _content, _groundSprite, Color.white);
         Stretch(background.rectTransform);
     }
 

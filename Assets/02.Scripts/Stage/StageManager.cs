@@ -36,6 +36,7 @@ public class StageManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         GameRules.Reset();
+        ComboTracker.ResetStage();
         Juice.Warmup();
         _stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
         _stage = _campaign != null ? _campaign.GetStage(_stageIndex) : null;
@@ -142,29 +143,8 @@ public class StageManager : MonoBehaviour
         SpawnLasers();
         if (_stage.RuleFlipPhase > 0f) StartCoroutine(RunRuleFlip());
 
-        foreach (WaveData wave in _stage.Waves)
-        {
-            if (!string.IsNullOrEmpty(wave.Hint)) _hud.SetHint(wave.Hint);
-            SpawnSupplyItems(wave);
-
-            for (int i = 0; i < wave.Count; i++)
-            {
-                if (wave.Formations != null && wave.Formations.Length > 0)
-                {
-                    SpawnFormation(wave);
-                }
-                else
-                {
-                    ColorType color = wave.Colors[Random.Range(0, wave.Colors.Length)];
-                    _spawner.Spawn(wave.Kind, color, _stage.HitMode, wave.SpeedMultiplier, wave.PrefabOverride);
-                }
-                yield return new WaitForSeconds(wave.Interval);
-            }
-
-            yield return new WaitForSeconds(wave.DelayAfter);
-        }
-
-        yield return new WaitUntil(() => Enemy.ActiveCount == 0);
+        WaveRunner waves = new WaveRunner(_stage, _spawner, _itemDropper, _hud.SetHint);
+        yield return StartCoroutine(waves.Run());
 
         CompleteStage();
     }
@@ -218,46 +198,6 @@ public class StageManager : MonoBehaviour
         }
     }
 
-    private void SpawnSupplyItems(WaveData wave)
-    {
-        if (_itemDropper == null || wave.SupplyItems == null) return;
-
-        float limit = _spawner.MaxPositionX;
-        float y = _spawner.transform.position.y;
-        foreach (ItemType type in wave.SupplyItems)
-        {
-            _itemDropper.Spawn(type, new Vector2(Random.Range(-limit, limit), y));
-        }
-    }
-
-    private void SpawnFormation(WaveData wave)
-    {
-        FormationData formation = wave.Formations[Random.Range(0, wave.Formations.Length)];
-        if (formation == null || formation.Slots == null || formation.Slots.Length == 0) return;
-
-        float mirror = (wave.MirrorRandomly && Random.value < 0.5f) ? -1f : 1f;
-
-        float minX = float.MaxValue;
-        float maxX = float.MinValue;
-        foreach (FormationSlot slot in formation.Slots)
-        {
-            float x = slot.X * mirror;
-            minX = Mathf.Min(minX, x);
-            maxX = Mathf.Max(maxX, x);
-        }
-
-        float limit = _spawner.MaxPositionX;
-        float centerMin = -limit - minX;
-        float centerMax = limit - maxX;
-        float centerX = centerMin <= centerMax ? Random.Range(centerMin, centerMax) : 0f;
-
-        foreach (FormationSlot slot in formation.Slots)
-        {
-            _spawner.SpawnAt(wave.Kind, slot.Color, _stage.HitMode, wave.SpeedMultiplier,
-                centerX + slot.X * mirror, slot.Y, wave.PrefabOverride);
-        }
-    }
-
     private void CompleteStage()
     {
         _hud.SetHint(string.Empty);
@@ -267,35 +207,21 @@ public class StageManager : MonoBehaviour
         CampaignProgress.MarkCleared(_stageIndex);
         bool isNewBest = CampaignProgress.SubmitScore(_stageIndex, _score);
 
-        // 별: 클리어 1, 피격 0회 +1, 피격 0회이면서 최대 콤보가 목표 이상 +1
-        int combo = Juice.MaxCombo;
-        int stars = 1;
-        if (_hitsTaken == 0) stars++;
-        if (_hitsTaken == 0 && combo >= _stage.ComboGoal) stars++;
-        CampaignProgress.SubmitStars(_stageIndex, stars);
-
-        string starLine = $"{new string('★', stars)}  (피격 {_hitsTaken}회, 최대 콤보 {combo}/{_stage.ComboGoal})";
-        string scoreLine = isNewBest
-            ? $"{starLine}\n점수 {_score}  (최고 기록!)"
-            : $"{starLine}\n점수 {_score}  (최고 {CampaignProgress.GetBestScore(_stageIndex)})";
+        StageResult result = new StageResult(_score, _hitsTaken, ComboTracker.Max, _stage.ComboGoal,
+            isNewBest, CampaignProgress.GetBestScore(_stageIndex));
+        CampaignProgress.SubmitStars(_stageIndex, result.Stars);
+        string scoreLine = result.Summary;
 
         if (!HasNextStage() && _stageIndex >= CampaignProgress.TotalStages - 1)
         {
             State = GameState.CampaignClear;
-            _hud.ShowCenter($"CAMPAIGN CLEAR!\n모든 색을 되찾았습니다\n{scoreLine}\n캠페인 총점 {GetCampaignTotalScore()}\n\nR 다시 도전\nEsc 스테이지 선택");
+            _hud.ShowCenter($"CAMPAIGN CLEAR!\n모든 색을 되찾았습니다\n{scoreLine}\n캠페인 총점 {CampaignProgress.GetTotalBestScore()}\n\nR 다시 도전\nEsc 스테이지 선택");
             return;
         }
 
         State = GameState.StageClear;
         string nextLine = HasNextStage() ? "N 다음 스테이지\n" : "(다음 스테이지는 준비 중)\n";
         _hud.ShowCenter($"STAGE CLEAR!\n{scoreLine}\n\n{nextLine}R 다시 도전\nEsc 스테이지 선택");
-    }
-
-    private static int GetCampaignTotalScore()
-    {
-        int total = 0;
-        for (int i = 0; i < CampaignProgress.TotalStages; i++) total += CampaignProgress.GetBestScore(i);
-        return total;
     }
 
     private void HandleEnemyKilled(Enemy enemy)

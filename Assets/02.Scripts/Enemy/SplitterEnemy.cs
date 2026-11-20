@@ -20,18 +20,17 @@ public class SplitterEnemy : NormalEnemy
         bool byItem = KilledByItem;
         float speed = SpeedMultiplier;
         HitMode mode = HitMode;
+        EnemySpawner spawner = Spawner;
 
         base.HandleDeath();
 
-        if (byItem || initial.BitCount() < 2) return;
-
-        EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
-        if (spawner == null) return;
+        if (byItem || initial.BitCount() < 2 || spawner == null) return;
 
         List<ColorType> parts = new List<ColorType>(3);
-        if ((initial & ColorType.Red) != ColorType.None) parts.Add(ColorType.Red);
-        if ((initial & ColorType.Green) != ColorType.None) parts.Add(ColorType.Green);
-        if ((initial & ColorType.Blue) != ColorType.None) parts.Add(ColorType.Blue);
+        foreach (ColorType primary in ColorTypeExtensions.Primaries)
+        {
+            if (initial.Has(primary)) parts.Add(primary);
+        }
 
         float limit = spawner.MaxPositionX + 0.5f;
         for (int i = 0; i < parts.Count; i++)

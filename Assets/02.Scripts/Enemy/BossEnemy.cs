@@ -32,7 +32,6 @@ public class BossEnemy : Enemy
     };
 
     private Transform _target;
-    private EnemySpawner _spawner;
     private int _shellsLeft;
     private bool _entered;
     private float _swayTime;
@@ -56,7 +55,6 @@ public class BossEnemy : Enemy
         _shellsLeft = _shellCount;
         _fireTimer = _fireInterval;
         _summonTimer = _summonInterval * 0.5f;
-        _spawner = FindFirstObjectByType<EnemySpawner>();
         Current = this;
     }
 
@@ -101,21 +99,15 @@ public class BossEnemy : Enemy
     protected override void Move()
     {
         float dt = Dt;
-        Vector3 position = transform.position;
 
         if (!_entered)
         {
-            position.y -= _enterSpeed * SpeedMultiplier * dt;
-            if (position.y <= _hoverY)
-            {
-                position.y = _hoverY;
-                _entered = true;
-            }
-            transform.position = position;
+            _entered = DescendTo(_hoverY, _enterSpeed, dt);
             return;
         }
 
         // 등장 위치에서 갑자기 튀지 않도록 이동 속도를 제한한다.
+        Vector3 position = transform.position;
         _swayTime += dt;
         float targetX = Mathf.Sin(_swayTime * _swaySpeed) * _swayAmplitude;
         position.x = Mathf.MoveTowards(position.x, targetX, 4f * dt);
@@ -149,12 +141,10 @@ public class BossEnemy : Enemy
         if (_regenTimer > 0f) return;
 
         _regenTimer = _regenInterval;
-        ColorType missing = ColorType.White & ~CurrentColor;
-        ColorType[] primaries = { ColorType.Red, ColorType.Green, ColorType.Blue };
-        foreach (ColorType primary in primaries)
+        foreach (ColorType primary in ColorTypeExtensions.Primaries)
         {
-            if ((missing & primary) == ColorType.None) continue;
-            ForceColor((CurrentColor | primary) & ColorType.White);
+            if (CurrentColor.Has(primary)) continue;
+            ForceColor(CurrentColor | primary);
             break;
         }
     }
@@ -171,28 +161,21 @@ public class BossEnemy : Enemy
         _fireTimer = _fireInterval * (1f - 0.2f * phase);
 
         int bulletCount = 1 + phase * 2;
-        float baseAngle = -90f;
-        if (_target != null)
-        {
-            Vector2 toTarget = (Vector2)_target.position - (Vector2)transform.position;
-            baseAngle = Mathf.Atan2(toTarget.y, toTarget.x) * Mathf.Rad2Deg;
-        }
+        Vector2 aim = DirectionTo(_target, Vector2.down);
+        float baseAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
 
         for (int i = 0; i < bulletCount; i++)
         {
             float offset = (i - (bulletCount - 1) * 0.5f) * _fanAngle;
             float rad = (baseAngle + offset) * Mathf.Deg2Rad;
             Vector2 velocity = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * _bulletSpeed;
-            ColorType color = ShotColors[Random.Range(0, ShotColors.Length)];
-
-            GameObject bulletObj = Instantiate(_bulletPrefab, transform.position, Quaternion.identity);
-            if (bulletObj.TryGetComponent<EnemyBullet>(out var bullet)) bullet.Init(color, velocity, HitMode);
+            FireBullet(_bulletPrefab, ShotColors[Random.Range(0, ShotColors.Length)], velocity);
         }
     }
 
     private void UpdateSummon(float dt)
     {
-        if (_spawner == null || _invulnerableTimer > 0f) return;
+        if (Spawner == null || _invulnerableTimer > 0f) return;
 
         _summonTimer -= dt;
         if (_summonTimer > 0f) return;
@@ -203,7 +186,7 @@ public class BossEnemy : Enemy
         for (int i = 0; i < 2; i++)
         {
             ColorType color = ShotColors[Random.Range(0, ShotColors.Length)];
-            _spawner.Spawn(EnemyKind.Normal, color, HitMode);
+            Spawner.Spawn(EnemyKind.Normal, color, HitMode);
         }
     }
 }

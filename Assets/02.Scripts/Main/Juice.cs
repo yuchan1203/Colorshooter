@@ -3,32 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 클립은 Resources/Sfx/<파일명>.wav에서 불러오며, 없으면 건너뛴다.
-public enum SfxId
-{
-    Fire,
-    Hit,
-    Penalty,
-    Deflect,
-    Kill,
-    ShellBreak,
-    BossKill,
-    PlayerHit,
-    ShieldBreak,
-    ItemPickup,
-    ItemHeal,
-    ItemBomb,
-    GameOver,
-    StageClear,
-    Split,
-    LaserWarn,
-    LaserFire,
-    RuleFlip,
-    DashWarn,
-    MedicHeal
-}
-
-// 인게임 연출(파티클, 흔들림, 히트스톱, 콤보, 효과음) 총괄. 처음 호출될 때 자동 생성된다.
+// 인게임 연출(파티클, 흔들림, 히트스톱, 효과음) 총괄. 처음 호출될 때 자동 생성된다.
 public class Juice : MonoBehaviour
 {
     private static Juice _instance;
@@ -63,7 +38,7 @@ public class Juice : MonoBehaviour
     public static void EnemyHit(Vector2 pos, ColorType newColor) => Instance?.DoEnemyHit(pos, newColor);
     public static void EnemyPenalty(Vector2 pos) => Instance?.DoPenalty(pos);
     public static void Deflect(Vector2 pos) => Instance?.DoDeflect(pos);
-    public static void EnemyKilled(Vector2 pos, ColorType color, bool big, bool byItem) => Instance?.DoKilled(pos, color, big, byItem);
+    public static void EnemyKilled(Vector2 pos, ColorType color, bool big, int combo) => Instance?.DoKilled(pos, color, big, combo);
     public static void EnemyCrash(Vector2 pos, ColorType color) => Instance?.DoCrash(pos, color);
     public static void ShellBreak(Vector2 pos) => Instance?.DoShellBreak(pos);
     public static void BulletCancel(Vector2 pos, ColorType color) => Instance?.DoBulletCancel(pos, color);
@@ -78,34 +53,14 @@ public class Juice : MonoBehaviour
     public static void LaserFire(float x) => Instance?.DoLaserFire(x);
     public static void RuleFlip(bool nowToggle) => Instance?.DoRuleFlip(nowToggle);
 
-    public static int MaxCombo => _instance != null ? _instance._maxCombo : 0;
     public static void Sfx(SfxId id, float pitch = 1f, float volume = 1f) => Instance?.PlaySfx(id, pitch, volume);
 
     private const int MaxParticles = 320;
-    private const float ComboWindow = 2f;
     private const float HitStopScale = 0.05f;
     private const float MaxShakeOffset = 0.35f;
-    private const float MasterVolume = 0.8f;
-    private const int SourceCount = 12;
 
     // 콤보 음계 (펜타토닉, 반음 단위)
     private static readonly int[] ComboSemitones = { 0, 2, 4, 7, 9, 12 };
-
-    private static readonly string[] SfxFiles =
-    {
-        "sfx_fire", "sfx_hit", "sfx_penalty", "sfx_deflect", "sfx_kill",
-        "sfx_boss_shell_break", "sfx_boss_kill", "sfx_player_hit", "sfx_shield_break",
-        "sfx_item_pickup", "sfx_item_heal", "sfx_item_bomb", "sfx_game_over", "sfx_stage_clear",
-        "sfx_split", "sfx_laser_warn", "sfx_laser_fire", "sfx_rule_flip", "sfx_dash_warn", "sfx_medic_heal"
-    };
-
-    private static readonly float[] SfxVolumes =
-    {
-        0.45f, 0.7f, 0.8f, 0.6f, 0.8f,
-        1f, 1f, 1f, 0.9f,
-        0.8f, 0.8f, 1f, 1f, 1f,
-        0.8f, 0.7f, 1f, 0.9f, 0.7f, 0.7f
-    };
 
     private sealed class Particle
     {
@@ -131,10 +86,7 @@ public class Juice : MonoBehaviour
 
     private Sprite _circle, _ring, _vignetteSprite;
 
-    private AudioSource[] _sources;
-    private AudioClip[] _clips;
-    private float[] _lastPlay;
-    private int _nextSource;
+    private JuiceAudio _audio;
 
     private Image _vignette, _flash;
     private Color _flashColor;
@@ -149,28 +101,24 @@ public class Juice : MonoBehaviour
     private bool _hitStopActive;
     private float _hitStopEnd;
 
-    private int _combo;
-    private int _maxCombo;
-    private float _comboTimer;
-
     private void Awake()
     {
-        _circle = CreateSprite(64, (x, y) => Mathf.Clamp01((1f - Mathf.Sqrt(x * x + y * y)) * 6f));
-        _ring = CreateSprite(128, (x, y) =>
+        _circle = ProcSprites.Create(64, (x, y) => Mathf.Clamp01((1f - Mathf.Sqrt(x * x + y * y)) * 6f));
+        _ring = ProcSprites.Create(128, (x, y) =>
         {
             float d = Mathf.Sqrt(x * x + y * y);
             float outer = Mathf.Clamp01((1f - d) * 14f);
             float inner = Mathf.Clamp01((d - 0.78f) * 14f);
             return outer * inner;
         });
-        _vignetteSprite = CreateSprite(64, (x, y) =>
+        _vignetteSprite = ProcSprites.Create(64, (x, y) =>
         {
             float d = Mathf.Sqrt(x * x + y * y);
             return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1.3f, d));
         });
 
         BuildOverlay();
-        BuildAudio();
+        _audio = new JuiceAudio(gameObject);
     }
 
     private void OnDisable()
@@ -183,32 +131,6 @@ public class Juice : MonoBehaviour
     {
         if (_instance == this) _instance = null;
         ReleaseHitStop();
-    }
-
-    // 알파 함수로 흰색 스프라이트를 만든다. (x, y는 -1~1)
-    private static Sprite CreateSprite(int size, System.Func<float, float, float> alpha)
-    {
-        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
-        {
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
-
-        Color32[] pixels = new Color32[size * size];
-        for (int py = 0; py < size; py++)
-        {
-            for (int px = 0; px < size; px++)
-            {
-                float x = (px + 0.5f) / size * 2f - 1f;
-                float y = (py + 0.5f) / size * 2f - 1f;
-                byte a = (byte)(Mathf.Clamp01(alpha(x, y)) * 255f);
-                pixels[py * size + px] = new Color32(255, 255, 255, a);
-            }
-        }
-
-        texture.SetPixels32(pixels);
-        texture.Apply();
-        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
     }
 
     private void BuildOverlay()
@@ -241,38 +163,12 @@ public class Juice : MonoBehaviour
         return image;
     }
 
-    private void BuildAudio()
-    {
-        _sources = new AudioSource[SourceCount];
-        for (int i = 0; i < SourceCount; i++)
-        {
-            AudioSource source = gameObject.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.spatialBlend = 0f;
-            _sources[i] = source;
-        }
-
-        _clips = new AudioClip[SfxFiles.Length];
-        _lastPlay = new float[SfxFiles.Length];
-        for (int i = 0; i < SfxFiles.Length; i++)
-        {
-            _clips[i] = Resources.Load<AudioClip>("Sfx/" + SfxFiles[i]);
-            _lastPlay[i] = -10f;
-        }
-    }
-
     private void Update()
     {
         UpdateParticles(Time.deltaTime);
         UpdatePopups(Time.deltaTime);
         UpdateOverlay(Time.unscaledDeltaTime);
         UpdateHitStop();
-
-        if (_combo > 0)
-        {
-            _comboTimer -= Time.deltaTime;
-            if (_comboTimer <= 0f) _combo = 0;
-        }
     }
 
     private void LateUpdate()
@@ -523,27 +419,7 @@ public class Juice : MonoBehaviour
         _popups.Add(popup);
     }
 
-    private void PlaySfx(SfxId id, float pitch, float volume)
-    {
-        int index = (int)id;
-        if (_clips == null || index >= _clips.Length) return;
-
-        AudioClip clip = _clips[index];
-        if (clip == null) return;
-
-        // 같은 소리가 한 프레임에 겹치지 않게 한다. (폭탄 연쇄 등)
-        float gap = id == SfxId.Fire ? 0.02f : 0.04f;
-        if (Time.unscaledTime - _lastPlay[index] < gap) return;
-        _lastPlay[index] = Time.unscaledTime;
-
-        AudioSource source = _sources[_nextSource];
-        _nextSource = (_nextSource + 1) % _sources.Length;
-
-        source.pitch = Mathf.Clamp(pitch * Random.Range(0.97f, 1.03f), 0.5f, 3f);
-        source.volume = Mathf.Clamp01(SfxVolumes[index] * volume * MasterVolume);
-        source.clip = clip;
-        source.Play();
-    }
+    private void PlaySfx(SfxId id, float pitch, float volume) => _audio?.Play(id, pitch, volume);
 
     // 발사음 높이: R=0, G=4, B=7 반음의 평균. 색 조합마다 다른 음이 난다.
     private static float FirePitch(ColorType color)
@@ -556,9 +432,9 @@ public class Juice : MonoBehaviour
         return Mathf.Pow(2f, (count > 0 ? sum / count : 0f) / 12f);
     }
 
-    private float ComboPitch()
+    private static float ComboPitch(int combo)
     {
-        int step = Mathf.Clamp(_combo - 1, 0, ComboSemitones.Length - 1);
+        int step = Mathf.Clamp(combo - 1, 0, ComboSemitones.Length - 1);
         return Mathf.Pow(2f, ComboSemitones[step] / 12f);
     }
 
@@ -584,7 +460,6 @@ public class Juice : MonoBehaviour
         SpawnRing(pos, new Color(0.9f, 0.2f, 0.2f), 0.5f, 1.3f, 0.25f);
         AddShake(0.12f);
         PlaySfx(SfxId.Penalty, 1f, 1f);
-        _combo = 0;
     }
 
     private void DoDeflect(Vector2 pos)
@@ -593,7 +468,8 @@ public class Juice : MonoBehaviour
         PlaySfx(SfxId.Deflect, 1f, 1f);
     }
 
-    private void DoKilled(Vector2 pos, ColorType color, bool big, bool byItem)
+    // combo가 0이면 아이템(폭탄 연쇄) 처치: 콤보, 히트스톱 없이 연출만
+    private void DoKilled(Vector2 pos, ColorType color, bool big, int combo)
     {
         Color c = color.ToColor();
         int bits = Mathf.Clamp(color.BitCount(), 1, 3);
@@ -615,26 +491,21 @@ public class Juice : MonoBehaviour
         SpawnRing(pos, c, 0.4f, 1.6f + 0.3f * bits, 0.3f);
         SpawnFlash(pos, 1f + 0.2f * bits, 0.1f);
 
-        if (byItem)
+        if (combo <= 0)
         {
-            // 폭탄 연쇄: 콤보, 히트스톱 없이 연출만
             PlaySfx(SfxId.Kill, 1.2f, 0.8f);
             return;
         }
 
-        _combo++;
-        if (_combo > _maxCombo) _maxCombo = _combo;
-        _comboTimer = ComboWindow;
-
         AddShake(0.12f + 0.05f * bits);
         HitStop(bits >= 3 ? 0.05f : 0.035f);
-        PlaySfx(SfxId.Kill, ComboPitch(), 1f);
+        PlaySfx(SfxId.Kill, ComboPitch(combo), 1f);
 
-        if (_combo >= 2)
+        if (combo >= 2)
         {
-            float t = Mathf.Clamp01((_combo - 2) / 8f);
+            float t = Mathf.Clamp01((combo - 2) / 8f);
             Color popupColor = Color.Lerp(Color.white, new Color(1f, 0.55f, 0.1f), t);
-            SpawnPopup(pos, "x" + _combo, popupColor, 0.8f + 0.5f * t);
+            SpawnPopup(pos, "x" + combo, popupColor, 0.8f + 0.5f * t);
         }
     }
 
@@ -670,7 +541,6 @@ public class Juice : MonoBehaviour
         _hurtRemaining = HurtDuration;
         Flash(new Color(1f, 0f, 0f, 0.3f), 0.2f);
         PlaySfx(SfxId.PlayerHit, 1f, 1f);
-        _combo = 0;
     }
 
     private void DoPlayerDeath(Vector2 pos)
@@ -679,7 +549,6 @@ public class Juice : MonoBehaviour
         AddShake(0.8f);
         _hurtRemaining = HurtDuration * 2f;
         PlaySfx(SfxId.GameOver, 1f, 1f);
-        _combo = 0;
     }
 
     private void DoShieldBreak(Vector2 pos)

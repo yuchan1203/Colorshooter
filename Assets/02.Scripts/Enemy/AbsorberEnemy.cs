@@ -26,11 +26,10 @@ public class AbsorberEnemy : NormalEnemy
 
     private int Absorb(ColorType candidates, ref ColorType absorbed, int count)
     {
-        ColorType[] primaries = { ColorType.Red, ColorType.Green, ColorType.Blue };
-        foreach (ColorType primary in primaries)
+        foreach (ColorType primary in ColorTypeExtensions.Primaries)
         {
             if (count >= _absorbBits) break;
-            if ((candidates & primary) == ColorType.None) continue;
+            if (!candidates.Has(primary)) continue;
 
             absorbed |= primary;
             count++;

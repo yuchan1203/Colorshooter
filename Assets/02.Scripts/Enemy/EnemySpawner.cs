@@ -16,24 +16,16 @@ public class EnemySpawner : MonoBehaviour
         return SpawnAt(kind, color, hitMode, speedMultiplier, Random.Range(-_maxPositionX, _maxPositionX), 0f, prefabOverride);
     }
 
+    // 스포너 높이에서 yOffset만큼 위에 스폰한다. (편대용)
     public Enemy SpawnAt(EnemyKind kind, ColorType color, HitMode hitMode, float speedMultiplier, float x, float yOffset, GameObject prefabOverride = null)
     {
-        // 웨이브의 PrefabOverride가 있으면 스폰 테이블보다 우선한다.
-        GameObject prefab = prefabOverride != null ? prefabOverride : GetPrefab(kind);
-        if (prefab == null) return null;
-
-        Vector2 spawnPosition = new Vector2(x, transform.position.y + yOffset);
-        GameObject enemyObj = Instantiate(prefab, spawnPosition, Quaternion.identity);
-
-        if (!enemyObj.TryGetComponent<Enemy>(out var enemy)) return null;
-
-        enemy.SpeedMultiplier = speedMultiplier;
-        enemy.Init(_playerTransform, color, hitMode);
-        return enemy;
+        Vector2 position = new Vector2(x, transform.position.y + yOffset);
+        return SpawnWorld(kind, color, hitMode, speedMultiplier, position, prefabOverride);
     }
 
     public Enemy SpawnWorld(EnemyKind kind, ColorType color, HitMode hitMode, float speedMultiplier, Vector2 position, GameObject prefabOverride = null)
     {
+        // 웨이브의 PrefabOverride가 있으면 스폰 테이블보다 우선한다.
         GameObject prefab = prefabOverride != null ? prefabOverride : GetPrefab(kind);
         if (prefab == null) return null;
 
@@ -41,6 +33,7 @@ public class EnemySpawner : MonoBehaviour
         if (!enemyObj.TryGetComponent<Enemy>(out var enemy)) return null;
 
         enemy.SpeedMultiplier = speedMultiplier;
+        enemy.Spawner = this;
         enemy.Init(_playerTransform, color, hitMode);
         return enemy;
     }

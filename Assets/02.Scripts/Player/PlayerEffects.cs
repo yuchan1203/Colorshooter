@@ -3,6 +3,21 @@ using UnityEngine;
 
 public class PlayerEffects : MonoBehaviour
 {
+    private sealed class TimedEffect
+    {
+        public readonly string EndMessage;
+        public readonly Action OnEnd;
+        public float Remaining;
+
+        public TimedEffect(string endMessage, Action onEnd = null)
+        {
+            EndMessage = endMessage;
+            OnEnd = onEnd;
+        }
+
+        public bool Active => Remaining > 0f;
+    }
+
     [SerializeField] private PlayerColor _playerColor;
     [SerializeField] private float _safeZoneDuration = 10f;
     [SerializeField] private float _pierceDuration = 8f;
@@ -10,98 +25,74 @@ public class PlayerEffects : MonoBehaviour
     [SerializeField] private float _slowScale = 0.5f;
     [SerializeField] private float _spreadDuration = 8f;
 
+    private static PlayerEffects _current;
+
+    private readonly TimedEffect _safeZone = new TimedEffect("안전 구역 종료", () => Juice.Sfx(SfxId.ItemPickup, 0.7f, 0.7f));
+    private readonly TimedEffect _pierce = new TimedEffect("관통탄 종료");
+    private readonly TimedEffect _spread = new TimedEffect("분광 종료");
+    private readonly TimedEffect _slow = new TimedEffect("감속 종료", () => GameClock.EnemyScale = 1f);
+    private TimedEffect[] _timedEffects;
+
     private HealthComponent _health;
+    private int _wildCharges;
 
-    public static bool SafeZoneActive { get; private set; }
+    public static bool SafeZoneActive => _current != null && _current._safeZone.Active;
+    public static bool PierceActive => _current != null && _current._pierce.Active;
+    public static bool SpreadActive => _current != null && _current._spread.Active;
+    public static int WildCharges => _current != null ? _current._wildCharges : 0;
 
-    public static bool PierceActive { get; private set; }
-
-    public static bool SpreadActive { get; private set; }
-
-    public static int WildCharges { get; private set; }
-
-    public float SafeZoneRemaining { get; private set; }
-    public float PierceRemaining { get; private set; }
-    public float SlowRemaining { get; private set; }
-    public float SpreadRemaining { get; private set; }
+    public float SafeZoneRemaining => _safeZone.Remaining;
+    public float PierceRemaining => _pierce.Remaining;
+    public float SlowRemaining => _slow.Remaining;
+    public float SpreadRemaining => _spread.Remaining;
     public bool HasShield => _health != null && _health.HasShield;
 
     public event Action<string> Message;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => _current = null;
+
     private void Awake()
     {
         _health = GetComponent<HealthComponent>();
+        _timedEffects = new[] { _safeZone, _pierce, _spread, _slow };
+    }
+
+    private void OnEnable()
+    {
+        _current = this;
     }
 
     private void OnDisable()
     {
-        SafeZoneActive = false;
-        SafeZoneRemaining = 0f;
-        PierceActive = false;
-        PierceRemaining = 0f;
-        SpreadActive = false;
-        SpreadRemaining = 0f;
-        SlowRemaining = 0f;
-        WildCharges = 0;
+        foreach (TimedEffect effect in _timedEffects) effect.Remaining = 0f;
+        _wildCharges = 0;
         GameClock.EnemyScale = 1f;
+        if (_current == this) _current = null;
     }
 
     // 남아 있으면 true
     public static bool ConsumeWild()
     {
-        if (WildCharges <= 0) return false;
+        if (_current == null || _current._wildCharges <= 0) return false;
 
-        WildCharges--;
+        _current._wildCharges--;
         return true;
     }
 
     private void Update()
     {
         float dt = Time.deltaTime;
-
-        if (SafeZoneRemaining > 0f)
+        foreach (TimedEffect effect in _timedEffects)
         {
-            SafeZoneRemaining -= dt;
-            if (SafeZoneRemaining <= 0f)
-            {
-                SafeZoneRemaining = 0f;
-                SafeZoneActive = false;
-                Juice.Sfx(SfxId.ItemPickup, 0.7f, 0.7f);
-                Message?.Invoke("안전 구역 종료");
-            }
-        }
+            if (!effect.Active) continue;
 
-        if (PierceRemaining > 0f)
-        {
-            PierceRemaining -= dt;
-            if (PierceRemaining <= 0f)
-            {
-                PierceRemaining = 0f;
-                PierceActive = false;
-                Message?.Invoke("관통탄 종료");
-            }
-        }
+            effect.Remaining -= dt;
+            if (effect.Active) continue;
 
-        if (SpreadRemaining > 0f)
-        {
-            SpreadRemaining -= dt;
-            if (SpreadRemaining <= 0f)
-            {
-                SpreadRemaining = 0f;
-                SpreadActive = false;
-                Message?.Invoke("분광 종료");
-            }
-        }
-
-        if (SlowRemaining > 0f)
-        {
-            SlowRemaining -= dt;
-            if (SlowRemaining <= 0f)
-            {
-                SlowRemaining = 0f;
-                GameClock.EnemyScale = 1f;
-                Message?.Invoke("감속 종료");
-            }
+            effect.Remaining = 0f;
+            effect.OnEnd?.Invoke();
+            Message?.Invoke(effect.EndMessage);
         }
     }
 
@@ -115,8 +106,7 @@ public class PlayerEffects : MonoBehaviour
                 UsePrismBomb();
                 break;
             case ItemType.SafeZone:
-                SafeZoneRemaining = _safeZoneDuration;
-                SafeZoneActive = true;
+                _safeZone.Remaining = _safeZoneDuration;
                 Message?.Invoke($"안전 구역! {_safeZoneDuration:0}초 동안 틀린 색을 쏴도 괜찮아요");
                 break;
             case ItemType.Shield:
@@ -128,22 +118,20 @@ public class PlayerEffects : MonoBehaviour
                 Message?.Invoke(healed > 0 ? "체력 회복!" : "체력이 이미 가득 찼어요");
                 break;
             case ItemType.Pierce:
-                PierceRemaining = _pierceDuration;
-                PierceActive = true;
+                _pierce.Remaining = _pierceDuration;
                 Message?.Invoke($"관통탄! {_pierceDuration:0}초 동안 탄이 적을 뚫고 지나가요");
                 break;
             case ItemType.Slow:
-                SlowRemaining = _slowDuration;
+                _slow.Remaining = _slowDuration;
                 GameClock.EnemyScale = _slowScale;
                 Message?.Invoke($"감속! {_slowDuration:0}초 동안 적과 적 탄이 느려져요");
                 break;
             case ItemType.Wild:
-                WildCharges++;
+                _wildCharges++;
                 Message?.Invoke("필살탄! 다음 1발은 색과 상관없이 적을 처치해요");
                 break;
             case ItemType.Spread:
-                SpreadRemaining = _spreadDuration;
-                SpreadActive = true;
+                _spread.Remaining = _spreadDuration;
                 Message?.Invoke($"분광! {_spreadDuration:0}초 동안 3갈래로 발사해요");
                 break;
         }
@@ -153,12 +141,7 @@ public class PlayerEffects : MonoBehaviour
     {
         ColorType color = _playerColor != null ? _playerColor.CurrentColor : ColorType.Red;
 
-        Enemy[] enemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
-        foreach (Enemy enemy in enemies)
-        {
-            enemy.ApplyBomb(color);
-        }
-
+        for (int i = Enemy.All.Count - 1; i >= 0; i--) Enemy.All[i].ApplyBomb(color);
         Message?.Invoke($"프리즘 폭탄! 모든 적에서 {color.ToKoreanName()} 제거");
     }
 }

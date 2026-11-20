@@ -17,6 +17,9 @@ public class GameHUD : MonoBehaviour
 
     private readonly StringBuilder _builder = new StringBuilder();
     private float _toastTimer;
+    private (int Current, int Max) _shownHealth = (-1, -1);
+    private (int Boss, bool Shield, int Safe, int Pierce, int Spread, int Slow, int Wild, bool Flipped) _shownEffects;
+    private bool _effectsShown;
 
     private void OnEnable()
     {
@@ -58,22 +61,41 @@ public class GameHUD : MonoBehaviour
 
     private void Update()
     {
-        if (_playerHealth != null && _hpText != null)
-        {
-            _hpText.text = $"HP {_playerHealth.CurrentHealth}/{_playerHealth.MaxHealth}";
-            _hpText.color = Color.Lerp(new Color(1f, 0.35f, 0.35f), Color.white, _playerHealth.HealthRatio);
-        }
-
+        UpdateHealthText();
         UpdateEffectText();
         UpdateToast();
     }
+
+    // 값이 바뀐 프레임에만 텍스트를 다시 만든다.
+    private void UpdateHealthText()
+    {
+        if (_playerHealth == null || _hpText == null) return;
+
+        var health = (_playerHealth.CurrentHealth, _playerHealth.MaxHealth);
+        if (health == _shownHealth) return;
+
+        _shownHealth = health;
+        _hpText.text = $"HP {health.CurrentHealth}/{health.MaxHealth}";
+        _hpText.color = Color.Lerp(new Color(1f, 0.35f, 0.35f), Color.white, _playerHealth.HealthRatio);
+    }
+
+    // 남은 시간은 0.1초 단위로 표시되므로 그 단위로 변화를 비교한다.
+    private static int Tenths(float remaining) => remaining > 0f ? Mathf.RoundToInt(remaining * 10f) + 1 : 0;
 
     private void UpdateEffectText()
     {
         if (_effectText == null || _playerEffects == null) return;
 
-        _builder.Clear();
         BossEnemy boss = BossEnemy.Current;
+        var state = (boss != null ? boss.ShellsLeft + 1 : 0, _playerEffects.HasShield,
+            Tenths(_playerEffects.SafeZoneRemaining), Tenths(_playerEffects.PierceRemaining),
+            Tenths(_playerEffects.SpreadRemaining), Tenths(_playerEffects.SlowRemaining),
+            PlayerEffects.WildCharges, GameRules.Flipped);
+        if (_effectsShown && state == _shownEffects) return;
+
+        _effectsShown = true;
+        _shownEffects = state;
+        _builder.Clear();
         if (boss != null) _builder.AppendLine($"BOSS 껍질 {boss.ShellsLeft}/{boss.ShellCount}");
         if (_playerEffects.HasShield) _builder.AppendLine("방어막");
         if (_playerEffects.SafeZoneRemaining > 0f)

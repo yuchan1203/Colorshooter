@@ -8,6 +8,8 @@ public class DiverEnemy : Enemy
     [SerializeField] private float _aimTime = 1.8f;
     [SerializeField] private float _lockTime = 0.6f;
     [SerializeField] private float _dashSpeed = 9f;
+    [SerializeField] private float _exitHalfWidth = 7f;
+    [SerializeField] private float _exitTopY = 8f;
 
     private enum State { Enter, Aim, Dash }
 
@@ -36,21 +38,17 @@ public class DiverEnemy : Enemy
 
     protected override void Move()
     {
-        Vector3 position = transform.position;
         float dt = Dt;
 
         switch (_state)
         {
             case State.Enter:
-                position.y -= _enterSpeed * SpeedMultiplier * dt;
-                if (position.y <= _hoverY)
+                if (DescendTo(_hoverY, _enterSpeed, dt))
                 {
-                    position.y = _hoverY;
                     _state = State.Aim;
                     _timer = _aimTime;
                     Juice.Sfx(SfxId.DashWarn);
                 }
-                transform.position = position;
                 break;
 
             case State.Aim:
@@ -65,22 +63,17 @@ public class DiverEnemy : Enemy
                 break;
 
             case State.Dash:
-                position += (Vector3)(_direction * (_dashSpeed * SpeedMultiplier * dt));
+                Vector3 position = transform.position + (Vector3)(_direction * (_dashSpeed * SpeedMultiplier * dt));
                 transform.position = position;
                 // 옆이나 위로 벗어난 경우만 처리한다. (아래쪽은 기본 처리)
-                if (Mathf.Abs(position.x) > 7f || position.y > 8f) Destroy(gameObject);
+                if (Mathf.Abs(position.x) > _exitHalfWidth || position.y > _exitTopY) Destroy(gameObject);
                 break;
         }
     }
 
     private void UpdateAim()
     {
-        if (_target == null) return;
-
-        Vector2 toTarget = (Vector2)_target.position - (Vector2)transform.position;
-        if (toTarget.sqrMagnitude < 0.01f) return;
-
-        _direction = toTarget.normalized;
+        _direction = DirectionTo(_target, _direction);
         // 항상 아래쪽으로만 돌진한다.
         if (_direction.y > -0.25f)
         {

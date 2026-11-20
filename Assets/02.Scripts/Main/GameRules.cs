@@ -17,6 +17,12 @@ public static class GameRules
         return mode == HitMode.Safe ? HitMode.Toggle : HitMode.Safe;
     }
 
+    // 실제로 적용할 타격 모드: 안전 구역 아이템 중에는 안전 모드, 룰 반전 중에는 반대 모드
+    public static HitMode Effective(HitMode stageMode)
+    {
+        return PlayerEffects.SafeZoneActive ? HitMode.Safe : Resolve(stageMode);
+    }
+
     public static void Reset()
     {
         Flipped = false;

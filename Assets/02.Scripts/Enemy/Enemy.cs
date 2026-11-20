@@ -1,11 +1,19 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 // 적의 체력은 색 마스크이며, None이 되면 처치된다.
 public abstract class Enemy : MonoBehaviour
 {
-    public static int ActiveCount { get; private set; }
+    private static readonly List<Enemy> _all = new List<Enemy>();
+
+    // 현재 살아 있는 적. 순회 중 스폰될 수 있으므로 뒤에서부터 돈다.
+    public static IReadOnlyList<Enemy> All => _all;
+    public static int ActiveCount => _all.Count;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => _all.Clear();
 
     public static event Action<Enemy> Killed;
 
@@ -19,6 +27,7 @@ public abstract class Enemy : MonoBehaviour
     public ColorType InitialColor { get; private set; } = ColorType.Red;
     public HitMode HitMode { get; private set; } = HitMode.Toggle;
     public float SpeedMultiplier { get; set; } = 1f;
+    public EnemySpawner Spawner { get; set; }
 
     // 아이템으로 처치되었는지 (드롭/연쇄 방지용)
     public bool KilledByItem { get; private set; }
@@ -52,12 +61,12 @@ public abstract class Enemy : MonoBehaviour
 
     private void OnEnable()
     {
-        ActiveCount++;
+        _all.Add(this);
     }
 
     private void OnDisable()
     {
-        ActiveCount--;
+        _all.Remove(this);
     }
 
     public virtual void Init(Transform targetPlayer, ColorType colorType, HitMode hitMode)
@@ -76,9 +85,7 @@ public abstract class Enemy : MonoBehaviour
     {
         if (_isDead) return;
 
-        // 안전 구역 아이템 중에는 안전 모드, 룰 반전 중에는 모드가 뒤집힌다.
-        HitMode mode = PlayerEffects.SafeZoneActive ? HitMode.Safe : GameRules.Resolve(HitMode);
-        ColorType next = wild ? ResolveWild() : ResolveHit(bulletColor, mode);
+        ColorType next = wild ? ResolveWild() : ResolveHit(bulletColor, GameRules.Effective(HitMode));
 
         if (next == CurrentColor)
         {
@@ -177,6 +184,7 @@ public abstract class Enemy : MonoBehaviour
             if (penalty)
             {
                 _flashTimer = FlashDuration;
+                ComboTracker.Break();
                 Juice.EnemyPenalty(transform.position);
             }
             else
@@ -189,7 +197,9 @@ public abstract class Enemy : MonoBehaviour
     protected virtual void HandleDeath()
     {
         _isDead = true;
-        Juice.EnemyKilled(transform.position, InitialColor, ScoreMultiplier > 1, KilledByItem);
+        bool big = ScoreMultiplier > 1;
+        int combo = big || KilledByItem ? 0 : ComboTracker.RegisterKill();
+        Juice.EnemyKilled(transform.position, InitialColor, big, combo);
         Killed?.Invoke(this);
         Destroy(gameObject);
     }
@@ -222,6 +232,34 @@ public abstract class Enemy : MonoBehaviour
     }
 
     protected virtual bool DespawnBelowScreen => true;
+
+    // hoverY까지 내려온다. 도착했으면 true.
+    protected bool DescendTo(float hoverY, float speed, float dt)
+    {
+        Vector3 position = transform.position;
+        if (position.y > hoverY)
+        {
+            position.y = Mathf.Max(hoverY, position.y - speed * SpeedMultiplier * dt);
+            transform.position = position;
+        }
+        return position.y <= hoverY;
+    }
+
+    protected Vector2 DirectionTo(Transform target, Vector2 fallback)
+    {
+        if (target == null) return fallback;
+
+        Vector2 toTarget = (Vector2)target.position - (Vector2)transform.position;
+        return toTarget.sqrMagnitude > 0.01f ? toTarget.normalized : fallback;
+    }
+
+    protected void FireBullet(GameObject prefab, ColorType color, Vector2 velocity)
+    {
+        if (prefab == null) return;
+
+        GameObject bulletObj = Instantiate(prefab, transform.position, Quaternion.identity);
+        if (bulletObj.TryGetComponent<EnemyBullet>(out var bullet)) bullet.Init(color, velocity, HitMode);
+    }
 
     protected abstract void Move();
 

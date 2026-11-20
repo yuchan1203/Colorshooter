@@ -26,25 +26,18 @@ public class ShooterEnemy : Enemy
 
     protected override void Move()
     {
-        float multiplier = SpeedMultiplier;
         float dt = Dt;
-        Vector3 position = transform.position;
 
-        if (!_leaving && position.y > _hoverY)
+        if (_leaving)
         {
-            position.y -= _enterSpeed * multiplier * dt;
+            transform.position += Vector3.down * (_moveSpeed * SpeedMultiplier * dt);
         }
-        else if (!_leaving)
+        else if (DescendTo(_hoverY, _enterSpeed, dt))
         {
             _hoverTimer += dt;
             if (_hoverTimer >= _hoverTime) _leaving = true;
         }
-        else
-        {
-            position.y -= _moveSpeed * multiplier * dt;
-        }
 
-        transform.position = position;
         TryFire();
     }
 
@@ -56,24 +49,6 @@ public class ShooterEnemy : Enemy
         if (_fireTimer > 0f) return;
 
         _fireTimer = _fireInterval;
-        Fire();
-    }
-
-    private void Fire()
-    {
-        if (_bulletPrefab == null) return;
-
-        Vector2 direction = Vector2.down;
-        if (_target != null)
-        {
-            Vector2 toTarget = (Vector2)_target.position - (Vector2)transform.position;
-            if (toTarget.sqrMagnitude > 0.01f) direction = toTarget.normalized;
-        }
-
-        GameObject bulletObj = Instantiate(_bulletPrefab, transform.position, Quaternion.identity);
-        if (bulletObj.TryGetComponent<EnemyBullet>(out var bullet))
-        {
-            bullet.Init(CurrentColor, direction * _bulletSpeed, HitMode);
-        }
+        FireBullet(_bulletPrefab, CurrentColor, DirectionTo(_target, Vector2.down) * _bulletSpeed);
     }
 }

@@ -39,8 +39,7 @@ public class EnemyBullet : MonoBehaviour
     {
         if (_consumed) return;
 
-        HitMode mode = PlayerEffects.SafeZoneActive ? HitMode.Safe : GameRules.Resolve(HitMode);
-        ColorType next = wild ? ColorType.None : CurrentColor.Apply(bulletColor, mode);
+        ColorType next = wild ? ColorType.None : CurrentColor.Apply(bulletColor, GameRules.Effective(HitMode));
         if (next == ColorType.None)
         {
             _consumed = true;

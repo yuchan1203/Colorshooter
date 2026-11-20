@@ -36,8 +36,7 @@ public class MedicEnemy : NormalEnemy
         Enemy best = null;
         float bestDistance = _healRadius * _healRadius;
 
-        Enemy[] enemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
-        foreach (Enemy enemy in enemies)
+        foreach (Enemy enemy in All)
         {
             if (enemy == this || enemy is MedicEnemy || enemy is BossEnemy) continue;
             if (enemy.CurrentColor == ColorType.White) continue;
@@ -51,13 +50,11 @@ public class MedicEnemy : NormalEnemy
 
         if (best == null) return;
 
-        ColorType missing = ColorType.White & ~best.CurrentColor;
-        ColorType[] primaries = { ColorType.Red, ColorType.Green, ColorType.Blue };
         ColorType pick = ColorType.None;
         int seen = 0;
-        foreach (ColorType primary in primaries)
+        foreach (ColorType primary in ColorTypeExtensions.Primaries)
         {
-            if ((missing & primary) == ColorType.None) continue;
+            if (best.CurrentColor.Has(primary)) continue;
             seen++;
             if (Random.Range(0, seen) == 0) pick = primary;
         }

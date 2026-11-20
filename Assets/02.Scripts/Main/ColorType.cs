@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // R/G/B 3비트 마스크로 색을 표현한다. 2차색은 원색의 합이다.
@@ -23,6 +24,10 @@ public enum HitMode
 
 public static class ColorTypeExtensions
 {
+    public static readonly IReadOnlyList<ColorType> Primaries = new[] { ColorType.Red, ColorType.Green, ColorType.Blue };
+
+    public static bool Has(this ColorType colorType, ColorType bits) => (colorType & bits) != ColorType.None;
+
     // None이면 처치
     public static ColorType Apply(this ColorType target, ColorType bullet, HitMode mode)
     {
