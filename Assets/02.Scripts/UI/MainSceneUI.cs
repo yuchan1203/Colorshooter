@@ -23,13 +23,19 @@ public class MainSceneUI : MonoBehaviour
     [SerializeField] private GameObject _achievementBadge;
     [SerializeField] private GameObject _questBadge;
 
+    [Header("팝업")]
+    [SerializeField] private PopupManager _popupManager;
+    [SerializeField] private SettingsPopup _settingsPopup;
+    [SerializeField] private InfoPopup _infoPopup;
+
     private void Start()
     {
         if (_stageSelectButton != null) _stageSelectButton.onClick.AddListener(OnStageSelectClicked);
-        if (_settingsButton != null) _settingsButton.onClick.AddListener(() => OnMenuClicked("환경설정"));
-        if (_statsButton != null) _statsButton.onClick.AddListener(() => OnMenuClicked("통계"));
-        if (_achievementButton != null) _achievementButton.onClick.AddListener(() => OnMenuClicked("업적"));
-        if (_questButton != null) _questButton.onClick.AddListener(() => OnMenuClicked("퀘스트"));
+        if (_settingsButton != null) _settingsButton.onClick.AddListener(OnSettingsClicked);
+        if (_statsButton != null) _statsButton.onClick.AddListener(() => OpenInfo("통계"));
+        if (_achievementButton != null) _achievementButton.onClick.AddListener(() => OpenInfo("업적"));
+        if (_questButton != null) _questButton.onClick.AddListener(() => OpenInfo("퀘스트"));
+        if (_settingsPopup != null) _settingsPopup.ProgressChanged += RefreshStageSelectLabel;
 
         ApplyTheme();
         RefreshStageSelectLabel();
@@ -78,10 +84,18 @@ public class MainSceneUI : MonoBehaviour
         if (_questBadge != null) _questBadge.SetActive(false);
     }
 
-    private void OnMenuClicked(string menuName)
+    private void OnSettingsClicked()
     {
-        // 2단계에서 PopupManager로 해당 팝업을 연다.
-        Debug.Log($"[MainScene] {menuName} 팝업은 아직 준비 중입니다.");
+        if (_popupManager != null) _popupManager.Open(_settingsPopup);
+    }
+
+    // 통계·업적·퀘스트 팝업은 4~6단계에서 전용 팝업으로 바뀐다.
+    private void OpenInfo(string menuName)
+    {
+        if (_popupManager == null || _infoPopup == null) return;
+
+        _infoPopup.SetContent(menuName, "준비 중입니다.");
+        _popupManager.Open(_infoPopup);
     }
 
     private void OnStageSelectClicked()
