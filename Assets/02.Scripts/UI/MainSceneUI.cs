@@ -27,6 +27,7 @@ public class MainSceneUI : MonoBehaviour
     [SerializeField] private PopupManager _popupManager;
     [SerializeField] private SettingsPopup _settingsPopup;
     [SerializeField] private StatsPopup _statsPopup;
+    [SerializeField] private GoalListPopup _questPopup;
     [SerializeField] private InfoPopup _infoPopup;
 
     private void Start()
@@ -35,8 +36,12 @@ public class MainSceneUI : MonoBehaviour
         if (_settingsButton != null) _settingsButton.onClick.AddListener(OnSettingsClicked);
         if (_statsButton != null) _statsButton.onClick.AddListener(OnStatsClicked);
         if (_achievementButton != null) _achievementButton.onClick.AddListener(() => OpenInfo("업적"));
-        if (_questButton != null) _questButton.onClick.AddListener(() => OpenInfo("퀘스트"));
+        if (_questButton != null) _questButton.onClick.AddListener(OnQuestClicked);
         if (_settingsPopup != null) _settingsPopup.ProgressChanged += RefreshStageSelectLabel;
+        GoalTracker.Changed += RefreshBadges;
+
+        // 이전 버전 저장이나 메인 화면 밖에서 바뀐 진행으로 이미 조건을 넘긴 목표를 맞춘다.
+        GoalTracker.Evaluate();
 
         ApplyTheme();
         RefreshStageSelectLabel();
@@ -78,11 +83,16 @@ public class MainSceneUI : MonoBehaviour
         label.text = $"스테이지 선택\n<size=55%>{cleared} / {CampaignProgress.TotalStages} 클리어</size>";
     }
 
-    // 받을 보상이 있을 때 빨간 점을 켠다. 퀘스트·업적 시스템(5·6단계)이 붙기 전까지는 항상 끈다.
+    private void OnDestroy()
+    {
+        GoalTracker.Changed -= RefreshBadges;
+    }
+
+    // 받을 보상이 있을 때 빨간 점을 켠다.
     private void RefreshBadges()
     {
-        if (_achievementBadge != null) _achievementBadge.SetActive(false);
-        if (_questBadge != null) _questBadge.SetActive(false);
+        if (_achievementBadge != null) _achievementBadge.SetActive(GoalTracker.HasClaimable(GoalKind.Achievement));
+        if (_questBadge != null) _questBadge.SetActive(GoalTracker.HasClaimable(GoalKind.Quest));
     }
 
     private void OnSettingsClicked()
@@ -95,7 +105,12 @@ public class MainSceneUI : MonoBehaviour
         if (_popupManager != null) _popupManager.Open(_statsPopup);
     }
 
-    // 업적·퀘스트 팝업은 5·6단계에서 전용 팝업으로 바뀐다.
+    private void OnQuestClicked()
+    {
+        if (_popupManager != null) _popupManager.Open(_questPopup);
+    }
+
+    // 업적 팝업은 6단계에서 전용 팝업으로 바뀐다.
     private void OpenInfo(string menuName)
     {
         if (_popupManager == null || _infoPopup == null) return;
