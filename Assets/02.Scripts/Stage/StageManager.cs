@@ -330,8 +330,10 @@ public class StageManager : MonoBehaviour
         _run.HpLeft = _playerHealth != null ? _playerHealth.CurrentHealth : 0;
         _run.Duration = Time.time - _playStartTime;
 
-        StageSettlement.GoldBreakdown gold = StageSettlement.Settle(_run);
-        Debug.Log($"[Settlement] {_run} gold={gold.Total} (kill {gold.Kill}, clear {gold.Clear}, stars {gold.Stars})");
+        StageSettlement.Result result = StageSettlement.Settle(_run);
+        StageSettlement.GoldBreakdown gold = result.Gold;
+        Debug.Log($"[Settlement] {_run} gold={gold.Total} (kill {gold.Kill}, clear {gold.Clear}, stars {gold.Stars})" +
+                  $" newGoals={string.Join(",", result.NewGoals.ConvertAll(g => g.Id))}");
         return gold.Total;
     }
 

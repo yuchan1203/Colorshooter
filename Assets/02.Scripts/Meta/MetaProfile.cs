@@ -1,7 +1,8 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-// 골드·누적 통계(이후 퀘스트·업적 상태 포함)를 JSON 하나로 저장한다. 캠페인 진행(CampaignProgress)과는 따로 둔다.
+// 골드·누적 통계·퀘스트·업적 상태를 JSON 하나로 저장한다. 캠페인 진행(CampaignProgress)과는 따로 둔다.
 public static class MetaProfile
 {
     private const string ProfileKey = "ColorShooter.Profile";
@@ -29,6 +30,7 @@ public static class MetaProfile
         PlayerPrefs.Save();
         _data = new ProfileData();
         CurrencyWallet.NotifyReset();
+        GoalTracker.NotifyReset();
     }
 
     private static void Load()
@@ -49,6 +51,7 @@ public static class MetaProfile
 
         _data ??= new ProfileData();
         _data.Stats ??= new StatsData();
+        _data.Goals ??= new List<GoalRecord>();
     }
 }
 
@@ -58,6 +61,15 @@ public class ProfileData
     public int Gold;
     public int GoldEarnedTotal;
     public StatsData Stats = new StatsData();
+    public List<GoalRecord> Goals = new List<GoalRecord>();
+}
+
+// 목표 하나의 저장 상태. JsonUtility가 Dictionary를 저장하지 못해 목록으로 둔다. 목록에 없으면 진행 중이다.
+[Serializable]
+public class GoalRecord
+{
+    public string Id;
+    public int State;
 }
 
 [Serializable]
