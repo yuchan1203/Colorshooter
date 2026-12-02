@@ -15,6 +15,16 @@ public static class PlayerStats
         }
     }
 
+    public static int TotalBestScore
+    {
+        get
+        {
+            int total = 0;
+            for (int i = 0; i < CampaignProgress.TotalStages; i++) total += CampaignProgress.GetBestScore(i);
+            return total;
+        }
+    }
+
     // 저장은 호출한 쪽(StageSettlement)이 한 번에 한다.
     public static void Accumulate(RunStats run)
     {

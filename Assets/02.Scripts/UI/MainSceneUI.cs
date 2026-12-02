@@ -26,13 +26,14 @@ public class MainSceneUI : MonoBehaviour
     [Header("팝업")]
     [SerializeField] private PopupManager _popupManager;
     [SerializeField] private SettingsPopup _settingsPopup;
+    [SerializeField] private StatsPopup _statsPopup;
     [SerializeField] private InfoPopup _infoPopup;
 
     private void Start()
     {
         if (_stageSelectButton != null) _stageSelectButton.onClick.AddListener(OnStageSelectClicked);
         if (_settingsButton != null) _settingsButton.onClick.AddListener(OnSettingsClicked);
-        if (_statsButton != null) _statsButton.onClick.AddListener(() => OpenInfo("통계"));
+        if (_statsButton != null) _statsButton.onClick.AddListener(OnStatsClicked);
         if (_achievementButton != null) _achievementButton.onClick.AddListener(() => OpenInfo("업적"));
         if (_questButton != null) _questButton.onClick.AddListener(() => OpenInfo("퀘스트"));
         if (_settingsPopup != null) _settingsPopup.ProgressChanged += RefreshStageSelectLabel;
@@ -89,7 +90,12 @@ public class MainSceneUI : MonoBehaviour
         if (_popupManager != null) _popupManager.Open(_settingsPopup);
     }
 
-    // 통계·업적·퀘스트 팝업은 4~6단계에서 전용 팝업으로 바뀐다.
+    private void OnStatsClicked()
+    {
+        if (_popupManager != null) _popupManager.Open(_statsPopup);
+    }
+
+    // 업적·퀘스트 팝업은 5·6단계에서 전용 팝업으로 바뀐다.
     private void OpenInfo(string menuName)
     {
         if (_popupManager == null || _infoPopup == null) return;
