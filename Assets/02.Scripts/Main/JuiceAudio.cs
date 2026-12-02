@@ -27,7 +27,7 @@ public enum SfxId
 // 효과음 재생. 클립은 Resources/Sfx/<파일명>.wav에서 불러오며, 없으면 건너뛴다.
 public sealed class JuiceAudio
 {
-    private const float MasterVolume = 0.8f;
+    private const float BaseVolume = 0.8f;
     private const int SourceCount = 12;
 
     private static readonly (SfxId Id, string File, float Volume)[] Table =
@@ -99,7 +99,7 @@ public sealed class JuiceAudio
         _nextSource = (_nextSource + 1) % _sources.Length;
 
         source.pitch = Mathf.Clamp(pitch * Random.Range(0.97f, 1.03f), 0.5f, 3f);
-        source.volume = Mathf.Clamp01(_volumes[index] * volume * MasterVolume);
+        source.volume = Mathf.Clamp01(_volumes[index] * volume * BaseVolume * GameSettings.SfxVolume);
         source.clip = clip;
         source.Play();
     }
