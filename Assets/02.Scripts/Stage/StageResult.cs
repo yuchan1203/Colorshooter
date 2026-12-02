@@ -1,4 +1,4 @@
-// 스테이지 클리어 결과(별, 점수)와 결과 문구
+// 스테이지 클리어 결과(별, 점수)
 public readonly struct StageResult
 {
     public readonly int Stars;
@@ -22,16 +22,5 @@ public readonly struct StageResult
         Stars = 1;
         if (hitsTaken == 0) Stars++;
         if (hitsTaken == 0 && maxCombo >= comboGoal) Stars++;
-    }
-
-    public string Summary
-    {
-        get
-        {
-            string starLine = $"{new string('★', Stars)}  (피격 {HitsTaken}회, 최대 콤보 {MaxCombo}/{ComboGoal})";
-            return IsNewBest
-                ? $"{starLine}\n점수 {Score}  (최고 기록!)"
-                : $"{starLine}\n점수 {Score}  (최고 {BestScore})";
-        }
     }
 }

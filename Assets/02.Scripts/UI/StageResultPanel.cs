@@ -1,0 +1,200 @@
+using System;
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 스테이지 결과 팝업(클리어, 캠페인 클리어, 게임오버). 게임오버 때는 timeScale이 0이므로 모든 연출은 unscaled 시간으로 돈다.
+public class StageResultPanel : MonoBehaviour
+{
+    private const float StarStartDelay = 0.3f;
+    private const float StarInterval = 0.15f;
+    private const float StarPopDuration = 0.35f;
+    private const float GoldCountDuration = 0.6f;
+
+    private static readonly Color ClearTitleColor = Color.white;
+    private static readonly Color GameOverTitleColor = new Color(1f, 0.82f, 0.82f);
+    // 패널 바탕이 밝은 하늘색이라 정보 글자는 어두운 색을 쓴다.
+    private static readonly Color BestColor = new Color(0.95f, 0.42f, 0.05f);
+    private static readonly Color NormalInfoColor = new Color(0.1f, 0.22f, 0.45f);
+
+    // 게임오버는 별 줄이 없으므로 패널을 줄이고, 위쪽 묶음은 내리고 아래쪽 묶음은 올린다.
+    private const float GameOverShrink = 380f;
+    private const float GameOverScoreLift = 120f;
+
+    [SerializeField] private CanvasGroup _group;
+    [SerializeField] private RectTransform _panel;
+    [SerializeField] private RectTransform _titleRibbon;
+    [SerializeField] private RectTransform _buttonRow;
+    [SerializeField] private TMP_Text _title;
+    [SerializeField] private TMP_Text _subtitle;
+    [SerializeField] private GameObject _starRow;
+    [SerializeField] private RectTransform[] _stars = new RectTransform[3];
+    [SerializeField] private TMP_Text _score;
+    [SerializeField] private TMP_Text _best;
+    [SerializeField] private GameObject _goldRow;
+    [SerializeField] private TMP_Text _goldText;
+    [SerializeField] private Button _nextButton;
+    [SerializeField] private Button _retryButton;
+    [SerializeField] private Button _homeButton;
+
+    public event Action NextRequested;
+    public event Action RetryRequested;
+    public event Action HomeRequested;
+
+    private Coroutine _routine;
+    private bool _layoutCached;
+    private float _panelHeight;
+    private Vector2 _ribbonPos, _subtitlePos, _scorePos, _goldPos, _buttonsPos;
+
+    // 씬에서는 꺼진 상태로 두고, 처음 켜질 때(Show*) 한 번 연결한다.
+    private void Awake()
+    {
+        if (_nextButton != null) _nextButton.onClick.AddListener(() => NextRequested?.Invoke());
+        if (_retryButton != null) _retryButton.onClick.AddListener(() => RetryRequested?.Invoke());
+        if (_homeButton != null) _homeButton.onClick.AddListener(() => HomeRequested?.Invoke());
+    }
+
+    public void ShowClear(string title, string subtitle, int stars, int score, bool isNewBest, int bestScore,
+        int gold, bool hasNext)
+    {
+        Prepare(title, subtitle, ClearTitleColor);
+        ApplyLayout(compact: false);
+
+        _starRow.SetActive(true);
+        _score.text = $"점수 {score:N0}";
+        _best.gameObject.SetActive(true);
+        _best.text = isNewBest ? "최고 기록!" : $"최고 {bestScore:N0}";
+        _best.color = isNewBest ? BestColor : NormalInfoColor;
+
+        _nextButton.gameObject.SetActive(hasNext);
+        _retryButton.gameObject.SetActive(true);
+        _homeButton.gameObject.SetActive(true);
+
+        _routine = StartCoroutine(Play(stars, gold));
+    }
+
+    public void ShowGameOver(string subtitle, int score, int gold)
+    {
+        Prepare("GAME OVER", subtitle, GameOverTitleColor);
+        ApplyLayout(compact: true);
+
+        _starRow.SetActive(false);
+        _score.text = $"점수 {score:N0}";
+        _best.gameObject.SetActive(false);
+
+        _nextButton.gameObject.SetActive(false);
+        _retryButton.gameObject.SetActive(true);
+        _homeButton.gameObject.SetActive(true);
+
+        _routine = StartCoroutine(Play(0, gold));
+    }
+
+    private void Prepare(string title, string subtitle, Color titleColor)
+    {
+        gameObject.SetActive(true);
+        transform.SetAsLastSibling();
+        if (_routine != null) StopCoroutine(_routine);
+
+        _title.text = title;
+        _title.color = titleColor;
+        _subtitle.text = subtitle;
+        _subtitle.gameObject.SetActive(!string.IsNullOrEmpty(subtitle));
+
+        foreach (RectTransform star in _stars) star.localScale = Vector3.zero;
+        _goldText.text = "+0";
+    }
+
+    private void ApplyLayout(bool compact)
+    {
+        RectTransform subtitle = _subtitle.rectTransform;
+        RectTransform score = _score.rectTransform;
+        RectTransform gold = (RectTransform)_goldRow.transform;
+
+        if (!_layoutCached)
+        {
+            _layoutCached = true;
+            _panelHeight = _panel.sizeDelta.y;
+            _ribbonPos = _titleRibbon.anchoredPosition;
+            _subtitlePos = subtitle.anchoredPosition;
+            _scorePos = score.anchoredPosition;
+            _goldPos = gold.anchoredPosition;
+            _buttonsPos = _buttonRow.anchoredPosition;
+        }
+
+        float half = compact ? GameOverShrink * 0.5f : 0f;
+        _panel.sizeDelta = new Vector2(_panel.sizeDelta.x, _panelHeight - half * 2f);
+        _titleRibbon.anchoredPosition = _ribbonPos + Vector2.down * half;
+        subtitle.anchoredPosition = _subtitlePos + Vector2.down * half;
+        score.anchoredPosition = _scorePos + Vector2.up * (compact ? GameOverScoreLift : 0f);
+        gold.anchoredPosition = _goldPos + Vector2.up * half;
+        _buttonRow.anchoredPosition = _buttonsPos + Vector2.up * half;
+    }
+
+    private IEnumerator Play(int stars, int gold)
+    {
+        _goldRow.SetActive(gold > 0);
+
+        // 팝업 등장 (메인 화면 팝업과 같은 곡선)
+        _group.alpha = 0f;
+        _group.interactable = false;
+        _group.blocksRaycasts = true;
+        const float openDuration = 0.38f;
+        for (float t = 0f; t < openDuration; t += Time.unscaledDeltaTime)
+        {
+            float p = t / openDuration;
+            Vector2 s = PopupBase.OpenScale(p);
+            _panel.localScale = new Vector3(s.x, s.y, 1f);
+            _group.alpha = Mathf.Clamp01(t / 0.12f);
+            yield return null;
+        }
+        _panel.localScale = Vector3.one;
+        _group.alpha = 1f;
+        _group.interactable = true;
+
+        // 별: 하나씩 뿅
+        float wait = StarStartDelay - openDuration;
+        if (wait > 0f) yield return WaitUnscaled(wait);
+        for (int i = 0; i < _stars.Length && i < stars; i++)
+        {
+            StartCoroutine(PopStar(_stars[i]));
+            yield return WaitUnscaled(StarInterval);
+        }
+
+        // 골드: 숫자가 올라간다
+        if (gold > 0)
+        {
+            for (float t = 0f; t < GoldCountDuration; t += Time.unscaledDeltaTime)
+            {
+                float p = t / GoldCountDuration;
+                float eased = 1f - (1f - p) * (1f - p);
+                _goldText.text = $"+{Mathf.RoundToInt(gold * eased):N0}";
+                yield return null;
+            }
+            _goldText.text = $"+{gold:N0}";
+        }
+
+        _routine = null;
+    }
+
+    // 0에서 시작해 약 20% 넘쳤다가 자리를 잡는다.
+    public static float StarPopScale(float p)
+    {
+        return 1f - Mathf.Exp(-4f * p) * Mathf.Cos(2.5f * Mathf.PI * p);
+    }
+
+    private static IEnumerator PopStar(RectTransform star)
+    {
+        for (float t = 0f; t < StarPopDuration; t += Time.unscaledDeltaTime)
+        {
+            star.localScale = Vector3.one * StarPopScale(t / StarPopDuration);
+            yield return null;
+        }
+        star.localScale = Vector3.one;
+    }
+
+    private static IEnumerator WaitUnscaled(float seconds)
+    {
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime) yield return null;
+    }
+}

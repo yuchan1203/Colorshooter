@@ -19,6 +19,7 @@ public class StageManager : MonoBehaviour
     [SerializeField] private EnemySpawner _spawner;
     [SerializeField] private GameObject _player;
     [SerializeField] private GameHUD _hud;
+    [SerializeField] private StageResultPanel _resultPanel;
     [SerializeField] private ItemDropper _itemDropper;
     [SerializeField] private int _scorePerColorBit = 100;
     [SerializeField] private float _introTime = 2f;
@@ -84,6 +85,13 @@ public class StageManager : MonoBehaviour
             return;
         }
 
+        if (_resultPanel != null)
+        {
+            _resultPanel.NextRequested += GoToNextStage;
+            _resultPanel.RetryRequested += Retry;
+            _resultPanel.HomeRequested += GoToStageSelect;
+        }
+
         _hud.SetScore(_score);
         StartCoroutine(RunStage());
     }
@@ -110,19 +118,28 @@ public class StageManager : MonoBehaviour
             return;
         }
 
-        if (keyboard.rKey.wasPressedThisFrame)
-        {
-            LoadScene(SceneManager.GetActiveScene().name);
-        }
-        else if (keyboard.escapeKey.wasPressedThisFrame)
-        {
-            LoadScene(CampaignProgress.StageSelectSceneName);
-        }
-        else if (keyboard.nKey.wasPressedThisFrame && State == GameState.StageClear && HasNextStage())
-        {
-            CampaignProgress.SelectedStageIndex = _stageIndex + 1;
-            LoadScene(CampaignProgress.GameSceneName);
-        }
+        if (keyboard.rKey.wasPressedThisFrame) Retry();
+        else if (keyboard.escapeKey.wasPressedThisFrame) GoToStageSelect();
+        else if (keyboard.nKey.wasPressedThisFrame) GoToNextStage();
+    }
+
+    // 결과 화면의 키 입력과 버튼이 함께 쓴다.
+    private void Retry()
+    {
+        LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    private void GoToStageSelect()
+    {
+        LoadScene(CampaignProgress.StageSelectSceneName);
+    }
+
+    private void GoToNextStage()
+    {
+        if (State != GameState.StageClear || !HasNextStage()) return;
+
+        CampaignProgress.SelectedStageIndex = _stageIndex + 1;
+        LoadScene(CampaignProgress.GameSceneName);
     }
 
     private bool HasNextStage()
@@ -223,18 +240,23 @@ public class StageManager : MonoBehaviour
         _run.FirstClear = firstClear;
         _run.Stars = result.Stars;
         _run.NewStars = Mathf.Max(0, result.Stars - previousStars);
-        string scoreLine = result.Summary + SettleRun();
+        int gold = SettleRun();
 
-        if (!HasNextStage() && _stageIndex >= CampaignProgress.TotalStages - 1)
+        bool campaignClear = !HasNextStage() && _stageIndex >= CampaignProgress.TotalStages - 1;
+        State = campaignClear ? GameState.CampaignClear : GameState.StageClear;
+
+        string title = campaignClear ? "CAMPAIGN CLEAR!" : "STAGE CLEAR!";
+        string subtitle = campaignClear ? "모든 색을 되찾았습니다" : $"STAGE {_stageIndex + 1}  {_stage.StageName}";
+        bool hasNext = !campaignClear && HasNextStage();
+
+        if (_resultPanel != null)
         {
-            State = GameState.CampaignClear;
-            _hud.ShowCenter($"CAMPAIGN CLEAR!\n모든 색을 되찾았습니다\n{scoreLine}\n캠페인 총점 {CampaignProgress.GetTotalBestScore()}\n\nR 다시 도전\nEsc 스테이지 선택");
-            return;
+            _resultPanel.ShowClear(title, subtitle, result.Stars, _score, result.IsNewBest, result.BestScore, gold, hasNext);
         }
-
-        State = GameState.StageClear;
-        string nextLine = HasNextStage() ? "N 다음 스테이지\n" : "(다음 스테이지는 준비 중)\n";
-        _hud.ShowCenter($"STAGE CLEAR!\n{scoreLine}\n\n{nextLine}R 다시 도전\nEsc 스테이지 선택");
+        else
+        {
+            _hud.ShowCenter($"{title}\n점수 {_score}\n\nR 다시 도전\nEsc 스테이지 선택");
+        }
     }
 
     private void HandleEnemyKilled(Enemy enemy)
@@ -258,13 +280,14 @@ public class StageManager : MonoBehaviour
         }
 
         _hud.SetHint(string.Empty);
-        string goldLine = SettleRun();
-        _hud.ShowCenter($"GAME OVER\n점수 {_score}{goldLine}\n\nR 같은 스테이지 다시 도전\nEsc 스테이지 선택");
+        int gold = SettleRun();
+        if (_resultPanel != null) _resultPanel.ShowGameOver($"STAGE {_stageIndex + 1}  {_stage.StageName}", _score, gold);
+        else _hud.ShowCenter($"GAME OVER\n점수 {_score}\n\nR 같은 스테이지 다시 도전\nEsc 스테이지 선택");
         Time.timeScale = 0f;
     }
 
-    // 한 판의 기록을 마무리하고 골드·통계를 반영한다. 결과 화면에 붙일 "\n골드 줄"을 돌려준다(받은 골드가 없으면 빈 문자열).
-    private string SettleRun()
+    // 한 판의 기록을 마무리하고 골드·통계를 반영한다. 이번 판에 받은 골드를 돌려준다.
+    private int SettleRun()
     {
         _run.Detach();
         _run.HitsTaken = _hitsTaken;
@@ -273,9 +296,8 @@ public class StageManager : MonoBehaviour
         _run.Duration = Time.time - _playStartTime;
 
         StageSettlement.GoldBreakdown gold = StageSettlement.Settle(_run);
-        Debug.Log($"[Settlement] {_run} gold={gold.Total}");
-        string summary = gold.Summary;
-        return string.IsNullOrEmpty(summary) ? string.Empty : "\n" + summary;
+        Debug.Log($"[Settlement] {_run} gold={gold.Total} (kill {gold.Kill}, clear {gold.Clear}, stars {gold.Stars})");
+        return gold.Total;
     }
 
     private void SetPaused(bool paused)

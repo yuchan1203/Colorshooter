@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 // 스테이지가 끝났을 때(클리어 또는 게임오버) 골드와 통계를 한 번에 반영한다.
 public static class StageSettlement
 {
@@ -19,22 +17,6 @@ public static class StageSettlement
         }
 
         public int Total => Kill + Clear + Stars;
-
-        // 결과 화면 한 줄. 예: "+128 G (처치 38 · 첫 클리어 90)". 받은 골드가 없으면 빈 문자열.
-        public string Summary
-        {
-            get
-            {
-                if (Total <= 0) return string.Empty;
-
-                List<string> parts = new List<string>();
-                if (Kill > 0) parts.Add($"처치 {Kill}");
-                if (Clear > 0) parts.Add($"{(FirstClear ? "첫 클리어" : "클리어")} {Clear}");
-                if (Stars > 0) parts.Add($"별 {Stars}");
-                string detail = parts.Count > 1 ? $" <size=70%>({string.Join(" · ", parts)})</size>" : string.Empty;
-                return $"<color=#FFD54A>+{Total:N0} G</color>{detail}";
-            }
-        }
     }
 
     // run의 Cleared, FirstClear, Stars, NewStars는 호출 전에 채워 둔다.
