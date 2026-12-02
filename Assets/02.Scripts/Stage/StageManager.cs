@@ -21,6 +21,7 @@ public class StageManager : MonoBehaviour
     [SerializeField] private GameObject _player;
     [SerializeField] private GameHUD _hud;
     [SerializeField] private StageResultPanel _resultPanel;
+    [SerializeField] private GoalToastQueue _goalToasts;
     [SerializeField] private ItemDropper _itemDropper;
     [SerializeField] private Button _devClearButton;
     [SerializeField] private int _scorePerColorBit = 100;
@@ -279,7 +280,8 @@ public class StageManager : MonoBehaviour
         _run.FirstClear = firstClear;
         _run.Stars = result.Stars;
         _run.NewStars = Mathf.Max(0, result.Stars - previousStars);
-        int gold = SettleRun();
+        StageSettlement.Result settlement = SettleRun();
+        int gold = settlement.Gold.Total;
 
         bool campaignClear = !HasNextStage() && _stageIndex >= CampaignProgress.TotalStages - 1;
         State = campaignClear ? GameState.CampaignClear : GameState.StageClear;
@@ -296,6 +298,8 @@ public class StageManager : MonoBehaviour
         {
             _hud.ShowCenter($"{title}\n점수 {_score}\n\nR 다시 도전\nEsc 스테이지 선택");
         }
+
+        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals);
     }
 
     private void HandleEnemyKilled(Enemy enemy)
@@ -320,14 +324,16 @@ public class StageManager : MonoBehaviour
 
         _hud.SetHint(string.Empty);
         if (_devClearButton != null) _devClearButton.gameObject.SetActive(false);
-        int gold = SettleRun();
+        StageSettlement.Result settlement = SettleRun();
+        int gold = settlement.Gold.Total;
         if (_resultPanel != null) _resultPanel.ShowGameOver($"STAGE {_stageIndex + 1}  {_stage.StageName}", _score, gold);
         else _hud.ShowCenter($"GAME OVER\n점수 {_score}\n\nR 같은 스테이지 다시 도전\nEsc 스테이지 선택");
+        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals);
         Time.timeScale = 0f;
     }
 
-    // 한 판의 기록을 마무리하고 골드·통계를 반영한다. 이번 판에 받은 골드를 돌려준다.
-    private int SettleRun()
+    // 한 판의 기록을 마무리하고 골드·통계·목표를 반영한다.
+    private StageSettlement.Result SettleRun()
     {
         _run.Detach();
         _run.HitsTaken = _hitsTaken;
@@ -339,7 +345,7 @@ public class StageManager : MonoBehaviour
         StageSettlement.GoldBreakdown gold = result.Gold;
         Debug.Log($"[Settlement] {_run} gold={gold.Total} (kill {gold.Kill}, clear {gold.Clear}, stars {gold.Stars})" +
                   $" newGoals={string.Join(",", result.NewGoals.ConvertAll(g => g.Id))}");
-        return gold.Total;
+        return result;
     }
 
     private void SetPaused(bool paused)
