@@ -29,6 +29,10 @@ public class StageMapView : MonoBehaviour
     private static readonly Color ClearedFill = new Color(0.35f, 0.8f, 0.4f);
     private static readonly Color LockedFill = new Color(0.62f, 0.62f, 0.66f);
     private static readonly Color RingColor = new Color(0.25f, 0.14f, 0.05f);
+    private static readonly Color StarOnFill = new Color(1f, 0.83f, 0.18f);
+    private static readonly Color StarOnOutline = new Color(0.62f, 0.33f, 0.04f);
+    private static readonly Color StarOffFill = new Color(1f, 1f, 1f, 0.25f);
+    private static readonly Color StarOffOutline = new Color(0f, 0f, 0f, 1f);
 
     private class NodeView
     {
@@ -42,6 +46,9 @@ public class StageMapView : MonoBehaviour
         public Image Pill;
         public TMP_Text Number;
         public TMP_Text Label;
+        public GameObject Detail;
+        public StarGraphic[] Stars;
+        public TMP_Text Best;
     }
 
     private readonly List<NodeView> _nodes = new List<NodeView>();
@@ -331,9 +338,35 @@ public class StageMapView : MonoBehaviour
             Place(node.Pill, center, new Vector2(0f, -(size * 0.5f + 56f)), new Vector2(320f, 84f));
             node.Label = NewText("Label", node.Pill.transform, string.Empty, 30f);
             Stretch(node.Label.rectTransform);
+            BuildDetail(node);
 
             _nodes.Add(node);
         }
+    }
+
+    // 클리어한 스테이지의 둘째 줄: 별 3칸 + 최고 점수. 폰트에 ★ 글자가 없어 별은 벡터로 그린다.
+    private void BuildDetail(NodeView node)
+    {
+        GameObject detail = NewObject("Detail", node.Pill.transform);
+        RectTransform rect = (RectTransform)detail.transform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = new Vector2(1f, 0.5f);
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        node.Detail = detail;
+
+        node.Stars = new StarGraphic[3];
+        for (int s = 0; s < node.Stars.Length; s++)
+        {
+            StarGraphic star = NewObject("Star" + s, detail.transform).AddComponent<StarGraphic>();
+            star.raycastTarget = false;
+            Place(star, new Vector2(0.5f, 0.5f), new Vector2(-82f + s * 30f, 2f), Vector2.one * 30f);
+            node.Stars[s] = star;
+        }
+
+        node.Best = NewText("Best", detail.transform, string.Empty, 24f);
+        Place(node.Best, new Vector2(0.5f, 0.5f), new Vector2(66f, 0f), new Vector2(150f, 40f));
+        node.Best.alignment = TextAlignmentOptions.Left;
     }
 
     // 현재 도전할 스테이지: 아직 깨지 않은 첫 스테이지 (준비 중이면 마지막 제작 스테이지)
@@ -369,7 +402,7 @@ public class StageMapView : MonoBehaviour
         }
         else if (CampaignProgress.IsCleared(node.Index))
         {
-            label = $"{stage.StageName}\n<size=80%>★{CampaignProgress.GetStars(node.Index)} {CampaignProgress.GetBestScore(node.Index):N0}</size>";
+            label = stage.StageName;
             fill = ClearedFill;
             numberColor = Color.white;
             interactable = true;
@@ -386,10 +419,26 @@ public class StageMapView : MonoBehaviour
         node.Fill.color = fill;
         node.Number.color = numberColor;
         node.Label.text = label;
+        ApplyDetail(node, cleared);
         node.Button.interactable = interactable;
         node.Badge.gameObject.SetActive(cleared);
         node.Pill.gameObject.SetActive(true);
         node.Glow.gameObject.SetActive(interactable && !cleared && node.Index == focusIndex);
+    }
+
+    private static void ApplyDetail(NodeView node, bool cleared)
+    {
+        node.Detail.SetActive(cleared);
+        node.Label.rectTransform.anchorMin = cleared ? new Vector2(0f, 0.5f) : Vector2.zero;
+        if (!cleared) return;
+
+        int stars = CampaignProgress.GetStars(node.Index);
+        for (int s = 0; s < node.Stars.Length; s++)
+        {
+            bool on = s < stars;
+            node.Stars[s].SetColors(on ? StarOnFill : StarOffFill, on ? StarOnOutline : StarOffOutline);
+        }
+        node.Best.text = CampaignProgress.GetBestScore(node.Index).ToString("N0");
     }
 
     private void FocusOn(int index)
