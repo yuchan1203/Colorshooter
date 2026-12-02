@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public enum GameState
 {
@@ -21,6 +22,7 @@ public class StageManager : MonoBehaviour
     [SerializeField] private GameHUD _hud;
     [SerializeField] private StageResultPanel _resultPanel;
     [SerializeField] private ItemDropper _itemDropper;
+    [SerializeField] private Button _devClearButton;
     [SerializeField] private int _scorePerColorBit = 100;
     [SerializeField] private float _introTime = 2f;
 
@@ -90,6 +92,12 @@ public class StageManager : MonoBehaviour
             _resultPanel.NextRequested += GoToNextStage;
             _resultPanel.RetryRequested += Retry;
             _resultPanel.HomeRequested += GoToStageSelect;
+        }
+
+        if (_devClearButton != null)
+        {
+            _devClearButton.gameObject.SetActive(GameSettings.DevMode);
+            _devClearButton.onClick.AddListener(DevClearStage);
         }
 
         _hud.SetScore(_score);
@@ -172,6 +180,31 @@ public class StageManager : MonoBehaviour
         CompleteStage();
     }
 
+    // 개발자 모드: 남은 웨이브를 건너뛰고 지금 점수·피격 기록 그대로 클리어 처리한다(정산도 평소처럼 한다).
+    private void DevClearStage()
+    {
+        if (!GameSettings.DevMode) return;
+        if (State != GameState.Intro && State != GameState.Playing) return;
+        if (_isPaused) SetPaused(false);
+
+        StopAllCoroutines();
+        _hud.HideCenter();
+        if (State == GameState.Intro) _playStartTime = Time.time;
+        State = GameState.Playing;
+
+        DestroyAll<Enemy>();
+        DestroyAll<EnemyBullet>();
+        DestroyAll<ColorGate>();
+        DestroyAll<LaserLane>();
+
+        CompleteStage();
+    }
+
+    private static void DestroyAll<T>() where T : Component
+    {
+        foreach (T item in FindObjectsByType<T>(FindObjectsSortMode.None)) Destroy(item.gameObject);
+    }
+
     private void SpawnGates()
     {
         if (_stage.GatePrefab == null || _stage.Gates == null) return;
@@ -224,6 +257,7 @@ public class StageManager : MonoBehaviour
     private void CompleteStage()
     {
         _hud.SetHint(string.Empty);
+        if (_devClearButton != null) _devClearButton.gameObject.SetActive(false);
 
         Juice.StageClear();
         GameRules.Reset();
@@ -280,6 +314,7 @@ public class StageManager : MonoBehaviour
         }
 
         _hud.SetHint(string.Empty);
+        if (_devClearButton != null) _devClearButton.gameObject.SetActive(false);
         int gold = SettleRun();
         if (_resultPanel != null) _resultPanel.ShowGameOver($"STAGE {_stageIndex + 1}  {_stage.StageName}", _score, gold);
         else _hud.ShowCenter($"GAME OVER\n점수 {_score}\n\nR 같은 스테이지 다시 도전\nEsc 스테이지 선택");

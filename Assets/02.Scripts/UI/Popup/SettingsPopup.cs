@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 환경설정: 효과음 볼륨, 진행 초기화(두 번 눌러 확인), 개발용 전체 해금, 버전 표시.
+// 환경설정: 효과음 볼륨, 진행 초기화(두 번 눌러 확인), 개발자 모드와 개발용 전체 해금, 버전 표시.
 public class SettingsPopup : PopupBase
 {
     private const float ResetConfirmWindow = 3f;
@@ -14,6 +14,8 @@ public class SettingsPopup : PopupBase
     [SerializeField] private TMP_Text _sfxValue;
     [SerializeField] private Button _resetButton;
     [SerializeField] private TMP_Text _resetLabel;
+    [SerializeField] private Button _devModeButton;
+    [SerializeField] private TMP_Text _devModeLabel;
     [SerializeField] private Button _devUnlockButton;
     [SerializeField] private TMP_Text _devUnlockLabel;
     [SerializeField] private TMP_Text _version;
@@ -33,6 +35,7 @@ public class SettingsPopup : PopupBase
         }
 
         if (_resetButton != null) _resetButton.onClick.AddListener(OnResetClicked);
+        if (_devModeButton != null) _devModeButton.onClick.AddListener(OnDevModeClicked);
         if (_devUnlockButton != null) _devUnlockButton.onClick.AddListener(OnDevUnlockClicked);
     }
 
@@ -42,8 +45,8 @@ public class SettingsPopup : PopupBase
         RefreshSfxLabel();
         DisarmReset();
 
-        if (_devUnlockButton != null) _devUnlockButton.gameObject.SetActive(CampaignProgress.IsDevUnlockAvailable);
-        RefreshDevUnlockLabel();
+        if (_devModeButton != null) _devModeButton.gameObject.SetActive(GameSettings.IsDevModeAvailable);
+        RefreshDev();
 
         if (_version != null) _version.text = "v" + Application.version;
     }
@@ -90,15 +93,33 @@ public class SettingsPopup : PopupBase
         if (_resetLabel != null) _resetLabel.text = ResetLabel;
     }
 
-    private void OnDevUnlockClicked()
+    // 개발자 모드를 끄면 전체 해금도 효과가 사라지므로 진행 표시를 갱신한다.
+    private void OnDevModeClicked()
     {
-        CampaignProgress.DevUnlockAll = !CampaignProgress.DevUnlockAll;
-        RefreshDevUnlockLabel();
+        GameSettings.DevMode = !GameSettings.DevMode;
+        RefreshDev();
         ProgressChanged?.Invoke();
     }
 
-    private void RefreshDevUnlockLabel()
+    private void OnDevUnlockClicked()
     {
+        CampaignProgress.DevUnlockAll = !CampaignProgress.DevUnlockAll;
+        RefreshDev();
+        ProgressChanged?.Invoke();
+    }
+
+    private void RefreshDev()
+    {
+        bool on = GameSettings.DevMode;
+        if (_devModeLabel != null) _devModeLabel.text = on ? "개발자 모드 ON" : "개발자 모드 OFF";
+
+        UITheme theme = UIThemeStyle.Theme;
+        if (_devModeButton != null && theme != null)
+        {
+            ((Image)_devModeButton.targetGraphic).sprite = on ? theme.ButtonGreen : theme.ButtonNavy;
+        }
+
+        if (_devUnlockButton != null) _devUnlockButton.gameObject.SetActive(CampaignProgress.IsDevUnlockAvailable);
         if (_devUnlockLabel != null)
         {
             _devUnlockLabel.text = CampaignProgress.DevUnlockAll ? "[DEV] 전체 해금 ON" : "[DEV] 전체 해금 OFF";

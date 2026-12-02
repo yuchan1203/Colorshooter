@@ -32,8 +32,8 @@ public static class CampaignProgress
 
     public static int ClearedCount => PlayerPrefs.GetInt(ClearedKey, 0);
 
-    // 개발용 우회: 모든 스테이지 입장 허용. 릴리스 빌드에서는 항상 꺼진 것으로 취급한다.
-    public static bool IsDevUnlockAvailable => Application.isEditor || Debug.isDebugBuild;
+    // 개발용 우회: 모든 스테이지 입장 허용. 개발자 모드가 켜져 있을 때만 쓸 수 있고 효과가 있다.
+    public static bool IsDevUnlockAvailable => GameSettings.DevMode;
 
     public static bool DevUnlockAll
     {
