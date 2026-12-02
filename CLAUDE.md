@@ -9,10 +9,9 @@
 | `README.md` | 사람용 짧은 게임 소개, 실행 방법 | 조작·실행 방법·문서 목록이 바뀔 때만 |
 | `CLAUDE.md` | 코드 지도, 코드·에디터·Git 작업 규칙 | 폴더 구조, 규칙, 작업 요령이 바뀔 때 |
 | `Docs/GameDesign.md` | 메인 기획서. 확정된 규칙·콘텐츠·메타 시스템·저장 구조 | 기획이 확정되거나 구현으로 사실이 바뀔 때 |
-| `Docs/MainSceneRenewal.md` | 메인 화면 개편 작업 계획(임시). 단계 진행, 남은 구현 메모 | 개편 단계를 끝낼 때마다 |
 
-- 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다. 작업 계획서에는 GameDesign 절 번호로 참조만 한다.
-- 개편이 끝나면 MainSceneRenewal.md에 남은 확정 사항을 GameDesign으로 옮기고 파일을 삭제한다. README·CLAUDE의 링크도 함께 정리한다.
+- 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다.
+- 여러 단계로 나뉘는 큰 작업은 `Docs/`에 임시 작업 계획서를 두고 단계를 끝낼 때마다 갱신한다. 계획서에는 기획 내용을 쓰지 않고 GameDesign 절 번호로 참조만 한다. 작업이 끝나면 남은 확정 사항을 GameDesign(기획)과 이 문서(코드·작업 방식)로 옮기고, 계획서를 지운 뒤 README·CLAUDE의 링크를 정리한다.
 
 ## 씬 흐름
 `MainScene` → `StageSelectScene` → `GameScene` (Build Settings 순서도 같다).
@@ -40,15 +39,23 @@ Assets/
 ```
 - `ThirdParty/`, `Vefects/`, `TextMesh Pro/`는 외부 에셋이다. 수정하지 않는다.
 - 판 하나의 기록 흐름: 게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.Settle`(골드·통계 반영, `GoalTracker.Evaluate`로 목표 판정, 저장).
+- 목표(퀘스트·업적) 시스템:
+  - 정의는 `GoalCatalog`의 코드 목록이고, 팝업 표시 순서도 목록 순서다. `Id`는 저장 키라 바꾸거나 재사용하지 않는다. 수치를 바꾸면 GameDesign 8.3·8.4 표도 함께 고친다.
+  - 조건 종류: `Stat`(누적 값. `StatKey`로 고르고 `GoalTracker.ReadStat` 한 곳에서 읽는다), `Campaign`(클리어 스테이지 수), `Run`(클리어한 한 판의 `RunStats` 판정식), `KillsByKind`(종류별 처치). 새 조건 종류는 `GoalTracker`의 판정·진행도 함수 두 곳에만 추가한다.
+  - 상태는 `ProfileData.Goals`(`GoalRecord`: Id, State 0 진행 중 · 1 달성 · 2 받음)에 저장한다. 목록에 없는 목표는 진행 중으로 보므로 목표를 추가해도 저장 버전을 올리지 않는다.
+  - `GoalTracker.Evaluate`는 판 정산(`StageSettlement`), 메인 화면 진입(`MainSceneUI.Start`), 배경 도형 터뜨리기(`MainSceneAmbient`)에서 부른다. 상태가 바뀌면 `GoalTracker.Changed`로 빨간 점과 목록 팝업이 갱신된다.
 
 ## 코드 규칙
 - 클래스는 네임스페이스 없이 파일 하나에 하나. private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`.
 - 주석은 한국어로, "왜"가 필요한 곳에만 짧게 단다.
 - 직렬화 필드 이름을 바꿀 때는 `[FormerlySerializedAs]`로 씬 연결을 보존한다.
 - enum(`EnemyKind`, `ItemType` 등)은 스테이지 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다.
+- 적 종류는 각 적 프리팹의 `Enemy._kind`에 넣는다(스포너가 넘기는 값은 `PrefabOverride` 때문에 실제 프리팹과 다를 수 있다). 새 적 프리팹을 만들면 이 값을 정한다. 종류별 처치 통계와 A11 판정에 쓰인다.
+- 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘다.
 - UI 스타일은 오브젝트 이름이 아니라 각 씬 UI 스크립트가 `UIThemeStyle`로 입힌다. 스프라이트는 `UITheme`(300Mind UI Kit)에서 가져온다.
 - 효과음은 `Resources/Sfx/<파일명>.wav`에서 불러오고, 목록은 `JuiceAudio`에 있다. 파일이 없으면 소리 없이 넘어간다. 새 효과음은 기존 것과 같이 48kHz 스테레오 WAV로 넣고 임포트에서 모노로 줄인다.
 - 배경음악은 `Resources/Bgm`에 OGG로 두고 `MenuMusic`이 반복 재생한다. 긴 곡은 스트리밍으로 임포트한다.
+- 새 효과음·배경음악은 일래븐랩스 커넥터로 만들 수 있다(메인 화면 효과음과 메뉴 배경음악이 그렇게 만들어졌다). 배경음악은 박자를 재서 마디 단위로 자르고 한 박 크로스페이드로 이어 반복용으로 만든다.
 - 저장은 `PlayerPrefs`, 키 접두사 `ColorShooter.`. 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`. 기존 키 의미를 바꾸면 `CampaignProgress`의 저장 버전 마이그레이션을 따른다.
 - 20스테이지 데이터는 `ColorShooter/Build 20 Stages` 메뉴(`CampaignBuilder`)로 `_Legacy` 원본에서 다시 만든다. 에셋을 직접 고친 내용은 덮어쓰이므로 스테이지 에셋을 손으로 고치지 말고 빌더를 고친다.
 
@@ -61,6 +68,7 @@ Assets/
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 개발 버튼 150, 결과 팝업 200, 목표 알림 210) 준다.
 - 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기 등) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 `MetaProfile` 등의 정적 캐시가 남으므로, 복원한 뒤 `EditorUtility.RequestScriptReload()`로 도메인을 다시 불러와야 다음 플레이에서 테스트 값이 다시 저장되지 않는다.
+- 목표 판정 시험: `script eval`로 `PlayerStats.Data` 값을 목표 직전으로 올린 뒤 메인 화면에 다시 들어가거나 판 하나를 정산한다. 캠페인·한 판 조건은 `[DEV] 클리어`로 해당 스테이지를 깨거나, `RunStats` 값을 바꿔 `GoalTracker.Evaluate(run)`을 직접 불러 경계값(정확히 만족 / 1 모자람)을 확인한다.
 - 개발용 기능은 환경설정의 **개발자 모드**(`GameSettings.DevMode`, 에디터·디버그 빌드 한정)를 켜야 보인다. `[DEV] 전체 해금`으로 모든 스테이지에 들어가고, 게임 화면 오른쪽 위 `[DEV] 클리어`로 현재 스테이지를 바로 클리어한다. 새 개발용 기능도 `GameSettings.DevMode`로 감싼다.
 
 ## Git
