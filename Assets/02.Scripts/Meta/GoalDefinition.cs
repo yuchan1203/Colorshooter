@@ -16,4 +16,7 @@ public class GoalDefinition
 
     // Run 조건: 클리어한 판의 기록을 받아 달성 여부를 돌려준다.
     public Func<RunStats, bool> RunCheck;
+
+    // KillsByKind 조건: EnemyKind 순서의 종류별 기준 처치 수.
+    public int[] KindTargets;
 }

@@ -40,13 +40,19 @@ public static class GoalTracker
     // (현재, 목표). 현재 값은 목표를 넘지 않게 자른다. 달성·받음 상태면 꽉 찬 값으로 본다.
     public static (int current, int target) GetProgress(GoalDefinition goal)
     {
-        int target = goal.Condition == GoalConditionType.Run ? 1 : Mathf.Max(1, goal.Target);
+        int target = goal.Condition switch
+        {
+            GoalConditionType.Run => 1,
+            GoalConditionType.KillsByKind => goal.KindTargets != null ? goal.KindTargets.Length : 1,
+            _ => Mathf.Max(1, goal.Target)
+        };
         if (GetState(goal.Id) != GoalState.InProgress) return (target, target);
 
         int current = goal.Condition switch
         {
             GoalConditionType.Stat => ReadStat(goal.Stat),
             GoalConditionType.Campaign => CampaignProgress.ClearedCount,
+            GoalConditionType.KillsByKind => CountKindsDone(goal),
             _ => 0
         };
         return (Mathf.Clamp(current, 0, target), target);
@@ -115,6 +121,8 @@ public static class GoalTracker
             case GoalConditionType.Run:
                 // 한 판 조건은 클리어한 판에서만 판정한다.
                 return run != null && run.Cleared && goal.RunCheck != null && goal.RunCheck(run);
+            case GoalConditionType.KillsByKind:
+                return goal.KindTargets != null && CountKindsDone(goal) >= goal.KindTargets.Length;
             default:
                 return false;
         }
@@ -133,8 +141,24 @@ public static class GoalTracker
             StatKey.ItemsCollected => s.ItemsCollected,
             StatKey.BulletsCancelled => s.BulletsCancelled,
             StatKey.NoHitClears => s.NoHitClears,
+            StatKey.ClearStreak => s.ClearStreak,
             _ => 0
         };
+    }
+
+    // 기준 처치 수를 넘긴 적 종류의 수
+    private static int CountKindsDone(GoalDefinition goal)
+    {
+        if (goal.KindTargets == null) return 0;
+
+        StatsData s = PlayerStats.Data;
+        s.EnsureKillsByKind();
+        int done = 0;
+        for (int i = 0; i < goal.KindTargets.Length; i++)
+        {
+            if (s.KillsByKind[i] >= goal.KindTargets[i]) done++;
+        }
+        return done;
     }
 
     private static GoalRecord FindRecord(string id)
