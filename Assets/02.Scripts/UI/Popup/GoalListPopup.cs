@@ -124,7 +124,11 @@ public class GoalListPopup : PopupBase
 
         // 왼쪽: 이름, 조건, 진행도
         row.Title = Text(row.Rect, "Title", font, 40f, Color.white, new Vector2(24f, 38f), new Vector2(470f, 50f));
-        row.Description = Text(row.Rect, "Description", font, 28f, DescriptionColor, new Vector2(24f, -4f), new Vector2(470f, 40f));
+        row.Description = Text(row.Rect, "Description", font, 28f, DescriptionColor, new Vector2(24f, -4f), new Vector2(500f, 40f));
+        // 긴 조건 설명은 한 줄에 들어가도록 글자를 줄인다.
+        row.Description.enableAutoSizing = true;
+        row.Description.fontSizeMin = 22f;
+        row.Description.fontSizeMax = 28f;
 
         RectTransform barBack = Box(row.Rect, "BarBack", BarBackColor, new Vector2(24f, -46f), new Vector2(330f, 22f));
         row.BarFill = Box(barBack, "BarFill", BarFillColor, Vector2.zero, new Vector2(0f, 22f));

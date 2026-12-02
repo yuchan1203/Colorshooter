@@ -28,14 +28,14 @@ public class MainSceneUI : MonoBehaviour
     [SerializeField] private SettingsPopup _settingsPopup;
     [SerializeField] private StatsPopup _statsPopup;
     [SerializeField] private GoalListPopup _questPopup;
-    [SerializeField] private InfoPopup _infoPopup;
+    [SerializeField] private GoalListPopup _achievementPopup;
 
     private void Start()
     {
         if (_stageSelectButton != null) _stageSelectButton.onClick.AddListener(OnStageSelectClicked);
         if (_settingsButton != null) _settingsButton.onClick.AddListener(OnSettingsClicked);
         if (_statsButton != null) _statsButton.onClick.AddListener(OnStatsClicked);
-        if (_achievementButton != null) _achievementButton.onClick.AddListener(() => OpenInfo("업적"));
+        if (_achievementButton != null) _achievementButton.onClick.AddListener(OnAchievementClicked);
         if (_questButton != null) _questButton.onClick.AddListener(OnQuestClicked);
         if (_settingsPopup != null) _settingsPopup.ProgressChanged += RefreshStageSelectLabel;
         GoalTracker.Changed += RefreshBadges;
@@ -110,13 +110,9 @@ public class MainSceneUI : MonoBehaviour
         if (_popupManager != null) _popupManager.Open(_questPopup);
     }
 
-    // 업적 팝업은 6단계에서 전용 팝업으로 바뀐다.
-    private void OpenInfo(string menuName)
+    private void OnAchievementClicked()
     {
-        if (_popupManager == null || _infoPopup == null) return;
-
-        _infoPopup.SetContent(menuName, "준비 중입니다.");
-        _popupManager.Open(_infoPopup);
+        if (_popupManager != null) _popupManager.Open(_achievementPopup);
     }
 
     private void OnStageSelectClicked()
