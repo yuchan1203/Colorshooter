@@ -14,17 +14,18 @@
 | 3.5 | 스테이지 결과 화면 개선 | ✅ 완료 | 큰 팝업, 골드 아이콘, 벡터 별, 아이콘 버튼 |
 | 4 | 통계 팝업 | ✅ 완료 | GameDesign 8.5 항목이 실제 값으로 표시 |
 | 5 | 목표 공통 구조, 퀘스트 팝업, 받기, 빨간 점 | ✅ 완료 | 5장 완료 기준 |
-| 6 | 업적(한 판·연속·종류별 조건), 숨김 업적, 결과 화면 알림 | 다음 | 6장 완료 기준 |
-| 7 | 인터랙티브 배경 | 예정 | 7장 완료 기준. 5·6단계와 무관하게 진행 가능 |
+| 6 | 업적(한 판·연속·종류별 조건), 숨김 업적, 결과 화면 알림 | ✅ 완료 | 6장 완료 기준 |
+| 7 | 인터랙티브 배경 | 다음 | 7장 완료 기준. 5·6단계와 무관하게 진행 가능 |
 
 ## 2. 완료 단계에서 정한 구현 사항
 
 - **1단계**: 씬 GUID를 유지한 채 이름만 바꿨다. 메뉴 아이콘은 UI 키트 스프라이트(톱니바퀴·방패·체크)를 쓰고, 키트에 없는 통계 아이콘은 R/G/B 막대 3개로 그렸다. `SafeArea` 컴포넌트를 추가했다.
-- **2단계**: 팝업은 프리팹 대신 MainScene의 `PopupLayer` 아래에 두고, `PopupManager`가 시작할 때 자식 팝업을 모두 연결한다. 진행 초기화는 확인 창 대신 3초 안에 두 번 누르는 방식이다. 업적·퀘스트 버튼은 전용 팝업이 생기기 전까지 `InfoPopup`(준비 중)을 연다.
+- **2단계**: 팝업은 프리팹 대신 MainScene의 `PopupLayer` 아래에 두고, `PopupManager`가 시작할 때 자식 팝업을 모두 연결한다. 진행 초기화는 확인 창 대신 3초 안에 두 번 누르는 방식이다.
 - **3단계**: 정산은 `StageSettlement`가 맡고, `StageManager.SettleRun`이 클리어·게임오버 때 한 번 호출한다. 진행 초기화(`CampaignProgress.ResetAll`)는 `MetaProfile`도 지운다. 스테이지 선택 화면의 초기화 버튼도 범위가 같다.
 - **3.5단계**: `StageResultPanel`(GameScene `Canvas/ResultPanel`)이 클리어·캠페인 클리어·게임오버를 모두 맡는다. 별은 `StarGraphic`, 버튼 아이콘은 `IconGraphic`이 그리고, 둘 다 `VectorShapes`로 메시를 직접 만든다. 게임오버는 별 줄을 빼고 패널을 줄인다(`ApplyLayout`). 적·탄·파티클이 팝업을 덮지 않도록 별도 Canvas(정렬 순서 200)를 붙였다. 같은 이유로 스테이지 지도의 별도 벡터로 바꿨다(폰트에 ★ 글자가 없음).
-- **4단계**: `StatsPopup`은 `InfoPopup`을 복제해 만들었다. 줄(묶음 제목 + 이름/값 2열)은 처음 열 때 코드로 만들고, 항목 목록은 `StatsPopup.CreateSections` 한 곳에 있다. 열 때마다 값을 다시 읽고 맨 위로 돌아간다. 줄은 `Panel/Viewport`(`ScrollRect` + `RectMask2D`) 안의 `Content`에 붙고, 내용 높이를 줄 수에 맞춰 늘리므로 항목이 늘어나면 드래그·휠로 아래까지 볼 수 있다. 같은 구조를 5단계 목록 팝업에서도 쓴다.
-- **5단계**: 목표 정의는 `Meta/`의 `GoalDefinition`·`GoalCatalog`·`GoalTracker`와 열거형(`GoalKind`, `GoalConditionType`, `StatKey`, `GoalState`), 저장은 `ProfileData.Goals`(`GoalRecord`). 정산은 `StageSettlement.Result`(골드 내역 + 새로 달성한 목표)를 돌려준다. `GoalListPopup`은 `StatsPopup`을 복제한 `QuestPopup`에 붙어 있고, `모두 받기` 버튼이 보이면 목록 영역을 그만큼 아래로 내린다. 받기 가능한 줄은 초록 배경으로 구분한다. `Run` 조건 형태와 판정은 만들어 두었고 6단계에서 업적에 쓴다. 업적 버튼은 아직 `InfoPopup`을 연다.
+- **4단계**: `StatsPopup`은 당시의 자리 표시 팝업(`InfoPopup`, 6단계에서 삭제)을 복제해 만들었다. 줄(묶음 제목 + 이름/값 2열)은 처음 열 때 코드로 만들고, 항목 목록은 `StatsPopup.CreateSections` 한 곳에 있다. 열 때마다 값을 다시 읽고 맨 위로 돌아간다. 줄은 `Panel/Viewport`(`ScrollRect` + `RectMask2D`) 안의 `Content`에 붙고, 내용 높이를 줄 수에 맞춰 늘리므로 항목이 늘어나면 드래그·휠로 아래까지 볼 수 있다. 같은 구조를 5단계 목록 팝업에서도 쓴다.
+- **5단계**: 목표 정의는 `Meta/`의 `GoalDefinition`·`GoalCatalog`·`GoalTracker`와 열거형(`GoalKind`, `GoalConditionType`, `StatKey`, `GoalState`), 저장은 `ProfileData.Goals`(`GoalRecord`). 정산은 `StageSettlement.Result`(골드 내역 + 새로 달성한 목표)를 돌려준다. `GoalListPopup`은 `StatsPopup`을 복제한 `QuestPopup`에 붙어 있고, `모두 받기` 버튼이 보이면 목록 영역을 그만큼 아래로 내린다. 받기 가능한 줄은 초록 배경으로 구분한다. `Run` 조건 형태와 판정은 만들어 두었고 6단계에서 업적에 쓴다.
+- **6단계**: 적 종류는 각 적 프리팹의 `Enemy._kind`에 넣었다(`Enemy_MiniBoss`는 10번 스테이지 보스라 `Boss`). `RunStats`가 종류별 처치 수와 스테이지 정보(`IsToggleStage`: 토글 또는 룰 반전, `IsBossStage`)를 기록하고, `StatsData`에 `KillsByKind`·`ClearStreak`·`BestClearStreak`을 더했다. A09는 별도 조건 종류 대신 `StatKey.ClearStreak`의 `Stat` 조건으로 처리했다. A11은 `KillsByKind` 조건이고, 진행도는 기준을 넘긴 종류 수다. `AchievementPopup`은 `QuestPopup`을 복제했고, 조건 설명은 길면 글자가 줄어든다(22~28pt). 결과 화면 알림은 처음에 결과 팝업 안의 글자 줄로 만들었다가, 사용자 요청으로 화면 위쪽 알림 큐(`GoalToastQueue`, GameScene `Canvas/GoalToasts`, 별도 Canvas 정렬 순서 210)로 바꿨다. 결과 팝업이 열리고 0.5초 뒤부터 0.55초 간격으로 하나씩 나타나 2.2초 동안 떠오르다 사라지므로, 알림이 많으면 3~4개가 겹치지 않고 위아래로 쌓여 보인다. `InfoPopup` 스크립트와 씬 오브젝트는 지웠다.
 - **기타**: 개발자 모드(`GameSettings.DevMode`)와 GameScene의 `[DEV] 클리어` 버튼을 추가했다(GameDesign 8.6.1). 이 버튼은 5·6단계 판정을 시험할 때 쓴다.
 
 ## 3. 5·6단계 공통 설계 — 목표 시스템
@@ -72,7 +73,7 @@
 
 ### 3.5 화면: `GoalListPopup`
 
-- 퀘스트와 업적이 같은 팝업 클래스를 쓰고, MainScene에는 `QuestPopup`과 `AchievementPopup` 두 오브젝트를 둔다(`Kind`만 다름). `StatsPopup`처럼 `InfoPopup`을 복제해 만든다.
+- 퀘스트와 업적이 같은 팝업 클래스를 쓰고, MainScene에는 `QuestPopup`과 `AchievementPopup` 두 오브젝트를 둔다(`Kind`만 다름).
 - 항목이 17개 / 11개라 한 화면에 다 들어가지 않으므로 통계 팝업과 같은 **세로 스크롤 목록**(`Viewport` + `ScrollRect` + 고정 높이 줄)으로 만든다.
 - 받기 가능이 2개 이상이면 목록 위에 `모두 받기` 버튼을 보여 준다(GameDesign 8.3).
 - 줄 구성(약 150px):
@@ -119,24 +120,21 @@
 
 1. **적 종류 기록**: `Enemy`에 `[SerializeField] EnemyKind _kind`를 추가하고, 에디터 스크립트로 적 프리팹 11종에 값을 넣는다.
    - 스포너가 넘기는 `EnemyKind`는 `PrefabOverride`를 쓰면 실제 프리팹과 다를 수 있어서 프리팹에 직접 둔다.
-   - 분열체가 낳는 작은 적과 보스가 부르는 졸개는 `Normal` 프리팹이라 `Normal`로 센다. `Enemy_MiniBoss` 프리팹은 `Elite`로 센다(GameDesign 8.4).
+   - 분열체가 낳는 작은 적과 보스가 부르는 졸개는 `Normal` 프리팹이라 `Normal`로 센다. `Enemy_MiniBoss`는 10번 스테이지 보스라 `Boss`로 센다(GameDesign 8.4).
    - A11의 종류별 기준값(GameDesign 8.4)은 카탈로그의 A11 조건에 종류별 배열로 둔다.
    - `RunStats`가 `Enemy.Killed`에서 종류별 처치 수를 모으고, `PlayerStats.Accumulate`가 `StatsData.KillsByKind`에 더한다.
 2. **연속 클리어**: `PlayerStats.Accumulate`에서 클리어면 `ClearStreak++`(최고값 갱신), 게임오버면 0으로 되돌린다. 다시 깬 스테이지도 센다.
 3. **한 판 정보 보강**: `RunStats`에 `StageHitMode`(스테이지 기본 타격 모드)와 `IsBossStage`를 넣는다. A03은 `HitMode == Toggle && StageIndex >= 10 && WrongColorHits == 0`으로 판정한다.
 4. `GoalCatalog`에 A01~A11을 넣고 `Run`·`Streak`·`KillsByKind` 조건과 숨김 표시(A07)를 구현한다.
-5. MainScene에 `AchievementPopup`을 만들고 업적 버튼과 빨간 점에 연결한다. 이 시점에 `InfoPopup`은 쓰이지 않게 된다.
-6. **결과 화면 알림**: `StageResultPanel`에 알림 줄(`업적 달성: 콤보 장인`, `퀘스트 완료: 첫 승리`)을 추가한다. 업적을 먼저, 퀘스트를 뒤에 쓴다.
-   - 골드 줄 아래에 두고, 알림이 있으면 그 줄 수만큼 패널을 늘리고 버튼을 내린다(`ApplyLayout` 확장).
-   - 3줄을 넘으면 마지막 줄을 `외 n개`로 줄인다.
-   - 별 연출과 골드 숫자가 끝난 뒤 한 줄씩 나타난다.
+5. MainScene에 `AchievementPopup`을 만들고 업적 버튼과 빨간 점에 연결한다. 쓰이지 않게 된 `InfoPopup`은 지운다.
+6. **결과 화면 알림**: 새로 달성한 목표를 화면 위쪽 알림 큐(`GoalToastQueue`)로 하나씩 띄운다. 업적을 먼저, 퀘스트를 뒤에 띄운다.
 7. 4장 방법으로 시험하고 GameDesign 8.4의 상태를 고친다.
 
 완료 기준:
 - A01~A11이 조건대로 달성되고 받기가 된다.
 - 한 판 업적은 게임오버 판에서 달성되지 않는다.
 - 숨김 업적은 달성 전 `???`로 보인다.
-- 업적을 달성한 판의 결과 화면에 알림 줄이 뜬다(게임오버 화면 포함).
+- 업적·퀘스트를 달성한 판의 결과 화면 위쪽에 알림이 차례로 뜬다(게임오버 화면 포함).
 
 ## 7. 7단계 — 인터랙티브 배경
 
@@ -162,7 +160,7 @@ GameDesign 8.8 기준이다.
 5~7단계 계획의 열린 질문 7개를 모두 기본안대로 정했다. 내용은 GameDesign에 반영했다.
 
 - 8.3: Q10 표시 순서, `모두 받기` 버튼, 결과 화면의 퀘스트 완료 알림
-- 8.4: 알림 줄 묶기, A07 숨김, A09 연속 기준, A11 보스 기준과 종류 세는 법
+- 8.4: 결과 화면 알림, A07 숨김, A09 연속 기준, A11 보스 기준과 종류 세는 법
 - 8.8: 인터랙티브 배경 확정, 배경 도형 숨김 업적
 
 ## 9. 이벤트 훅 현황
@@ -175,13 +173,13 @@ GameDesign 8.8 기준이다.
 | `PlayerAttack.Fired(ColorType)` | 발사 1회(분광 추가 탄 제외) | Q04, A05, 통계 | 추가됨 |
 | `ItemPickup.Collected(ItemType)` | 아이템 획득 시 | Q08, A06, 통계 | 추가됨 |
 | `HealthComponent.OnDamaged` | 피격 시(방어막 제외) | Q12, A02, 별 평가 | 기존 |
-| `Enemy.Kind` | 적 프리팹의 종류 값 | A11 | 6단계에서 추가 |
+| `Enemy.Kind` | 적 프리팹의 종류 값 | A11 | 추가됨 |
 
 ## 10. 개편 완료 시 정리 체크리스트
 
 - [ ] GameDesign 8장 각 절의 "상태"를 최종 상태로 고친다.
 - [ ] 이 문서의 구현 사항 중 기획에 해당하는 내용이 GameDesign에 있는지 확인한다.
-- [ ] 쓰이지 않게 된 `InfoPopup`과 씬 오브젝트를 지운다.
+- [x] 쓰이지 않게 된 `InfoPopup`과 씬 오브젝트를 지운다. (6단계)
 - [ ] README 문서 표, CLAUDE.md 문서 역할 표, GameDesign 로드맵의 이 문서 링크를 지운다.
 - [ ] CLAUDE.md 코드 지도에 목표 시스템(`GoalCatalog`, `GoalTracker`, `GoalListPopup`)을 반영한다.
 - [ ] 이 파일을 삭제한다.
