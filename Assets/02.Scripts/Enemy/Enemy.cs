@@ -16,6 +16,8 @@ public abstract class Enemy : MonoBehaviour
     private static void ResetStatics() => _all.Clear();
 
     public static event Action<Enemy> Killed;
+    // 토글 모드에서 틀린 색을 맞아 색이 더해졌을 때 (업적 판정용)
+    public static event Action<Enemy> WrongColorHit;
 
     [SerializeField] protected float _moveSpeed = 1f;
     [SerializeField] protected int _damage = 1;
@@ -94,7 +96,9 @@ public abstract class Enemy : MonoBehaviour
             return;
         }
 
+        bool wrongColor = !wild && next.BitCount() > CurrentColor.BitCount();
         SetColor(next);
+        if (wrongColor) WrongColorHit?.Invoke(this);
         OnHitApplied(bulletColor, wild);
     }
 

@@ -6,6 +6,9 @@ public class EnemyBullet : MonoBehaviour
     // StageManager가 스테이지 시작 때 설정한다.
     public static bool CancelEnabled { get; set; }
 
+    // 플레이어 탄에 상쇄되어 사라졌을 때
+    public static event System.Action<EnemyBullet> Cancelled;
+
     [SerializeField] private int _damage = 1;
     [SerializeField] private float _lifeTime = 10f;
 
@@ -44,6 +47,7 @@ public class EnemyBullet : MonoBehaviour
         {
             _consumed = true;
             Juice.BulletCancel(transform.position, CurrentColor);
+            Cancelled?.Invoke(this);
             Destroy(gameObject);
             return;
         }

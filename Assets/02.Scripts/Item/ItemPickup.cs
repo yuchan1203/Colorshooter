@@ -8,6 +8,8 @@ public class ItemPickup : MonoBehaviour
     [SerializeField] private SpriteRenderer _sprite;
     [SerializeField] private TMP_Text _label;
 
+    public static event System.Action<ItemType> Collected;
+
     public ItemType Type { get; private set; }
 
     public void Init(ItemType type)
@@ -29,6 +31,7 @@ public class ItemPickup : MonoBehaviour
 
         PlayerEffects effects = other.GetComponentInParent<PlayerEffects>();
         if (effects != null) effects.Apply(Type);
+        Collected?.Invoke(Type);
 
         Destroy(gameObject);
     }

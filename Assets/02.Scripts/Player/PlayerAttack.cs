@@ -14,6 +14,9 @@ public class PlayerAttack : MonoBehaviour
     // 손가락으로 "동시에" 눌러도 몇 ms씩 어긋나므로, 이 시간 동안 다른 키를 기다렸다가 발사한다.
     [SerializeField] private float _combineWindow = 0.04f;
 
+    // 발사 1회(분광의 추가 탄은 세지 않는다). 색으로 혼합탄 여부를 판별한다.
+    public static event System.Action<ColorType> Fired;
+
     private const float RecoilDuration = 0.1f;
     private const float SpreadAngle = 15f;
 
@@ -96,6 +99,7 @@ public class PlayerAttack : MonoBehaviour
 
         Juice.Fire(spawnPosition, color);
         _recoilTimer = RecoilDuration;
+        Fired?.Invoke(color);
     }
 
     private void SpawnBullet(Vector3 position, ColorType color, float angle, bool wild)
