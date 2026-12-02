@@ -1,15 +1,45 @@
 # Color Shooter — 프로젝트 지침
 
 세로(1080×1920) 슈팅 + 색 퍼즐 게임. Unity 6000.3.22f1, URP 2D, Input System, TextMesh Pro, uGUI.
-게임 규칙과 콘텐츠는 [README.md](README.md)와 [Docs/GameDesign.md](Docs/GameDesign.md), 메인 화면 개편 계획은 [Docs/MainSceneRenewal.md](Docs/MainSceneRenewal.md)를 기준으로 한다.
+게임이 **어떻게 동작해야 하는지**는 [Docs/GameDesign.md](Docs/GameDesign.md)가 기준이다. 이 문서는 코드 구조와 작업 방식만 다룬다.
+
+## 문서 역할
+| 문서 | 역할 | 갱신 시점 |
+|---|---|---|
+| `README.md` | 사람용 짧은 게임 소개, 실행 방법 | 조작·실행 방법·문서 목록이 바뀔 때만 |
+| `CLAUDE.md` | 코드 지도, 코드·에디터·Git 작업 규칙 | 폴더 구조, 규칙, 작업 요령이 바뀔 때 |
+| `Docs/GameDesign.md` | 메인 기획서. 확정된 규칙·콘텐츠·메타 시스템·저장 구조 | 기획이 확정되거나 구현으로 사실이 바뀔 때 |
+| `Docs/MainSceneRenewal.md` | 메인 화면 개편 작업 계획(임시). 단계 진행, 남은 구현 메모 | 개편 단계를 끝낼 때마다 |
+
+- 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다. 작업 계획서에는 GameDesign 절 번호로 참조만 한다.
+- 개편이 끝나면 MainSceneRenewal.md에 남은 확정 사항을 GameDesign으로 옮기고 파일을 삭제한다. README·CLAUDE의 링크도 함께 정리한다.
 
 ## 씬 흐름
 `MainScene` → `StageSelectScene` → `GameScene` (Build Settings 순서도 같다).
 씬 이름은 문자열을 직접 쓰지 말고 `CampaignProgress.MainSceneName` 등 상수를 쓴다.
 
-## 폴더
-- `Assets/01.Scenes` 씬, `02.Scripts` 코드(기능별 하위 폴더: Bullet, Enemy, Item, Main, Player, Stage, UI, Editor), `03.Prefabs`, `04.Data`(스테이지·캠페인 ScriptableObject), `06.Sounds/Resources/Sfx`, `Resources/UITheme.asset`
+## 코드 지도
+```
+Assets/
+├─ 01.Scenes/        MainScene, StageSelectScene, GameScene
+├─ 02.Scripts/
+│  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 연출(Juice), 효과음(JuiceAudio), 콤보, 체력
+│  ├─ Player/        이동, 발사(PlayerAttack), 기체 색, 아이템 효과(PlayerEffects)
+│  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 필터 게이트
+│  ├─ Bullet/        플레이어 탄
+│  ├─ Item/          아이템 종류, 드롭, 획득
+│  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 캠페인 저장(CampaignProgress)
+│  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 저장(MetaProfile), 설정(GameSettings)
+│  ├─ UI/            HUD, 스테이지 선택 지도, 메인 화면(MainSceneUI, GoldDisplay, SafeArea), UI 테마
+│  │  └─ Popup/      PopupBase, PopupManager, 각 팝업
+│  └─ Editor/        캠페인 스테이지 생성기(CampaignBuilder)
+├─ 03.Prefabs/       적, 탄, 필터 게이트
+├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 20개, _Legacy 원본)
+├─ 06.Sounds/        Resources/Sfx (효과음)
+└─ Resources/        UITheme, GoldRewardConfig
+```
 - `ThirdParty/`, `Vefects/`, `TextMesh Pro/`는 외부 에셋이다. 수정하지 않는다.
+- 판 하나의 기록 흐름: 게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.Settle`(골드·통계 반영, 저장).
 
 ## 코드 규칙
 - 클래스는 네임스페이스 없이 파일 하나에 하나. private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`.
@@ -17,15 +47,18 @@
 - 직렬화 필드 이름을 바꿀 때는 `[FormerlySerializedAs]`로 씬 연결을 보존한다.
 - enum(`EnemyKind`, `ItemType` 등)은 스테이지 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다.
 - UI 스타일은 오브젝트 이름이 아니라 각 씬 UI 스크립트가 `UIThemeStyle`로 입힌다. 스프라이트는 `UITheme`(300Mind UI Kit)에서 가져온다.
-- 저장은 `PlayerPrefs`, 키 접두사 `ColorShooter.`. 기존 키 의미를 바꾸면 `CampaignProgress`의 저장 버전 마이그레이션을 따른다.
-- 20스테이지 데이터는 `ColorShooter/Build 20 Stages` 메뉴(`CampaignBuilder`)로 생성한다. 스테이지 에셋을 손으로 고치지 말고 빌더를 고친다.
+- 효과음은 `Resources/Sfx/<파일명>.wav`에서 불러오고, 목록은 `JuiceAudio`에 있다. 파일이 없으면 소리 없이 넘어간다.
+- 저장은 `PlayerPrefs`, 키 접두사 `ColorShooter.`. 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`. 기존 키 의미를 바꾸면 `CampaignProgress`의 저장 버전 마이그레이션을 따른다.
+- 20스테이지 데이터는 `ColorShooter/Build 20 Stages` 메뉴(`CampaignBuilder`)로 `_Legacy` 원본에서 다시 만든다. 에셋을 직접 고친 내용은 덮어쓰이므로 스테이지 에셋을 손으로 고치지 말고 빌더를 고친다.
 
 ## Unity 에디터 작업
 - 에디터가 열려 있으면 unity-editor MCP 도구를 쓴다.
 - 에셋 이름 변경·이동은 반드시 에디터(AssetDatabase)로 해서 `.meta` GUID를 유지한다. 셸에서 `mv` 하지 않는다.
 - 씬 구성은 일회용 빌더 스크립트를 `script_run`으로 실행해 만들고 저장한다. 빌더 파일은 `Assets/` 밖(스크래치)에 둔다.
-- 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다.
+- 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다. 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
 - `runtime_simulate_pointer` 클릭은 에디터에 전달되지 않는 경우가 있다. 버튼 동작은 `ExecuteEvents.pointerClickHandler`로 확인하고, 입력 차단 여부는 `EventSystem.RaycastAll`로 확인한다.
+- 저장 데이터를 바꾸는 테스트(진행 초기화, 정산 등) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다.
+- 개발 중에는 스테이지 선택 화면이나 환경설정의 `[DEV] 전체 해금`으로 모든 스테이지에 들어갈 수 있다(에디터·디버그 빌드 한정).
 
 ## Git
 - 커밋 메시지: `type: 설명` + **본문 1줄 이상 필수** (husky `commit-msg` 훅이 검사).
