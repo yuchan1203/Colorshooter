@@ -29,6 +29,8 @@ public class StageManager : MonoBehaviour
     private int _score;
     private int _hitsTaken;
     private bool _isPaused;
+    private RunStats _run;
+    private float _playStartTime;
 
     public GameState State { get; private set; } = GameState.Intro;
 
@@ -41,11 +43,13 @@ public class StageManager : MonoBehaviour
         _stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
         _stage = _campaign != null ? _campaign.GetStage(_stageIndex) : null;
         if (_player != null) _playerHealth = _player.GetComponent<HealthComponent>();
+        _run = new RunStats(_stageIndex);
     }
 
     private void OnEnable()
     {
         Enemy.Killed += HandleEnemyKilled;
+        _run?.Attach();
         if (_playerHealth != null)
         {
             _playerHealth.OnDeath += HandlePlayerDied;
@@ -58,6 +62,7 @@ public class StageManager : MonoBehaviour
         EnemyBullet.CancelEnabled = false;
         GameRules.Reset();
         Enemy.Killed -= HandleEnemyKilled;
+        _run?.Detach();
         if (_playerHealth != null)
         {
             _playerHealth.OnDeath -= HandlePlayerDied;
@@ -137,6 +142,7 @@ public class StageManager : MonoBehaviour
         _hud.HideCenter();
 
         State = GameState.Playing;
+        _playStartTime = Time.time;
         if (_itemDropper != null) _itemDropper.Configure(_stage.ItemDropChance, _stage.ItemPool);
         EnemyBullet.CancelEnabled = _stage.BulletCancel;
         SpawnGates();
@@ -204,13 +210,20 @@ public class StageManager : MonoBehaviour
 
         Juice.StageClear();
         GameRules.Reset();
+        bool firstClear = !CampaignProgress.IsCleared(_stageIndex);
+        int previousStars = CampaignProgress.GetStars(_stageIndex);
         CampaignProgress.MarkCleared(_stageIndex);
         bool isNewBest = CampaignProgress.SubmitScore(_stageIndex, _score);
 
         StageResult result = new StageResult(_score, _hitsTaken, ComboTracker.Max, _stage.ComboGoal,
             isNewBest, CampaignProgress.GetBestScore(_stageIndex));
         CampaignProgress.SubmitStars(_stageIndex, result.Stars);
-        string scoreLine = result.Summary;
+
+        _run.Cleared = true;
+        _run.FirstClear = firstClear;
+        _run.Stars = result.Stars;
+        _run.NewStars = Mathf.Max(0, result.Stars - previousStars);
+        string scoreLine = result.Summary + SettleRun();
 
         if (!HasNextStage() && _stageIndex >= CampaignProgress.TotalStages - 1)
         {
@@ -245,8 +258,24 @@ public class StageManager : MonoBehaviour
         }
 
         _hud.SetHint(string.Empty);
-        _hud.ShowCenter($"GAME OVER\n점수 {_score}\n\nR 같은 스테이지 다시 도전\nEsc 스테이지 선택");
+        string goldLine = SettleRun();
+        _hud.ShowCenter($"GAME OVER\n점수 {_score}{goldLine}\n\nR 같은 스테이지 다시 도전\nEsc 스테이지 선택");
         Time.timeScale = 0f;
+    }
+
+    // 한 판의 기록을 마무리하고 골드·통계를 반영한다. 결과 화면에 붙일 "\n골드 줄"을 돌려준다(받은 골드가 없으면 빈 문자열).
+    private string SettleRun()
+    {
+        _run.Detach();
+        _run.HitsTaken = _hitsTaken;
+        _run.MaxCombo = ComboTracker.Max;
+        _run.HpLeft = _playerHealth != null ? _playerHealth.CurrentHealth : 0;
+        _run.Duration = Time.time - _playStartTime;
+
+        StageSettlement.GoldBreakdown gold = StageSettlement.Settle(_run);
+        Debug.Log($"[Settlement] {_run} gold={gold.Total}");
+        string summary = gold.Summary;
+        return string.IsNullOrEmpty(summary) ? string.Empty : "\n" + summary;
     }
 
     private void SetPaused(bool paused)

@@ -104,5 +104,8 @@ public static class CampaignProgress
         }
         PlayerPrefs.Save();
         SelectedStageIndex = 0;
+
+        // 진행 초기화는 골드·통계(이후 퀘스트·업적)까지 함께 지운다. 사용자 설정(GameSettings)은 남긴다.
+        MetaProfile.ResetAll();
     }
 }
