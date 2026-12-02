@@ -15,7 +15,7 @@
 | 4 | 통계 팝업 | ✅ 완료 | GameDesign 8.5 항목이 실제 값으로 표시 |
 | 5 | 목표 공통 구조, 퀘스트 팝업, 받기, 빨간 점 | ✅ 완료 | 5장 완료 기준 |
 | 6 | 업적(한 판·연속·종류별 조건), 숨김 업적, 결과 화면 알림 | ✅ 완료 | 6장 완료 기준 |
-| 7 | 인터랙티브 배경 | 다음 | 7장 완료 기준. 5·6단계와 무관하게 진행 가능 |
+| 7 | 인터랙티브 배경, 메뉴 배경음악 | ✅ 완료 | 7장 완료 기준 |
 
 ## 2. 완료 단계에서 정한 구현 사항
 
@@ -26,6 +26,7 @@
 - **4단계**: `StatsPopup`은 당시의 자리 표시 팝업(`InfoPopup`, 6단계에서 삭제)을 복제해 만들었다. 줄(묶음 제목 + 이름/값 2열)은 처음 열 때 코드로 만들고, 항목 목록은 `StatsPopup.CreateSections` 한 곳에 있다. 열 때마다 값을 다시 읽고 맨 위로 돌아간다. 줄은 `Panel/Viewport`(`ScrollRect` + `RectMask2D`) 안의 `Content`에 붙고, 내용 높이를 줄 수에 맞춰 늘리므로 항목이 늘어나면 드래그·휠로 아래까지 볼 수 있다. 같은 구조를 5단계 목록 팝업에서도 쓴다.
 - **5단계**: 목표 정의는 `Meta/`의 `GoalDefinition`·`GoalCatalog`·`GoalTracker`와 열거형(`GoalKind`, `GoalConditionType`, `StatKey`, `GoalState`), 저장은 `ProfileData.Goals`(`GoalRecord`). 정산은 `StageSettlement.Result`(골드 내역 + 새로 달성한 목표)를 돌려준다. `GoalListPopup`은 `StatsPopup`을 복제한 `QuestPopup`에 붙어 있고, `모두 받기` 버튼이 보이면 목록 영역을 그만큼 아래로 내린다. 받기 가능한 줄은 초록 배경으로 구분한다. `Run` 조건 형태와 판정은 만들어 두었고 6단계에서 업적에 쓴다.
 - **6단계**: 적 종류는 각 적 프리팹의 `Enemy._kind`에 넣었다(`Enemy_MiniBoss`는 10번 스테이지 보스라 `Boss`). `RunStats`가 종류별 처치 수와 스테이지 정보(`IsToggleStage`: 토글 또는 룰 반전, `IsBossStage`)를 기록하고, `StatsData`에 `KillsByKind`·`ClearStreak`·`BestClearStreak`을 더했다. A09는 별도 조건 종류 대신 `StatKey.ClearStreak`의 `Stat` 조건으로 처리했다. A11은 `KillsByKind` 조건이고, 진행도는 기준을 넘긴 종류 수다. `AchievementPopup`은 `QuestPopup`을 복제했고, 조건 설명은 길면 글자가 줄어든다(22~28pt). 결과 화면 알림은 처음에 결과 팝업 안의 글자 줄로 만들었다가, 사용자 요청으로 화면 위쪽 알림 큐(`GoalToastQueue`, GameScene `Canvas/GoalToasts`, 별도 Canvas 정렬 순서 210)로 바꿨다. 결과 팝업이 열리고 0.5초 뒤부터 0.55초 간격으로 하나씩 나타나 2.2초 동안 떠오르다 사라지므로, 알림이 많으면 3~4개가 겹치지 않고 위아래로 쌓여 보인다. `InfoPopup` 스크립트와 씬 오브젝트는 지웠다.
+- **7단계**: `MainSceneAmbient`(InteractiveArea)가 시작할 때 도형 8개(`AmbientShape` + `ShapeGraphic`)와 조각 레이어(`AmbientBurst`)를 자식으로 만든다. 계획의 `ShapeMarker` 절차 텍스처 대신, 사용자 요청에 따라 모든 그림을 `VectorShapes` 메시(벡터)로 그렸다. 원은 구슬, 마름모는 보석 모양이고, 가장자리 1px 남짓을 흐려 계단 현상을 줄였다. 터치 판정은 `ShapeGraphic`의 `ICanvasRaycastFilter`(짧은 변 지름의 원)다. 로고 물들이기는 `MainSceneAmbient.StreakCompleted`를 `MainSceneUI`가 받아 글자별 `<color>`를 섞어 다시 쓴다. A12 달성 알림을 위해 MainScene Canvas 맨 위에 `GoalToasts`(`GoalToastQueue`, 시작 높이 -1000)를 두었다. 효과음(`sfx_shape_pop`, `sfx_shape_streak`)과 메뉴 배경음악(`Resources/Bgm/bgm_menu.ogg`)은 일래븐랩스(효과음 v3, 음악 v2.5, 각 4개 후보)로 만들고, 파형·음높이 분석으로 골랐다. 배경음악은 100BPM 곡의 0~76.8초(32마디)를 잘라 한 박 크로스페이드로 이음새를 없앴고, 스트리밍으로 임포트한다. `MenuMusic`(DontDestroyOnLoad)이 메인·스테이지 선택에서 이어 재생하고 게임 씬이 열리면 사라진다. 환경설정 팝업에 배경음악 줄(효과음 줄 복제)을 넣고 패널을 1290 높이로 늘렸다(`GameSettings.BgmVolume`).
 - **기타**: 개발자 모드(`GameSettings.DevMode`)와 GameScene의 `[DEV] 클리어` 버튼을 추가했다(GameDesign 8.6.1). 이 버튼은 5·6단계 판정을 시험할 때 쓴다.
 
 ## 3. 5·6단계 공통 설계 — 목표 시스템
@@ -174,6 +175,7 @@ GameDesign 8.8 기준이다.
 | `ItemPickup.Collected(ItemType)` | 아이템 획득 시 | Q08, A06, 통계 | 추가됨 |
 | `HealthComponent.OnDamaged` | 피격 시(방어막 제외) | Q12, A02, 별 평가 | 기존 |
 | `Enemy.Kind` | 적 프리팹의 종류 값 | A11 | 추가됨 |
+| `MainSceneAmbient.StreakCompleted(ColorType)` | 메인 화면 같은 색 3연속 | 로고 물들이기 | 추가됨 |
 
 ## 10. 개편 완료 시 정리 체크리스트
 
