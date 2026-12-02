@@ -3,7 +3,7 @@ using UnityEngine;
 public static class CampaignProgress
 {
     public const int TotalStages = 20;
-    public const string TitleSceneName = "TitleScene";
+    public const string MainSceneName = "MainScene";
     public const string StageSelectSceneName = "StageSelectScene";
     public const string GameSceneName = "GameScene";
 

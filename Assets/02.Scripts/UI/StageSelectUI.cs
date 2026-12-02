@@ -17,7 +17,7 @@ public class StageSelectUI : MonoBehaviour
     {
         ApplyTheme();
 
-        if (_backButton != null) _backButton.onClick.AddListener(() => SceneManager.LoadScene(CampaignProgress.TitleSceneName));
+        if (_backButton != null) _backButton.onClick.AddListener(() => SceneManager.LoadScene(CampaignProgress.MainSceneName));
         if (_resetButton != null) _resetButton.onClick.AddListener(OnResetClicked);
 
         if (_devUnlockButton != null)

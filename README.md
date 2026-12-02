@@ -50,14 +50,14 @@
 ## 실행 방법
 
 1. Unity Hub에서 이 폴더를 열고, 에디터 버전은 6000.3.22f1을 사용합니다.
-2. `Assets/01.Scenes/TitleScene`을 열고 Play를 누릅니다.
-3. 빌드할 때는 Build Settings에 `TitleScene` → `StageSelectScene` → `GameScene` 순서로 등록되어 있어야 합니다.
+2. `Assets/01.Scenes/MainScene`을 열고 Play를 누릅니다.
+3. 빌드할 때는 Build Settings에 `MainScene` → `StageSelectScene` → `GameScene` 순서로 등록되어 있어야 합니다.
 
 ## 프로젝트 구조
 
 ```
 Assets/
-├─ 01.Scenes/        TitleScene, StageSelectScene, GameScene
+├─ 01.Scenes/        MainScene, StageSelectScene, GameScene
 ├─ 02.Scripts/
 │  ├─ Main/          색 규칙(ColorType), 전역 규칙, 연출(Juice), 효과음, 콤보
 │  ├─ Player/        이동, 발사, 체력, 아이템 효과
