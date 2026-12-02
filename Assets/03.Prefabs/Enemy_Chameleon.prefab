@@ -179,6 +179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c9937994b57d7e4d8e3b2314f80cbef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChameleonEnemy
+  _kind: 7
   _moveSpeed: 0.9
   _damage: 1
   _despawnY: -6

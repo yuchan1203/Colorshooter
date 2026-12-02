@@ -179,6 +179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3516023e0784225810d7e78ed9cc2d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossEnemy
+  _kind: 5
   _moveSpeed: 1
   _damage: 1
   _despawnY: -6

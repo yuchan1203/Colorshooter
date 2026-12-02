@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // 한 판(스테이지 1회 도전) 동안의 기록. StageManager가 만들고, 끝나면 StageSettlement로 정산한다.
@@ -15,6 +16,13 @@ public class RunStats
     public int WrongColorHits;
     public int HpLeft;
     public float Duration;
+    public readonly int[] KillsByKind = new int[EnemyKindCount];
+
+    // 업적 판정용 스테이지 정보. StageManager가 판 시작 때 채운다.
+    public bool IsToggleStage;   // 틀린 색 타격이 페널티가 되는 스테이지(토글, 룰 반전)
+    public bool IsBossStage;
+
+    public static readonly int EnemyKindCount = Enum.GetValues(typeof(EnemyKind)).Length;
 
     // 정산 때 채워진다.
     public bool Cleared;
@@ -53,7 +61,12 @@ public class RunStats
         ItemPickup.Collected -= OnCollected;
     }
 
-    private void OnKilled(Enemy enemy) => Kills++;
+    private void OnKilled(Enemy enemy)
+    {
+        Kills++;
+        int kind = (int)enemy.Kind;
+        if (kind >= 0 && kind < KillsByKind.Length) KillsByKind[kind]++;
+    }
     private void OnWrongColorHit(Enemy enemy) => WrongColorHits++;
     private void OnCancelled(EnemyBullet bullet) => BulletsCancelled++;
     private void OnCollected(ItemType type) => ItemsCollected++;

@@ -19,6 +19,8 @@ public abstract class Enemy : MonoBehaviour
     // 토글 모드에서 틀린 색을 맞아 색이 더해졌을 때 (업적 판정용)
     public static event Action<Enemy> WrongColorHit;
 
+    // 종류별 처치 기록(업적 A11)용. 스포너가 넘기는 종류는 프리팹 지정과 다를 수 있어 프리팹에 직접 둔다.
+    [SerializeField] private EnemyKind _kind = EnemyKind.Normal;
     [SerializeField] protected float _moveSpeed = 1f;
     [SerializeField] protected int _damage = 1;
     [SerializeField] private float _despawnY = -6f;
@@ -27,6 +29,7 @@ public abstract class Enemy : MonoBehaviour
 
     public ColorType CurrentColor { get; private set; } = ColorType.Red;
     public ColorType InitialColor { get; private set; } = ColorType.Red;
+    public EnemyKind Kind => _kind;
     public HitMode HitMode { get; private set; } = HitMode.Toggle;
     public float SpeedMultiplier { get; set; } = 1f;
     public EnemySpawner Spawner { get; set; }

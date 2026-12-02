@@ -179,6 +179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1b4d588728be1c4ca936fa303a2fed8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SplitterEnemy
+  _kind: 6
   _moveSpeed: 0.85
   _damage: 1
   _despawnY: -6

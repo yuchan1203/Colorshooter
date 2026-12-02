@@ -47,6 +47,11 @@ public class StageManager : MonoBehaviour
         _stage = _campaign != null ? _campaign.GetStage(_stageIndex) : null;
         if (_player != null) _playerHealth = _player.GetComponent<HealthComponent>();
         _run = new RunStats(_stageIndex);
+        if (_stage != null)
+        {
+            _run.IsToggleStage = _stage.HitMode == HitMode.Toggle || _stage.RuleFlipPhase > 0f;
+            _run.IsBossStage = (_stageIndex + 1) % 10 == 0;
+        }
     }
 
     private void OnEnable()

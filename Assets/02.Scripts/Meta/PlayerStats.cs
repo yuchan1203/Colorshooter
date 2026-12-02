@@ -34,11 +34,17 @@ public static class PlayerStats
         {
             s.GamesCleared++;
             if (run.NoHit) s.NoHitClears++;
+            s.ClearStreak++;
+            s.BestClearStreak = Mathf.Max(s.BestClearStreak, s.ClearStreak);
         }
         else
         {
             s.GameOvers++;
+            s.ClearStreak = 0;
         }
+
+        s.EnsureKillsByKind();
+        for (int i = 0; i < run.KillsByKind.Length && i < s.KillsByKind.Length; i++) s.KillsByKind[i] += run.KillsByKind[i];
 
         s.TotalKills += run.Kills;
         s.MaxCombo = Mathf.Max(s.MaxCombo, run.MaxCombo);

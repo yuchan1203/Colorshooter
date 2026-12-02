@@ -8,5 +8,6 @@ public enum StatKey
     TotalStars,
     ItemsCollected,
     BulletsCancelled,
-    NoHitClears
+    NoHitClears,
+    ClearStreak
 }

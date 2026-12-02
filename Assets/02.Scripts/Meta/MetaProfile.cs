@@ -52,6 +52,7 @@ public static class MetaProfile
         _data ??= new ProfileData();
         _data.Stats ??= new StatsData();
         _data.Goals ??= new List<GoalRecord>();
+        _data.Stats.EnsureKillsByKind();
     }
 }
 
@@ -85,4 +86,18 @@ public class StatsData
     public int MixedShots;
     public int ItemsCollected;
     public float PlayTimeSeconds;
+    public int[] KillsByKind = new int[0];   // EnemyKind 순서
+    public int ClearStreak;                  // 게임오버 없이 이어진 클리어 수
+    public int BestClearStreak;
+
+    // 옛 저장이나 적 종류가 늘어난 경우 배열 길이를 맞춘다.
+    public void EnsureKillsByKind()
+    {
+        int count = RunStats.EnemyKindCount;
+        if (KillsByKind != null && KillsByKind.Length >= count) return;
+
+        int[] resized = new int[count];
+        if (KillsByKind != null) Array.Copy(KillsByKind, resized, KillsByKind.Length);
+        KillsByKind = resized;
+    }
 }
