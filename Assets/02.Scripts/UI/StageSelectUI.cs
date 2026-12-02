@@ -27,6 +27,9 @@ public class StageSelectUI : MonoBehaviour
         }
 
         Refresh();
+
+        // 메인 화면에서 넘어왔으면 같은 곡이 이어지고, 게임 화면에서 돌아왔으면 새로 시작한다.
+        MenuMusic.Play();
     }
 
     private void ApplyTheme()

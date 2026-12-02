@@ -4,9 +4,11 @@ using UnityEngine;
 public static class GameSettings
 {
     private const string SfxVolumeKey = "ColorShooter.Settings.SfxVolume";
+    private const string BgmVolumeKey = "ColorShooter.Settings.BgmVolume";
     private const string DevModeKey = "ColorShooter.Settings.DevMode";
 
     private static float? _sfxVolume;
+    private static float? _bgmVolume;
 
     // 개발자 모드는 에디터·디버그 빌드에서만 켤 수 있다. 릴리스 빌드에서는 항상 꺼진 것으로 취급한다.
     public static bool IsDevModeAvailable => Application.isEditor || Debug.isDebugBuild;
@@ -35,6 +37,22 @@ public static class GameSettings
         {
             _sfxVolume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(SfxVolumeKey, _sfxVolume.Value);
+            PlayerPrefs.Save();
+        }
+    }
+
+    // 0 ~ 1. 배경음악(MenuMusic)에 곱해지며, 재생 중에도 바로 반영된다.
+    public static float BgmVolume
+    {
+        get
+        {
+            if (_bgmVolume == null) _bgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(BgmVolumeKey, 1f));
+            return _bgmVolume.Value;
+        }
+        set
+        {
+            _bgmVolume = Mathf.Clamp01(value);
+            PlayerPrefs.SetFloat(BgmVolumeKey, _bgmVolume.Value);
             PlayerPrefs.Save();
         }
     }

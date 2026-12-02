@@ -3,13 +3,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 환경설정: 효과음 볼륨, 진행 초기화(두 번 눌러 확인), 개발자 모드와 개발용 전체 해금, 버전 표시.
+// 환경설정: 배경음악·효과음 볼륨, 진행 초기화(두 번 눌러 확인), 개발자 모드와 개발용 전체 해금, 버전 표시.
 public class SettingsPopup : PopupBase
 {
     private const float ResetConfirmWindow = 3f;
     private const string ResetLabel = "진행 초기화";
     private const string ResetConfirmLabel = "한 번 더 누르면 초기화";
 
+    [SerializeField] private Slider _bgmSlider;
+    [SerializeField] private TMP_Text _bgmValue;
     [SerializeField] private Slider _sfxSlider;
     [SerializeField] private TMP_Text _sfxValue;
     [SerializeField] private Button _resetButton;
@@ -27,22 +29,27 @@ public class SettingsPopup : PopupBase
 
     private void Awake()
     {
-        if (_sfxSlider != null)
-        {
-            _sfxSlider.minValue = 0f;
-            _sfxSlider.maxValue = 1f;
-            _sfxSlider.onValueChanged.AddListener(OnSfxChanged);
-        }
+        SetupVolumeSlider(_bgmSlider, OnBgmChanged);
+        SetupVolumeSlider(_sfxSlider, OnSfxChanged);
 
         if (_resetButton != null) _resetButton.onClick.AddListener(OnResetClicked);
         if (_devModeButton != null) _devModeButton.onClick.AddListener(OnDevModeClicked);
         if (_devUnlockButton != null) _devUnlockButton.onClick.AddListener(OnDevUnlockClicked);
     }
 
+    private static void SetupVolumeSlider(Slider slider, UnityEngine.Events.UnityAction<float> onChanged)
+    {
+        if (slider == null) return;
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.onValueChanged.AddListener(onChanged);
+    }
+
     protected override void OnOpened()
     {
+        if (_bgmSlider != null) _bgmSlider.SetValueWithoutNotify(GameSettings.BgmVolume);
         if (_sfxSlider != null) _sfxSlider.SetValueWithoutNotify(GameSettings.SfxVolume);
-        RefreshSfxLabel();
+        RefreshVolumeLabels();
         DisarmReset();
 
         if (_devModeButton != null) _devModeButton.gameObject.SetActive(GameSettings.IsDevModeAvailable);
@@ -61,16 +68,25 @@ public class SettingsPopup : PopupBase
         if (_resetArmedUntil > 0f && Time.unscaledTime > _resetArmedUntil) DisarmReset();
     }
 
+    private void OnBgmChanged(float value)
+    {
+        GameSettings.BgmVolume = value;
+        RefreshVolumeLabels();
+    }
+
     private void OnSfxChanged(float value)
     {
         GameSettings.SfxVolume = value;
-        RefreshSfxLabel();
+        RefreshVolumeLabels();
     }
 
-    private void RefreshSfxLabel()
+    private void RefreshVolumeLabels()
     {
-        if (_sfxValue != null) _sfxValue.text = Mathf.RoundToInt(GameSettings.SfxVolume * 100f) + "%";
+        if (_bgmValue != null) _bgmValue.text = Percent(GameSettings.BgmVolume);
+        if (_sfxValue != null) _sfxValue.text = Percent(GameSettings.SfxVolume);
     }
+
+    private static string Percent(float volume) => Mathf.RoundToInt(volume * 100f) + "%";
 
     private void OnResetClicked()
     {
