@@ -9,5 +9,6 @@ public enum StatKey
     ItemsCollected,
     BulletsCancelled,
     NoHitClears,
-    ClearStreak
+    ClearStreak,
+    ShapesPopped
 }

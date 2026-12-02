@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,11 +7,22 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
 // 메인 화면: 로고, 오른쪽 위 서브 메뉴(환경설정·통계·업적·퀘스트), 하단 스테이지 선택 버튼.
+// 배경 도형 놀이(MainSceneAmbient)에서 같은 색 3연속이 나오면 로고 글자를 잠깐 그 색으로 물들인다.
 public class MainSceneUI : MonoBehaviour
 {
-    private const string Title =
-        "<color=#00FFFF>C</color><color=#FF3B3B>O</color><color=#3BFF6B>L</color>" +
-        "<color=#3B8CFF>O</color><color=#FFE23B>R</color>\nSHOOTER";
+    // 로고 첫 줄 글자와 색. 둘째 줄(SHOOTER)은 흰색이다.
+    private static readonly string[] TitleLetters = { "C", "O", "L", "O", "R" };
+    private static readonly Color32[] TitleColors =
+    {
+        new Color32(0x00, 0xFF, 0xFF, 0xFF), new Color32(0xFF, 0x3B, 0x3B, 0xFF), new Color32(0x3B, 0xFF, 0x6B, 0xFF),
+        new Color32(0x3B, 0x8C, 0xFF, 0xFF), new Color32(0xFF, 0xE2, 0x3B, 0xFF)
+    };
+
+    private const float TintDuration = 1f;      // 물들었다가 돌아오기까지 전체 시간
+    private const float TintInTime = 0.12f;
+    private const float TintOutTime = 0.3f;
+    private const float TintPunchTime = 0.35f;
+    private const float TintPunchScale = 0.06f;
 
     [FormerlySerializedAs("_startButton")]
     [SerializeField] private Button _stageSelectButton;
@@ -30,6 +43,12 @@ public class MainSceneUI : MonoBehaviour
     [SerializeField] private GoalListPopup _questPopup;
     [SerializeField] private GoalListPopup _achievementPopup;
 
+    [Header("배경")]
+    [SerializeField] private MainSceneAmbient _ambient;
+
+    private TMP_Text _gameTitle;
+    private Coroutine _tint;
+
     private void Start()
     {
         if (_stageSelectButton != null) _stageSelectButton.onClick.AddListener(OnStageSelectClicked);
@@ -38,6 +57,7 @@ public class MainSceneUI : MonoBehaviour
         if (_achievementButton != null) _achievementButton.onClick.AddListener(OnAchievementClicked);
         if (_questButton != null) _questButton.onClick.AddListener(OnQuestClicked);
         if (_settingsPopup != null) _settingsPopup.ProgressChanged += RefreshStageSelectLabel;
+        if (_ambient != null) _ambient.StreakCompleted += OnStreakCompleted;
         GoalTracker.Changed += RefreshBadges;
 
         // 이전 버전 저장이나 메인 화면 밖에서 바뀐 진행으로 이미 조건을 넘긴 목표를 맞춘다.
@@ -46,6 +66,7 @@ public class MainSceneUI : MonoBehaviour
         ApplyTheme();
         RefreshStageSelectLabel();
         RefreshBadges();
+        MenuMusic.Play();
     }
 
     private void ApplyTheme()
@@ -64,7 +85,7 @@ public class MainSceneUI : MonoBehaviour
 
         // 오른쪽 위 메뉴 열과 겹치지 않도록 로고 폭을 가운데로 좁힌다.
         // 메뉴 열(오른쪽 약 180px)만큼 왼쪽으로 비켜서 남은 폭의 가운데에 둔다.
-        UIThemeStyle.CreateText(root, "GameTitle", Title, label.font, 130f, Color.white,
+        _gameTitle = UIThemeStyle.CreateText(root, "GameTitle", BuildTitle(Color.white, 0f), label.font, 130f, Color.white,
             new Vector2(0.5f, 1f), new Vector2(-70f, -380f), new Vector2(700f, 320f));
         UIThemeStyle.CreateText(root, "GameSubtitle", "색을 빼고 더해서 0으로 만들어라", label.font, 38f,
             new Color(0.75f, 0.85f, 1f),
@@ -86,6 +107,49 @@ public class MainSceneUI : MonoBehaviour
     private void OnDestroy()
     {
         GoalTracker.Changed -= RefreshBadges;
+        if (_ambient != null) _ambient.StreakCompleted -= OnStreakCompleted;
+    }
+
+    // 글자별 색을 tint 쪽으로 amount(0~1)만큼 섞은 로고 문자열. amount가 0이면 원래 로고다.
+    private static string BuildTitle(Color tint, float amount)
+    {
+        StringBuilder sb = new StringBuilder(160);
+        for (int i = 0; i < TitleLetters.Length; i++) AppendColored(sb, TitleLetters[i], Color.Lerp(TitleColors[i], tint, amount));
+        sb.Append('\n');
+        AppendColored(sb, "SHOOTER", Color.Lerp(Color.white, tint, amount));
+        return sb.ToString();
+    }
+
+    private static void AppendColored(StringBuilder sb, string text, Color color)
+    {
+        sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(color)).Append('>').Append(text).Append("</color>");
+    }
+
+    // 같은 색 3연속: 로고 글자가 1초 동안 그 색으로 물들었다가 돌아온다(GameDesign 8.8).
+    private void OnStreakCompleted(ColorType color)
+    {
+        if (_gameTitle == null) return;
+        if (_tint != null) StopCoroutine(_tint);
+        _tint = StartCoroutine(TintTitle(MainSceneAmbient.DisplayColor(color)));
+    }
+
+    private IEnumerator TintTitle(Color tint)
+    {
+        RectTransform rect = _gameTitle.rectTransform;
+        for (float t = 0f; t < TintDuration; t += Time.unscaledDeltaTime)
+        {
+            float amount = Mathf.Min(Mathf.Clamp01(t / TintInTime), Mathf.Clamp01((TintDuration - t) / TintOutTime));
+            _gameTitle.text = BuildTitle(tint, amount);
+
+            // 물드는 순간 한 번 살짝 튄다.
+            float punch = Mathf.Sin(Mathf.Clamp01(t / TintPunchTime) * Mathf.PI);
+            rect.localScale = Vector3.one * (1f + TintPunchScale * punch);
+            yield return null;
+        }
+
+        _gameTitle.text = BuildTitle(Color.white, 0f);
+        rect.localScale = Vector3.one;
+        _tint = null;
     }
 
     // 받을 보상이 있을 때 빨간 점을 켠다.

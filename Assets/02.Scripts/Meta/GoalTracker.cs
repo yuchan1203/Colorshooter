@@ -142,6 +142,7 @@ public static class GoalTracker
             StatKey.BulletsCancelled => s.BulletsCancelled,
             StatKey.NoHitClears => s.NoHitClears,
             StatKey.ClearStreak => s.ClearStreak,
+            StatKey.ShapesPopped => s.ShapesPopped,
             _ => 0
         };
     }

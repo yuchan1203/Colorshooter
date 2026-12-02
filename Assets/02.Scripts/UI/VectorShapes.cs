@@ -2,14 +2,20 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 메시로 직접 그리는 UI 도형(별, 아이콘)이 함께 쓰는 삼각형·띠 도구.
+// 메시로 직접 그리는 UI 도형(별, 아이콘, 메인 화면 배경 도형)이 함께 쓰는 삼각형·띠 도구.
 public static class VectorShapes
 {
     public static void AddPolygonFan(VertexHelper vh, Vector2 center, IList<Vector2> outline, Color32 color)
     {
+        AddPolygonFan(vh, center, outline, color, color);
+    }
+
+    // 가운데 점과 테두리의 색이 다른 다각형. 가운데에서 테두리로 색이 부드럽게 바뀐다.
+    public static void AddPolygonFan(VertexHelper vh, Vector2 center, IList<Vector2> outline, Color32 centerColor, Color32 edgeColor)
+    {
         int start = vh.currentVertCount;
-        vh.AddVert(center, color, Vector2.zero);
-        for (int i = 0; i < outline.Count; i++) vh.AddVert(outline[i], color, Vector2.zero);
+        vh.AddVert(center, centerColor, Vector2.zero);
+        for (int i = 0; i < outline.Count; i++) vh.AddVert(outline[i], edgeColor, Vector2.zero);
 
         for (int i = 0; i < outline.Count; i++)
         {
@@ -17,6 +23,56 @@ public static class VectorShapes
             int b = start + 1 + (i + 1) % outline.Count;
             vh.AddTriangle(start, a, b);
         }
+    }
+
+    // 안쪽 외곽선과 바깥쪽 외곽선 사이의 띠. 두 외곽선은 점 개수가 같아야 한다.
+    // 바깥쪽 알파를 0으로 두면 빛번짐이나 가장자리 흐림(계단 현상 완화)이 된다.
+    public static void AddRing(VertexHelper vh, IList<Vector2> inner, IList<Vector2> outer, Color32 innerColor, Color32 outerColor)
+    {
+        int count = Mathf.Min(inner.Count, outer.Count);
+        int start = vh.currentVertCount;
+        for (int i = 0; i < count; i++)
+        {
+            vh.AddVert(inner[i], innerColor, Vector2.zero);
+            vh.AddVert(outer[i], outerColor, Vector2.zero);
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            int v = start + i * 2;
+            int next = start + (i + 1) % count * 2;
+            vh.AddTriangle(v, next, next + 1);
+            vh.AddTriangle(v, next + 1, v + 1);
+        }
+    }
+
+    // into를 주면 그 목록을 비우고 다시 채운다. 매 프레임 그리는 곳에서 할당을 줄인다.
+    public static List<Vector2> CircleOutline(Vector2 center, float radius, int segments, List<Vector2> into = null)
+    {
+        List<Vector2> outline = into ?? new List<Vector2>(segments);
+        outline.Clear();
+        for (int i = 0; i < segments; i++)
+        {
+            float angle = Mathf.PI * 2f * i / segments;
+            outline.Add(center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+        }
+        return outline;
+    }
+
+    // 꼭짓점이 위·오른쪽·아래·왼쪽 순서인 마름모. radius는 중심에서 꼭짓점까지 거리.
+    // angle(도)만큼 반시계 방향으로 돌릴 수 있다.
+    public static List<Vector2> DiamondOutline(Vector2 center, float radius, float angle = 0f, List<Vector2> into = null)
+    {
+        List<Vector2> outline = into ?? new List<Vector2>(4);
+        outline.Clear();
+        float rad = angle * Mathf.Deg2Rad;
+        Vector2 up = new Vector2(-Mathf.Sin(rad), Mathf.Cos(rad)) * radius;
+        Vector2 right = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * radius;
+        outline.Add(center + up);
+        outline.Add(center + right);
+        outline.Add(center - up);
+        outline.Add(center - right);
+        return outline;
     }
 
     public static void AddTriangle(VertexHelper vh, Vector2 a, Vector2 b, Vector2 c, Color32 color)

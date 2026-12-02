@@ -89,6 +89,7 @@ public class StatsData
     public int[] KillsByKind = new int[0];   // EnemyKind 순서
     public int ClearStreak;                  // 게임오버 없이 이어진 클리어 수
     public int BestClearStreak;
+    public int ShapesPopped;                 // 메인 화면 배경 도형을 터뜨린 수 (A12)
 
     // 옛 저장이나 적 종류가 늘어난 경우 배열 길이를 맞춘다.
     public void EnsureKillsByKind()

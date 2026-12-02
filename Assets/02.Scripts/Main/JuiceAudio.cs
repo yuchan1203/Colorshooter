@@ -21,7 +21,9 @@ public enum SfxId
     LaserFire,
     RuleFlip,
     DashWarn,
-    MedicHeal
+    MedicHeal,
+    ShapePop,       // 메인 화면 배경 도형 터짐
+    ShapeStreak     // 메인 화면 같은 색 3연속
 }
 
 // 효과음 재생. 클립은 Resources/Sfx/<파일명>.wav에서 불러오며, 없으면 건너뛴다.
@@ -51,7 +53,9 @@ public sealed class JuiceAudio
         (SfxId.LaserFire, "sfx_laser_fire", 1f),
         (SfxId.RuleFlip, "sfx_rule_flip", 0.9f),
         (SfxId.DashWarn, "sfx_dash_warn", 0.7f),
-        (SfxId.MedicHeal, "sfx_medic_heal", 0.7f)
+        (SfxId.MedicHeal, "sfx_medic_heal", 0.7f),
+        (SfxId.ShapePop, "sfx_shape_pop", 0.75f),
+        (SfxId.ShapeStreak, "sfx_shape_streak", 0.8f)
     };
 
     private readonly AudioSource[] _sources = new AudioSource[SourceCount];

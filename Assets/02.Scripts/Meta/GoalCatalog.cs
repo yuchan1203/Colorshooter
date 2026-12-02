@@ -59,6 +59,9 @@ public static class GoalCatalog
                 Description = "모든 적 종류 각 100마리 처치 (보스 10)", Reward = 500,
                 Condition = GoalConditionType.KillsByKind, KindTargets = KindTargets(100, boss: 10)
             },
+            // 메인 화면 배경 도형 놀이(GameDesign 8.8). 터뜨린 수는 메인 화면에서 바로 저장된다.
+            Stat("A12", "딴짓의 달인", "메인 화면의 도형 100개 터뜨리기", StatKey.ShapesPopped, 100, 300,
+                GoalKind.Achievement, hidden: true),
         };
     }
 
@@ -81,11 +84,11 @@ public static class GoalCatalog
     }
 
     private static GoalDefinition Stat(string id, string title, string description, StatKey key, int target, int reward,
-        GoalKind kind = GoalKind.Quest)
+        GoalKind kind = GoalKind.Quest, bool hidden = false)
     {
         return new GoalDefinition
         {
-            Id = id, Kind = kind, Title = title, Description = description, Reward = reward,
+            Id = id, Kind = kind, Title = title, Description = description, Reward = reward, IsHidden = hidden,
             Condition = GoalConditionType.Stat, Stat = key, Target = target
         };
     }
