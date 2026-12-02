@@ -13,8 +13,8 @@
 | 3 | 골드 지갑, 한 판 기록, 누적 통계, 정산, 메인 화면 골드 표시 | ✅ 완료 | 판이 끝나면 골드가 늘고 결과 화면과 메인 화면에 표시 |
 | 3.5 | 스테이지 결과 화면 개선 | ✅ 완료 | 큰 팝업, 골드 아이콘, 벡터 별, 아이콘 버튼 |
 | 4 | 통계 팝업 | ✅ 완료 | GameDesign 8.5 항목이 실제 값으로 표시 |
-| 5 | 목표 공통 구조, 퀘스트 팝업, 받기, 빨간 점 | 다음 | 5장 완료 기준 |
-| 6 | 업적(한 판·연속·종류별 조건), 숨김 업적, 결과 화면 알림 | 예정 | 6장 완료 기준 |
+| 5 | 목표 공통 구조, 퀘스트 팝업, 받기, 빨간 점 | ✅ 완료 | 5장 완료 기준 |
+| 6 | 업적(한 판·연속·종류별 조건), 숨김 업적, 결과 화면 알림 | 다음 | 6장 완료 기준 |
 | 7 | 인터랙티브 배경 | 예정 | 7장 완료 기준. 5·6단계와 무관하게 진행 가능 |
 
 ## 2. 완료 단계에서 정한 구현 사항
@@ -24,6 +24,7 @@
 - **3단계**: 정산은 `StageSettlement`가 맡고, `StageManager.SettleRun`이 클리어·게임오버 때 한 번 호출한다. 진행 초기화(`CampaignProgress.ResetAll`)는 `MetaProfile`도 지운다. 스테이지 선택 화면의 초기화 버튼도 범위가 같다.
 - **3.5단계**: `StageResultPanel`(GameScene `Canvas/ResultPanel`)이 클리어·캠페인 클리어·게임오버를 모두 맡는다. 별은 `StarGraphic`, 버튼 아이콘은 `IconGraphic`이 그리고, 둘 다 `VectorShapes`로 메시를 직접 만든다. 게임오버는 별 줄을 빼고 패널을 줄인다(`ApplyLayout`). 적·탄·파티클이 팝업을 덮지 않도록 별도 Canvas(정렬 순서 200)를 붙였다. 같은 이유로 스테이지 지도의 별도 벡터로 바꿨다(폰트에 ★ 글자가 없음).
 - **4단계**: `StatsPopup`은 `InfoPopup`을 복제해 만들었다. 줄(묶음 제목 + 이름/값 2열)은 처음 열 때 코드로 만들고, 항목 목록은 `StatsPopup.CreateSections` 한 곳에 있다. 열 때마다 값을 다시 읽고 맨 위로 돌아간다. 줄은 `Panel/Viewport`(`ScrollRect` + `RectMask2D`) 안의 `Content`에 붙고, 내용 높이를 줄 수에 맞춰 늘리므로 항목이 늘어나면 드래그·휠로 아래까지 볼 수 있다. 같은 구조를 5단계 목록 팝업에서도 쓴다.
+- **5단계**: 목표 정의는 `Meta/`의 `GoalDefinition`·`GoalCatalog`·`GoalTracker`와 열거형(`GoalKind`, `GoalConditionType`, `StatKey`, `GoalState`), 저장은 `ProfileData.Goals`(`GoalRecord`). 정산은 `StageSettlement.Result`(골드 내역 + 새로 달성한 목표)를 돌려준다. `GoalListPopup`은 `StatsPopup`을 복제한 `QuestPopup`에 붙어 있고, `모두 받기` 버튼이 보이면 목록 영역을 그만큼 아래로 내린다. 받기 가능한 줄은 초록 배경으로 구분한다. `Run` 조건 형태와 판정은 만들어 두었고 6단계에서 업적에 쓴다. 업적 버튼은 아직 `InfoPopup`을 연다.
 - **기타**: 개발자 모드(`GameSettings.DevMode`)와 GameScene의 `[DEV] 클리어` 버튼을 추가했다(GameDesign 8.6.1). 이 버튼은 5·6단계 판정을 시험할 때 쓴다.
 
 ## 3. 5·6단계 공통 설계 — 목표 시스템

@@ -29,7 +29,7 @@ Assets/
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류, 드롭, 획득
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 캠페인 저장(CampaignProgress)
-│  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 저장(MetaProfile), 설정(GameSettings)
+│  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker), 저장(MetaProfile), 설정(GameSettings)
 │  ├─ UI/            HUD, 결과 팝업(StageResultPanel), 벡터 그래픽(StarGraphic, IconGraphic, VectorShapes, PathGraphic), 스테이지 선택 지도, 메인 화면(MainSceneUI, GoldDisplay, SafeArea), UI 테마
 │  │  └─ Popup/      PopupBase, PopupManager, 각 팝업
 │  └─ Editor/        캠페인 스테이지 생성기(CampaignBuilder)
@@ -39,7 +39,7 @@ Assets/
 └─ Resources/        UITheme, GoldRewardConfig
 ```
 - `ThirdParty/`, `Vefects/`, `TextMesh Pro/`는 외부 에셋이다. 수정하지 않는다.
-- 판 하나의 기록 흐름: 게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.Settle`(골드·통계 반영, 저장).
+- 판 하나의 기록 흐름: 게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.Settle`(골드·통계 반영, `GoalTracker.Evaluate`로 목표 판정, 저장).
 
 ## 코드 규칙
 - 클래스는 네임스페이스 없이 파일 하나에 하나. private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`.
