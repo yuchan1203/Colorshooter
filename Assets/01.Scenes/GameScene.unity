@@ -3489,7 +3489,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerEffects
   _playerColor: {fileID: 1491475986}
-  _safeZoneDuration: 10
+  _safeZoneDuration: 5
   _pierceDuration: 8
   _slowDuration: 5
   _slowScale: 0.5

@@ -19,7 +19,7 @@ public class PlayerEffects : MonoBehaviour
     }
 
     [SerializeField] private PlayerColor _playerColor;
-    [SerializeField] private float _safeZoneDuration = 10f;
+    [SerializeField] private float _safeZoneDuration = 5f;
     [SerializeField] private float _pierceDuration = 8f;
     [SerializeField] private float _slowDuration = 5f;
     [SerializeField] private float _slowScale = 0.5f;

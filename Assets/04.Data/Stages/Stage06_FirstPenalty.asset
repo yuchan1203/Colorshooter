@@ -12,12 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
   m_Name: Stage06_FirstPenalty
   m_EditorClassIdentifier: Assembly-CSharp::StageConfig
-  StageName: "\uCCAB \uB300\uAC00"
+  StageName: "\uD1A0\uAE00 \uC5F0\uC2B5"
   HitMode: 1
   Waves:
-  - Hint: "\uC8FC\uC758! \uC774\uC81C\uBD80\uD130 \uC801\uC5D0\uAC8C \uC5C6\uB294
-      \uC0C9\uC744 \uC3D8\uBA74 \uC0C9\uC774 \uB354\uD574\uC838\uC694\n(\uB178\uB791
-      + \uD30C\uB791 = \uD770\uC0C9)"
+  - Hint: 
     Kind: 0
     Colors: 010000000200000004000000
     Formations: []

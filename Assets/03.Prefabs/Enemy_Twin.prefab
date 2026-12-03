@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5016446938954202260}
   - component: {fileID: -281391891516485911}
   - component: {fileID: -2138109215135716381}
-  - component: {fileID: 4623075572424623454}
+  - component: {fileID: 5429201143580608045}
   m_Layer: 0
   m_Name: Enemy_Twin
   m_TagString: Enemy
@@ -167,7 +167,7 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!114 &4623075572424623454
+--- !u!114 &5429201143580608045
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -179,7 +179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f0fbc3473c4b074fbc9032ccf732c36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TwinEnemy
-  _kind: 10
+  _kind: 0
   _moveSpeed: 0.8
   _damage: 1
   _despawnY: -6

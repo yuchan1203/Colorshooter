@@ -66,7 +66,7 @@ MonoBehaviour:
     Interval: 3.5
     SpeedMultiplier: 0.9
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: b36c4e32aeb5dbc419880a3d9b8cca3e, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 3966edf1f50fd26449244a18b769fa84, type: 3}
     SupplyItems: 
   - Hint: "\uD790\uB7EC(+)! \uC8FC\uBCC0 \uC801\uC758 \uC0C9\uC744 \uACC4\uC18D \uB418\uB3CC\uB824\uC694\n\uD790\uB7EC\uB97C
       \uBA3C\uC800 \uCC98\uCE58\uD558\uC138\uC694"
@@ -89,7 +89,7 @@ MonoBehaviour:
     Interval: 5
     SpeedMultiplier: 0.9
     DelayAfter: 3
-    PrefabOverride: {fileID: 2729569105245499470, guid: 87509e0a75c6086439396b63faee1346, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 265d94c2f0b174a41883fa9dec2fb2db, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 0
@@ -151,7 +151,7 @@ MonoBehaviour:
     Interval: 3
     SpeedMultiplier: 1.05
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: b36c4e32aeb5dbc419880a3d9b8cca3e, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 3966edf1f50fd26449244a18b769fa84, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 8
@@ -162,7 +162,7 @@ MonoBehaviour:
     Interval: 4
     SpeedMultiplier: 1
     DelayAfter: 3
-    PrefabOverride: {fileID: 2729569105245499470, guid: 87509e0a75c6086439396b63faee1346, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 265d94c2f0b174a41883fa9dec2fb2db, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 1
@@ -183,4 +183,4 @@ MonoBehaviour:
   Lasers: []
   ComboGoal: 6
   ItemDropChance: 0.14
-  ItemPool: 00000000000000000100000001000000020000000300000004000000050000000600000007000000
+  ItemPool: 000000000000000001000000020000000300000004000000050000000600000007000000

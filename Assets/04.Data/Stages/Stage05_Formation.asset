@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stage05_Formation
   m_EditorClassIdentifier: Assembly-CSharp::StageConfig
   StageName: "\uD3B8\uB300"
-  HitMode: 0
+  HitMode: 1
   Waves:
   - Hint: "\uC801\uC774 \uB300\uD615\uC744 \uC774\uB8E8\uC5B4 \uB0B4\uB824\uC640\uC694!\n\uAC19\uC740
       \uC0C9\uC774 \uB098\uB780\uD788 \uC624\uBA74 \uAC19\uC740 \uC0C9\uC73C\uB85C

@@ -31,17 +31,19 @@ public static class CampaignBuilder
         ColorType.Red, ColorType.Green, ColorType.Blue, ColorType.Yellow, ColorType.Magenta, ColorType.Cyan
     };
 
-    // 기존 4종(가중치 유지)
+    // 기존 4종. 안전 구역은 흰색 탄 연사로 쉽게 넘기는 시간이라 폭탄보다 적게 둔다.
     private static readonly ItemType[] PoolOld =
     {
-        ItemType.PrismBomb, ItemType.PrismBomb, ItemType.SafeZone, ItemType.SafeZone, ItemType.Shield, ItemType.Heart
+        ItemType.PrismBomb, ItemType.PrismBomb, ItemType.SafeZone, ItemType.Shield, ItemType.Heart
     };
 
     private static readonly ItemType[] PoolNew =
     {
-        ItemType.PrismBomb, ItemType.PrismBomb, ItemType.SafeZone, ItemType.SafeZone, ItemType.Shield, ItemType.Heart,
+        ItemType.PrismBomb, ItemType.PrismBomb, ItemType.SafeZone, ItemType.Shield, ItemType.Heart,
         ItemType.Pierce, ItemType.Slow, ItemType.Wild, ItemType.Spread
     };
+
+    private const string PenaltyHint = "주의! 이제부터 적에게 없는 색을 쏘면 색이 더해져요\n(노랑 + 파랑 = 흰색)";
 
     private static Dictionary<string, GameObject> _prefabs;
 
@@ -63,14 +65,39 @@ public static class CampaignBuilder
             Slice("Stage1_Tutorial", "01_Tutorial", "튜토리얼", 0, 2, s => { s.ComboGoal = 3; }),
             Slice("Stage1_Tutorial", "02_Rapid", "연사 연습", 2, 4, s => { s.ComboGoal = 4; }),
             Slice("Stage2_MixColors", "03_Mixing", "색 섞기", 0, 2, s => { s.ComboGoal = 4; }),
-            Slice("Stage2_MixColors", "04_MixingPlus", "혼합 응용", 2, 4, s => { s.ComboGoal = 5; }),
-            Slice("Stage3_Formation", "05_Formation", "편대", 0, 4, s => { s.ComboGoal = 5; }),
+            // 안전 모드는 1~3번까지만 둔다. 흰색 탄(세 키 동시)은 안전 모드에서 모든 적을 한 발에 지운다.
+            // 4번이 첫 토글 스테이지라 첫 웨이브에 페널티 경고를, 둘째 웨이브에 혼합탄 안내를 둔다.
+            Slice("Stage2_MixColors", "04_MixingPlus", "혼합 응용", 2, 4, s =>
+            {
+                s.HitMode = HitMode.Toggle;
+                s.Waves[1].Hint = s.Waves[0].Hint;
+                s.Waves[0].Hint = PenaltyHint;
+                s.ComboGoal = 5;
+            }),
+            Slice("Stage3_Formation", "05_Formation", "편대", 0, 4, s =>
+            {
+                s.HitMode = HitMode.Toggle;
+                s.ComboGoal = 5;
+            }),
 
             // 2막: 규칙
-            Slice("Stage4_FirstPenalty", "06_FirstPenalty", "첫 대가", 0, 3, s => { s.ComboGoal = 5; }),
+            Slice("Stage4_FirstPenalty", "06_FirstPenalty", "토글 연습", 0, 3, s =>
+            {
+                s.Waves[0].Hint = "";
+                s.ComboGoal = 5;
+            }),
             Slice("Stage5_WhiteWall", "07_WhiteWall", "흰 장벽", 0, 6, s => { s.ComboGoal = 5; }),
-            Slice("Stage6_Supply", "08_Supply", "보급", 0, 6, s => { s.ComboGoal = 5; }),
-            Slice("Stage7_Counter", "09_Counter", "반격", 0, 3, s => { s.ComboGoal = 5; }),
+            Slice("Stage6_Supply", "08_Supply", "보급", 0, 6, s =>
+            {
+                s.ItemPool = PoolOld;
+                foreach (WaveData w in s.Waves) w.Hint = w.Hint.Replace("10초", "5초");
+                s.ComboGoal = 5;
+            }),
+            Slice("Stage7_Counter", "09_Counter", "반격", 0, 3, s =>
+            {
+                s.ItemPool = PoolOld;
+                s.ComboGoal = 5;
+            }),
             BuildMiniBoss(),
 
             // 3막: 변주
@@ -305,9 +332,10 @@ public static class CampaignBuilder
         {
             List<WaveData> waves = s.Waves.ToList();
             waves.Add(Wave(EnemyKind.Boss, new[] { W }, 1, 1f, 1f, 2f,
-                "중간 보스! 흰색 껍질이 2겹이에요\n껍질을 하나 깨면 잠깐 무적이고, 새 껍질이 생겨요",
+                "중간 보스! 흰색 껍질이 2겹이에요\n섞은 탄은 튕겨 나가요. 빨강·초록·파랑으로 하나씩 벗기세요\n껍질을 하나 깨면 잠깐 무적이고, 새 껍질이 생겨요",
                 _prefabs["MiniBoss"], new[] { ItemType.Shield, ItemType.Heart }));
             s.Waves = waves.ToArray();
+            s.ItemPool = PoolOld;
             s.ComboGoal = 4;
         });
     }
@@ -501,6 +529,7 @@ public static class CampaignBuilder
             waves.Insert(bossIndex, Wave(EnemyKind.Twin, null, 3, 3f, 1f, 2.5f, "", twin, null, twinForms));
             waves.Insert(bossIndex, Wave(EnemyKind.Medic, Prim, 2, 4f, 1f, 3f, "", medic));
             waves.Insert(bossIndex, Wave(EnemyKind.Elite, Sec, 2, 2f, 1f, 0.5f));
+            waves[waves.Count - 1].Hint = "보스 등장! 흰색 껍질을 3번 깨야 해요\n섞은 탄과 게이트를 지난 탄은 튕겨 나가요\n껍질이 깨지면 잠시 무적이고, 오래 두면 색이 되살아나요";
             s.BulletCancel = true;
             s.ComboGoal = 5;
             UseNewItems(s, 0.14f);

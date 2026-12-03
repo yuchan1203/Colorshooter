@@ -26,7 +26,7 @@ MonoBehaviour:
     Interval: 3.5
     SpeedMultiplier: 0.9
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: 4869a324c38024e4db9e5c3eea1b9856, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 3e81e57d02b7c874db80ff6fdf7f1a18, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 0
@@ -49,7 +49,7 @@ MonoBehaviour:
     Interval: 3
     SpeedMultiplier: 1
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: 4869a324c38024e4db9e5c3eea1b9856, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 3e81e57d02b7c874db80ff6fdf7f1a18, type: 3}
     SupplyItems: 02000000
   - Hint: 
     Kind: 1
@@ -71,7 +71,7 @@ MonoBehaviour:
     Interval: 2.4
     SpeedMultiplier: 1.05
     DelayAfter: 3
-    PrefabOverride: {fileID: 2729569105245499470, guid: 4869a324c38024e4db9e5c3eea1b9856, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 3e81e57d02b7c874db80ff6fdf7f1a18, type: 3}
     SupplyItems: 
   GatePrefab: {fileID: 0}
   Gates: []
@@ -81,4 +81,4 @@ MonoBehaviour:
   Lasers: []
   ComboGoal: 7
   ItemDropChance: 0.14
-  ItemPool: 00000000000000000100000001000000020000000300000004000000050000000600000007000000
+  ItemPool: 000000000000000001000000020000000300000004000000050000000600000007000000

@@ -39,7 +39,7 @@ MonoBehaviour:
     Interval: 3.5
     SpeedMultiplier: 1
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: 38490a5812e178d4284c420e53b3a110, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: b1e361a5d9fae64448ce1675e672d680, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 0
@@ -61,7 +61,7 @@ MonoBehaviour:
     Interval: 2.8
     SpeedMultiplier: 1.05
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: 38490a5812e178d4284c420e53b3a110, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: b1e361a5d9fae64448ce1675e672d680, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 1
@@ -83,7 +83,7 @@ MonoBehaviour:
     Interval: 2.5
     SpeedMultiplier: 1.1
     DelayAfter: 3
-    PrefabOverride: {fileID: 2729569105245499470, guid: 38490a5812e178d4284c420e53b3a110, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: b1e361a5d9fae64448ce1675e672d680, type: 3}
     SupplyItems: 
   GatePrefab: {fileID: 0}
   Gates: []
@@ -117,4 +117,4 @@ MonoBehaviour:
     Width: 0.7
   ComboGoal: 6
   ItemDropChance: 0.14
-  ItemPool: 00000000000000000100000001000000020000000300000004000000050000000600000007000000
+  ItemPool: 000000000000000001000000020000000300000004000000050000000600000007000000

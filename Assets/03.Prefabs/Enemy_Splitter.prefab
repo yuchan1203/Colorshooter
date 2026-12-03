@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5016446938954202260}
   - component: {fileID: -281391891516485911}
   - component: {fileID: -2138109215135716381}
-  - component: {fileID: 6434968617125830391}
+  - component: {fileID: 5918208523225367187}
   m_Layer: 0
   m_Name: Enemy_Splitter
   m_TagString: Enemy
@@ -167,7 +167,7 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!114 &6434968617125830391
+--- !u!114 &5918208523225367187
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -179,7 +179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1b4d588728be1c4ca936fa303a2fed8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SplitterEnemy
-  _kind: 6
+  _kind: 0
   _moveSpeed: 0.85
   _damage: 1
   _despawnY: -6

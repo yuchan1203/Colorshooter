@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5016446938954202260}
   - component: {fileID: -281391891516485911}
   - component: {fileID: -2138109215135716381}
-  - component: {fileID: 7581161170258316376}
+  - component: {fileID: 212428363478016549}
   m_Layer: 0
   m_Name: Enemy_Medic
   m_TagString: Enemy
@@ -167,7 +167,7 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!114 &7581161170258316376
+--- !u!114 &212428363478016549
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -179,7 +179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1974bda98abbb8f4b834bc7f7ea016a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MedicEnemy
-  _kind: 8
+  _kind: 0
   _moveSpeed: 0.5
   _damage: 1
   _despawnY: -6
