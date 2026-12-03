@@ -40,5 +40,4 @@ dotnet husky install
 | 문서 | 내용 |
 |---|---|
 | [Docs/GameDesign.md](Docs/GameDesign.md) | 게임 기획서 (규칙, 스테이지, 적, 아이템, 메타 시스템) |
-| [Docs/ImprovementPlan.md](Docs/ImprovementPlan.md) | 스테이지 선택·환경설정·효과음·진행 속도 보정 개선 계획 (완료 후 삭제 예정) |
 | [CLAUDE.md](CLAUDE.md) | 코드 구조와 작업 규칙 (Claude Code용 지침) |
