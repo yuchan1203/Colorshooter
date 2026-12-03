@@ -147,6 +147,7 @@ public class StatsPopup : PopupBase
 
         // 스크롤 범위가 줄 전체를 덮도록 내용 높이를 맞춘다. (내용은 위쪽 기준으로 붙어 있다)
         _content.sizeDelta = new Vector2(_content.sizeDelta.x, -y);
+        if (_scroll != null) ScrollMoreHint.Attach(_scroll);
     }
 
     private TMP_Text BuildRow(string label, TMP_FontAsset font, UITheme theme, float width, float top)

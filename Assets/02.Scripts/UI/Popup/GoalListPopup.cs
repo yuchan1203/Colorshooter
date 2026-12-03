@@ -103,6 +103,7 @@ public class GoalListPopup : PopupBase
 
         _content.sizeDelta = new Vector2(_content.sizeDelta.x, _rows.Count * (RowHeight + RowGap));
         if (_claimAllButton != null) UIThemeStyle.StyleButton(_claimAllButton, theme != null ? theme.ButtonGreen : null);
+        if (_scroll != null) ScrollMoreHint.Attach(_scroll);
     }
 
     private RowView BuildRow(GoalDefinition goal, TMP_FontAsset font, UITheme theme)
