@@ -45,14 +45,14 @@ public static class GoalCatalog
             Run("A02", "무결점 피날레", "스테이지 20을 피격 0회로 클리어", 600, r => r.StageIndex == 19 && r.HitsTaken == 0),
             Run("A03", "오발 금지", "스테이지 11 이상을 틀린 색 타격 0회로 클리어", 500,
                 r => r.StageIndex >= 10 && r.IsToggleStage && r.WrongColorHits == 0),
-            Run("A04", "콤보 장인", "한 판 최대 콤보 20", 500, r => r.MaxCombo >= 20),
+            Run("A04", "콤보 장인", "한 판 최대 콤보 10", 500, r => r.MaxCombo >= 10),
             Run("A05", "순수한 빛", "혼합탄 없이 스테이지 15 이상 클리어", 400,
                 r => r.StageIndex >= 14 && r.MixedShots == 0 && r.ShotsFired > 0),
             Run("A06", "맨손", "아이템 없이 스테이지 15 이상 클리어", 400, r => r.StageIndex >= 14 && r.ItemsCollected == 0),
             Run("A07", "벼랑 끝", "남은 HP 1로 보스 스테이지 클리어", 300, r => r.IsBossStage && r.HpLeft == 1, hidden: true),
             Run("A08", "탄막 파괴자", "한 판에 적 탄 50개 상쇄", 400, r => r.BulletsCancelled >= 50),
             Stat("A09", "무패 행진", "게임오버 없이 연속 10번 클리어", StatKey.ClearStreak, 10, 500, GoalKind.Achievement),
-            Stat("A10", "색의 지배자", "적 10,000마리 처치", StatKey.TotalKills, 10000, 500, GoalKind.Achievement),
+            Stat("A10", "색의 지배자", "적 50마리 처치", StatKey.TotalKills, 50, 500, GoalKind.Achievement),
             new GoalDefinition
             {
                 Id = "A11", Kind = GoalKind.Achievement, Title = "만물 박사",
