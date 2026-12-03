@@ -36,6 +36,7 @@ public class StageManager : MonoBehaviour
     private RunStats _run;
     private float _playStartTime;
     private StagePacing _pacing;
+    private StageMechanics _mechanics;
     private bool _showDevPace;
     private float _devPaceTimer;
 
@@ -50,8 +51,10 @@ public class StageManager : MonoBehaviour
         Juice.Warmup();
         _stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
         _stage = _campaign != null ? _campaign.GetStage(_stageIndex) : null;
+        Transform playerTransform = _player != null ? _player.transform : null;
         if (_player != null) _playerHealth = _player.GetComponent<HealthComponent>();
-        _pacing = new StagePacing(StagePacingConfig.Instance, _stageIndex, _player != null ? _player.transform : null, _playerHealth);
+        _pacing = new StagePacing(StagePacingConfig.Instance, _stageIndex, playerTransform, _playerHealth);
+        _mechanics = new StageMechanics(_stage, playerTransform, _hud.SetHint);
         _run = new RunStats(_stageIndex);
         if (_stage != null)
         {
@@ -73,7 +76,7 @@ public class StageManager : MonoBehaviour
 
     private void OnDisable()
     {
-        EnemyBullet.CancelEnabled = false;
+        _mechanics?.Dispose();
         _pacing?.Stop();
         GameRules.Reset();
         Enemy.Killed -= HandleEnemyKilled;
@@ -165,11 +168,14 @@ public class StageManager : MonoBehaviour
         _hud.SetDevPace(_pacing.DevLabel());
     }
 
-    // 판이 끝나면 보정을 멈추고 개발자 표시를 숨긴다.
-    private void StopPacing()
+    // 판이 끝나면(클리어·게임오버) 안내를 지우고, 진행 속도 보정과 스테이지 장치를 멈추고, 개발자 표시를 숨긴다.
+    private void EndPlay()
     {
+        _hud.SetHint(string.Empty);
+        if (_devClearButton != null) _devClearButton.gameObject.SetActive(false);
         _pacing.Stop();
         _hud.SetDevPace(null);
+        _mechanics.Stop();
     }
 
     // 결과 화면의 키 입력과 버튼이 함께 쓴다.
@@ -212,10 +218,7 @@ public class StageManager : MonoBehaviour
         _playStartTime = Time.time;
         _pacing.Begin();
         if (_itemDropper != null) _itemDropper.Configure(_stage.ItemDropChance, _stage.ItemPool);
-        EnemyBullet.CancelEnabled = _stage.BulletCancel;
-        SpawnGates();
-        SpawnLasers();
-        if (_stage.RuleFlipPhase > 0f) StartCoroutine(RunRuleFlip());
+        _mechanics.Begin(this);
 
         WaveRunner waves = new WaveRunner(_stage, _spawner, _itemDropper, _hud.SetHint);
         yield return StartCoroutine(waves.Run());
@@ -237,8 +240,7 @@ public class StageManager : MonoBehaviour
 
         DestroyAll<Enemy>();
         DestroyAll<EnemyBullet>();
-        DestroyAll<ColorGate>();
-        DestroyAll<LaserLane>();
+        _mechanics.Clear();
 
         CompleteStage();
     }
@@ -248,61 +250,9 @@ public class StageManager : MonoBehaviour
         foreach (T item in FindObjectsByType<T>(FindObjectsSortMode.None)) Destroy(item.gameObject);
     }
 
-    private void SpawnGates()
-    {
-        if (_stage.GatePrefab == null || _stage.Gates == null) return;
-
-        foreach (GateData data in _stage.Gates)
-        {
-            GameObject obj = Instantiate(_stage.GatePrefab, new Vector2(data.X, data.Y), Quaternion.identity);
-            if (obj.TryGetComponent<ColorGate>(out var gate))
-            {
-                gate.Init(data.Color, data.Width, data.MoveRange, data.MoveSpeed);
-            }
-        }
-    }
-
-    private void SpawnLasers()
-    {
-        if (_stage.Lasers == null) return;
-
-        Transform playerTransform = _player != null ? _player.transform : null;
-        foreach (LaserData data in _stage.Lasers)
-        {
-            GameObject obj = new GameObject("LaserLane");
-            obj.AddComponent<LaserLane>().Init(data, playerTransform);
-        }
-    }
-
-    // 룰 반전: RuleFlipPhase초마다 타격 모드가 바뀌며, 직전에 경고를 띄운다.
-    // 웨이브와 박자가 어긋나지 않도록 스테이지 시간으로 잰다.
-    private IEnumerator RunRuleFlip()
-    {
-        float phase = _stage.RuleFlipPhase;
-        float warn = Mathf.Clamp(_stage.RuleFlipWarn, 0.5f, phase * 0.5f);
-
-        while (State == GameState.Playing)
-        {
-            yield return StageClock.Wait(phase - warn);
-            if (State != GameState.Playing) yield break;
-
-            bool toToggle = GameRules.Resolve(_stage.HitMode) == HitMode.Safe;
-            _hud.SetHint(toToggle ? "곧 규칙이 반전돼요! 틀린 색에 페널티가 붙어요" : "곧 안전 규칙으로 돌아가요");
-            yield return StageClock.Wait(warn);
-            if (State != GameState.Playing) yield break;
-
-            GameRules.Flipped = !GameRules.Flipped;
-            bool nowToggle = GameRules.Resolve(_stage.HitMode) == HitMode.Toggle;
-            Juice.RuleFlip(nowToggle);
-            _hud.SetHint(nowToggle ? "위험 구간! 틀린 색을 쏘면 색이 더해져요" : "안전 구간! 틀린 색을 쏴도 괜찮아요");
-        }
-    }
-
     private void CompleteStage()
     {
-        _hud.SetHint(string.Empty);
-        if (_devClearButton != null) _devClearButton.gameObject.SetActive(false);
-        StopPacing();
+        EndPlay();
 
         Juice.StageClear();
         GameRules.Reset();
@@ -353,9 +303,7 @@ public class StageManager : MonoBehaviour
             attack.enabled = false;
         }
 
-        _hud.SetHint(string.Empty);
-        if (_devClearButton != null) _devClearButton.gameObject.SetActive(false);
-        StopPacing();
+        EndPlay();
         StageSettlement.Result settlement = SettleRun(cleared: false);
         int gold = settlement.Gold.Total;
         if (_resultPanel != null) _resultPanel.ShowGameOver($"STAGE {_stageIndex + 1}  {_stage.StageName}", _score, gold);

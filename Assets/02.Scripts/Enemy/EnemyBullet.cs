@@ -3,7 +3,7 @@ using UnityEngine;
 // 플레이어에게는 색과 무관하게 피해를 준다. 색은 탄 상쇄 규칙에 쓰인다.
 public class EnemyBullet : MonoBehaviour
 {
-    // StageManager가 스테이지 시작 때 설정한다.
+    // StageMechanics가 플레이 시작 때 켜고, 씬을 떠날 때 끈다.
     public static bool CancelEnabled { get; set; }
 
     // 플레이어 탄에 상쇄되어 사라졌을 때
