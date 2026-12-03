@@ -173,11 +173,11 @@ public static class CampaignBuilder
         _prefabs = new Dictionary<string, GameObject>();
         string normal = $"{PrefabDir}/Enemy.prefab";
 
-        _prefabs["Splitter"] = MakeEnemy("Enemy_Splitter", normal, typeof(SplitterEnemy), speedScale: 0.85f, sizeScale: 1.15f);
-        _prefabs["Chameleon"] = MakeEnemy("Enemy_Chameleon", normal, typeof(ChameleonEnemy), speedScale: 0.9f, sizeScale: 1.05f);
-        _prefabs["Medic"] = MakeEnemy("Enemy_Medic", normal, typeof(MedicEnemy), speedScale: 0.5f, sizeScale: 1.1f);
-        _prefabs["Twin"] = MakeEnemy("Enemy_Twin", normal, typeof(TwinEnemy), speedScale: 0.8f, sizeScale: 1f);
-        _prefabs["Diver"] = MakeEnemy("Enemy_Diver", normal, typeof(DiverEnemy), speedScale: 1f, sizeScale: 1.05f);
+        _prefabs["Splitter"] = MakeEnemy("Enemy_Splitter", normal, typeof(SplitterEnemy), EnemyKind.Splitter, speedScale: 0.85f, sizeScale: 1.15f);
+        _prefabs["Chameleon"] = MakeEnemy("Enemy_Chameleon", normal, typeof(ChameleonEnemy), EnemyKind.Chameleon, speedScale: 0.9f, sizeScale: 1.05f);
+        _prefabs["Medic"] = MakeEnemy("Enemy_Medic", normal, typeof(MedicEnemy), EnemyKind.Medic, speedScale: 0.5f, sizeScale: 1.1f);
+        _prefabs["Twin"] = MakeEnemy("Enemy_Twin", normal, typeof(TwinEnemy), EnemyKind.Twin, speedScale: 0.8f, sizeScale: 1f);
+        _prefabs["Diver"] = MakeEnemy("Enemy_Diver", normal, typeof(DiverEnemy), EnemyKind.Diver, speedScale: 1f, sizeScale: 1.05f);
 
         _prefabs["MiniBoss"] = MakeMiniBoss();
     }
@@ -185,7 +185,8 @@ public static class CampaignBuilder
     private static readonly string[] CopiedFields = { "_moveSpeed", "_damage", "_despawnY", "_punchDuration", "_punchScale" };
 
     // 기본 적 프리팹을 복제해 Enemy 컴포넌트만 교체한다. (스프라이트/콜라이더/태그 유지)
-    private static GameObject MakeEnemy(string name, string basePath, Type newType, float speedScale, float sizeScale)
+    // 종류(_kind)는 종류별 처치 통계와 업적 판정에 쓰인다. 프리팹을 다시 만들 때마다 덮어쓰므로 프리팹이 아니라 여기서 정한다.
+    private static GameObject MakeEnemy(string name, string basePath, Type newType, EnemyKind kind, float speedScale, float sizeScale)
     {
         string path = $"{PrefabDir}/{name}.prefab";
         if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
@@ -202,16 +203,22 @@ public static class CampaignBuilder
             SerializedObject newSo = new SerializedObject(added);
             foreach (string field in CopiedFields)
             {
-                SerializedProperty from = oldSo.FindProperty(field);
-                SerializedProperty to = newSo.FindProperty(field);
-                if (from == null || to == null) continue;
-
-                if (from.propertyType == SerializedPropertyType.Float) to.floatValue = from.floatValue;
-                else if (from.propertyType == SerializedPropertyType.Integer) to.intValue = from.intValue;
+                SerializedProperty from = Require(oldSo, field);
+                switch (from.propertyType)
+                {
+                    case SerializedPropertyType.Float:
+                        Require(newSo, field, SerializedPropertyType.Float).floatValue = from.floatValue;
+                        break;
+                    case SerializedPropertyType.Integer:
+                        Require(newSo, field, SerializedPropertyType.Integer).intValue = from.intValue;
+                        break;
+                    default:
+                        throw new InvalidOperationException($"복사할 수 없는 필드 형식: {field} ({from.propertyType})");
+                }
             }
 
-            SerializedProperty speed = newSo.FindProperty("_moveSpeed");
-            if (speed != null) speed.floatValue *= speedScale;
+            Require(newSo, "_moveSpeed", SerializedPropertyType.Float).floatValue *= speedScale;
+            SetEnum(newSo, "_kind", kind);
             newSo.ApplyModifiedPropertiesWithoutUndo();
 
             Object.DestroyImmediate(oldEnemy);
@@ -240,6 +247,7 @@ public static class CampaignBuilder
             root.name = "Enemy_MiniBoss";
             BossEnemy boss = root.GetComponent<BossEnemy>();
             SerializedObject so = new SerializedObject(boss);
+            SetEnum(so, "_kind", EnemyKind.Boss);   // 중간 보스도 보스 처치로 센다
             SetInt(so, "_shellCount", 2);
             SetFloat(so, "_hoverY", 3.4f);
             SetFloat(so, "_fireInterval", 2.8f);
@@ -257,16 +265,41 @@ public static class CampaignBuilder
         return AssetDatabase.LoadAssetAtPath<GameObject>(path);
     }
 
-    private static void SetInt(SerializedObject so, string name, int value)
+    // 적 클래스의 직렬화 필드를 이름으로 찾는다. 이름이나 형식이 바뀌었으면 조용히 건너뛰지 않고 빌드를 멈춘다
+    // (FormerlySerializedAs로 필드 이름을 바꿨다면 여기 이름도 고친다).
+    private static SerializedProperty Require(SerializedObject so, string name)
     {
         SerializedProperty p = so.FindProperty(name);
-        if (p != null) p.intValue = value;
+        if (p == null) throw new InvalidOperationException($"직렬화 필드를 찾을 수 없습니다: {so.targetObject.GetType().Name}.{name}");
+        return p;
+    }
+
+    private static SerializedProperty Require(SerializedObject so, string name, SerializedPropertyType type)
+    {
+        SerializedProperty p = Require(so, name);
+        if (p.propertyType != type)
+        {
+            throw new InvalidOperationException($"직렬화 필드 형식이 다릅니다: {so.targetObject.GetType().Name}.{name} ({p.propertyType}, 기대 {type})");
+        }
+        return p;
+    }
+
+    private static void SetInt(SerializedObject so, string name, int value)
+    {
+        Require(so, name, SerializedPropertyType.Integer).intValue = value;
     }
 
     private static void SetFloat(SerializedObject so, string name, float value)
     {
-        SerializedProperty p = so.FindProperty(name);
-        if (p != null) p.floatValue = value;
+        Require(so, name, SerializedPropertyType.Float).floatValue = value;
+    }
+
+    private static void SetEnum<T>(SerializedObject so, string name, T value) where T : Enum
+    {
+        SerializedProperty p = Require(so, name, SerializedPropertyType.Enum);
+        int index = Array.IndexOf(p.enumNames, value.ToString());
+        if (index < 0) throw new InvalidOperationException($"{name}에 {value} 값이 없습니다.");
+        p.enumValueIndex = index;
     }
 
     private static WaveData Wave(EnemyKind kind, ColorType[] colors, int count, float interval, float speed = 1f,

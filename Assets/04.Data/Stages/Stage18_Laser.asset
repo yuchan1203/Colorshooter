@@ -39,7 +39,7 @@ MonoBehaviour:
     Interval: 3.5
     SpeedMultiplier: 1
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: b1e361a5d9fae64448ce1675e672d680, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 4d888066b576d5b48b1d78063ae8002f, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 0
@@ -61,7 +61,7 @@ MonoBehaviour:
     Interval: 2.8
     SpeedMultiplier: 1.05
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: b1e361a5d9fae64448ce1675e672d680, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 4d888066b576d5b48b1d78063ae8002f, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 1
@@ -83,7 +83,7 @@ MonoBehaviour:
     Interval: 2.5
     SpeedMultiplier: 1.1
     DelayAfter: 3
-    PrefabOverride: {fileID: 2729569105245499470, guid: b1e361a5d9fae64448ce1675e672d680, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 4d888066b576d5b48b1d78063ae8002f, type: 3}
     SupplyItems: 
   GatePrefab: {fileID: 0}
   Gates: []

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5016446938954202260}
   - component: {fileID: -281391891516485911}
   - component: {fileID: -2138109215135716381}
-  - component: {fileID: 5802886998362170414}
+  - component: {fileID: 6031761355462791457}
   m_Layer: 0
   m_Name: Enemy_Chameleon
   m_TagString: Enemy
@@ -167,7 +167,7 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!114 &5802886998362170414
+--- !u!114 &6031761355462791457
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -179,7 +179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c9937994b57d7e4d8e3b2314f80cbef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChameleonEnemy
-  _kind: 0
+  _kind: 7
   _moveSpeed: 0.9
   _damage: 1
   _despawnY: -6

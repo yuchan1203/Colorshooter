@@ -26,7 +26,7 @@ MonoBehaviour:
     Interval: 3
     SpeedMultiplier: 0.9
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: 2bba4e630289e9746a47720b70d7ee20, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: bdf035b9629418b4b8a9eec9a3e564ea, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 3
@@ -49,7 +49,7 @@ MonoBehaviour:
     Interval: 2.4
     SpeedMultiplier: 1
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: 2bba4e630289e9746a47720b70d7ee20, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: bdf035b9629418b4b8a9eec9a3e564ea, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 0
@@ -71,7 +71,7 @@ MonoBehaviour:
     Interval: 2
     SpeedMultiplier: 1.05
     DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: 2bba4e630289e9746a47720b70d7ee20, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: bdf035b9629418b4b8a9eec9a3e564ea, type: 3}
     SupplyItems: 
   - Hint: 
     Kind: 3

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5016446938954202260}
   - component: {fileID: -281391891516485911}
   - component: {fileID: -2138109215135716381}
-  - component: {fileID: 8627663102360430664}
+  - component: {fileID: 5807122965765437502}
   m_Layer: 0
   m_Name: Enemy_Diver
   m_TagString: Enemy
@@ -167,7 +167,7 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!114 &8627663102360430664
+--- !u!114 &5807122965765437502
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -179,7 +179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b099073402e086a449ea6fc96fa79501, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiverEnemy
-  _kind: 0
+  _kind: 9
   _moveSpeed: 1
   _damage: 1
   _despawnY: -6

@@ -50,7 +50,7 @@ MonoBehaviour:
     Interval: 1
     SpeedMultiplier: 1
     DelayAfter: 2
-    PrefabOverride: {fileID: 2729569105245499470, guid: 3b08ca4b951c29d4d97d237d0e70a22c, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 7370bd3750b8e0e4388a65045fbfbcac, type: 3}
     SupplyItems: 0200000003000000
   GatePrefab: {fileID: 0}
   Gates: []
