@@ -23,7 +23,7 @@
 Assets/
 ├─ 01.Scenes/        MainScene, StageSelectScene, GameScene
 ├─ 02.Scripts/
-│  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice), 효과음(JuiceAudio), 메뉴 배경음악(MenuMusic), 콤보, 체력
+│  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice), 효과음(JuiceAudio), UI 효과음(UiAudio), 메뉴 배경음악(MenuMusic), 콤보, 체력
 │  ├─ Player/        이동, 발사(PlayerAttack), 기체 색, 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 필터 게이트
 │  ├─ Bullet/        플레이어 탄
@@ -56,9 +56,11 @@ Assets/
 - 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`, `SettingsPopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘 뒤 `ScrollMoreHint.Attach`로 아래에 더 있음 표시를 붙인다.
 - 환경설정 항목은 `SettingsPopup.CreateItems`의 정의 한 줄(`Header`·`Volume`·`Switch`)로 추가하고, 값은 `GameSettings`에 키를 더해 저장한다. 켜기/끄기는 `ToggleSwitch`(그림은 `SwitchGraphic`)로 만든다. 스크롤 목록 안의 슬라이더는 `ScrollAwareSlider`를 쓴다(기본 `Slider`는 세로 끌기를 가로채 그 위에서 목록이 스크롤되지 않는다).
 - UI 스타일은 오브젝트 이름이 아니라 각 씬 UI 스크립트가 `UIThemeStyle`로 입힌다. 스프라이트는 `UITheme`(300Mind UI Kit)에서 가져온다.
-- 효과음은 `Resources/Sfx/<파일명>.wav`에서 불러오고, 목록은 `JuiceAudio`에 있다. 파일이 없으면 소리 없이 넘어간다. 새 효과음은 기존 것과 같이 48kHz 스테레오 WAV로 넣고 임포트에서 모노로 줄인다.
+- 효과음은 `Resources/Sfx/<파일명>.wav`에서 불러오고, 목록은 `JuiceAudio`에 있다. 파일이 없으면 소리 없이 넘어간다. 새 효과음은 기존 것과 같이 48kHz 스테레오 WAV로 넣고 임포트에서 모노로 줄인다(정규화 켬).
+- UI 소리(버튼, 팝업, 결과 화면, 알림 등)는 `UiAudio.Play(SfxId)`로 낸다. 씬이 바뀌어도 남는 재생기라 누르자마자 씬을 옮겨도 끊기지 않고, 시간이 멈춰도 난다. 버튼 기본 클릭음은 `UiAudio.AddClick(버튼)`으로 붙이고, 자기 소리가 있는 버튼(팝업 열기·닫기, 받기, 시작)에는 붙이지 않는다. 상황별 소리는 GameDesign 7.1.
+- `JuiceAudio` 표 볼륨은 짐작하지 말고 음량을 재서 정한다. 임포트가 모노로 합친 뒤 최고점을 맞추므로 짧은 소리일수록 작게 들린다. K-가중 음량(200ms 창 최대)에 표 볼륨을 곱해 기존 소리와 비교한다.
 - 배경음악은 `Resources/Bgm`에 OGG로 두고 `MenuMusic`이 반복 재생한다. 긴 곡은 스트리밍으로 임포트한다.
-- 새 효과음·배경음악은 일래븐랩스 커넥터로 만들 수 있다(메인 화면 효과음과 메뉴 배경음악이 그렇게 만들어졌다). 배경음악은 박자를 재서 마디 단위로 자르고 한 박 크로스페이드로 이어 반복용으로 만든다.
+- 새 효과음·배경음악은 일래븐랩스 커넥터로 만들 수 있다(메인 화면·UI 효과음과 메뉴 배경음악이 그렇게 만들어졌다). 효과음은 상황마다 후보 4개를 만들어 길이·음높이·좌우 상관(모노 손실)을 재서 고르고, 앞 무음을 자르고 꼬리를 줄여 -1dBFS로 맞춘다. 한 번에 많이 돌리면 429로 일부가 빠지니 나눠 돌린다. 배경음악은 박자를 재서 마디 단위로 자르고 한 박 크로스페이드로 이어 반복용으로 만든다.
 - 저장은 `PlayerPrefs`, 키 접두사 `ColorShooter.`. 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`. 기존 키 의미를 바꾸면 `CampaignProgress`의 저장 버전 마이그레이션을 따른다.
 - 20스테이지 데이터는 `ColorShooter/Build 20 Stages` 메뉴(`CampaignBuilder`)로 `_Legacy` 원본에서 다시 만든다. 에셋을 직접 고친 내용은 덮어쓰이므로 스테이지 에셋을 손으로 고치지 말고 빌더를 고친다.
 
