@@ -66,7 +66,7 @@ public class StageInfoCard : MonoBehaviour
 
     public static StageInfoCard Create(Transform parent, TMP_FontAsset font, UITheme theme)
     {
-        RectTransform rect = NewRect("InfoCard", parent);
+        RectTransform rect = MapUi.NewRect("InfoCard", parent);
         // 노드와 같이 Content 아래 끝 가운데를 기준점으로 쓴다.
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
         StageInfoCard card = rect.gameObject.AddComponent<StageInfoCard>();
@@ -201,10 +201,10 @@ public class StageInfoCard : MonoBehaviour
         _group = rect.gameObject.AddComponent<CanvasGroup>();
 
         // 그리는 순서: 그림자 → 꼬리 → 바탕 → 글자 → 버튼. 꼬리 밑변은 바탕에 가려진다.
-        Image shadow = NewImage("Shadow", rect, ShadowColor, false);
+        Image shadow = MapUi.NewImage("Shadow", rect, null, ShadowColor);
         Fill(shadow.rectTransform, new Vector2(0f, -ShadowOffset));
 
-        _tail = NewRect("Tail", rect);
+        _tail = MapUi.NewRect("Tail", rect);
         _tail.pivot = new Vector2(0.5f, 0.5f);
         _tail.sizeDelta = new Vector2(TailLength, TailWidth);
         TriangleGraphic tail = _tail.gameObject.AddComponent<TriangleGraphic>();
@@ -212,7 +212,7 @@ public class StageInfoCard : MonoBehaviour
         tail.raycastTarget = false;
 
         // 바탕은 눌림을 받아 카드 아래 노드나 지도 빈 곳이 눌리지 않게 막는다.
-        Image background = NewImage("Background", rect, CardColor, true);
+        Image background = MapUi.NewImage("Background", rect, null, CardColor, true);
         Fill(background.rectTransform, Vector2.zero);
         if (theme != null)
         {
@@ -225,7 +225,7 @@ public class StageInfoCard : MonoBehaviour
         _detail = NewText("Detail", rect, font, DetailSize, DetailColor);
         TopRow(_detail.rectTransform, PaddingTop + TitleHeight, DetailHeight);
 
-        RectTransform buttonRect = NewRect("StartButton", rect);
+        RectTransform buttonRect = MapUi.NewRect("StartButton", rect);
         buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0.5f, 0f);
         buttonRect.pivot = new Vector2(0.5f, 0f);
         buttonRect.anchoredPosition = new Vector2(0f, PaddingBottom);
@@ -252,26 +252,10 @@ public class StageInfoCard : MonoBehaviour
         rect.offsetMax = new Vector2(-PaddingX, -top);
     }
 
-    // 지도는 씬에 저장되지 않으므로 카드도 저장하지 않는다.
-    private static RectTransform NewRect(string name, Transform parent)
-    {
-        GameObject obj = new GameObject(name, typeof(RectTransform));
-        obj.hideFlags = HideFlags.DontSaveInEditor;
-        obj.transform.SetParent(parent, false);
-        return (RectTransform)obj.transform;
-    }
-
-    private static Image NewImage(string name, Transform parent, Color color, bool raycast)
-    {
-        Image image = NewRect(name, parent).gameObject.AddComponent<Image>();
-        image.color = color;
-        image.raycastTarget = raycast;
-        return image;
-    }
-
+    // 지도가 좁아 카드가 줄면 글자도 MinTextScale까지 줄어든다.
     private static TMP_Text NewText(string name, Transform parent, TMP_FontAsset font, float size, Color color)
     {
-        TextMeshProUGUI text = NewRect(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
+        TextMeshProUGUI text = MapUi.New<TextMeshProUGUI>(name, parent);
         if (font != null) text.font = font;
         text.fontSize = size;
         text.fontSizeMax = size;
