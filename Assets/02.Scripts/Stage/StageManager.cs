@@ -342,7 +342,8 @@ public class StageManager : MonoBehaviour
 
     private void HandlePlayerDied()
     {
-        if (State == GameState.GameOver) return;
+        // 클리어한 뒤 남은 적 탄·레이저에 맞아 죽어도 결과는 바꾸지 않는다(두 번 정산되지 않게).
+        if (State != GameState.Playing) return;
 
         State = GameState.GameOver;
         StopAllCoroutines();
