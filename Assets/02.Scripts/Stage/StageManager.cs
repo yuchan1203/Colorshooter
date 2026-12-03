@@ -42,6 +42,7 @@ public class StageManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         GameRules.Reset();
+        StageClock.Reset();
         ComboTracker.ResetStage();
         Juice.Warmup();
         _stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
@@ -113,6 +114,8 @@ public class StageManager : MonoBehaviour
 
     private void Update()
     {
+        StageClock.Advance(Time.deltaTime);
+
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
 
@@ -239,6 +242,7 @@ public class StageManager : MonoBehaviour
     }
 
     // 룰 반전: RuleFlipPhase초마다 타격 모드가 바뀌며, 직전에 경고를 띄운다.
+    // 웨이브와 박자가 어긋나지 않도록 스테이지 시간으로 잰다.
     private IEnumerator RunRuleFlip()
     {
         float phase = _stage.RuleFlipPhase;
@@ -246,12 +250,12 @@ public class StageManager : MonoBehaviour
 
         while (State == GameState.Playing)
         {
-            yield return new WaitForSeconds(phase - warn);
+            yield return StageClock.Wait(phase - warn);
             if (State != GameState.Playing) yield break;
 
             bool toToggle = GameRules.Resolve(_stage.HitMode) == HitMode.Safe;
             _hud.SetHint(toToggle ? "곧 규칙이 반전돼요! 틀린 색에 페널티가 붙어요" : "곧 안전 규칙으로 돌아가요");
-            yield return new WaitForSeconds(warn);
+            yield return StageClock.Wait(warn);
             if (State != GameState.Playing) yield break;
 
             GameRules.Flipped = !GameRules.Flipped;

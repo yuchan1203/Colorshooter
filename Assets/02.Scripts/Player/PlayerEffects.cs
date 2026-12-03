@@ -30,7 +30,7 @@ public class PlayerEffects : MonoBehaviour
     private readonly TimedEffect _safeZone = new TimedEffect("안전 구역 종료", () => Juice.Sfx(SfxId.ItemPickup, 0.7f, 0.7f));
     private readonly TimedEffect _pierce = new TimedEffect("관통탄 종료");
     private readonly TimedEffect _spread = new TimedEffect("분광 종료");
-    private readonly TimedEffect _slow = new TimedEffect("감속 종료", () => GameClock.EnemyScale = 1f);
+    private readonly TimedEffect _slow = new TimedEffect("감속 종료", () => GameClock.SlowScale = 1f);
     private TimedEffect[] _timedEffects;
 
     private HealthComponent _health;
@@ -67,7 +67,7 @@ public class PlayerEffects : MonoBehaviour
     {
         foreach (TimedEffect effect in _timedEffects) effect.Remaining = 0f;
         _wildCharges = 0;
-        GameClock.EnemyScale = 1f;
+        GameClock.SlowScale = 1f;
         if (_current == this) _current = null;
     }
 
@@ -123,7 +123,7 @@ public class PlayerEffects : MonoBehaviour
                 break;
             case ItemType.Slow:
                 _slow.Remaining = _slowDuration;
-                GameClock.EnemyScale = _slowScale;
+                GameClock.SlowScale = _slowScale;
                 Message?.Invoke($"감속! {_slowDuration:0}초 동안 적과 적 탄이 느려져요");
                 break;
             case ItemType.Wild:

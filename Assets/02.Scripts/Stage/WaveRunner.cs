@@ -4,6 +4,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 // 스테이지의 웨이브를 순서대로 스폰하고, 모두 스폰한 뒤 적이 전멸할 때까지 기다린다.
+// 간격은 스테이지 시간(StageClock)으로 기다려 진행 속도 보정을 따른다.
 public sealed class WaveRunner
 {
     private readonly StageConfig _stage;
@@ -37,10 +38,10 @@ public sealed class WaveRunner
                     ColorType color = wave.Colors[Random.Range(0, wave.Colors.Length)];
                     _spawner.Spawn(wave.Kind, color, _stage.HitMode, wave.SpeedMultiplier, wave.PrefabOverride);
                 }
-                yield return new WaitForSeconds(wave.Interval);
+                yield return StageClock.Wait(wave.Interval);
             }
 
-            yield return new WaitForSeconds(wave.DelayAfter);
+            yield return StageClock.Wait(wave.DelayAfter);
         }
 
         yield return new WaitUntil(() => Enemy.ActiveCount == 0);
