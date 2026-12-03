@@ -102,7 +102,8 @@ public class StageManager : MonoBehaviour
 
         if (_devClearButton != null)
         {
-            _devClearButton.gameObject.SetActive(GameSettings.DevMode);
+            // 환경설정의 개발자 묶음에서 버튼 표시를 따로 끌 수 있다.
+            _devClearButton.gameObject.SetActive(GameSettings.DevMode && GameSettings.DevClearButton);
             _devClearButton.onClick.AddListener(DevClearStage);
         }
 

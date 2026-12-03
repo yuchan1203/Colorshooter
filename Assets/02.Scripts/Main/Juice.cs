@@ -266,8 +266,10 @@ public class Juice : MonoBehaviour
         }
     }
 
+    // 환경설정에서 화면 흔들림을 끄면 흔들림만 없어지고 다른 연출은 그대로다.
     private void AddShake(float amount)
     {
+        if (!GameSettings.ScreenShake) return;
         _trauma = Mathf.Min(1f, Mathf.Max(_trauma, amount));
     }
 
