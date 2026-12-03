@@ -13,6 +13,8 @@ public class GameHUD : MonoBehaviour
     [SerializeField] private TMP_Text _centerText;
     [SerializeField] private TMP_Text _effectText;
     [SerializeField] private TMP_Text _toastText;
+    // 개발자 모드의 진행 속도 표시. 적 위에 보이도록 정렬 순서가 높은 별도 Canvas(DevPace) 안에 있다.
+    [SerializeField] private TMP_Text _devPaceText;
     [SerializeField] private float _toastDuration = 2f;
 
     private readonly StringBuilder _builder = new StringBuilder();
@@ -49,6 +51,7 @@ public class GameHUD : MonoBehaviour
         UIThemeStyle.AddBacking(_scoreText, theme.Chip, chip, 2f, chipMargin);
         UIThemeStyle.AddBacking(_stageText, theme.Chip, chip, 2f, chipMargin);
         UIThemeStyle.AddBacking(_effectText, theme.Chip, chip, 2f, chipMargin);
+        UIThemeStyle.AddBacking(_devPaceText, theme.Chip, chip, 2f, chipMargin);
         UIThemeStyle.AddBacking(_hintText, theme.BarDark, new Color(1f, 1f, 1f, 0.85f), 1.5f, new Vector4(30f, 12f, 30f, 12f));
         UIThemeStyle.AddBacking(_toastText, theme.PillPurple, Color.white, 1.5f, new Vector4(30f, 0f, 30f, 0f));
         UIThemeStyle.AddBacking(_centerText, theme.PanelLarge, new Color(1f, 1f, 1f, 0.97f), 1f, new Vector4(60f, 60f, 60f, 60f));
@@ -57,6 +60,16 @@ public class GameHUD : MonoBehaviour
     private void HandleBossShellBroken(int shellsLeft)
     {
         ShowToast($"껍질 파괴! 남은 껍질 {shellsLeft}");
+    }
+
+    // 빈 값이면 숨긴다(배경은 TextBacking이 함께 숨긴다).
+    public void SetDevPace(string text)
+    {
+        if (_devPaceText == null) return;
+
+        bool show = !string.IsNullOrEmpty(text);
+        if (_devPaceText.gameObject.activeSelf != show) _devPaceText.gameObject.SetActive(show);
+        if (show) _devPaceText.text = text;
     }
 
     private void Update()

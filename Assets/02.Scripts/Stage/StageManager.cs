@@ -35,6 +35,9 @@ public class StageManager : MonoBehaviour
     private bool _isPaused;
     private RunStats _run;
     private float _playStartTime;
+    private StagePacing _pacing;
+    private bool _showDevPace;
+    private float _devPaceTimer;
 
     public GameState State { get; private set; } = GameState.Intro;
 
@@ -48,6 +51,7 @@ public class StageManager : MonoBehaviour
         _stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
         _stage = _campaign != null ? _campaign.GetStage(_stageIndex) : null;
         if (_player != null) _playerHealth = _player.GetComponent<HealthComponent>();
+        _pacing = new StagePacing(StagePacingConfig.Instance, _stageIndex, _player != null ? _player.transform : null, _playerHealth);
         _run = new RunStats(_stageIndex);
         if (_stage != null)
         {
@@ -70,6 +74,7 @@ public class StageManager : MonoBehaviour
     private void OnDisable()
     {
         EnemyBullet.CancelEnabled = false;
+        _pacing?.Stop();
         GameRules.Reset();
         Enemy.Killed -= HandleEnemyKilled;
         _run?.Detach();
@@ -107,6 +112,7 @@ public class StageManager : MonoBehaviour
             _devClearButton.gameObject.SetActive(GameSettings.DevMode && GameSettings.DevClearButton);
             _devClearButton.onClick.AddListener(DevClearStage);
         }
+        _showDevPace = GameSettings.DevMode && GameSettings.DevPaceDisplay;
 
         _hud.SetScore(_score);
         StartCoroutine(RunStage());
@@ -114,6 +120,11 @@ public class StageManager : MonoBehaviour
 
     private void Update()
     {
+        if (State == GameState.Playing)
+        {
+            _pacing.Tick(Time.deltaTime);
+            UpdateDevPace();
+        }
         StageClock.Advance(Time.deltaTime);
 
         Keyboard keyboard = Keyboard.current;
@@ -139,6 +150,25 @@ public class StageManager : MonoBehaviour
         if (keyboard.rKey.wasPressedThisFrame) Retry();
         else if (keyboard.escapeKey.wasPressedThisFrame) GoToStageSelect();
         else if (keyboard.nKey.wasPressedThisFrame) GoToNextStage();
+    }
+
+    // 개발자 모드: 진행 속도와 실력 지표를 0.25초마다 갱신해 보여 준다.
+    private void UpdateDevPace()
+    {
+        if (!_showDevPace) return;
+
+        _devPaceTimer -= Time.deltaTime;
+        if (_devPaceTimer > 0f) return;
+
+        _devPaceTimer = 0.25f;
+        _hud.SetDevPace(_pacing.DevLabel());
+    }
+
+    // 판이 끝나면 보정을 멈추고 개발자 표시를 숨긴다.
+    private void StopPacing()
+    {
+        _pacing.Stop();
+        _hud.SetDevPace(null);
     }
 
     // 결과 화면의 키 입력과 버튼이 함께 쓴다.
@@ -178,6 +208,7 @@ public class StageManager : MonoBehaviour
 
         State = GameState.Playing;
         _playStartTime = Time.time;
+        _pacing.Begin();
         if (_itemDropper != null) _itemDropper.Configure(_stage.ItemDropChance, _stage.ItemPool);
         EnemyBullet.CancelEnabled = _stage.BulletCancel;
         SpawnGates();
@@ -269,6 +300,7 @@ public class StageManager : MonoBehaviour
     {
         _hud.SetHint(string.Empty);
         if (_devClearButton != null) _devClearButton.gameObject.SetActive(false);
+        StopPacing();
 
         Juice.StageClear();
         GameRules.Reset();
@@ -329,6 +361,7 @@ public class StageManager : MonoBehaviour
 
         _hud.SetHint(string.Empty);
         if (_devClearButton != null) _devClearButton.gameObject.SetActive(false);
+        StopPacing();
         StageSettlement.Result settlement = SettleRun();
         int gold = settlement.Gold.Total;
         if (_resultPanel != null) _resultPanel.ShowGameOver($"STAGE {_stageIndex + 1}  {_stage.StageName}", _score, gold);
@@ -350,6 +383,7 @@ public class StageManager : MonoBehaviour
         StageSettlement.GoldBreakdown gold = result.Gold;
         Debug.Log($"[Settlement] {_run} gold={gold.Total} (kill {gold.Kill}, clear {gold.Clear}, stars {gold.Stars})" +
                   $" newGoals={string.Join(",", result.NewGoals.ConvertAll(g => g.Id))}");
+        Debug.Log($"[Pacing] Stage {_stageIndex + 1} {_pacing.Summary()}");
         return result;
     }
 

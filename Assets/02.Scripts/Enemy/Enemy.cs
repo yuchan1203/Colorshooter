@@ -18,6 +18,8 @@ public abstract class Enemy : MonoBehaviour
     public static event Action<Enemy> Killed;
     // 토글 모드에서 틀린 색을 맞아 색이 더해졌을 때 (업적 판정용)
     public static event Action<Enemy> WrongColorHit;
+    // 처치되지 않고 화면 아래로 빠져나갔을 때 (진행 속도 보정용)
+    public static event Action<Enemy> Escaped;
 
     // 종류별 처치 기록(업적 A11)용. 스포너가 넘기는 종류는 프리팹 지정과 다를 수 있어 프리팹에 직접 둔다.
     [SerializeField] private EnemyKind _kind = EnemyKind.Normal;
@@ -36,6 +38,11 @@ public abstract class Enemy : MonoBehaviour
 
     // 아이템으로 처치되었는지 (드롭/연쇄 방지용)
     public bool KilledByItem { get; private set; }
+
+    // 진행 속도 보정이 처치 시점을 잴 때 쓴다. 내려오는 적은 스폰 높이 대비 처치 높이로,
+    // 자리 잡는 적(사격형·돌진형·보스)은 자리에 도착한 뒤 흐른 적 시계 시간(HoverAge, 도착 전에는 음수)으로 잰다.
+    public float SpawnY { get; private set; }
+    public float HoverAge { get; private set; } = -1f;
 
     public virtual int ScoreMultiplier => 1;
 
@@ -79,6 +86,7 @@ public abstract class Enemy : MonoBehaviour
         CurrentColor = colorType;
         InitialColor = colorType;
         HitMode = hitMode;
+        SpawnY = transform.position.y;
         RefreshVisual();
     }
 
@@ -249,7 +257,10 @@ public abstract class Enemy : MonoBehaviour
             position.y = Mathf.Max(hoverY, position.y - speed * SpeedMultiplier * dt);
             transform.position = position;
         }
-        return position.y <= hoverY;
+
+        bool arrived = position.y <= hoverY;
+        if (arrived && HoverAge < 0f) HoverAge = 0f;
+        return arrived;
     }
 
     protected Vector2 DirectionTo(Transform target, Vector2 fallback)
@@ -273,13 +284,15 @@ public abstract class Enemy : MonoBehaviour
     private void Update()
     {
         Move();
+        if (HoverAge >= 0f) HoverAge += Dt;
         UpdateScale();
         UpdateFlash();
 
         // 스테이지 클리어가 막히지 않도록 화면 아래로 빠진 적은 제거한다.
-        if (DespawnBelowScreen && transform.position.y < _despawnY)
+        if (!_isDead && DespawnBelowScreen && transform.position.y < _despawnY)
         {
             _isDead = true;
+            Escaped?.Invoke(this);
             Destroy(gameObject);
         }
     }

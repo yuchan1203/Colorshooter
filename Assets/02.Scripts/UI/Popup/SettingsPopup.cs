@@ -115,6 +115,8 @@ public class SettingsPopup : PopupBase
         Switch("스테이지 전체 해금", () => CampaignProgress.DevUnlockAll, OnDevUnlockChanged, indent: true, visible: DevOn),
         Switch("즉시 클리어 버튼", () => GameSettings.DevClearButton, v => GameSettings.DevClearButton = v,
             "게임 화면 오른쪽 위에 [DEV] 클리어 표시", indent: true, visible: DevOn),
+        Switch("진행 속도 표시", () => GameSettings.DevPaceDisplay, v => GameSettings.DevPaceDisplay = v,
+            "게임 화면에 [DEV] 속도·지표 표시", indent: true, visible: DevOn),
 
         Header("진행"),
         new Item { Kind = ItemKind.Reset },

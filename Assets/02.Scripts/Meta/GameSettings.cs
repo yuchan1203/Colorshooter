@@ -9,6 +9,7 @@ public static class GameSettings
     private const string BgmVolumeKey = "ColorShooter.Settings.BgmVolume";
     private const string DevModeKey = "ColorShooter.Settings.DevMode";
     private const string DevClearButtonKey = "ColorShooter.Settings.DevClearButton";
+    private const string DevPaceDisplayKey = "ColorShooter.Settings.DevPaceDisplay";
     private const string ScreenShakeKey = "ColorShooter.Settings.ScreenShake";
 
     // 볼륨은 5% 단위(20칸)로 맞춘다.
@@ -35,7 +36,7 @@ public static class GameSettings
         }
     }
 
-    // 켜면 개발용 기능(스테이지 전체 해금, 게임 화면의 즉시 클리어 버튼)을 쓸 수 있다.
+    // 켜면 개발용 기능(스테이지 전체 해금, 게임 화면의 즉시 클리어 버튼·진행 속도 표시)을 쓸 수 있다.
     public static bool DevMode
     {
         get => IsDevModeAvailable && PlayerPrefs.GetInt(DevModeKey, 0) == 1;
@@ -51,6 +52,14 @@ public static class GameSettings
     {
         get => PlayerPrefs.GetInt(DevClearButtonKey, 1) == 1;
         set => SetBool(DevClearButtonKey, value);
+    }
+
+    // 개발자 모드일 때 게임 화면에 진행 속도 보정 값([DEV] 속도·지표)을 보일지. 기본은 보인다.
+    // 보정을 눈치채는지 확인하며 플레이할 때는 끈다.
+    public static bool DevPaceDisplay
+    {
+        get => PlayerPrefs.GetInt(DevPaceDisplayKey, 1) == 1;
+        set => SetBool(DevPaceDisplayKey, value);
     }
 
     // 피격·처치 때 카메라 흔들림. 멀미나 눈 피로가 있는 사람을 위해 끌 수 있다. 기본은 켜짐.
