@@ -306,20 +306,8 @@ public class StageManager : MonoBehaviour
 
         Juice.StageClear();
         GameRules.Reset();
-        bool firstClear = !CampaignProgress.IsCleared(_stageIndex);
-        int previousStars = CampaignProgress.GetStars(_stageIndex);
-        CampaignProgress.MarkCleared(_stageIndex);
-        bool isNewBest = CampaignProgress.SubmitScore(_stageIndex, _score);
-
-        StageResult result = new StageResult(_score, _hitsTaken, ComboTracker.Max, _stage.ComboGoal,
-            isNewBest, CampaignProgress.GetBestScore(_stageIndex));
-        CampaignProgress.SubmitStars(_stageIndex, result.Stars);
-
-        _run.Cleared = true;
-        _run.FirstClear = firstClear;
-        _run.Stars = result.Stars;
-        _run.NewStars = Mathf.Max(0, result.Stars - previousStars);
-        StageSettlement.Result settlement = SettleRun();
+        StageSettlement.Result settlement = SettleRun(cleared: true);
+        StageResult result = settlement.Stage;
         int gold = settlement.Gold.Total;
 
         bool campaignClear = !HasNextStage() && _stageIndex >= CampaignProgress.TotalStages - 1;
@@ -367,7 +355,7 @@ public class StageManager : MonoBehaviour
         _hud.SetHint(string.Empty);
         if (_devClearButton != null) _devClearButton.gameObject.SetActive(false);
         StopPacing();
-        StageSettlement.Result settlement = SettleRun();
+        StageSettlement.Result settlement = SettleRun(cleared: false);
         int gold = settlement.Gold.Total;
         if (_resultPanel != null) _resultPanel.ShowGameOver($"STAGE {_stageIndex + 1}  {_stage.StageName}", _score, gold);
         else _hud.ShowCenter($"GAME OVER\n점수 {_score}\n\nR 같은 스테이지 다시 도전\nEsc 스테이지 선택");
@@ -375,8 +363,8 @@ public class StageManager : MonoBehaviour
         Time.timeScale = 0f;
     }
 
-    // 한 판의 기록을 마무리하고 골드·통계·목표를 반영한다.
-    private StageSettlement.Result SettleRun()
+    // 한 판의 기록을 마무리해 정산한다. 클리어면 캠페인 진행(클리어·최고 점수·별)도 StageSettlement가 함께 저장한다.
+    private StageSettlement.Result SettleRun(bool cleared)
     {
         _run.Detach();
         _run.HitsTaken = _hitsTaken;
@@ -384,10 +372,9 @@ public class StageManager : MonoBehaviour
         _run.HpLeft = _playerHealth != null ? _playerHealth.CurrentHealth : 0;
         _run.Duration = Time.time - _playStartTime;
 
-        StageSettlement.Result result = StageSettlement.Settle(_run);
-        StageSettlement.GoldBreakdown gold = result.Gold;
-        Debug.Log($"[Settlement] {_run} gold={gold.Total} (kill {gold.Kill}, clear {gold.Clear}, stars {gold.Stars})" +
-                  $" newGoals={string.Join(",", result.NewGoals.ConvertAll(g => g.Id))}");
+        StageSettlement.Result result = cleared
+            ? StageSettlement.SettleClear(_run, _score, _stage.ComboGoal)
+            : StageSettlement.SettleGameOver(_run);
         Debug.Log($"[Pacing] Stage {_stageIndex + 1} {_pacing.Summary()}");
         return result;
     }

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using UnityEngine;
 
-// 스테이지가 끝났을 때(클리어 또는 게임오버) 골드·통계·목표 달성을 한 번에 반영한다.
+// 스테이지가 끝났을 때(클리어 또는 게임오버) 판 결과를 한 번에 저장한다.
+// 클리어면 캠페인 진행(클리어 표시·최고 점수·별)을 먼저 저장하고, 이어서 골드·통계·목표 달성을 반영한다.
 public static class StageSettlement
 {
     public readonly struct GoldBreakdown
@@ -26,16 +28,41 @@ public static class StageSettlement
         public readonly GoldBreakdown Gold;
         // 이번 판으로 새로 달성한 퀘스트·업적 (결과 화면 알림용)
         public readonly List<GoalDefinition> NewGoals;
+        // 클리어한 판의 별·최고 기록. 게임오버면 기본값(별 0)이다.
+        public readonly StageResult Stage;
 
-        public Result(GoldBreakdown gold, List<GoalDefinition> newGoals)
+        public Result(GoldBreakdown gold, List<GoalDefinition> newGoals, StageResult stage)
         {
             Gold = gold;
             NewGoals = newGoals;
+            Stage = stage;
         }
     }
 
-    // run의 Cleared, FirstClear, Stars, NewStars는 호출 전에 채워 둔다.
-    public static Result Settle(RunStats run)
+    // 클리어. run은 판 기록(피격, 최대 콤보 등)을 다 채운 상태로 넘긴다. 클리어·별 정보는 여기서 채운다.
+    public static Result SettleClear(RunStats run, int score, int comboGoal)
+    {
+        int stage = run.StageIndex;
+        bool firstClear = !CampaignProgress.IsCleared(stage);
+        int previousStars = CampaignProgress.GetStars(stage);
+        CampaignProgress.MarkCleared(stage);
+        bool isNewBest = CampaignProgress.SubmitScore(stage, score);
+
+        StageResult result = new StageResult(score, run.HitsTaken, run.MaxCombo, comboGoal,
+            isNewBest, CampaignProgress.GetBestScore(stage));
+        CampaignProgress.SubmitStars(stage, result.Stars);
+
+        run.Cleared = true;
+        run.FirstClear = firstClear;
+        run.Stars = result.Stars;
+        run.NewStars = Mathf.Max(0, result.Stars - previousStars);
+        return Settle(run, result);
+    }
+
+    // 게임오버. 캠페인 진행은 그대로 두고 처치 골드·통계·목표만 반영한다.
+    public static Result SettleGameOver(RunStats run) => Settle(run, default);
+
+    private static Result Settle(RunStats run, StageResult stage)
     {
         GoldRewardConfig config = GoldRewardConfig.Instance;
 
@@ -48,6 +75,9 @@ public static class StageSettlement
         CurrencyWallet.Add(gold.Total, $"stage {run.StageIndex + 1}", save: false);
         List<GoalDefinition> newGoals = GoalTracker.Evaluate(run, save: false);
         MetaProfile.Save();
-        return new Result(gold, newGoals);
+
+        Debug.Log($"[Settlement] {run} gold={gold.Total} (kill {gold.Kill}, clear {gold.Clear}, stars {gold.Stars})" +
+                  $" newGoals={string.Join(",", newGoals.ConvertAll(g => g.Id))}");
+        return new Result(gold, newGoals, stage);
     }
 }
