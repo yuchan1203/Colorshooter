@@ -1,0 +1,298 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 스테이지 지도의 배경 풍경: 땅·하늘 그라데이션, 언덕·구름·점·반짝이, 지도 끝 너머의 모래사장·바다·하늘, 나무 부두, 길 끝 구름.
+// 한 번 만들면 바뀌지 않는다. 장식은 고정 시드로 놓으므로 매번 같은 자리에 나온다(난수를 뽑는 순서를 바꾸면 배치가 달라진다).
+public static class StageMapScenery
+{
+    // 지도 위·아래 끝 너머에 이어 붙이는 배경 길이. 끝에서 끌면 탄성 스크롤은 뷰포트 높이보다 덜 밀리지만,
+    // 마우스 휠은 한 칸에 360(틱당 6 × 감도 60)씩 밀어 빠르게 돌리면 더 멀리 가므로 넉넉히 잡는다.
+    private const float EdgeLength = 4000f;
+    // 지도 아래 끝에서 물가까지 이어지는 모래사장 깊이. 맨 아래 언덕(끝 너머로 최대 220)이 물에 걸리지 않는다.
+    private const float ShoreDepth = 300f;
+    private const float WaveHalfWidth = 800f;
+
+    private const float PierBottom = -470f;
+    private const float PierWidth = 112f;
+
+    private static readonly Color PierDeck = new Color(0.76f, 0.54f, 0.31f);
+    private static readonly Color PierEdge = new Color(0.42f, 0.25f, 0.11f);
+
+    // 연장 배경과 이음매가 맞아야 해서 지도 맨 아래·맨 위 색은 따로 둔다(아래 키 배열보다 먼저 선언해야 한다).
+    private static readonly Color Sand = new Color(0.93f, 0.84f, 0.62f);
+    private static readonly Color SkyTop = new Color(0.60f, 0.80f, 0.96f);
+
+    private static readonly (float t, Color color)[] GroundKeys =
+    {
+        (0.00f, Sand), // 모래사장
+        (0.07f, Sand),
+        (0.14f, new Color(0.52f, 0.78f, 0.28f)), // 초원
+        (0.55f, new Color(0.68f, 0.84f, 0.32f)),
+        (0.78f, new Color(0.97f, 0.80f, 0.40f)), // 꿀빛 언덕
+        (0.90f, new Color(0.82f, 0.90f, 0.98f)), // 하늘
+        (1.00f, SkyTop)
+    };
+
+    // 아래 끝 너머: 물가로 갈수록 젖은 모래색이 되고, 물가 아래는 얕은 물에서 먼바다로 짙어진다.
+    private static readonly (float t, Color color)[] ShoreKeys =
+    {
+        (0.00f, new Color(0.86f, 0.75f, 0.53f)), // 젖은 모래
+        (1.00f, Sand)
+    };
+
+    private static readonly (float t, Color color)[] SeaKeys =
+    {
+        (0.00f, new Color(0.10f, 0.36f, 0.70f)), // 먼바다
+        (0.60f, new Color(0.10f, 0.36f, 0.70f)),
+        (0.85f, new Color(0.18f, 0.58f, 0.86f)),
+        (1.00f, new Color(0.38f, 0.83f, 0.86f)) // 물가의 얕은 물
+    };
+
+    // 위 끝 너머: 지도 맨 위 하늘색에서 조금 더 짙은 하늘로.
+    private static readonly (float t, Color color)[] SkyKeys =
+    {
+        (0.00f, SkyTop),
+        (0.30f, new Color(0.45f, 0.70f, 0.94f)),
+        (0.60f, new Color(0.37f, 0.61f, 0.91f)),
+        (1.00f, new Color(0.37f, 0.61f, 0.91f))
+    };
+
+    // 다시 빌드할 때마다 텍스처가 새로 생기지 않도록 한 번만 만든다.
+    private static Sprite _groundSprite;
+    private static Sprite _shoreSprite;
+    private static Sprite _seaSprite;
+    private static Sprite _skySprite;
+
+    // 길보다 먼저(아래에) 그리는 것: 배경, 지도 안 장식, 지도 끝 너머 장식
+    public static void BuildUnderPath(RectTransform content, StageMapLayout layout)
+    {
+        BuildBackground(content);
+        BuildDecor(content, layout);
+        BuildEdgeDecor(content, layout);
+    }
+
+    // 길보다 나중에(위에) 그려 길의 양 끝을 덮는 것: 아래 끝의 부두, 위 끝의 구름
+    public static void BuildOverPath(RectTransform content, StageMapLayout layout)
+    {
+        BuildPier(content, layout);
+        BuildPathEndCloud(content, layout);
+    }
+
+    private static void BuildBackground(RectTransform content)
+    {
+        if (_groundSprite == null) _groundSprite = MapArt.CreateGradient(GroundKeys);
+        if (_shoreSprite == null) _shoreSprite = MapArt.CreateGradient(ShoreKeys);
+        if (_seaSprite == null) _seaSprite = MapArt.CreateGradient(SeaKeys);
+        if (_skySprite == null) _skySprite = MapArt.CreateGradient(SkyKeys);
+
+        Image background = MapUi.NewImage("Background", content, _groundSprite, Color.white);
+        MapUi.Stretch(background.rectTransform);
+
+        // 끝에서 더 끌어도 카메라 배경이 드러나지 않게 위·아래로 배경을 이어 붙인다.
+        // 스크롤 범위는 Content 크기로만 정해지므로 바깥에 붙인 배경은 스크롤 범위를 바꾸지 않는다.
+        MapUi.PlaceBand(MapUi.NewImage("Shore", content, _shoreSprite, Color.white), 0f, -ShoreDepth, 0f);
+        MapUi.PlaceBand(MapUi.NewImage("Sea", content, _seaSprite, Color.white), 0f, -EdgeLength, -ShoreDepth);
+        MapUi.PlaceBand(MapUi.NewImage("SkyAbove", content, _skySprite, Color.white), 1f, 0f, EdgeLength);
+
+        // 물가의 거품 띠가 모래와 바다의 곧은 경계를 덮는다(진폭 7 < 반폭 12). 그 아래로 옅은 물결 두 줄.
+        AddWave(content, "Foam", -ShoreDepth, 7f, 180f, 0f, 24f, new Color(1f, 1f, 1f, 0.95f));
+        AddWave(content, "Ripple", -ShoreDepth - 80f, 6f, 240f, 70f, 9f, new Color(1f, 1f, 1f, 0.45f));
+        AddWave(content, "Ripple", -ShoreDepth - 190f, 5f, 300f, 150f, 7f, new Color(1f, 1f, 1f, 0.28f));
+    }
+
+    // 지도 안 장식: 양옆 언덕, 위쪽 구름, 색 점, 반짝이. 길 위는 비운다.
+    private static void BuildDecor(RectTransform content, StageMapLayout layout)
+    {
+        System.Random rng = new System.Random(20240607);
+        float height = layout.ContentHeight;
+        Vector2 bottom = new Vector2(0.5f, 0f);
+
+        for (int i = 0; i < 30; i++)
+        {
+            float y = Mathf.Lerp(60f, height - 360f, i / 30f) + Range(rng, -50f, 50f);
+            float t = y / height;
+            float side = i % 2 == 0 ? -1f : 1f;
+            float x = side * Range(rng, 430f, 560f);
+            float size = Range(rng, 260f, 460f);
+
+            Color ground = MapArt.SampleKeys(GroundKeys, t);
+            Color tint = rng.NextDouble() < 0.5 ? Color.Lerp(ground, Color.black, 0.10f) : Color.Lerp(ground, Color.white, 0.18f);
+            MapUi.Place(MapUi.NewImage("Hill", content, MapArt.Circle, tint), bottom, new Vector2(x, y), new Vector2(size * 1.3f, size));
+        }
+
+        for (int i = 0; i < 9; i++)
+        {
+            float y = height - Range(rng, 80f, 700f);
+            float x = Range(rng, -420f, 420f);
+            int puffs = 3 + rng.Next(3);
+            for (int p = 0; p < puffs; p++)
+            {
+                float size = Range(rng, 140f, 260f);
+                MapUi.Place(MapUi.NewImage("Cloud", content, MapArt.Circle, new Color(1f, 1f, 1f, 0.92f)),
+                    bottom, new Vector2(x + (p - puffs * 0.5f) * 120f, y + Range(rng, -30f, 30f)),
+                    new Vector2(size * 1.2f, size * 0.8f));
+            }
+        }
+
+        Color[] sprinkles =
+        {
+            new Color(1f, 0.55f, 0.75f), Color.white, new Color(1f, 0.9f, 0.3f), new Color(0.75f, 0.55f, 1f)
+        };
+        for (int i = 0; i < 90; i++)
+        {
+            float y = Range(rng, 40f, height - 500f);
+            float x = Range(rng, -520f, 520f);
+            if (Mathf.Abs(x - layout.PathX(y)) < 130f) continue; // 길 위는 비운다
+
+            float size = Range(rng, 16f, 34f);
+            Color color = sprinkles[rng.Next(sprinkles.Length)];
+            MapUi.Place(MapUi.NewImage("Dot", content, MapArt.Circle, color), bottom, new Vector2(x, y), new Vector2(size, size));
+        }
+
+        for (int i = 0; i < 16; i++)
+        {
+            float y = Range(rng, 200f, height - 200f);
+            float x = Range(rng, -500f, 500f);
+            if (Mathf.Abs(x - layout.PathX(y)) < 140f) continue;
+
+            float size = Range(rng, 28f, 56f);
+            MapUi.Place(MapUi.NewImage("Sparkle", content, MapArt.Star, new Color(1f, 1f, 1f, 0.8f)),
+                bottom, new Vector2(x, y), new Vector2(size, size));
+        }
+    }
+
+    // 지도 끝 너머 장식: 모래사장의 불가사리·조개, 바다의 물결 표시, 지도 위 하늘의 구름.
+    // 시드를 따로 써서 지도 안 장식의 배치를 바꾸지 않는다.
+    private static void BuildEdgeDecor(RectTransform content, StageMapLayout layout)
+    {
+        System.Random rng = new System.Random(20261202);
+        Vector2 bottom = new Vector2(0.5f, 0f);
+
+        // 모래사장 장식은 부두로 내려가는 길(왼쪽)을 비켜 놓는다.
+        float[] starfishX = { -120f, 130f, 410f };
+        foreach (float baseX in starfishX)
+        {
+            float size = Range(rng, 44f, 62f);
+            Image starfish = MapUi.NewImage("Starfish", content, MapArt.Star, new Color(1f, 0.56f, 0.42f));
+            MapUi.Place(starfish, bottom, new Vector2(baseX + Range(rng, -40f, 40f), -Range(rng, 90f, 230f)), Vector2.one * size);
+            starfish.rectTransform.localEulerAngles = new Vector3(0f, 0f, Range(rng, 0f, 72f));
+        }
+
+        for (int i = 0; i < 5; i++)
+        {
+            float size = Range(rng, 18f, 28f);
+            Vector2 position = new Vector2(Range(rng, -480f, 480f), -Range(rng, 40f, 250f));
+            if (Mathf.Abs(position.x - layout.RoadX(position.y)) < 110f) continue;
+
+            MapUi.Place(MapUi.NewImage("Shell", content, MapArt.Circle, new Color(1f, 0.88f, 0.84f)), bottom, position,
+                new Vector2(size * 1.25f, size));
+        }
+
+        for (int i = 0; i < 10; i++)
+        {
+            float y = -ShoreDepth - Mathf.Lerp(280f, 1300f, i / 9f) + Range(rng, -40f, 40f);
+            float x = (i % 2 == 0 ? -1f : 1f) * Range(rng, 60f, 460f);
+            AddWaveMark(content, new Vector2(x, y), Range(rng, 54f, 84f), new Color(1f, 1f, 1f, Range(rng, 0.3f, 0.5f)));
+        }
+
+        // 높이 올라갈수록 구름을 작게, 하늘색에 섞어 멀어 보이게 한다. 투명도로 흐리게 하면 겹친 원의 테두리가 드러나서
+        // 투명도는 지도 안 구름과 같게 두고 색만 섞는다.
+        for (int i = 0; i < 5; i++)
+        {
+            float k = i / 4f;
+            float y = layout.ContentHeight + Mathf.Lerp(200f, 1700f, k) + Range(rng, -80f, 80f);
+            float x = (i % 2 == 0 ? -1f : 1f) * Range(rng, 80f, 420f);
+            float scale = Mathf.Lerp(1f, 0.72f, k);
+            Color cloud = Color.Lerp(Color.white, SkyTop, k * 0.45f);
+            cloud.a = 0.92f;
+            int puffs = 3 + rng.Next(3);
+            for (int p = 0; p < puffs; p++)
+            {
+                float size = Range(rng, 140f, 260f) * scale;
+                MapUi.Place(MapUi.NewImage("Cloud", content, MapArt.Circle, cloud), bottom,
+                    new Vector2(x + (p - (puffs - 1) * 0.5f) * 120f * scale, y + Range(rng, -30f, 30f) * scale),
+                    new Vector2(size * 1.2f, size * 0.8f));
+            }
+        }
+    }
+
+    // 지도 폭을 넘게 가로로 이어지는 물결선. y는 Content 아래 끝 기준 높이다.
+    private static void AddWave(RectTransform content, string name, float y, float amplitude, float wavelength, float phase, float width, Color color)
+    {
+        List<Vector2> points = new List<Vector2>();
+        for (float x = -WaveHalfWidth; x <= WaveHalfWidth; x += 12f)
+        {
+            points.Add(new Vector2(x, y + amplitude * Mathf.Sin((x + phase) * Mathf.PI * 2f / wavelength)));
+        }
+        MapUi.NewPath(name, content, points, width, color);
+    }
+
+    // 바다 위의 작은 물결 표시(~). center는 Content 아래 끝 가운데 기준이다.
+    private static void AddWaveMark(RectTransform content, Vector2 center, float length, Color color)
+    {
+        List<Vector2> points = new List<Vector2>();
+        for (int i = 0; i <= 12; i++)
+        {
+            float k = i / 12f;
+            points.Add(center + new Vector2((k - 0.5f) * length, Mathf.Sin(k * Mathf.PI * 2f) * length * 0.09f));
+        }
+        MapUi.NewPath("WaveMark", content, points, 6f, color);
+    }
+
+    // 길이 시작되는 나무 부두. 길보다 나중에 그려 길의 아래 끝을 덮는다. 모래사장에서 물가(-ShoreDepth) 너머 바다로 나간다.
+    private static void BuildPier(RectTransform content, StageMapLayout layout)
+    {
+        float top = StageMapLayout.PierTop;
+        float x = layout.RoadX(top);
+        float centerY = (top + PierBottom) * 0.5f;
+        float length = top - PierBottom;
+        float waterY = -ShoreDepth;
+        Vector2 bottom = new Vector2(0.5f, 0f);
+
+        // 물 위에 드리운 그림자
+        MapUi.Place(MapUi.NewImage("PierShadow", content, null, new Color(0.04f, 0.18f, 0.38f, 0.28f)), bottom,
+            new Vector2(x + 16f, (waterY + PierBottom) * 0.5f - 12f), new Vector2(PierWidth + 10f, waterY - PierBottom));
+
+        MapUi.Place(MapUi.NewImage("PierEdge", content, null, PierEdge), bottom, new Vector2(x, centerY), new Vector2(PierWidth + 20f, length));
+        MapUi.Place(MapUi.NewImage("PierDeck", content, null, PierDeck), bottom, new Vector2(x, centerY), new Vector2(PierWidth, length - 16f));
+
+        Color gap = new Color(PierEdge.r, PierEdge.g, PierEdge.b, 0.55f);
+        for (float y = top - 30f; y > PierBottom + 20f; y -= 26f)
+        {
+            MapUi.Place(MapUi.NewImage("PierGap", content, null, gap), bottom, new Vector2(x, y), new Vector2(PierWidth, 3f));
+        }
+
+        // 물속 말뚝: 부두 끝과 물가 조금 아래, 양옆에 하나씩. 말뚝 둘레로 작은 물결.
+        float[] postYs = { PierBottom + 12f, waterY - 80f };
+        foreach (float postY in postYs)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector2 post = new Vector2(x + side * (PierWidth * 0.5f + 6f), postY);
+                MapUi.Place(MapUi.NewImage("PostRipple", content, MapArt.Circle, new Color(1f, 1f, 1f, 0.5f)), bottom,
+                    post + new Vector2(0f, -12f), new Vector2(60f, 18f));
+                MapUi.Place(MapUi.NewImage("Post", content, MapArt.Circle, PierEdge), bottom, post, new Vector2(32f, 32f));
+            }
+        }
+    }
+
+    // 길의 위 끝을 덮는 구름. 길보다 나중에 그려 길이 구름 속으로 들어가는 것처럼 보이게 한다.
+    private static void BuildPathEndCloud(RectTransform content, StageMapLayout layout)
+    {
+        float y = layout.ContentHeight + StageMapLayout.PathTopOverhang - 40f;
+        float x = layout.PathX(y);
+        float[] offsets = { -180f, -65f, 60f, 175f };
+        float[] sizes = { 210f, 285f, 265f, 205f };
+        for (int i = 0; i < offsets.Length; i++)
+        {
+            MapUi.Place(MapUi.NewImage("PathEndCloud", content, MapArt.Circle, new Color(1f, 1f, 1f, 0.97f)), new Vector2(0.5f, 0f),
+                new Vector2(x + offsets[i], y + (i % 2 == 0 ? -12f : 22f)), new Vector2(sizes[i] * 1.2f, sizes[i] * 0.8f));
+        }
+    }
+
+    private static float Range(System.Random rng, float min, float max)
+    {
+        return min + (float)rng.NextDouble() * (max - min);
+    }
+}
