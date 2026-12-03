@@ -1,14 +1,16 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 스테이지 선택 지도. 코드로 생성하며, 에디터에서도 보이지만 씬에는 저장되지 않는다(DontSaveInEditor).
 // 모양을 바꾸려면 SerializeField 값을 조정하고 컴포넌트 메뉴의 "Rebuild Map"을 누른다.
+// 노드에는 번호(잠겼으면 자물쇠)와 별 3개만 두고, 노드를 탭하면 이름·최고 점수·시작 버튼이 있는 정보 카드(StageInfoCard)를 연다.
 [ExecuteAlways]
 [RequireComponent(typeof(RectTransform))]
-public class StageMapView : MonoBehaviour
+public class StageMapView : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField] private CampaignConfig _campaign;
     [SerializeField] private TMP_FontAsset _font;
@@ -48,24 +50,44 @@ public class StageMapView : MonoBehaviour
     private static readonly Color RingColor = new Color(0.25f, 0.14f, 0.05f);
     private static readonly Color StarOnFill = new Color(1f, 0.83f, 0.18f);
     private static readonly Color StarOnOutline = new Color(0.62f, 0.33f, 0.04f);
-    private static readonly Color StarOffFill = new Color(1f, 1f, 1f, 0.25f);
-    private static readonly Color StarOffOutline = new Color(0f, 0f, 0f, 1f);
+    // 못 얻은 별: 지도 바탕 위에 별 자리만 보이는 어두운 반투명 별
+    private static readonly Color StarOffFill = new Color(0.06f, 0.08f, 0.2f, 0.42f);
+    private static readonly Color StarOffOutline = new Color(0.02f, 0.03f, 0.1f, 0.8f);
+    private static readonly Color LockColor = new Color(0.95f, 0.95f, 0.97f);
+    private static readonly Color DimNumberColor = new Color(0.9f, 0.9f, 0.93f);
+
+    // 노드 위에 호 모양으로 얹는 별 3개. 가운데 별이 조금 높고 양옆 별은 바깥으로 기운다. 보스 노드는 별도 크게.
+    private const float StarSize = 54f;
+    private const float BossStarScale = 1.2f;
+    private const float StarArcAngle = 40f;     // 노드 중심에서 본 가운데 별과 양옆 별 사이 각도
+    private const float StarLift = 18f;         // 별이 놓이는 호의 반지름 = 노드 반지름 + 이 값
+    private const float StarTilt = 15f;
+    private const float GlintScale = 1f;        // 십자 반짝이 크기(별 크기 대비)
+
+    // 화면 밖 노드의 별은 움직이지 않는다. 가장자리에서 멈춘 별이 보이지 않게 조금 넉넉히 본다.
+    private const float TwinkleMargin = 200f;
+
+    // 잠긴 노드를 탭하면 노드가 좌우로 짧게 흔들린다.
+    private const float ShakeDuration = 0.35f;
+    private const float ShakeDistance = 10f;
+    private const float ShakeCycles = 3f;
 
     private class NodeView
     {
         public int Index;
         public float Y;
         public bool IsBoss;
+        public Vector2 Position;    // Content 아래 끝 가운데 기준
+        public float Radius;
+        public RectTransform Root;
         public Button Button;
         public Image Fill;
         public Image Glow;
-        public Image Badge;
-        public Image Pill;
         public TMP_Text Number;
-        public TMP_Text Label;
-        public GameObject Detail;
+        public IconGraphic Lock;
         public StarGraphic[] Stars;
-        public TMP_Text Best;
+        public StarTwinkle[] Twinkles;
+        public int EarnedStars;
     }
 
     private readonly List<NodeView> _nodes = new List<NodeView>();
@@ -74,9 +96,12 @@ public class StageMapView : MonoBehaviour
     private RectTransform _viewport;
     private RectTransform _content;
     private PathGraphic _pathDone;
+    private StageInfoCard _card;
     private float _contentHeight;
     private bool _pendingFocus;
     private UITheme _theme;
+    private int _shakeIndex = -1;
+    private float _shakeStart;
 
     private int StageCount => CampaignProgress.TotalStages;
 
@@ -103,15 +128,25 @@ public class StageMapView : MonoBehaviour
         int focus = GetFocusIndex();
         foreach (NodeView node in _nodes) ApplyState(node, focus);
         UpdateDonePath();
+        if (_card != null && _card.IsOpen) OpenCard(_card.StageIndex, false);
     }
 
     private void Update()
     {
-        if (!_pendingFocus || !Application.isPlaying) return;
+        if (!Application.isPlaying || _nodes.Count == 0) return;
 
-        _pendingFocus = false;
-        Canvas.ForceUpdateCanvases();
-        FocusOn(GetFocusIndex());
+        if (_pendingFocus)
+        {
+            _pendingFocus = false;
+            Canvas.ForceUpdateCanvases();
+            int focus = GetFocusIndex();
+            FocusOn(focus);
+            // 들어오면 도전할 스테이지의 카드를 열어 둔다. 이어서 할 스테이지는 시작 버튼 한 번으로 들어간다.
+            OpenCard(focus, true);
+        }
+
+        UpdateShake();
+        UpdateTwinkles();
     }
 
     private void Build()
@@ -158,6 +193,10 @@ public class StageMapView : MonoBehaviour
         BuildPathEndCloud();
         BuildNodes();
 
+        // 노드보다 나중에 만들어 노드 위에 그린다.
+        _card = StageInfoCard.Create(_content, _font, _theme);
+        _card.StartRequested += StartStage;
+
         Refresh();
         _pendingFocus = true;
     }
@@ -167,6 +206,8 @@ public class StageMapView : MonoBehaviour
         _nodes.Clear();
         _pathPoints.Clear();
         _pathDone = null;
+        _card = null;
+        _shakeIndex = -1;
 
         for (int i = transform.childCount - 1; i >= 0; i--)
         {
@@ -489,10 +530,12 @@ public class StageMapView : MonoBehaviour
         {
             NodeView node = new NodeView { Index = i, Y = NodeY(i), IsBoss = (i + 1) % 10 == 0 };
             float size = node.IsBoss ? _nodeSize * 1.3f : _nodeSize;
-            Vector2 position = new Vector2(PathX(node.Y), node.Y);
+            node.Radius = size * 0.5f;
+            node.Position = new Vector2(PathX(node.Y), node.Y);
 
             GameObject rootObject = NewObject($"Node_{i + 1:00}", _content);
-            Place(rootObject, new Vector2(0.5f, 0f), position, new Vector2(size, size));
+            Place(rootObject, new Vector2(0.5f, 0f), node.Position, new Vector2(size, size));
+            node.Root = (RectTransform)rootObject.transform;
             Image hit = rootObject.AddComponent<Image>();
             hit.color = new Color(0f, 0f, 0f, 0f);
             node.Button = rootObject.AddComponent<Button>();
@@ -519,52 +562,51 @@ public class StageMapView : MonoBehaviour
             node.Number = NewText("Number", root, (i + 1).ToString(), node.IsBoss ? 76f : 66f);
             Place(node.Number, center, Vector2.zero, new Vector2(size, size));
 
-            node.Badge = NewImage("Badge", root, MapArt.Star, new Color(1f, 0.87f, 0.2f));
-            Place(node.Badge, center, new Vector2(size * 0.4f, size * 0.42f), Vector2.one * 58f);
+            node.Lock = NewObject("Lock", root).AddComponent<IconGraphic>();
+            node.Lock.IconShape = IconGraphic.Shape.Lock;
+            node.Lock.color = LockColor;
+            node.Lock.raycastTarget = false;
+            Place(node.Lock, center, Vector2.zero, Vector2.one * size * 0.5f);
 
-            node.Pill = NewImage("Pill", root, _theme != null ? _theme.Chip : null, Color.white);
-            if (node.Pill.sprite != null)
-            {
-                node.Pill.type = Image.Type.Sliced;
-                node.Pill.pixelsPerUnitMultiplier = 2f;
-            }
-            else
-            {
-                node.Pill.color = new Color(0.05f, 0.08f, 0.2f, 0.85f);
-                node.Pill.sprite = MapArt.Circle;
-            }
-            Place(node.Pill, center, new Vector2(0f, -(size * 0.5f + 56f)), new Vector2(320f, 84f));
-            node.Label = NewText("Label", node.Pill.transform, string.Empty, 30f);
-            Stretch(node.Label.rectTransform);
-            BuildDetail(node);
-
+            BuildStars(node);
             _nodes.Add(node);
         }
     }
 
-    // 클리어한 스테이지의 둘째 줄: 별 3칸 + 최고 점수. 폰트에 ★ 글자가 없어 별은 벡터로 그린다.
-    private void BuildDetail(NodeView node)
+    // 별 3개를 노드 위 호에 얹는다. 폰트에 ★ 글자가 없어 별은 벡터로 그린다. 별 자리를 눌러도 노드를 누른 것으로 친다.
+    private void BuildStars(NodeView node)
     {
-        GameObject detail = NewObject("Detail", node.Pill.transform);
-        RectTransform rect = (RectTransform)detail.transform;
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = new Vector2(1f, 0.5f);
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-        node.Detail = detail;
+        float starSize = StarSize * (node.IsBoss ? BossStarScale : 1f);
+        float arcRadius = node.Radius + StarLift;
+        Vector2 center = new Vector2(0.5f, 0.5f);
+
+        Image starHit = NewImage("StarHit", node.Root, null, new Color(0f, 0f, 0f, 0f));
+        starHit.raycastTarget = true;
+        Place(starHit, center, new Vector2(0f, arcRadius), new Vector2(node.Radius * 2f, starSize * 1.4f));
 
         node.Stars = new StarGraphic[3];
+        node.Twinkles = new StarTwinkle[3];
         for (int s = 0; s < node.Stars.Length; s++)
         {
-            StarGraphic star = NewObject("Star" + s, detail.transform).AddComponent<StarGraphic>();
+            float side = 1 - s; // 왼쪽 별 +1, 가운데 0, 오른쪽 별 -1
+            float angle = (90f + side * StarArcAngle) * Mathf.Deg2Rad;
+            StarGraphic star = NewObject("Star" + s, node.Root).AddComponent<StarGraphic>();
             star.raycastTarget = false;
-            Place(star, new Vector2(0.5f, 0.5f), new Vector2(-82f + s * 30f, 2f), Vector2.one * 30f);
-            node.Stars[s] = star;
-        }
+            Place(star, center, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * arcRadius, Vector2.one * starSize);
+            star.rectTransform.localEulerAngles = new Vector3(0f, 0f, side * StarTilt);
 
-        node.Best = NewText("Best", detail.transform, string.Empty, 24f);
-        Place(node.Best, new Vector2(0.5f, 0.5f), new Vector2(66f, 0f), new Vector2(150f, 40f));
-        node.Best.alignment = TextAlignmentOptions.Left;
+            // 십자 반짝이는 별 오른쪽 위에서 스친다.
+            GlintGraphic glint = NewObject("Glint", star.transform).AddComponent<GlintGraphic>();
+            glint.raycastTarget = false;
+            Place(glint, center, new Vector2(starSize * 0.22f, starSize * 0.2f), Vector2.one * starSize * GlintScale);
+
+            StarTwinkle twinkle = star.gameObject.AddComponent<StarTwinkle>();
+            twinkle.Init(node.Index * 3 + s + 1, star, glint);
+            twinkle.enabled = false;
+
+            node.Stars[s] = star;
+            node.Twinkles[s] = twinkle;
+        }
     }
 
     // 현재 도전할 스테이지: 아직 깨지 않은 첫 스테이지 (준비 중이면 마지막 제작 스테이지)
@@ -575,68 +617,54 @@ public class StageMapView : MonoBehaviour
         return focus;
     }
 
+    // 잠긴 노드도 눌러서 카드(여는 조건)를 볼 수 있으므로 버튼은 늘 켜 둔다.
     private void ApplyState(NodeView node, int focusIndex)
     {
         StageConfig stage = _campaign != null ? _campaign.GetStage(node.Index) : null;
-        string label;
+        bool ready = stage != null;
+        bool unlocked = ready && CampaignProgress.IsUnlocked(node.Index);
+        bool cleared = unlocked && CampaignProgress.IsCleared(node.Index);
+
         Color fill;
         Color numberColor;
-        bool interactable;
-        bool cleared = false;
-
-        if (stage == null)
+        if (!unlocked)
         {
-            label = "준비 중";
             fill = LockedFill;
-            numberColor = new Color(0.9f, 0.9f, 0.93f);
-            interactable = false;
+            numberColor = DimNumberColor;
         }
-        else if (!CampaignProgress.IsUnlocked(node.Index))
+        else if (cleared)
         {
-            label = "잠김";
-            fill = LockedFill;
-            numberColor = new Color(0.9f, 0.9f, 0.93f);
-            interactable = false;
-        }
-        else if (CampaignProgress.IsCleared(node.Index))
-        {
-            label = stage.StageName;
             fill = ClearedFill;
             numberColor = Color.white;
-            interactable = true;
-            cleared = true;
         }
         else
         {
-            label = stage.StageName;
             fill = node.IsBoss ? BossFill : PlayableFill;
             numberColor = node.IsBoss ? Color.white : new Color(0.35f, 0.2f, 0.05f);
-            interactable = true;
         }
 
         node.Fill.color = fill;
         node.Number.color = numberColor;
-        node.Label.text = label;
-        ApplyDetail(node, cleared);
-        node.Button.interactable = interactable;
-        node.Badge.gameObject.SetActive(cleared);
-        node.Pill.gameObject.SetActive(true);
-        node.Glow.gameObject.SetActive(interactable && !cleared && node.Index == focusIndex);
-    }
 
-    private static void ApplyDetail(NodeView node, bool cleared)
-    {
-        node.Detail.SetActive(cleared);
-        node.Label.rectTransform.anchorMin = cleared ? new Vector2(0f, 0.5f) : Vector2.zero;
-        if (!cleared) return;
+        // 잠긴 스테이지는 번호 대신 자물쇠, 준비 중(에셋 없음)은 흐린 번호만 둔다.
+        bool locked = ready && !unlocked;
+        node.Number.gameObject.SetActive(!locked);
+        node.Lock.gameObject.SetActive(locked);
 
-        int stars = CampaignProgress.GetStars(node.Index);
+        // 열린 스테이지는 별 3칸을 보인다. 얻은 별만 금색으로 반짝이고 나머지는 어두운 빈 별이다.
+        node.EarnedStars = cleared ? Mathf.Clamp(CampaignProgress.GetStars(node.Index), 0, node.Stars.Length) : 0;
         for (int s = 0; s < node.Stars.Length; s++)
         {
-            bool on = s < stars;
-            node.Stars[s].SetColors(on ? StarOnFill : StarOffFill, on ? StarOnOutline : StarOffOutline);
+            bool earned = s < node.EarnedStars;
+            StarGraphic star = node.Stars[s];
+            star.gameObject.SetActive(unlocked);
+            star.SetColors(earned ? StarOnFill : StarOffFill, earned ? StarOnOutline : StarOffOutline);
+            star.Highlight = earned;
+            if (!earned) node.Twinkles[s].enabled = false;
         }
-        node.Best.text = CampaignProgress.GetBestScore(node.Index).ToString("N0");
+
+        node.Button.interactable = true;
+        node.Glow.gameObject.SetActive(unlocked && !cleared && node.Index == focusIndex);
     }
 
     private void FocusOn(int index)
@@ -653,12 +681,130 @@ public class StageMapView : MonoBehaviour
         _scroll.verticalNormalizedPosition = Mathf.Clamp01((y - viewportHeight * 0.45f) / scrollable);
     }
 
+    // 노드를 탭하면 옆에 정보 카드를 연다. 같은 노드를 다시 탭하면 닫고, 다른 노드를 탭하면 카드가 그 노드로 옮겨 간다.
+    // 게임은 카드의 시작 버튼으로만 시작한다. 노드에서 시작한 끌기는 지도 스크롤이 되어 여기까지 오지 않는다.
     private void OnNodeClicked(int index)
     {
-        if (!Application.isPlaying) return;
+        if (!Application.isPlaying || _card == null) return;
+
+        if (_card.IsOpen && _card.StageIndex == index)
+        {
+            _card.Hide(true);
+            return;
+        }
+
+        OpenCard(index, true);
+        if (!CanStart(index)) StartShake(index);
+    }
+
+    // 지도 빈 곳을 탭하면 카드를 닫는다. 끌기는 클릭이 되지 않고, 카드 바탕을 누른 것은 무시한다.
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (_card == null || !_card.IsOpen || eventData.dragging) return;
+        if (_scroll == null || eventData.rawPointerPress != _scroll.gameObject) return;
+
+        _card.Hide(true);
+    }
+
+    private void OpenCard(int index, bool animate)
+    {
+        if (_card == null || index < 0 || index >= _nodes.Count) return;
+
+        NodeView node = _nodes[index];
+        DescribeStage(index, out string title, out string detail, out bool canStart);
+        _card.Show(index, title, detail, canStart, node.Position, node.Radius, CardOnRight(node), _content.rect.width, animate);
+    }
+
+    private void DescribeStage(int index, out string title, out string detail, out bool canStart)
+    {
+        StageConfig stage = _campaign != null ? _campaign.GetStage(index) : null;
+        canStart = CanStart(index);
+        if (stage == null)
+        {
+            title = "준비 중";
+            detail = "아직 만들고 있는 스테이지예요";
+            return;
+        }
+
+        title = stage.StageName;
+        if (!canStart)
+        {
+            // N번은 N-1번을 클리어하면 열린다. index는 0부터라 바로 앞 스테이지 번호와 같다.
+            detail = $"잠김 · {index}번을 클리어하면 열려요";
+            return;
+        }
+
+        int best = CampaignProgress.GetBestScore(index);
+        detail = best > 0 ? $"최고 {best:N0}" : "기록 없음";
+    }
+
+    private bool CanStart(int index)
+    {
+        return _campaign != null && _campaign.GetStage(index) != null && CampaignProgress.IsUnlocked(index);
+    }
+
+    // 노드가 지도 왼쪽에 있으면 오른쪽에, 오른쪽에 있으면 왼쪽에 카드를 놓는다.
+    // 가운데 노드는 다음 스테이지의 반대쪽에 놓아 이어지는 길을 가리지 않는다.
+    private bool CardOnRight(NodeView node)
+    {
+        if (node.Position.x < -1f) return true;
+        if (node.Position.x > 1f) return false;
+
+        float next = node.Index + 1 < StageCount ? PathX(NodeY(node.Index + 1)) : -PathX(NodeY(node.Index - 1));
+        return next < 0f;
+    }
+
+    private void StartStage(int index)
+    {
+        if (!Application.isPlaying || !CanStart(index)) return;
 
         CampaignProgress.SelectedStageIndex = index;
         SceneManager.LoadScene(CampaignProgress.GameSceneName);
+    }
+
+    private void StartShake(int index)
+    {
+        StopShake();
+        _shakeIndex = index;
+        _shakeStart = Time.unscaledTime;
+    }
+
+    private void UpdateShake()
+    {
+        if (_shakeIndex < 0) return;
+
+        float progress = (Time.unscaledTime - _shakeStart) / ShakeDuration;
+        if (progress >= 1f)
+        {
+            StopShake();
+            return;
+        }
+
+        NodeView node = _nodes[_shakeIndex];
+        float offset = Mathf.Sin(progress * ShakeCycles * Mathf.PI * 2f) * ShakeDistance * (1f - progress);
+        node.Root.anchoredPosition = node.Position + new Vector2(offset, 0f);
+    }
+
+    private void StopShake()
+    {
+        if (_shakeIndex >= 0 && _shakeIndex < _nodes.Count) _nodes[_shakeIndex].Root.anchoredPosition = _nodes[_shakeIndex].Position;
+        _shakeIndex = -1;
+    }
+
+    // 화면에 보이는 노드의 얻은 별만 반짝인다.
+    private void UpdateTwinkles()
+    {
+        Rect view = _viewport.rect;
+        foreach (NodeView node in _nodes)
+        {
+            float y = _viewport.InverseTransformPoint(node.Root.position).y;
+            bool visible = y > view.yMin - TwinkleMargin && y < view.yMax + TwinkleMargin;
+            for (int s = 0; s < node.Twinkles.Length; s++)
+            {
+                bool on = visible && s < node.EarnedStars;
+                if (node.Twinkles[s].enabled != on) node.Twinkles[s].enabled = on;
+            }
+        }
     }
 
     private static float Range(System.Random rng, float min, float max)
