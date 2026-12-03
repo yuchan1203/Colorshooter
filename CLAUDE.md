@@ -30,7 +30,7 @@ Assets/
 │  ├─ Item/          아이템 종류, 드롭, 획득
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 캠페인 저장(CampaignProgress)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker), 저장(MetaProfile), 설정(GameSettings)
-│  ├─ UI/            HUD, 결과 팝업(StageResultPanel), 목표 달성 알림(GoalToastQueue), 벡터 그래픽(StarGraphic, IconGraphic, VectorShapes, PathGraphic), 스테이지 선택 지도, 메인 화면(MainSceneUI, GoldDisplay, SafeArea), 메인 화면 배경 도형(MainSceneAmbient, AmbientShape, ShapeGraphic, AmbientBurst), 토글 스위치(ToggleSwitch, SwitchGraphic), 스크롤 목록 도구(ScrollAwareSlider, ScrollMoreHint), UI 테마
+│  ├─ UI/            HUD, 결과 팝업(StageResultPanel), 목표 달성 알림(GoalToastQueue), 벡터 그래픽(StarGraphic, IconGraphic, VectorShapes, PathGraphic, TriangleGraphic, GlintGraphic), 스테이지 선택 지도(StageMapView, 정보 카드 StageInfoCard, 별 반짝임 StarTwinkle), 메인 화면(MainSceneUI, GoldDisplay, SafeArea), 메인 화면 배경 도형(MainSceneAmbient, AmbientShape, ShapeGraphic, AmbientBurst), 토글 스위치(ToggleSwitch, SwitchGraphic), 스크롤 목록 도구(ScrollAwareSlider, ScrollMoreHint), UI 테마
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·퀘스트/업적 목록(GoalListPopup) 팝업
 │  └─ Editor/        캠페인 스테이지 생성기(CampaignBuilder)
 ├─ 03.Prefabs/       적, 탄, 필터 게이트
@@ -67,6 +67,7 @@ Assets/
 - 씬 구성은 일회용 빌더 스크립트를 `script_run`으로 실행해 만들고 저장한다. 빌더 파일은 `Assets/` 밖(스크래치)에 둔다.
 - 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다. 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
 - `runtime_simulate_pointer` 클릭은 에디터에 전달되지 않는 경우가 있다. 버튼 동작은 `ExecuteEvents.pointerClickHandler`로 확인하고, 입력 차단 여부는 `EventSystem.RaycastAll`로 확인한다.
+- 스테이지 지도(`StageMapView`)는 코드로 만들고 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. `StageMap/MapRoot/Viewport/Content` 아래 `Node_01`~`Node_20`, `InfoCard`처럼 경로로 찾는다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 개발 버튼 150, 결과 팝업 200, 목표 알림 210) 준다.
 - 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기 등) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 `MetaProfile` 등의 정적 캐시가 남으므로, 복원한 뒤 `EditorUtility.RequestScriptReload()`로 도메인을 다시 불러와야 다음 플레이에서 테스트 값이 다시 저장되지 않는다.
