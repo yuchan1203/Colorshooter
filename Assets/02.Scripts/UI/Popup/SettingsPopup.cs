@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 환경설정 팝업. 항목은 처음 열 때 정의 목록(CreateItems)으로 만들어 묶음 제목 아래 한 줄에 하나씩 쌓는다. 새 설정은 정의 한 줄로 더한다.
-// 묶음: 사운드 → 화면 → 개발자(에디터·디버그 빌드 전용) → 진행(초기화) → 버전.
+// 묶음: 사운드 → 화면 → 개발자(에디터·디버그 빌드 전용) → 진행(초기화, 두 번 눌러 확인은 ResetConfirmButton) → 버전.
 // 패널 높이는 열 때 내용에 맞추고(최대 1440) 내용이 더 길면 끌기·휠로 스크롤한다.
 // 열려 있는 동안에는 패널 크기를 바꾸지 않는다. 누르던 줄이 손가락 아래에서 움직이지 않게 하기 위해서다.
 public class SettingsPopup : PopupBase
@@ -30,25 +30,10 @@ public class SettingsPopup : PopupBase
     private const float ResetButtonHeight = 130f;
     private const float VersionHeight = 70f;
 
-    // 초기화 안내 말풍선: 버튼 바로 위에 떠서 위 줄을 잠시 가린다(손가락이 버튼과 그 아래를 가리므로 위에 둔다).
-    // 버튼에 바로 붙이고 폭도 버튼과 같게 해서 `진행` 제목을 다 덮는다. 바탕은 UI 키트의 안내 문구 막대(불투명)다.
-    private const float BubbleHeight = 120f;
-    private const float BubblePixelsPerUnit = 1.7f;
-    private const float ConfirmBarInset = 60f;
-    private const float ConfirmBarHeight = 10f;
-
-    private const float ResetConfirmWindow = 3f;
-    private const float ResetDoneDuration = 2f;
-    private const float BubbleFadeTime = 0.15f;
-    private const string ResetHintText = "계정 정보가 모두 초기화됩니다.\n한 번 더 눌러 초기화하세요.";
-    private const string ResetDoneText = "초기화했습니다";
-
     private static readonly Color SectionColor = new Color(1f, 0.9f, 0.35f);   // 통계 팝업과 같다
     private static readonly Color RowColor = new Color(0.02f, 0.12f, 0.35f, 0.35f);
     private static readonly Color LabelColor = new Color(0.88f, 0.94f, 1f);
     private static readonly Color NoteColor = new Color(0.68f, 0.76f, 0.95f);
-    private static readonly Color WarningColor = new Color(1f, 0.74f, 0.68f);
-    private static readonly Color BubbleFallbackColor = new Color(0.04f, 0.1f, 0.28f);   // 테마가 없을 때만
     private static readonly Color TrackColor = new Color(0.05f, 0.1f, 0.3f);
     private static readonly Color FillColor = new Color(0.3f, 0.95f, 0.45f);
     private static readonly Color VersionColor = new Color(0.75f, 0.8f, 0.95f);
@@ -91,12 +76,7 @@ public class SettingsPopup : PopupBase
     private bool _built;
     private TMP_FontAsset _font;
     private UITheme _theme;
-
-    private CanvasGroup _bubble;
-    private TMP_Text _bubbleText;
-    private RectTransform _confirmBar;
-    private float _resetArmedUntil = -1f;
-    private float _resetDoneUntil = -1f;
+    private ResetConfirmButton _resetButton;
 
     // 진행이 바뀌었을 때(초기화, 개발자 모드, 개발용 해금) 메인 화면이 표시를 갱신하도록 알린다.
     public event Action ProgressChanged;
@@ -144,7 +124,7 @@ public class SettingsPopup : PopupBase
 
         RefreshVolumes();
         RefreshSwitches();
-        ResetBubble();
+        if (_resetButton != null) _resetButton.Cancel();
         Layout();
         FitPanel();
         UpdateScrollable();
@@ -156,31 +136,8 @@ public class SettingsPopup : PopupBase
 
     protected override void OnClosed()
     {
-        ResetBubble();
+        if (_resetButton != null) _resetButton.Cancel();
         GameSettings.Save();
-    }
-
-    private void Update()
-    {
-        if (_bubble == null) return;
-
-        float now = Time.unscaledTime;
-        if (_resetArmedUntil > 0f)
-        {
-            float remaining = _resetArmedUntil - now;
-            if (remaining <= 0f) DisarmReset();
-            else SetConfirmBar(remaining / ResetConfirmWindow);
-        }
-        else if (_resetDoneUntil > 0f && now >= _resetDoneUntil)
-        {
-            _resetDoneUntil = -1f;
-        }
-
-        bool show = _resetArmedUntil > 0f || _resetDoneUntil > 0f;
-        _bubble.alpha = Mathf.MoveTowards(_bubble.alpha, show ? 1f : 0f, Time.unscaledDeltaTime / BubbleFadeTime);
-        _bubble.blocksRaycasts = _bubble.alpha > 0f;
-        float pop = Mathf.Lerp(0.92f, 1f, _bubble.alpha);
-        _bubble.transform.localScale = new Vector3(pop, pop, 1f);
     }
 
     // ── 만들기 ─────────────────────────────────────────────
@@ -307,46 +264,8 @@ public class SettingsPopup : PopupBase
     private void BuildReset(Item item)
     {
         RectTransform row = CreateRow(item, "Reset", ResetButtonHeight, false);
-
-        RectTransform buttonRect = NewRect("ResetButton", row);
-        buttonRect.anchorMin = Vector2.zero;
-        buttonRect.anchorMax = Vector2.one;
-        buttonRect.offsetMin = Vector2.zero;
-        buttonRect.offsetMax = Vector2.zero;
-        Image buttonImage = buttonRect.gameObject.AddComponent<Image>();
-        Button button = buttonRect.gameObject.AddComponent<Button>();
-        button.targetGraphic = buttonImage;
-        button.onClick.AddListener(OnResetClicked);
-        Fill(UIThemeStyle.CreateText(buttonRect, "Label", "초기화", _font, 52f, Color.white,
-            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero).rectTransform);
-        UIThemeStyle.StyleButton(button, _theme != null ? _theme.ButtonRed : null);
-
-        // 첫 누름 뒤 3초 동안 줄어드는 막대(버튼 안쪽 아래)
-        _confirmBar = NewRect("ConfirmBar", buttonRect);
-        _confirmBar.anchorMin = _confirmBar.anchorMax = Vector2.zero;
-        _confirmBar.pivot = Vector2.zero;
-        _confirmBar.anchoredPosition = new Vector2(ConfirmBarInset, 22f);
-        _confirmBar.sizeDelta = new Vector2(0f, ConfirmBarHeight);
-        Bar(_confirmBar, new Color(1f, 1f, 1f, 0.85f));
-        _confirmBar.gameObject.SetActive(false);
-
-        // 말풍선은 이 줄의 자식이라 앞선 줄들보다 나중에 그려져 위에 뜬다. 보이는 동안에는 아래 줄을 누르지 못하게 막는다.
-        RectTransform bubbleRect = NewRect("Bubble", row);
-        bubbleRect.anchorMin = new Vector2(0f, 1f);
-        bubbleRect.anchorMax = new Vector2(1f, 1f);
-        bubbleRect.pivot = new Vector2(0.5f, 0f);
-        bubbleRect.offsetMin = Vector2.zero;
-        bubbleRect.offsetMax = new Vector2(0f, BubbleHeight);
-        Image bubbleImage = bubbleRect.gameObject.AddComponent<Image>();
-        bubbleImage.color = BubbleFallbackColor;
-        if (_theme != null) UIThemeStyle.SetSliced(bubbleImage, _theme.BarDark, Color.white, BubblePixelsPerUnit);
-        _bubbleText = UIThemeStyle.CreateText(bubbleRect, "Text", string.Empty, _font, 34f, WarningColor,
-            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        Fill(_bubbleText.rectTransform);
-        _bubbleText.textWrappingMode = TextWrappingModes.Normal;
-        _bubble = bubbleRect.gameObject.AddComponent<CanvasGroup>();
-        _bubble.alpha = 0f;
-        _bubble.blocksRaycasts = false;
+        _resetButton = ResetConfirmButton.Create(row, _font, _theme);
+        _resetButton.Confirmed += OnResetConfirmed;
     }
 
     private void BuildVersion(Item item)
@@ -412,15 +331,7 @@ public class SettingsPopup : PopupBase
         return rect;
     }
 
-    private static void Fill(RectTransform rect)
-    {
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-    }
-
-    // 끝이 둥근 막대(볼륨 막대, 초기화 확인 막대)
+    // 끝이 둥근 막대(볼륨 막대)
     private void Bar(RectTransform rect, Color color)
     {
         Image image = rect.gameObject.AddComponent<Image>();
@@ -533,54 +444,10 @@ public class SettingsPopup : PopupBase
         ProgressChanged?.Invoke();
     }
 
-    // ── 진행 초기화 (3초 안에 두 번 눌러 확인) ─────────────────────────────────────────────
-
-    private void OnResetClicked()
+    // 진행 초기화: 초기화 버튼을 3초 안에 두 번 눌러 확인했을 때
+    private void OnResetConfirmed()
     {
-        if (_resetArmedUntil < 0f)
-        {
-            _resetArmedUntil = Time.unscaledTime + ResetConfirmWindow;
-            _resetDoneUntil = -1f;
-            ShowBubble(ResetHintText, WarningColor);
-            _confirmBar.gameObject.SetActive(true);
-            SetConfirmBar(1f);
-            UiAudio.Play(SfxId.UiWarn);
-            return;
-        }
-
-        DisarmReset();
         CampaignProgress.ResetAll();
-        UiAudio.Play(SfxId.UiReset);
         ProgressChanged?.Invoke();
-        _resetDoneUntil = Time.unscaledTime + ResetDoneDuration;
-        ShowBubble(ResetDoneText, LabelColor);
-    }
-
-    private void ShowBubble(string text, Color color)
-    {
-        _bubbleText.text = text;
-        _bubbleText.color = color;
-    }
-
-    private void SetConfirmBar(float ratio)
-    {
-        float width = ((RectTransform)_confirmBar.parent).rect.width - ConfirmBarInset * 2f;
-        _confirmBar.sizeDelta = new Vector2(Mathf.Max(0f, width * ratio), ConfirmBarHeight);
-    }
-
-    private void DisarmReset()
-    {
-        _resetArmedUntil = -1f;
-        if (_confirmBar != null) _confirmBar.gameObject.SetActive(false);
-    }
-
-    // 팝업을 열고 닫을 때 처음 상태(말풍선 없음)로 돌린다.
-    private void ResetBubble()
-    {
-        DisarmReset();
-        _resetDoneUntil = -1f;
-        if (_bubble == null) return;
-        _bubble.alpha = 0f;
-        _bubble.blocksRaycasts = false;
     }
 }
