@@ -186,12 +186,12 @@ public class StageInfoCard : MonoBehaviour
         return width;
     }
 
-    // 시작 버튼은 클릭음 대신 시작 소리만 낸다. UiAudio는 씬이 바뀌어도 남아 소리가 게임 화면까지 이어진다.
+    // 시작의 결정감은 게임 화면의 인트로 소리가 맡는다. 긴 시작 소리를 따로 내면 인트로 소리와 겹친다.
     private void OnStartClicked()
     {
         if (!IsOpen || StageIndex < 0) return;
 
-        UiAudio.Play(SfxId.UiStageStart);
+        UiAudio.Click();
         StartRequested?.Invoke(StageIndex);
     }
 
