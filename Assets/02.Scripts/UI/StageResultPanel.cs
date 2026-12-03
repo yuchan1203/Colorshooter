@@ -5,12 +5,17 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 스테이지 결과 팝업(클리어, 캠페인 클리어, 게임오버). 게임오버 때는 timeScale이 0이므로 모든 연출은 unscaled 시간으로 돈다.
+// 소리는 클리어 징글(Juice) 위에 별 → 골드 → 최고 기록 순서로 겹치지 않게 낸다. 목표 알림은 이 연출이 끝난 뒤(IsPlayingSequence) 뜬다.
 public class StageResultPanel : MonoBehaviour
 {
     private const float StarStartDelay = 0.3f;
     private const float StarInterval = 0.15f;
     private const float StarPopDuration = 0.35f;
     private const float GoldCountDuration = 0.6f;
+    private const float NewBestHold = 0.5f;      // "최고 기록!"이 튀어나온 뒤 목표 알림까지 기다리는 시간
+
+    // 1·2·3번째 별마다 음을 올린다(도·미·솔).
+    private static readonly float[] StarPitches = { 1f, 1.26f, 1.5f };
 
     private static readonly Color ClearTitleColor = Color.white;
     private static readonly Color GameOverTitleColor = new Color(1f, 0.82f, 0.82f);
@@ -44,12 +49,18 @@ public class StageResultPanel : MonoBehaviour
 
     private Coroutine _routine;
     private bool _layoutCached;
+
+    // 별·골드·최고 기록 연출이 도는 중인지. 목표 알림이 이 연출과 소리가 겹치지 않도록 기다린다.
+    public bool IsPlayingSequence => _routine != null;
     private float _panelHeight;
     private Vector2 _ribbonPos, _subtitlePos, _scorePos, _goldPos, _buttonsPos;
 
     // 씬에서는 꺼진 상태로 두고, 처음 켜질 때(Show*) 한 번 연결한다.
     private void Awake()
     {
+        UiAudio.AddClick(_nextButton);
+        UiAudio.AddClick(_retryButton);
+        UiAudio.AddClick(_homeButton);
         if (_nextButton != null) _nextButton.onClick.AddListener(() => NextRequested?.Invoke());
         if (_retryButton != null) _retryButton.onClick.AddListener(() => RetryRequested?.Invoke());
         if (_homeButton != null) _homeButton.onClick.AddListener(() => HomeRequested?.Invoke());
@@ -66,12 +77,14 @@ public class StageResultPanel : MonoBehaviour
         _best.gameObject.SetActive(true);
         _best.text = isNewBest ? "최고 기록!" : $"최고 {bestScore:N0}";
         _best.color = isNewBest ? BestColor : NormalInfoColor;
+        // 최고 기록은 별·골드 뒤에 소리와 함께 튀어나온다.
+        _best.rectTransform.localScale = isNewBest ? Vector3.zero : Vector3.one;
 
         _nextButton.gameObject.SetActive(hasNext);
         _retryButton.gameObject.SetActive(true);
         _homeButton.gameObject.SetActive(true);
 
-        _routine = StartCoroutine(Play(stars, gold));
+        _routine = StartCoroutine(Play(stars, gold, isNewBest));
     }
 
     public void ShowGameOver(string subtitle, int score, int gold)
@@ -87,7 +100,7 @@ public class StageResultPanel : MonoBehaviour
         _retryButton.gameObject.SetActive(true);
         _homeButton.gameObject.SetActive(true);
 
-        _routine = StartCoroutine(Play(0, gold));
+        _routine = StartCoroutine(Play(0, gold, false));
     }
 
     private void Prepare(string title, string subtitle, Color titleColor)
@@ -131,7 +144,7 @@ public class StageResultPanel : MonoBehaviour
         _buttonRow.anchoredPosition = _buttonsPos + Vector2.up * half;
     }
 
-    private IEnumerator Play(int stars, int gold)
+    private IEnumerator Play(int stars, int gold, bool newBest)
     {
         _goldRow.SetActive(gold > 0);
 
@@ -157,13 +170,15 @@ public class StageResultPanel : MonoBehaviour
         if (wait > 0f) yield return WaitUnscaled(wait);
         for (int i = 0; i < _stars.Length && i < stars; i++)
         {
-            StartCoroutine(PopStar(_stars[i]));
+            StartCoroutine(Pop(_stars[i]));
+            UiAudio.Play(SfxId.UiStar, StarPitches[Mathf.Min(i, StarPitches.Length - 1)]);
             yield return WaitUnscaled(StarInterval);
         }
 
         // 골드: 숫자가 올라간다
         if (gold > 0)
         {
+            UiAudio.Play(SfxId.UiCoinCount);
             for (float t = 0f; t < GoldCountDuration; t += Time.unscaledDeltaTime)
             {
                 float p = t / GoldCountDuration;
@@ -172,6 +187,13 @@ public class StageResultPanel : MonoBehaviour
                 yield return null;
             }
             _goldText.text = $"+{gold:N0}";
+        }
+
+        if (newBest)
+        {
+            StartCoroutine(Pop(_best.rectTransform));
+            UiAudio.Play(SfxId.UiNewBest);
+            yield return WaitUnscaled(NewBestHold);
         }
 
         _routine = null;
@@ -183,14 +205,15 @@ public class StageResultPanel : MonoBehaviour
         return 1f - Mathf.Exp(-4f * p) * Mathf.Cos(2.5f * Mathf.PI * p);
     }
 
-    private static IEnumerator PopStar(RectTransform star)
+    // 별과 "최고 기록!" 문구가 0에서 튀어나온다.
+    private static IEnumerator Pop(RectTransform target)
     {
         for (float t = 0f; t < StarPopDuration; t += Time.unscaledDeltaTime)
         {
-            star.localScale = Vector3.one * StarPopScale(t / StarPopDuration);
+            target.localScale = Vector3.one * StarPopScale(t / StarPopDuration);
             yield return null;
         }
-        star.localScale = Vector3.one;
+        target.localScale = Vector3.one;
     }
 
     private static IEnumerator WaitUnscaled(float seconds)

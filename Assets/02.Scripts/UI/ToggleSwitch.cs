@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // 켜기/끄기 토글 스위치. 이 컴포넌트가 붙은 영역(환경설정에서는 줄 전체) 아무 데나 누르거나, 선택된 상태에서 Enter·Space로 바뀐다.
-// 사용자가 바꾸면 손잡이가 0.15초 동안 미끄러진 뒤 끝에서 살짝 눌렸다 펴지고, ValueChanged를 알린다.
+// 사용자가 바꾸면 클릭음을 내고, 손잡이가 0.15초 동안 미끄러진 뒤 끝에서 살짝 눌렸다 펴지고, ValueChanged를 알린다.
 // 코드로 넣는 값(SetIsOn)은 연출 없이 바로 맞춘다. 끌기는 부모 ScrollRect가 받으므로 목록을 스크롤하려고 끌면 바뀌지 않는다.
 public class ToggleSwitch : Selectable, IPointerClickHandler, ISubmitHandler
 {
@@ -13,6 +13,9 @@ public class ToggleSwitch : Selectable, IPointerClickHandler, ISubmitHandler
     private const float SlideStretch = 0.22f;
     private const float SettleSquash = 0.1f;
     private const float PressTime = 0.08f;
+    // 클릭음을 켤 때 조금 높게(+2반음), 끌 때 조금 낮게(-2반음) 낸다.
+    private const float OnPitch = 1.12f;
+    private const float OffPitch = 0.89f;
 
     [SerializeField] private SwitchGraphic _graphic;
     [SerializeField] private bool _isOn;
@@ -60,6 +63,7 @@ public class ToggleSwitch : Selectable, IPointerClickHandler, ISubmitHandler
         _isOn = !_isOn;
         _from = _graphic != null ? _graphic.Progress : (_isOn ? 0f : 1f);
         _animTime = 0f;
+        UiAudio.Play(SfxId.UiClick, _isOn ? OnPitch : OffPitch);
         ValueChanged?.Invoke(_isOn);
     }
 

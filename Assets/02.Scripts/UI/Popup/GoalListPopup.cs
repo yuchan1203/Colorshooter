@@ -54,7 +54,7 @@ public class GoalListPopup : PopupBase
 
     private void Awake()
     {
-        if (_claimAllButton != null) _claimAllButton.onClick.AddListener(() => GoalTracker.ClaimAll(_kind));
+        if (_claimAllButton != null) _claimAllButton.onClick.AddListener(ClaimAll);
     }
 
     private void OnEnable()
@@ -158,11 +158,22 @@ public class GoalListPopup : PopupBase
         row.Button = buttonObject.GetComponent<Button>();
         row.Button.targetGraphic = row.ButtonImage;
         string id = goal.Id;
-        row.Button.onClick.AddListener(() => GoalTracker.Claim(id));
+        row.Button.onClick.AddListener(() => Claim(id));
         row.ButtonLabel = UIThemeStyle.CreateText(buttonRect, "Label", string.Empty, font, 32f, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 72f));
 
         return row;
+    }
+
+    // 받기 버튼은 클릭음 대신 동전 소리만 낸다. 메인 화면 골드 칩이 함께 올라가지만 그 숫자에는 소리를 따로 내지 않는다.
+    private static void Claim(string id)
+    {
+        if (GoalTracker.Claim(id)) UiAudio.Play(SfxId.UiClaim);
+    }
+
+    private void ClaimAll()
+    {
+        if (GoalTracker.ClaimAll(_kind) > 0) UiAudio.Play(SfxId.UiClaimAll);
     }
 
     // 받기 가능 → 진행 중 → 받음 순. 같은 상태 안에서는 카탈로그 순서.

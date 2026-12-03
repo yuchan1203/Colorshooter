@@ -72,6 +72,9 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     private const float ShakeDistance = 10f;
     private const float ShakeCycles = 3f;
 
+    // 카드를 열고 닫는 탭은 클릭음을 아주 작게 낸다. 잠긴 노드는 거부음만 낸다.
+    private const float CardTapVolume = 0.5f;
+
     private class NodeView
     {
         public int Index;
@@ -690,11 +693,19 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         if (_card.IsOpen && _card.StageIndex == index)
         {
             _card.Hide(true);
+            UiAudio.Play(SfxId.UiClick, 1f, CardTapVolume);
             return;
         }
 
         OpenCard(index, true);
-        if (!CanStart(index)) StartShake(index);
+        if (CanStart(index))
+        {
+            UiAudio.Play(SfxId.UiClick, 1f, CardTapVolume);
+            return;
+        }
+
+        StartShake(index);
+        UiAudio.Play(SfxId.UiLocked);
     }
 
     // 지도 빈 곳을 탭하면 카드를 닫는다. 끌기는 클릭이 되지 않고, 카드 바탕을 누른 것은 무시한다.

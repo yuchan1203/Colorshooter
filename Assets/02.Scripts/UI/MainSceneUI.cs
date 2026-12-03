@@ -51,6 +51,8 @@ public class MainSceneUI : MonoBehaviour
 
     private void Start()
     {
+        // 서브 메뉴 버튼은 팝업 열기 소리만 내므로 클릭음을 붙이지 않는다.
+        UiAudio.AddClick(_stageSelectButton);
         if (_stageSelectButton != null) _stageSelectButton.onClick.AddListener(OnStageSelectClicked);
         if (_settingsButton != null) _settingsButton.onClick.AddListener(OnSettingsClicked);
         if (_statsButton != null) _statsButton.onClick.AddListener(OnStatsClicked);

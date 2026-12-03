@@ -23,14 +23,32 @@ public enum SfxId
     DashWarn,
     MedicHeal,
     ShapePop,       // 메인 화면 배경 도형 터짐
-    ShapeStreak     // 메인 화면 같은 색 3연속
+    ShapeStreak,    // 메인 화면 같은 색 3연속
+
+    // UI 소리. UiAudio로 재생한다.
+    UiClick,
+    UiPopupOpen,
+    UiPopupClose,
+    UiStageStart,
+    UiLocked,
+    UiToastQuest,
+    UiToastAchievement,
+    UiClaim,
+    UiClaimAll,
+    UiCoinCount,
+    UiStar,
+    UiNewBest,
+    UiWarn,
+    UiReset,
+    UiPause,
+    UiResume,
+    UiStageIntro
 }
 
 // 효과음 재생. 클립은 Resources/Sfx/<파일명>.wav에서 불러오며, 없으면 건너뛴다.
 public sealed class JuiceAudio
 {
     private const float BaseVolume = 0.8f;
-    private const int SourceCount = 12;
 
     private static readonly (SfxId Id, string File, float Volume)[] Table =
     {
@@ -55,18 +73,42 @@ public sealed class JuiceAudio
         (SfxId.DashWarn, "sfx_dash_warn", 0.7f),
         (SfxId.MedicHeal, "sfx_medic_heal", 0.7f),
         (SfxId.ShapePop, "sfx_shape_pop", 0.75f),
-        (SfxId.ShapeStreak, "sfx_shape_streak", 0.8f)
+        (SfxId.ShapeStreak, "sfx_shape_streak", 0.8f),
+
+        // UI 소리 볼륨은 파일마다 음량(K-가중)을 재서 정했다. 자주 듣는 소리는 게임 효과음보다 작게, 축하 소리는 비슷하게 맞췄고
+        // 목표 알림은 클리어 징글보다 작다. 짧은 클릭은 1이어도 가장 작게 들린다.
+        (SfxId.UiClick, "sfx_ui_click", 1f),
+        (SfxId.UiPopupOpen, "sfx_ui_popup_open", 0.65f),
+        (SfxId.UiPopupClose, "sfx_ui_popup_close", 0.45f),
+        (SfxId.UiStageStart, "sfx_ui_stage_start", 0.8f),
+        (SfxId.UiLocked, "sfx_ui_locked", 0.75f),
+        (SfxId.UiToastQuest, "sfx_ui_toast_quest", 0.65f),
+        (SfxId.UiToastAchievement, "sfx_ui_toast_achievement", 0.6f),
+        (SfxId.UiClaim, "sfx_ui_claim", 0.7f),
+        (SfxId.UiClaimAll, "sfx_ui_claim_all", 1f),
+        (SfxId.UiCoinCount, "sfx_ui_coin_count", 0.95f),
+        (SfxId.UiStar, "sfx_ui_star", 0.55f),
+        (SfxId.UiNewBest, "sfx_ui_new_best", 0.8f),
+        (SfxId.UiWarn, "sfx_ui_warn", 0.7f),
+        (SfxId.UiReset, "sfx_ui_reset", 0.65f),
+        (SfxId.UiPause, "sfx_ui_pause", 0.55f),
+        (SfxId.UiResume, "sfx_ui_resume", 0.5f),
+        (SfxId.UiStageIntro, "sfx_ui_stage_intro", 0.9f)
     };
 
-    private readonly AudioSource[] _sources = new AudioSource[SourceCount];
+    private readonly AudioSource[] _sources;
     private readonly AudioClip[] _clips;
     private readonly float[] _volumes;
     private readonly float[] _lastPlay;
+    private readonly float _pitchJitter;
     private int _nextSource;
 
-    public JuiceAudio(GameObject host)
+    // pitchJitter: 같은 소리가 반복돼도 덜 단조롭게 음높이를 이만큼(비율) 흔든다. 음을 맞춰 올리는 소리를 쓰면 0으로 둔다.
+    public JuiceAudio(GameObject host, int sourceCount = 12, float pitchJitter = 0.03f)
     {
-        for (int i = 0; i < SourceCount; i++)
+        _pitchJitter = pitchJitter;
+        _sources = new AudioSource[sourceCount];
+        for (int i = 0; i < sourceCount; i++)
         {
             AudioSource source = host.AddComponent<AudioSource>();
             source.playOnAwake = false;
@@ -102,7 +144,8 @@ public sealed class JuiceAudio
         AudioSource source = _sources[_nextSource];
         _nextSource = (_nextSource + 1) % _sources.Length;
 
-        source.pitch = Mathf.Clamp(pitch * Random.Range(0.97f, 1.03f), 0.5f, 3f);
+        float jitter = _pitchJitter > 0f ? Random.Range(1f - _pitchJitter, 1f + _pitchJitter) : 1f;
+        source.pitch = Mathf.Clamp(pitch * jitter, 0.5f, 3f);
         source.volume = Mathf.Clamp01(_volumes[index] * volume * BaseVolume * GameSettings.SfxVolume);
         source.clip = clip;
         source.Play();

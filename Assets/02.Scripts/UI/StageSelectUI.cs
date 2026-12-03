@@ -14,6 +14,7 @@ public class StageSelectUI : MonoBehaviour
     private void Start()
     {
         ApplyTheme();
+        UiAudio.AddClick(_backButton);
         if (_backButton != null) _backButton.onClick.AddListener(() => SceneManager.LoadScene(CampaignProgress.MainSceneName));
         if (_map != null) _map.Refresh();
         // 메인 화면에서 넘어왔으면 같은 곡이 이어지고, 게임 화면에서 돌아왔으면 새로 시작한다.

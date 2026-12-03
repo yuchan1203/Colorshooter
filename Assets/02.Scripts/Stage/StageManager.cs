@@ -110,6 +110,7 @@ public class StageManager : MonoBehaviour
         {
             // 환경설정의 개발자 묶음에서 버튼 표시를 따로 끌 수 있다.
             _devClearButton.gameObject.SetActive(GameSettings.DevMode && GameSettings.DevClearButton);
+            UiAudio.AddClick(_devClearButton);
             _devClearButton.onClick.AddListener(DevClearStage);
         }
         _showDevPace = GameSettings.DevMode && GameSettings.DevPaceDisplay;
@@ -203,6 +204,7 @@ public class StageManager : MonoBehaviour
         _hud.SetStage(title);
         _hud.SetHint(string.Empty);
         _hud.ShowCenter($"STAGE {_stageIndex + 1}\n{_stage.StageName}");
+        UiAudio.Play(SfxId.UiStageIntro);
         yield return new WaitForSeconds(_introTime);
         _hud.HideCenter();
 
@@ -336,8 +338,11 @@ public class StageManager : MonoBehaviour
             _hud.ShowCenter($"{title}\n점수 {_score}\n\nR 다시 도전\nEsc 스테이지 선택");
         }
 
-        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals);
+        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals, ResultSequencePlaying);
     }
+
+    // 목표 알림은 결과 팝업의 별·골드·최고 기록 연출이 끝난 뒤 띄워 소리가 겹치지 않게 한다.
+    private bool ResultSequencePlaying() => _resultPanel != null && _resultPanel.IsPlayingSequence;
 
     private void HandleEnemyKilled(Enemy enemy)
     {
@@ -366,7 +371,7 @@ public class StageManager : MonoBehaviour
         int gold = settlement.Gold.Total;
         if (_resultPanel != null) _resultPanel.ShowGameOver($"STAGE {_stageIndex + 1}  {_stage.StageName}", _score, gold);
         else _hud.ShowCenter($"GAME OVER\n점수 {_score}\n\nR 같은 스테이지 다시 도전\nEsc 스테이지 선택");
-        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals);
+        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals, ResultSequencePlaying);
         Time.timeScale = 0f;
     }
 
@@ -391,6 +396,7 @@ public class StageManager : MonoBehaviour
     {
         _isPaused = paused;
         Time.timeScale = paused ? 0f : 1f;
+        UiAudio.Play(paused ? SfxId.UiPause : SfxId.UiResume);
 
         if (paused) _hud.ShowCenter("일시정지\n\nEsc 계속\nQ 스테이지 선택");
         else _hud.HideCenter();

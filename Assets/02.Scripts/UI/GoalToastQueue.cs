@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -5,11 +6,11 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 판 결과로 새로 달성한 업적·퀘스트를 화면 위쪽에 알림(토스트)으로 하나씩 띄운다.
-// 알림은 차례로 나타나 위로 떠오르다 사라진다. 결과 팝업보다 위에 그려지도록 별도 Canvas에 둔다.
+// 알림은 차례로 나타나 위로 떠오르다 사라지고, 나타날 때마다 업적·퀘스트 소리를 낸다. 결과 팝업보다 위에 그려지도록 별도 Canvas에 둔다.
 // 게임오버 때는 timeScale이 0이므로 모든 연출은 unscaled 시간으로 돈다.
 public class GoalToastQueue : MonoBehaviour
 {
-    private const float StartDelay = 0.5f;      // 결과 팝업이 열린 뒤 시작
+    private const float StartDelay = 0.2f;      // 결과 팝업의 별·골드 연출이 끝난 뒤 시작
     private const float Interval = 0.55f;       // 알림 사이 간격
     private const float Lifetime = 2.2f;
     private const float PopDuration = 0.25f;
@@ -27,32 +28,37 @@ public class GoalToastQueue : MonoBehaviour
     [SerializeField] private TMP_FontAsset _font;
     [SerializeField] private float _startY = -330f;   // 화면 위쪽 기준 첫 위치
 
-    private readonly Queue<string> _pending = new Queue<string>();
+    private readonly Queue<(string Message, GoalKind Kind)> _pending = new Queue<(string, GoalKind)>();
     private Coroutine _runner;
+    private Func<bool> _waitWhile;
 
-    // 업적을 먼저, 퀘스트를 뒤에 띄운다.
-    public void Enqueue(IReadOnlyList<GoalDefinition> goals)
+    // 업적을 먼저, 퀘스트를 뒤에 띄운다. waitWhile이 참인 동안은 시작하지 않는다(결과 팝업 소리와 겹치지 않게).
+    public void Enqueue(IReadOnlyList<GoalDefinition> goals, Func<bool> waitWhile = null)
     {
         if (goals == null || goals.Count == 0) return;
 
         foreach (GoalDefinition goal in goals)
         {
-            if (goal.Kind == GoalKind.Achievement) _pending.Enqueue($"{AchievementTag}  {goal.Title} 달성!");
+            if (goal.Kind == GoalKind.Achievement) _pending.Enqueue(($"{AchievementTag}  {goal.Title} 달성!", goal.Kind));
         }
         foreach (GoalDefinition goal in goals)
         {
-            if (goal.Kind == GoalKind.Quest) _pending.Enqueue($"{QuestTag}  {goal.Title} 완료!");
+            if (goal.Kind == GoalKind.Quest) _pending.Enqueue(($"{QuestTag}  {goal.Title} 완료!", goal.Kind));
         }
 
+        _waitWhile = waitWhile;
         if (_runner == null) _runner = StartCoroutine(Run());
     }
 
     private IEnumerator Run()
     {
+        while (_waitWhile != null && _waitWhile()) yield return null;
         yield return Wait(StartDelay);
         while (_pending.Count > 0)
         {
-            StartCoroutine(PlayToast(CreateToast(_pending.Dequeue())));
+            (string message, GoalKind kind) = _pending.Dequeue();
+            StartCoroutine(PlayToast(CreateToast(message)));
+            UiAudio.Play(kind == GoalKind.Achievement ? SfxId.UiToastAchievement : SfxId.UiToastQuest);
             yield return Wait(Interval);
         }
         _runner = null;

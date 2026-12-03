@@ -45,12 +45,14 @@ public class PopupBase : MonoBehaviour
         if (_manager != null) _manager.Close(this);
     }
 
+    // 팝업을 여는 버튼과 닫기 버튼·배경은 클릭음 없이 열기·닫기 소리만 낸다.
     internal void Show()
     {
         IsOpen = true;
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
         OnOpened();
+        UiAudio.Play(SfxId.UiPopupOpen);
         Play(OpenRoutine());
     }
 
@@ -58,6 +60,7 @@ public class PopupBase : MonoBehaviour
     {
         IsOpen = false;
         OnClosed();
+        UiAudio.Play(SfxId.UiPopupClose);
         if (gameObject.activeInHierarchy) Play(CloseRoutine());
     }
 

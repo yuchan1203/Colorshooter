@@ -73,6 +73,7 @@ public class SettingsPopup : PopupBase
         public string Label;
         public string Note;           // 묶음 제목: 오른쪽 작은 글자, 스위치: 이름 아래 설명
         public bool Indent;
+        public bool PreviewSfx;       // 볼륨: 손을 떼면 새 볼륨으로 클릭음을 들려준다
         public Func<bool> Visible;    // 없으면 늘 보인다
         public Func<float> GetVolume;
         public Action<float> SetVolume;
@@ -104,7 +105,7 @@ public class SettingsPopup : PopupBase
     {
         Header("사운드"),
         Volume("배경음악", () => GameSettings.BgmVolume, v => GameSettings.BgmVolume = v),
-        Volume("효과음", () => GameSettings.SfxVolume, v => GameSettings.SfxVolume = v),
+        Volume("효과음", () => GameSettings.SfxVolume, v => GameSettings.SfxVolume = v, previewSfx: true),
 
         Header("화면"),
         Switch("화면 흔들림", () => GameSettings.ScreenShake, v => GameSettings.ScreenShake = v),
@@ -126,8 +127,8 @@ public class SettingsPopup : PopupBase
     private static Item Header(string label, string note = null, Func<bool> visible = null) =>
         new Item { Kind = ItemKind.Header, Label = label, Note = note, Visible = visible };
 
-    private static Item Volume(string label, Func<float> get, Action<float> set) =>
-        new Item { Kind = ItemKind.Volume, Label = label, GetVolume = get, SetVolume = set };
+    private static Item Volume(string label, Func<float> get, Action<float> set, bool previewSfx = false) =>
+        new Item { Kind = ItemKind.Volume, Label = label, GetVolume = get, SetVolume = set, PreviewSfx = previewSfx };
 
     private static Item Switch(string label, Func<bool> get, Action<bool> set, string note = null, bool indent = false,
         Func<bool> visible = null) =>
@@ -231,6 +232,7 @@ public class SettingsPopup : PopupBase
         item.Slider = CreateSlider(row);
         item.Slider.onValueChanged.AddListener(step => OnVolumeChanged(item, step));
         item.Slider.Released += GameSettings.Save;
+        if (item.PreviewSfx) item.Slider.Released += UiAudio.Click;
     }
 
     // 5% 단위 볼륨 슬라이더(0~20칸). 줄 아래쪽에 놓고, 투명한 바탕 전체(높이 80)가 누르는 영역이다.
@@ -542,11 +544,13 @@ public class SettingsPopup : PopupBase
             ShowBubble(ResetHintText, WarningColor);
             _confirmBar.gameObject.SetActive(true);
             SetConfirmBar(1f);
+            UiAudio.Play(SfxId.UiWarn);
             return;
         }
 
         DisarmReset();
         CampaignProgress.ResetAll();
+        UiAudio.Play(SfxId.UiReset);
         ProgressChanged?.Invoke();
         _resetDoneUntil = Time.unscaledTime + ResetDoneDuration;
         ShowBubble(ResetDoneText, LabelColor);
