@@ -63,12 +63,23 @@ public class BossEnemy : Enemy
         if (Current == this) Current = null;
     }
 
+    // 혼합탄(게이트를 지나 섞인 탄 포함)은 튕겨 낸다. 흰색 탄 한 발에 껍질이 깨지지 않게 원색으로만 벗기게 한다.
+    // 튕긴 탄은 맞은 것으로 치지 않아 색 재생성도 늦추지 못한다.
     protected override ColorType ResolveHit(ColorType bulletColor, HitMode mode)
     {
-        if (_invulnerableTimer > 0f) return CurrentColor;
+        if (_invulnerableTimer > 0f || bulletColor.BitCount() > 1) return CurrentColor;
 
         _sinceLastHit = 0f;
         return base.ResolveHit(bulletColor, mode);
+    }
+
+    // 폭탄도 마지막으로 쏜 색이 혼합색이면 통하지 않고, 껍질 직후 무적도 뚫지 못한다.
+    protected override ColorType ResolveBomb(ColorType color)
+    {
+        if (_invulnerableTimer > 0f || color.BitCount() > 1) return CurrentColor;
+
+        _sinceLastHit = 0f;
+        return base.ResolveBomb(color);
     }
 
     // 필살탄도 새 껍질 직후의 무적은 뚫지 못하고, 껍질 1겹만 깬다.

@@ -171,9 +171,15 @@ public abstract class Enemy : MonoBehaviour
     {
         if (_isDead) return;
 
-        ColorType next = CurrentColor & ~color & ColorType.White;
+        ColorType next = ResolveBomb(color);
+        if (next == CurrentColor) return;
         if (next == ColorType.None) KilledByItem = true;
         SetColor(next);
+    }
+
+    protected virtual ColorType ResolveBomb(ColorType color)
+    {
+        return CurrentColor & ~color & ColorType.White;
     }
 
     protected void SetColor(ColorType next)
