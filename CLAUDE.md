@@ -23,12 +23,12 @@
 Assets/
 ├─ 01.Scenes/        MainScene, StageSelectScene, GameScene
 ├─ 02.Scripts/
-│  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 연출(Juice), 효과음(JuiceAudio), 메뉴 배경음악(MenuMusic), 콤보, 체력
+│  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice), 효과음(JuiceAudio), 메뉴 배경음악(MenuMusic), 콤보, 체력
 │  ├─ Player/        이동, 발사(PlayerAttack), 기체 색, 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 필터 게이트
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류, 드롭, 획득
-│  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 캠페인 저장(CampaignProgress)
+│  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 스테이지 시계(StageClock), 진행 속도 보정(StagePacing, 수치 StagePacingConfig), 캠페인 저장(CampaignProgress)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker), 저장(MetaProfile), 설정(GameSettings)
 │  ├─ UI/            HUD, 결과 팝업(StageResultPanel), 목표 달성 알림(GoalToastQueue), 벡터 그래픽(StarGraphic, IconGraphic, VectorShapes, PathGraphic, TriangleGraphic, GlintGraphic), 스테이지 선택 지도(StageMapView, 정보 카드 StageInfoCard, 별 반짝임 StarTwinkle), 메인 화면(MainSceneUI, GoldDisplay, SafeArea), 메인 화면 배경 도형(MainSceneAmbient, AmbientShape, ShapeGraphic, AmbientBurst), 토글 스위치(ToggleSwitch, SwitchGraphic), 스크롤 목록 도구(ScrollAwareSlider, ScrollMoreHint), UI 테마
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·퀘스트/업적 목록(GoalListPopup) 팝업
@@ -36,7 +36,7 @@ Assets/
 ├─ 03.Prefabs/       적, 탄, 필터 게이트
 ├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 20개, _Legacy 원본)
 ├─ 06.Sounds/        Resources/Sfx (효과음), Resources/Bgm (배경음악)
-└─ Resources/        UITheme, GoldRewardConfig
+└─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig
 ```
 - `ThirdParty/`, `Vefects/`, `TextMesh Pro/`는 외부 에셋이다. 수정하지 않는다.
 - 판 하나의 기록 흐름: 게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.Settle`(골드·통계 반영, `GoalTracker.Evaluate`로 목표 판정, 저장).
@@ -51,6 +51,7 @@ Assets/
 - 주석은 한국어로, "왜"가 필요한 곳에만 짧게 단다.
 - 직렬화 필드 이름을 바꿀 때는 `[FormerlySerializedAs]`로 씬 연결을 보존한다.
 - enum(`EnemyKind`, `ItemType` 등)은 스테이지 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다.
+- 시간은 세 가지로 나눠 쓴다(GameDesign 5.5). 적의 이동·타이머는 `Enemy.Dt`(= `Time.deltaTime × GameClock.EnemyScale`)로, 적 탄·레이저도 `GameClock.EnemyScale`을 곱한다. 웨이브·룰 반전처럼 스테이지 진행에 속하는 대기는 `StageClock.Wait`로 기다린다. 플레이어·아이템 지속 시간·연출은 실제 시간을 쓴다. 감속 아이템은 `GameClock.SlowScale`, 진행 속도 보정은 `GameClock.PaceScale`만 바꾼다.
 - 적 종류는 각 적 프리팹의 `Enemy._kind`에 넣는다(스포너가 넘기는 값은 `PrefabOverride` 때문에 실제 프리팹과 다를 수 있다). 새 적 프리팹을 만들면 이 값을 정한다. 종류별 처치 통계와 A11 판정에 쓰인다.
 - 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`, `SettingsPopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘 뒤 `ScrollMoreHint.Attach`로 아래에 더 있음 표시를 붙인다.
 - 환경설정 항목은 `SettingsPopup.CreateItems`의 정의 한 줄(`Header`·`Volume`·`Switch`)로 추가하고, 값은 `GameSettings`에 키를 더해 저장한다. 켜기/끄기는 `ToggleSwitch`(그림은 `SwitchGraphic`)로 만든다. 스크롤 목록 안의 슬라이더는 `ScrollAwareSlider`를 쓴다(기본 `Slider`는 세로 끌기를 가로채 그 위에서 목록이 스크롤되지 않는다).
@@ -69,10 +70,11 @@ Assets/
 - `runtime_simulate_pointer` 클릭은 에디터에 전달되지 않는 경우가 있다. 버튼 동작은 `ExecuteEvents.pointerClickHandler`로 확인하고, 입력 차단 여부는 `EventSystem.RaycastAll`로 확인한다.
 - 스테이지 지도(`StageMapView`)는 코드로 만들고 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. `StageMap/MapRoot/Viewport/Content` 아래 `Node_01`~`Node_20`, `InfoCard`처럼 경로로 찾는다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
-- GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 개발 버튼 150, 결과 팝업 200, 목표 알림 210) 준다.
+- GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 개발 버튼·속도 표시 150, 결과 팝업 200, 목표 알림 210) 준다.
 - 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기 등) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 `MetaProfile` 등의 정적 캐시가 남으므로, 복원한 뒤 `EditorUtility.RequestScriptReload()`로 도메인을 다시 불러와야 다음 플레이에서 테스트 값이 다시 저장되지 않는다.
 - 목표 판정 시험: `script eval`로 `PlayerStats.Data` 값을 목표 직전으로 올린 뒤 메인 화면에 다시 들어가거나 판 하나를 정산한다. 캠페인·한 판 조건은 `[DEV] 클리어`로 해당 스테이지를 깨거나, `RunStats` 값을 바꿔 `GoalTracker.Evaluate(run)`을 직접 불러 경계값(정확히 만족 / 1 모자람)을 확인한다.
-- 개발용 기능은 환경설정 `개발자` 묶음의 **개발자 모드**(`GameSettings.DevMode`, 에디터·디버그 빌드 한정)를 켜야 보인다. 같은 묶음의 `스테이지 전체 해금` 스위치로 모든 스테이지에 들어가고, 게임 화면 오른쪽 위 `[DEV] 클리어`로 현재 스테이지를 바로 클리어한다(`즉시 클리어 버튼` 스위치로 숨길 수 있다). 새 개발용 기능도 `GameSettings.DevMode`로 감싸고, 켜고 끄는 설정은 개발자 묶음에 스위치 한 줄로 둔다. 다른 화면에는 개발용 버튼을 두지 않는다.
+- 진행 속도 보정 시험: 몇십 초짜리 시험은 `EditorApplication.update` 콜백으로 매 프레임 일을 하고, 결과는 `AppDomain` 데이터로 넘긴다(`script_run`마다 새 어셈블리라 정적 필드를 나눌 수 없다). 스폰 즉시 처치는 화면에 들어온 적에 `ApplyHit(색, true)`, 판이 끝나지 않게 하려면 `HealthComponent.HasShield`를 계속 켠다(방어막으로 막은 피격도 보정에는 피격으로 센다). 판이 끝나면 정산 로그 `[Pacing]`에 요약이 남는다.
+- 개발용 기능은 환경설정 `개발자` 묶음의 **개발자 모드**(`GameSettings.DevMode`, 에디터·디버그 빌드 한정)를 켜야 보인다. 같은 묶음의 `스테이지 전체 해금` 스위치로 모든 스테이지에 들어가고, 게임 화면 오른쪽 위 `[DEV] 클리어`로 현재 스테이지를 바로 클리어한다(`즉시 클리어 버튼` 스위치로 숨길 수 있다). 그 아래 `[DEV] 속도·지표`는 진행 속도 보정 값이다(`진행 속도 표시` 스위치). 새 개발용 기능도 `GameSettings.DevMode`로 감싸고, 켜고 끄는 설정은 개발자 묶음에 스위치 한 줄로 둔다. 다른 화면에는 개발용 버튼을 두지 않는다.
 - 릴리스 빌드 화면(개발자 묶음 없음)은 에디터에서 `GameSettings.EditorSimulateRelease = true`로 확인한다. 저장되지 않지만 도메인을 다시 불러오기 전까지는 플레이를 다시 시작해도 남으므로, 확인한 뒤 끈다.
 
 ## Git
