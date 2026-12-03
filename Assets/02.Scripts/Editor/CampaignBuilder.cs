@@ -563,6 +563,7 @@ public static class CampaignBuilder
             waves.Insert(bossIndex, Wave(EnemyKind.Medic, Prim, 2, 4f, 1f, 3f, "", medic));
             waves.Insert(bossIndex, Wave(EnemyKind.Elite, Sec, 2, 2f, 1f, 0.5f));
             waves[waves.Count - 1].Hint = "보스 등장! 흰색 껍질을 3번 깨야 해요\n섞은 탄과 게이트를 지난 탄은 튕겨 나가요\n껍질이 깨지면 잠시 무적이고, 오래 두면 색이 되살아나요";
+            s.Waves = waves.ToArray();
             s.BulletCancel = true;
             s.ComboGoal = 5;
             UseNewItems(s, 0.14f);

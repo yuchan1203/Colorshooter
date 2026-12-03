@@ -99,6 +99,63 @@ MonoBehaviour:
     DelayAfter: 3
     PrefabOverride: {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
     SupplyItems: 
+  - Hint: 
+    Kind: 2
+    Colors: 030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 2
+    Interval: 2
+    SpeedMultiplier: 1
+    DelayAfter: 0.5
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+  - Hint: 
+    Kind: 8
+    Colors: 010000000200000004000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 2
+    Interval: 4
+    SpeedMultiplier: 1
+    DelayAfter: 3
+    PrefabOverride: {fileID: 2729569105245499470, guid: af7482ed7346ec645af475fdff02cff2, type: 3}
+    SupplyItems: 
+  - Hint: 
+    Kind: 10
+    Colors: 
+    Formations:
+    - Name: "\uC30D \uBE68\uAC15"
+      Slots:
+      - X: -0.8
+        Y: 0
+        Color: 1
+      - X: 0.8
+        Y: 0
+        Color: 1
+    - Name: "\uC30D \uD30C\uB791"
+      Slots:
+      - X: -0.8
+        Y: 0
+        Color: 4
+      - X: 0.8
+        Y: 0
+        Color: 4
+    - Name: "\uC30D \uCCAD\uB85D"
+      Slots:
+      - X: -0.8
+        Y: 0
+        Color: 6
+      - X: 0.8
+        Y: 0
+        Color: 6
+    MirrorRandomly: 1
+    Count: 3
+    Interval: 3
+    SpeedMultiplier: 1
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 2729569105245499470, guid: 7691cb43832e2da418bcf5444ffa2698, type: 3}
+    SupplyItems: 
   - Hint: "\uBCF4\uC2A4 \uB4F1\uC7A5! \uD770\uC0C9 \uAECD\uC9C8\uC744 3\uBC88 \uAE68\uC57C
       \uD574\uC694\n\uC11E\uC740 \uD0C4\uACFC \uAC8C\uC774\uD2B8\uB97C \uC9C0\uB09C
       \uD0C4\uC740 \uD295\uACA8 \uB098\uAC00\uC694\n\uAECD\uC9C8\uC774 \uAE68\uC9C0\uBA74
