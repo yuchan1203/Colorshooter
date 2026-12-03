@@ -59,6 +59,24 @@ public static class VectorShapes
         return outline;
     }
 
+    // 모서리가 둥근 직사각형. 오른쪽 위 모서리부터 반시계 방향으로 모서리마다 cornerSegments칸씩 나눈다.
+    public static List<Vector2> RoundedRectOutline(Rect rect, float radius, int cornerSegments)
+    {
+        radius = Mathf.Min(radius, rect.width * 0.5f, rect.height * 0.5f);
+        List<Vector2> outline = new List<Vector2>((cornerSegments + 1) * 4);
+        for (int corner = 0; corner < 4; corner++)
+        {
+            Vector2 c = new Vector2(corner == 0 || corner == 3 ? rect.xMax - radius : rect.xMin + radius,
+                corner < 2 ? rect.yMax - radius : rect.yMin + radius);
+            for (int i = 0; i <= cornerSegments; i++)
+            {
+                float angle = (corner + (float)i / cornerSegments) * Mathf.PI * 0.5f;
+                outline.Add(c + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+            }
+        }
+        return outline;
+    }
+
     // 꼭짓점이 위·오른쪽·아래·왼쪽 순서인 마름모. radius는 중심에서 꼭짓점까지 거리.
     // angle(도)만큼 반시계 방향으로 돌릴 수 있다.
     public static List<Vector2> DiamondOutline(Vector2 center, float radius, float angle = 0f, List<Vector2> into = null)

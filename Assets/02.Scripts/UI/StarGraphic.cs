@@ -17,6 +17,18 @@ public class StarGraphic : MaskableGraphic
         SetVerticesDirty();
     }
 
+    // 왼쪽 위 밝은 조각. 빈 별(못 얻은 별)은 끈다.
+    public bool Highlight
+    {
+        get => _highlight;
+        set
+        {
+            if (_highlight == value) return;
+            _highlight = value;
+            SetVerticesDirty();
+        }
+    }
+
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();

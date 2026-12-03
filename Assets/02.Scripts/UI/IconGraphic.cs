@@ -1,16 +1,18 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 벡터로 그리는 단색 아이콘. 결과 화면 버튼(다음, 다시, 스테이지 선택)에 쓴다.
+// 벡터로 그리는 단색 아이콘. 결과 화면 버튼(다음, 다시, 스테이지 선택)과 스테이지 지도의 잠긴 노드(자물쇠)에 쓴다.
 // 좌표는 RectTransform 짧은 변을 1로 본 단위 좌표(-0.5 ~ 0.5)로 설계했다.
 [RequireComponent(typeof(CanvasRenderer))]
 public class IconGraphic : MaskableGraphic
 {
+    // 씬에 숫자로 저장되므로 새 모양은 맨 뒤에만 추가한다.
     public enum Shape
     {
         ArrowRight,
         Retry,
-        Home
+        Home,
+        Lock
     }
 
     [SerializeField] private Shape _shape = Shape.ArrowRight;
@@ -73,6 +75,28 @@ public class IconGraphic : MaskableGraphic
                 VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + bodyL * size, c.y + bodyB * size, c.x + doorL * size, c.y + bodyT * size), col);
                 VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + doorR * size, c.y + bodyB * size, c.x + bodyR * size, c.y + bodyT * size), col);
                 VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + doorL * size, c.y + doorT * size, c.x + doorR * size, c.y + bodyT * size), col);
+                break;
+            }
+
+            case Shape.Lock:
+            {
+                // 반원 고리 + 둥근 몸통. 열쇠 구멍은 같은 색을 어둡게 칠해 뚫린 것처럼 보이게 한다.
+                float shackleY = 0.13f, shackleRadius = 0.18f, shackleWidth = 0.09f;
+                VectorShapes.AddArc(vh, P(0f, shackleY), shackleRadius * size, shackleWidth * size, 0f, 180f, 24, col);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float x = side * shackleRadius;
+                    VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + (x - shackleWidth * 0.5f) * size, c.y + 0.05f * size,
+                        c.x + (x + shackleWidth * 0.5f) * size, c.y + shackleY * size), col);
+                }
+
+                Rect body = Rect.MinMaxRect(c.x - 0.32f * size, c.y - 0.36f * size, c.x + 0.32f * size, c.y + 0.1f * size);
+                VectorShapes.AddPolygonFan(vh, body.center, VectorShapes.RoundedRectOutline(body, 0.07f * size, 4), col);
+
+                Color hole = Color.Lerp(color, Color.black, 0.5f);
+                hole.a = color.a;
+                VectorShapes.AddPolygonFan(vh, P(0f, -0.08f), VectorShapes.CircleOutline(P(0f, -0.08f), 0.065f * size, 16), hole);
+                VectorShapes.AddQuad(vh, P(-0.03f, -0.09f), P(-0.05f, -0.25f), P(0.05f, -0.25f), P(0.03f, -0.09f), hole);
                 break;
             }
         }
