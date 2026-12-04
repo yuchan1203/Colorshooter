@@ -219,13 +219,11 @@ public sealed class StagePacing
         _pressureSum += _pressure;
     }
 
+    // 카메라는 조작 띠 아래까지 비추므로 화면 대신 게임 영역(PlayfieldCamera) 기준으로 잰다.
     private void ReadScreenBounds()
     {
-        Camera camera = Camera.main;
-        float center = camera != null ? camera.transform.position.y : 0f;
-        float half = camera != null && camera.orthographic ? camera.orthographicSize : 5f;
-        _visibleTop = center + half;
-        _visibleBottom = center - half;
+        _visibleTop = PlayfieldCamera.FieldTop;
+        _visibleBottom = PlayfieldCamera.FieldBottom;
     }
 
     // 개발자 모드의 게임 화면 표시
