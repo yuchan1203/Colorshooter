@@ -11,7 +11,6 @@
 | `Docs/GameDesign.md` | 메인 기획서. 확정된 규칙·콘텐츠·메타 시스템·저장 구조 | 기획이 확정되거나 구현으로 사실이 바뀔 때 |
 | `Docs/Goals.xlsx` | 퀘스트·업적 목록의 원본 (GameDesign 8.4.1) | 목표를 추가·수정할 때 |
 | `Docs/Goals.md` | Goals.xlsx에서 자동 생성한 목록 표. 직접 고치지 않는다 | 임포터가 다시 만든다 |
-| `Docs/InGameRenewal.md` | 인게임 화면 개편 작업 계획(임시). 시안, 결정할 것, 단계 진행 | 결정이 나오거나 단계를 끝낼 때마다 |
 | `Docs/InGameArtDraft.html` | 확정된 인게임 그림 시안(GameDesign 7.2). 브라우저로 연다. 적·플레이어·배경 그림 원본 SVG를 여기서 꺼낸다 | 확정된 그림을 바꿀 때 |
 
 - 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다. 단 퀘스트·업적 목록은 `Docs/Goals.xlsx`가 원본이다.
@@ -100,6 +99,7 @@ Assets/
 - 목표 판정 시험: `script eval`로 `PlayerStats.Data` 값을 목표 직전으로 올린 뒤 메인 화면에 다시 들어가거나 판 하나를 정산한다. 캠페인·한 판 조건은 `[DEV] 클리어`로 해당 스테이지를 깨거나, `RunStats` 값을 바꿔 `GoalTracker.Evaluate(run)`을 직접 불러 경계값(정확히 만족 / 1 모자람)을 확인한다.
 - 진행 속도 보정 시험: 몇십 초짜리 시험은 `EditorApplication.update` 콜백으로 매 프레임 일을 하고, 결과는 `AppDomain` 데이터로 넘긴다(`script_run`마다 새 어셈블리라 정적 필드를 나눌 수 없다). 스폰 즉시 처치는 화면에 들어온 적에 `ApplyHit(색, true)`, 판이 끝나지 않게 하려면 `HealthComponent.HasShield`를 계속 켠다(방어막으로 막은 피격도 보정에는 피격으로 센다). 판이 끝나면 정산 로그 `[Pacing]`에 요약이 남는다.
 - 개발용 기능은 환경설정 `개발자` 묶음의 **개발자 모드**(`GameSettings.DevMode`, 에디터·디버그 빌드 한정)를 켜야 보인다. 같은 묶음의 `스테이지 전체 해금` 스위치로 모든 스테이지에 들어가고, 게임 화면 오른쪽 위 DEV 창의 `[DEV] 클리어`로 현재 스테이지를 바로 클리어한다(`즉시 클리어 버튼` 스위치로 숨길 수 있다). 그 아래 `속도·지표`는 진행 속도 보정 값이다(`진행 속도 표시` 스위치). 새 개발용 기능도 `GameSettings.DevMode`로 감싸고, 켜고 끄는 설정은 개발자 묶음에 스위치 한 줄로 둔다. 다른 화면에는 개발용 버튼을 두지 않는다.
+- 시간에 따라 흐르는 연출(`StageIntro`, `MainSceneIntro`)을 단계별로 캡처하려면 컴포넌트를 끄거나 `Time.timeScale`을 0으로 멈춘 뒤 `_time`을 리플렉션으로 정하고 `Apply`를 부른다. 인트로가 이미 지나가지 않도록 `EditorApplication.update` 콜백에서 인트로가 시작되자마자 멈춘다. 같은 스테이지를 다시 열면 짧은 인트로가 나오므로 긴 인트로를 보려면 `StageManager._lastStartedStage`를 -1로 되돌린다.
 - 릴리스 빌드 화면(개발자 묶음 없음)은 에디터에서 `GameSettings.EditorSimulateRelease = true`로 확인한다. 저장되지 않지만 도메인을 다시 불러오기 전까지는 플레이를 다시 시작해도 남으므로, 확인한 뒤 끈다.
 
 ## Git
