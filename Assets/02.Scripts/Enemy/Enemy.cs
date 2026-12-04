@@ -52,7 +52,6 @@ public abstract class Enemy : MonoBehaviour
     private float _flashTimer;
     private float _deflectTimer;
     private bool _isDead;
-    private ShapeMarker _marker;
     private float _spawnTimer;
     private float _bobPhase;
 
@@ -67,8 +66,6 @@ public abstract class Enemy : MonoBehaviour
         _baseScale = transform.localScale;
         _spawnTimer = SpawnPopDuration;
         _bobPhase = UnityEngine.Random.value * Mathf.PI * 2f;
-        // 색약 대응 모양 표식
-        if (_spriteRenderer != null) _marker = ShapeMarker.Attach(_spriteRenderer);
     }
 
     private void OnEnable()
@@ -231,7 +228,6 @@ public abstract class Enemy : MonoBehaviour
         {
             _spriteRenderer.color = CurrentColor.ToColor();
         }
-        if (_marker != null) _marker.Refresh(CurrentColor.BitCount());
     }
 
     private void OnTriggerEnter2D(Collider2D other)
