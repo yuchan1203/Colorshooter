@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="62" viewBox="-28 -31 56 62">
+  <!-- 몸통과 물감 통 받침 -->
+  <g transform="translate(0 -6)">
+<path d="M -25 -6 C -25 -17 -15 -21 0 -21 C 15 -21 25 -17 25 -6 L 22 28 C 22 34 -22 34 -22 28 Z" fill="#eef1f6" stroke="#151c30" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-21" y="-13" width="38" height="34" rx="7" fill="#7f889c" stroke="#151c30" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

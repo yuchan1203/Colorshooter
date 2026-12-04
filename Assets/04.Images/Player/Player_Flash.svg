@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="-22 -22 44 44">
+  <!-- 발사 섬광 면(쏜 색을 곱한다) -->
+  <g transform="translate(0 0)">
+<polygon points="0.0,-20.0 4.9,-4.9 20.0,0.0 4.9,4.9 0.0,20.0 -4.9,4.9 -20.0,0.0 -4.9,-4.9" fill="#ffffff"/>
+  </g>
+</svg>

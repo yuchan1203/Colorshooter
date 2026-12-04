@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="80" viewBox="-11 -40 22 80">
+  <!-- 다리(좌우 같은 그림) -->
+  <g transform="translate(0 0)">
+<rect x="-6.5" y="0" width="13" height="32" rx="6" fill="#aeb7c7" stroke="#151c30" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-8.5" y="26" width="17" height="10" rx="5" fill="#151c30"/>
+  </g>
+</svg>

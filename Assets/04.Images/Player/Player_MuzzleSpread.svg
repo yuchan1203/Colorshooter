@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="38" height="50" viewBox="-19 -25 38 50">
+  <!-- 포구 3갈래(분광) -->
+  <g transform="translate(0 0)">
+<g transform="rotate(-24 0 8)"><rect x="-5" y="-12" width="10" height="22" rx="4" fill="#5e6880" stroke="#151c30" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="rotate(0 0 8)"><rect x="-5" y="-12" width="10" height="22" rx="4" fill="#5e6880" stroke="#151c30" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="rotate(24 0 8)"><rect x="-5" y="-12" width="10" height="22" rx="4" fill="#5e6880" stroke="#151c30" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+  </g>
+</svg>
