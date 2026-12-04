@@ -47,6 +47,7 @@ public class MainSceneUI : MonoBehaviour
     [SerializeField] private MainSceneAmbient _ambient;
 
     private TMP_Text _gameTitle;
+    private TMP_Text _gameSubtitle;
     private Coroutine _tint;
 
     private void Start()
@@ -69,6 +70,15 @@ public class MainSceneUI : MonoBehaviour
         RefreshStageSelectLabel();
         RefreshBadges();
         MenuMusic.Play();
+        PlayEntrance();
+    }
+
+    // 로고 글자 → 메뉴 버튼 → 스테이지 선택 버튼 순으로 등장한다(GameDesign 8.1).
+    private void PlayEntrance()
+    {
+        MainSceneIntro intro = gameObject.AddComponent<MainSceneIntro>();
+        intro.Play(_gameTitle, _gameSubtitle,
+            new Component[] { _settingsButton, _statsButton, _achievementButton, _questButton, _stageSelectButton });
     }
 
     private void ApplyTheme()
@@ -89,7 +99,7 @@ public class MainSceneUI : MonoBehaviour
         // 메뉴 열(오른쪽 약 180px)만큼 왼쪽으로 비켜서 남은 폭의 가운데에 둔다.
         _gameTitle = UIThemeStyle.CreateText(root, "GameTitle", BuildTitle(Color.white, 0f), label.font, 130f, Color.white,
             new Vector2(0.5f, 1f), new Vector2(-70f, -380f), new Vector2(700f, 320f));
-        UIThemeStyle.CreateText(root, "GameSubtitle", "색을 빼고 더해서 0으로 만들어라", label.font, 38f,
+        _gameSubtitle = UIThemeStyle.CreateText(root, "GameSubtitle", "색을 빼고 더해서 0으로 만들어라", label.font, 38f,
             new Color(0.75f, 0.85f, 1f),
             new Vector2(0.5f, 1f), new Vector2(-70f, -590f), new Vector2(700f, 80f));
     }
