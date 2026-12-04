@@ -16,19 +16,11 @@ public class PlayerAttack : MonoBehaviour
     // 발사 1회(분광의 추가 탄은 세지 않는다). 색으로 혼합탄 여부를 판별한다.
     public static event System.Action<ColorType> Fired;
 
-    private const float RecoilDuration = 0.1f;
     private const float SpreadAngle = 15f;
 
     private float _cooldownTimer;
     private float _pendingTimer;
     private ColorType _pendingMask;
-    private float _recoilTimer;
-    private Vector3 _baseScale;
-
-    private void Awake()
-    {
-        _baseScale = transform.localScale;
-    }
 
     private void Update()
     {
@@ -78,7 +70,6 @@ public class PlayerAttack : MonoBehaviour
         _cooldownTimer = _fireCooldown;
 
         Juice.Fire(spawnPosition, color);
-        _recoilTimer = RecoilDuration;
         Fired?.Invoke(color);
     }
 
@@ -89,20 +80,5 @@ public class PlayerAttack : MonoBehaviour
         {
             bullet.Init(color, wild);
         }
-    }
-
-    private void LateUpdate()
-    {
-        if (_recoilTimer <= 0f) return;
-
-        _recoilTimer -= Time.deltaTime;
-        float t = Mathf.Clamp01(_recoilTimer / RecoilDuration);
-        transform.localScale = new Vector3(_baseScale.x * (1f - 0.1f * t), _baseScale.y * (1f + 0.14f * t), _baseScale.z);
-    }
-
-    private void OnDisable()
-    {
-        transform.localScale = _baseScale;
-        _recoilTimer = 0f;
     }
 }
