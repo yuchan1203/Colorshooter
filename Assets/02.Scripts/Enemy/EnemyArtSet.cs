@@ -9,6 +9,19 @@ using UnityEngine;
 public class EnemyArtSet : ScriptableObject
 {
     [Serializable]
+    public class Part
+    {
+        public string Name;
+        public Sprite Sprite;
+        [Tooltip("몸통 중심에서 부품 원점까지(1유닛 기준).")]
+        public Vector2 Offset;
+        [Tooltip("몸통 기준 정렬 순서. 음수는 몸통 밑, 양수는 위.")]
+        public int Order;
+        [Tooltip("적이 생길 때 바로 붙인다. 끄면 적 클래스가 필요할 때 만든다(보스 고리, 쪼개진 조각 등).")]
+        public bool AutoAttach;
+    }
+
+    [Serializable]
     public class Entry
     {
         public EnemyKind Kind;
@@ -16,6 +29,28 @@ public class EnemyArtSet : ScriptableObject
         public Sprite Body;
         [Tooltip("색이 바뀌지 않는 무늬(윤곽선, 눈, 반사광).")]
         public Sprite Pattern;
+        [Tooltip("맞았을 때의 무늬(눈을 질끈 감는다).")]
+        public Sprite Hit;
+        [Tooltip("눈 깜빡임 무늬. 없으면 깜빡이지 않는다.")]
+        public Sprite Blink;
+        [Tooltip("판정 중심(1유닛 기준). 판정 크기가 0이면 프리팹 판정을 그대로 둔다.")]
+        public Vector2 HitCenter;
+        [Tooltip("판정 반지름(가로, 세로). 같으면 원, 다르면 캡슐.")]
+        public Vector2 HitRadius;
+        [Tooltip("그림자 위치. 0이면 세트 기본값.")]
+        public float ShadowOffset;
+        [Tooltip("그림자 크기 배율. 0이면 1.")]
+        public float ShadowScale;
+        public List<Part> Parts = new List<Part>();
+
+        public Part FindPart(string name)
+        {
+            foreach (Part part in Parts)
+            {
+                if (part.Name == name && part.Sprite != null) return part;
+            }
+            return null;
+        }
     }
 
     [SerializeField] private Sprite _shadow;

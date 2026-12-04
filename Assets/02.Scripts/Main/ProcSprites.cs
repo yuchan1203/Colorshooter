@@ -5,12 +5,20 @@ using UnityEngine;
 public static class ProcSprites
 {
     private static Sprite _square;
+    private static Sprite _disc;
 
     // 1×1 유닛 흰색 사각형 (레이저, 연결선, 예고선용)
     public static Sprite Square => _square != null ? _square : _square = Create(4, (x, y) => 1f, 4f);
 
+    // 지름 1유닛 흰 원(가장자리 부드럽게). 사격형 포구 빛 등
+    public static Sprite Disc => _disc != null ? _disc : _disc = Create(64, (x, y) => (1f - Mathf.Sqrt(x * x + y * y)) * 24f, 64f);
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetOnLoad() => _square = null;
+    private static void ResetOnLoad()
+    {
+        _square = null;
+        _disc = null;
+    }
 
     // 알파 함수로 흰색 정사각 스프라이트를 만든다. x, y는 중심 기준 -1~1, 반환값은 0~1.
     // pixelsPerUnit을 생략하면 1유닛 크기가 된다. 에디터 미리보기용은 hideAndDontSave를 켠다.
