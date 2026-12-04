@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-24 -24 48 48">
+  <!-- 적 탄: 짙은 가시 테두리를 두른 공. 가운데가 현재 색이다. -->
+  <polygon points="13.56,-3.46 23,0 13.56,3.46" fill="#0c1220"/>
+  <polygon points="12.04,7.14 16.26,16.26 7.14,12.04" fill="#0c1220"/>
+  <polygon points="3.46,13.56 0,23 -3.46,13.56" fill="#0c1220"/>
+  <polygon points="-7.14,12.04 -16.26,16.26 -12.04,7.14" fill="#0c1220"/>
+  <polygon points="-13.56,3.46 -23,0 -13.56,-3.46" fill="#0c1220"/>
+  <polygon points="-12.04,-7.14 -16.26,-16.26 -7.14,-12.04" fill="#0c1220"/>
+  <polygon points="-3.46,-13.56 0,-23 3.46,-13.56" fill="#0c1220"/>
+  <polygon points="7.14,-12.04 16.26,-16.26 12.04,-7.14" fill="#0c1220"/>
+  <circle cx="0" cy="0" r="15" fill="#ffffff" stroke="#0c1220" stroke-width="5"/>
+  <circle cx="0" cy="0" r="5.5" fill="#0c1220" fill-opacity="0.55"/>
+</svg>
