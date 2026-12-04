@@ -6,6 +6,8 @@ using UnityEngine.UI;
 // 퀘스트·업적 목록 팝업. 같은 클래스를 _kind만 바꿔 두 팝업에 쓴다.
 // 줄은 처음 열 때 코드로 만들고, 열 때마다 받기 가능 → 진행 중 → 받음 순으로 다시 늘어놓는다.
 // 받기를 눌러도 바로 다시 정렬하지 않는다. 누른 줄이 눈앞에서 사라지지 않게 하기 위해서다.
+// 같은 묶음(GoalDefinition.Group)의 목표는 한 줄을 같이 쓰고, 아직 받지 않은 가장 앞 단계를 보여 준다.
+// 단계를 받으면 그 줄이 제자리에서 다음 단계로 바뀐다.
 public class GoalListPopup : PopupBase
 {
     private const float RowHeight = 150f;
@@ -32,13 +34,15 @@ public class GoalListPopup : PopupBase
 
     private class RowView
     {
-        public GoalDefinition Goal;
+        public readonly List<GoalDefinition> Steps = new List<GoalDefinition>();
+        public GoalDefinition Goal;   // 지금 보여 주는 단계
         public RectTransform Rect;
         public Image Background;
         public TMP_Text Title;
         public TMP_Text Description;
         public RectTransform BarFill;
         public TMP_Text Progress;
+        public TMP_Text Reward;
         public Button Button;
         public Image ButtonImage;
         public TMP_Text ButtonLabel;
@@ -95,10 +99,19 @@ public class GoalListPopup : PopupBase
         TMP_FontAsset font = _title != null ? _title.font : null;
         UITheme theme = UIThemeStyle.Theme;
 
+        Dictionary<string, RowView> groups = new Dictionary<string, RowView>();
         foreach (GoalDefinition goal in GoalCatalog.All)
         {
             if (goal.Kind != _kind) continue;
-            _rows.Add(BuildRow(goal, font, theme));
+            if (goal.Group != null && groups.TryGetValue(goal.Group, out RowView groupRow))
+            {
+                groupRow.Steps.Add(goal);
+                continue;
+            }
+
+            RowView row = BuildRow(goal, font, theme);
+            _rows.Add(row);
+            if (goal.Group != null) groups.Add(goal.Group, row);
         }
 
         _content.sizeDelta = new Vector2(_content.sizeDelta.x, _rows.Count * (RowHeight + RowGap));
@@ -109,6 +122,7 @@ public class GoalListPopup : PopupBase
     private RowView BuildRow(GoalDefinition goal, TMP_FontAsset font, UITheme theme)
     {
         RowView row = new RowView { Goal = goal };
+        row.Steps.Add(goal);
 
         GameObject rowObject = new GameObject("Row_" + goal.Id, typeof(RectTransform), typeof(Image));
         row.Rect = (RectTransform)rowObject.transform;
@@ -145,7 +159,7 @@ public class GoalListPopup : PopupBase
             coin.sprite = _coinSprite;
             coin.preserveAspect = true;
         }
-        Text(row.Rect, "Reward", font, 36f, RewardColor, new Vector2(598f, 38f), new Vector2(160f, 50f)).text = goal.Reward.ToString("N0");
+        row.Reward = Text(row.Rect, "Reward", font, 36f, RewardColor, new Vector2(598f, 38f), new Vector2(160f, 50f));
 
         GameObject buttonObject = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(Button));
         RectTransform buttonRect = (RectTransform)buttonObject.transform;
@@ -157,8 +171,7 @@ public class GoalListPopup : PopupBase
         row.ButtonImage = buttonObject.GetComponent<Image>();
         row.Button = buttonObject.GetComponent<Button>();
         row.Button.targetGraphic = row.ButtonImage;
-        string id = goal.Id;
-        row.Button.onClick.AddListener(() => Claim(id));
+        row.Button.onClick.AddListener(() => Claim(row.Goal.Id));
         row.ButtonLabel = UIThemeStyle.CreateText(buttonRect, "Label", string.Empty, font, 32f, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 72f));
 
@@ -182,8 +195,8 @@ public class GoalListPopup : PopupBase
         List<RowView> ordered = new List<RowView>(_rows);
         ordered.Sort((a, b) =>
         {
-            int ra = Rank(GoalTracker.GetState(a.Goal.Id));
-            int rb = Rank(GoalTracker.GetState(b.Goal.Id));
+            int ra = Rank(GoalTracker.GetState(CurrentStep(a).Id));
+            int rb = Rank(GoalTracker.GetState(CurrentStep(b).Id));
             return ra != rb ? ra.CompareTo(rb) : _rows.IndexOf(a).CompareTo(_rows.IndexOf(b));
         });
 
@@ -191,6 +204,16 @@ public class GoalListPopup : PopupBase
         {
             ordered[i].Rect.anchoredPosition = new Vector2(0f, -i * (RowHeight + RowGap));
         }
+    }
+
+    // 아직 받지 않은 가장 앞 단계. 모두 받았으면 마지막 단계.
+    private static GoalDefinition CurrentStep(RowView row)
+    {
+        foreach (GoalDefinition step in row.Steps)
+        {
+            if (GoalTracker.GetState(step.Id) != GoalState.Claimed) return step;
+        }
+        return row.Steps[row.Steps.Count - 1];
     }
 
     private static int Rank(GoalState state) => state switch
@@ -220,7 +243,8 @@ public class GoalListPopup : PopupBase
 
     private static void RefreshRow(RowView row, UITheme theme)
     {
-        GoalDefinition goal = row.Goal;
+        GoalDefinition goal = row.Goal = CurrentStep(row);
+        row.Reward.text = goal.Reward.ToString("N0");
         GoalState state = GoalTracker.GetState(goal.Id);
         bool hidden = goal.IsHidden && state == GoalState.InProgress;
 
