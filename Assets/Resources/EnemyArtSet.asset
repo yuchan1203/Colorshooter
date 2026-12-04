@@ -18,3 +18,180 @@ MonoBehaviour:
   - Kind: 0
     Body: {fileID: 3286163911610860551, guid: 2d361a659e70ec1449289031b3e99d9a, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 6beeee1c6db5f7b41bc7773988854e69, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: f67e5f470cb60da4fa5d023c46b6ce91, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: ba7b1296818d9b14e9488a4ed2ff8c22, type: 3}
+    HitCenter: {x: 0, y: 0.01}
+    HitRadius: {x: 0.43, y: 0.43}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts: []
+  - Kind: 1
+    Body: {fileID: 3286163911610860551, guid: 31f096c40cc90424cbd7ab9ff03914ec, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 34a2382b679b8e54da845873eaeea9cb, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 8bd6472dd96641741bb7af05a1d3d10d, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: f6cc61ca0d349504aad2a379286075a8, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.43, y: 0.38}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts: []
+  - Kind: 2
+    Body: {fileID: 3286163911610860551, guid: 9b4712c049fc69f408eaff8bbeed7c49, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 27fa4b951604af44991bf7b507124311, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: aaee3379148919640b906cd610ddb727, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 9057cca7ea81ed849b0ffbe50f1c7669, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.45, y: 0.45}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts: []
+  - Kind: 3
+    Body: {fileID: 3286163911610860551, guid: 38c2e8dbfa1cba8439b48f1ff33afa33, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 307940906d4f3cb4abab177fc7de1efb, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 5cd62b06776f40345ae5dbab1e38b105, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 7aaeb3ad1792b574b94618990409b478, type: 3}
+    HitCenter: {x: 0, y: 0.03}
+    HitRadius: {x: 0.43, y: 0.39}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Barrel
+      Sprite: {fileID: 3286163911610860551, guid: 24851a4beac253e459599ccb5d24123c, type: 3}
+      Offset: {x: 0, y: -0.15}
+      Order: -2
+      AutoAttach: 1
+  - Kind: 4
+    Body: {fileID: 3286163911610860551, guid: b487f52d1402e4349b2e3633d516cf23, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 395f7a9e1b18d704b88e6a6cf1466331, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 39b690b9a271c834d996a2d6dc23beff, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 5eee87bb28d7a8a44af30dbd57c105ad, type: 3}
+    HitCenter: {x: 0, y: -0.01}
+    HitRadius: {x: 0.46, y: 0.45}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts: []
+  - Kind: 6
+    Body: {fileID: 3286163911610860551, guid: e0ccbc62d119b514a86ca37e2dea758e, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 5fde18e08d0af7840a3ff8df2bba7022, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 1e87eab5129e45946a003526b387f361, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 8cce0ad95cbacd54e8dfa94f06d6b92f, type: 3}
+    HitCenter: {x: 0, y: 0.02}
+    HitRadius: {x: 0.49, y: 0.36}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: HalfLBody
+      Sprite: {fileID: 3286163911610860551, guid: 89d5e2170a120954f9d1b07fff22ea8b, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 0
+      AutoAttach: 0
+    - Name: HalfLPattern
+      Sprite: {fileID: 3286163911610860551, guid: 1ab2ed1c2d8d338488b709194726628d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 2
+      AutoAttach: 0
+    - Name: HalfRBody
+      Sprite: {fileID: 3286163911610860551, guid: 8543defb0d6ed95478b63baa20fa764b, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 0
+      AutoAttach: 0
+    - Name: HalfRPattern
+      Sprite: {fileID: 3286163911610860551, guid: 50eafe07ff56d8143be4d829aaa5dda3, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 2
+      AutoAttach: 0
+  - Kind: 7
+    Body: {fileID: 3286163911610860551, guid: de64c8f5f776be94f9a1e13a178db748, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 947bc1e7f1723e442af5192874945e4f, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 95e4b8ece4faf3b49baabd034ff75e35, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 5b98e41132642004e9cb2a8f48f1418f, type: 3}
+    HitCenter: {x: 0, y: -0.02}
+    HitRadius: {x: 0.43, y: 0.43}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Stripes
+      Sprite: {fileID: 3286163911610860551, guid: 6a8e8ce5eea548140a579886fb011f3b, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 1
+      AutoAttach: 1
+  - Kind: 8
+    Body: {fileID: 3286163911610860551, guid: 2745a3b6b5406444daf24e2fcedaf8a7, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 3b86a36ed97dfbd4fa9d49f190a534bd, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: fdc9086e34b8c4f45a1917690b47bf5b, type: 3}
+    Blink: {fileID: 0}
+    HitCenter: {x: 0, y: -0.01}
+    HitRadius: {x: 0.43, y: 0.43}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Halo
+      Sprite: {fileID: 3286163911610860551, guid: 0f7b5b323a4655a4b9679db6272f7002, type: 3}
+      Offset: {x: 0, y: 0.59}
+      Order: -2
+      AutoAttach: 1
+  - Kind: 9
+    Body: {fileID: 3286163911610860551, guid: 9bebf17465c561847b95dc8a963604b3, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 6d6cda6ed3d9bfa4596faa8f6bf173c3, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 2010aad5d44de73468745e8e863c5e4c, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 2e24eda50bf290745809696df6e4ca50, type: 3}
+    HitCenter: {x: 0, y: 0.02}
+    HitRadius: {x: 0.4, y: 0.43}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Horn
+      Sprite: {fileID: 3286163911610860551, guid: bf7396df2c2323c4dbcb5aeffc0b01da, type: 3}
+      Offset: {x: 0, y: -0.51}
+      Order: -2
+      AutoAttach: 1
+    - Name: Dash
+      Sprite: {fileID: 3286163911610860551, guid: 5212a06a02cc6c245896b490c284ca19, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 0
+      AutoAttach: 0
+  - Kind: 10
+    Body: {fileID: 3286163911610860551, guid: 0e3a953f9673cd3489180162d4415cb5, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 18fe9d7d46e903f4882f795ca9f050a2, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 8b195e6b5c2389940921320d4b487146, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 536b41f574a8a6d419debf26bfe06fcc, type: 3}
+    HitCenter: {x: -0.05, y: -0.02}
+    HitRadius: {x: 0.36, y: 0.43}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Dash
+      Sprite: {fileID: 3286163911610860551, guid: 5212a06a02cc6c245896b490c284ca19, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 0
+      AutoAttach: 0
+  - Kind: 5
+    Body: {fileID: 3286163911610860551, guid: 04e422f35a788e74d99436251b3a4c7b, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: c6ff4e891ee52454e915f054fd423a3c, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: df5608c7a3d65e044b0aa9ab792fbed3, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 01998a3a4920dab4a8457c4118a3dbac, type: 3}
+    HitCenter: {x: 0, y: 0.02}
+    HitRadius: {x: 0.47, y: 0.49}
+    ShadowOffset: 0.89
+    ShadowScale: 1.07
+    Parts:
+    - Name: Ring1
+      Sprite: {fileID: 3286163911610860551, guid: f3462ef3e6cfbcb408a88f8066eec237, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring2
+      Sprite: {fileID: 3286163911610860551, guid: 6c5bd4c0fe42d6e459407b48ea0e600e, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring3
+      Sprite: {fileID: 3286163911610860551, guid: a85971dd78085a24b823619a21cbd57d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Spark
+      Sprite: {fileID: 3286163911610860551, guid: 8eed97e8b90580949a3312cc4941460d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 0
