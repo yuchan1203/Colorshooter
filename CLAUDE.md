@@ -27,7 +27,7 @@ Assets/
 ├─ 01.Scenes/        MainScene, StageSelectScene, GameScene
 ├─ 02.Scripts/
 │  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice, 부품 JuiceParticles·JuicePopups·JuiceOverlay·CameraShake·HitStop), 효과음(JuiceAudio), UI 효과음(UiAudio), 메뉴 배경음악(MenuMusic), 콤보, 체력
-│  ├─ Player/        이동(키보드·끌기 PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 기체 색, 아이템 효과(PlayerEffects)
+│  ├─ Player/        이동(키보드·끌기 PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 필터 게이트, 적 그림(목록 EnemyArtSet, 겹·판정 붙이기 EnemyLook, 떨어져 나가는 조각 EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류, 드롭, 획득
@@ -38,7 +38,7 @@ Assets/
 │  └─ Editor/        캠페인 스테이지 생성기(CampaignBuilder), 목표 목록 변환(GoalSheetImporter, 한국어 이름 GoalSheetLabels, .xlsx 읽기 XlsxReader)
 ├─ 03.Prefabs/       적, 탄, 필터 게이트
 ├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 20개, _Legacy 원본)
-├─ 04.Images/        Enemies/ (적 그림 SVG 원본), Bullets/ (탄 그림 SVG 원본)
+├─ 04.Images/        Enemies/ (적 그림 SVG 원본), Bullets/ (탄 그림 SVG 원본), Player/ (플레이어 부품 SVG 원본)
 ├─ 06.Sounds/        Resources/Sfx (효과음), Resources/Bgm (배경음악)
 └─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, GoalTable.json (Goals.xlsx에서 생성)
 ```
@@ -71,6 +71,7 @@ Assets/
   - 줄마다 맞은 무늬(`Hit`, `> <`)와 깜빡임 무늬(`Blink`, 없으면 깜빡이지 않음)를 둔다. `Enemy`가 색이 바뀌거나 헛탄을 맞을 때 `Look.Hit()`을 부른다.
   - 종류별 장식은 줄의 `Parts`(이름·자리·정렬 순서)에 둔다. `AutoAttach`인 것(포신·줄무늬·고리·뿔)은 `EnemyLook`이 바로 붙여 `Look.Part(이름)`으로 찾고, 상태에 따라 만드는 것(보스 고리 `Ring1~3`·별빛 `Spark`, 분열 반쪽, 점선 `Dash`)은 적 클래스가 `Look.NewPart(이름)`로 만든다. 상태가 필요한 동작(포신 조준, 줄무늬 번쩍임, 껍질 고리 수)은 해당 적 클래스가 맡고, 모양 변형은 `Enemy.ShapeScale`·`Pulse`로 크기에 더한다.
 - 그림 원본은 `04.Images/Enemies`의 SVG다. 에디터 내장 SVG 가져오기(패키지 없음)로 텍스처 스프라이트로 가져온다: `svgType` 1(TexturedSprite), `useSVGPixelsPerUnit` 켬, `svgPixelsPerUnit` 94(viewBox 94 = 1유닛), 뷰포트 유지, `textureSize`는 1유닛 256px 기준으로 큰 적(엘리트·보스)은 화면 크기만큼 키운다(그림자 128), `sampleCount` 4. viewBox는 원점(몸통 중심) 대칭으로 그려 피벗이 몸통 중심에 온다. 속성 이름은 `m_SvgType`·`m_SvgPixelsPerUnit`·`m_UseSVGPixelsPerUnit`·`m_TextureSize`처럼 `m_`로 시작한다. 탄 그림(`04.Images/Bullets`)은 프리팹 스프라이트로 넣었고, 판정 원 지름이 1유닛이 되게 ppu를 잡았다(내 탄 25, 적 탄 35). 설정은 `SVGImporter` 속성으로 바꾸면 저장되지 않으므로 `SerializedObject`로 고친 뒤 다시 가져온다. 메시로 가져오면 MSAA가 꺼져 있어 가장자리가 계단진다.
+- 플레이어 그림(GameDesign 7.2)은 `04.Images/Player`의 부품 SVG(다리·몸통·물감 통·목도리·머리·포신·띠·포구·빛·방울 등)다. 부품마다 viewBox를 피벗(다리는 엉덩이, 목도리는 어깨, 포구는 위 끝) 대칭으로 그렸다. GameScene `Player`의 `PlayerLook`이 이 스프라이트들을 받아 `Awake`에서 `Figure/Upper/Gun/Muzzle` 계층을 만들고(부품 자리는 시안 `player()` 좌표 그대로, 94 = 1유닛), 달리기·기울기·반동·피격·방어막·아이템별 대포를 실제 시간으로 움직인다. 색이 바뀌는 부분(통, 띠, 포구 빛, 섬광)은 흰 그림에 색을 곱한다. 피격 번쩍임은 `SpriteRenderer.color`를 1보다 크게 줘서 밝힌다. `PlayerColor`는 마지막으로 쏜 색만 들고 그림은 칠하지 않는다. `FirePoint`는 실행 때 포구 아래로 옮겨진다. `FirePoint`에도 `Player` 태그가 붙어 있어 `FindWithTag("Player")`가 플레이어 대신 이것을 돌려줄 수 있으니 플레이어는 `FindAnyObjectByType<Player>()`로 찾는다.
 - UI 스타일은 오브젝트 이름이 아니라 각 씬 UI 스크립트가 `UIThemeStyle`로 입힌다. 스프라이트는 `UITheme`(300Mind UI Kit)에서 가져온다.
 - 효과음은 `Resources/Sfx/<파일명>.wav`에서 불러오고, 목록은 `JuiceAudio`에 있다. 파일이 없으면 소리 없이 넘어간다. 새 효과음은 기존 것과 같이 48kHz 스테레오 WAV로 넣고 임포트에서 모노로 줄인다(정규화 켬).
 - UI 소리(버튼, 팝업, 결과 화면, 알림 등)는 `UiAudio.Play(SfxId)`로 낸다. 씬이 바뀌어도 남는 재생기라 누르자마자 씬을 옮겨도 끊기지 않고, 시간이 멈춰도 난다. 버튼 기본 클릭음은 `UiAudio.AddClick(버튼)`으로 붙이고, 자기 소리가 있는 버튼(팝업 열기·닫기, 받기)에는 붙이지 않는다. 화면을 넘기며 다음 화면이 바로 소리를 내는 버튼(정보 카드의 시작 → 게임 인트로)은 짧은 클릭음만 내서 두 소리가 겹치지 않게 한다. 상황별 소리는 GameDesign 7.1.
