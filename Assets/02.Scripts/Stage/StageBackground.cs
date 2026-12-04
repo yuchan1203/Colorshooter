@@ -38,6 +38,9 @@ public class StageBackground : MonoBehaviour
         public readonly List<int> Rows = new List<int>();
     }
 
+    // Sprite-Unlit-Default. 2D 조명은 Default 레이어만 비추므로 배경은 조명을 받지 않는 재질로 그린다(조명 재질이면 검게 나온다).
+    [SerializeField] private Material _material;
+
     private readonly List<Layer> _layers = new List<Layer>();
     private StageManager _stage;
     private Camera _camera;
@@ -85,6 +88,7 @@ public class StageBackground : MonoBehaviour
         obj.transform.SetParent(transform, false);
         SpriteRenderer renderer = obj.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
+        if (_material != null) renderer.sharedMaterial = _material;
         renderer.sortingLayerName = SortingLayerName;
         renderer.sortingOrder = order;
         return renderer;

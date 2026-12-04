@@ -1327,6 +1327,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8b406610911beb4183dc50a11793471, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageBackground
+  _material: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
 --- !u!4 &610299260
 Transform:
   m_ObjectHideFlags: 0
