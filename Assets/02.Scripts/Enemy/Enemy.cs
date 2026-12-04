@@ -63,6 +63,7 @@ public abstract class Enemy : MonoBehaviour
     protected virtual void Awake()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
+        EnemyLook.Attach(this, _spriteRenderer);
         _baseScale = transform.localScale;
         _spawnTimer = SpawnPopDuration;
         _bobPhase = UnityEngine.Random.value * Mathf.PI * 2f;

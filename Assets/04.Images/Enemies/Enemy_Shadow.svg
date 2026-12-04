@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="16" viewBox="-30 -8 60 16">
+  <!-- 공중에 뜬 적 아래 땅의 그림자. 모든 종류가 함께 쓰고 크기는 적 배율을 따른다. -->
+  <ellipse cx="0" cy="0" rx="28" ry="7" fill="#000000" fill-opacity="0.3"/>
+</svg>
