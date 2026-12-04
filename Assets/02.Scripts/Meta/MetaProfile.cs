@@ -53,6 +53,27 @@ public static class MetaProfile
         _data.Stats ??= new StatsData();
         _data.Goals ??= new List<GoalRecord>();
         _data.Stats.EnsureKillsByKind();
+        MoveRetiredGoals(_data.Goals);
+    }
+
+    // 옮긴 목표(Goals.xlsx 폐기 시트의 '옮긴 Id')의 저장 상태를 새 Id로 넘긴다. 다음 저장 때 함께 기록된다.
+    private static void MoveRetiredGoals(List<GoalRecord> goals)
+    {
+        foreach (GoalRetired retired in GoalCatalog.Retired)
+        {
+            if (string.IsNullOrEmpty(retired.To)) continue;
+
+            GoalRecord from = goals.Find(g => g.Id == retired.Id);
+            if (from == null) continue;
+
+            GoalRecord to = goals.Find(g => g.Id == retired.To);
+            if (to == null) from.Id = retired.To;
+            else
+            {
+                to.State = Math.Max(to.State, from.State);
+                goals.Remove(from);
+            }
+        }
     }
 }
 
