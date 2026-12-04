@@ -42,4 +42,5 @@ dotnet husky install
 | [Docs/GameDesign.md](Docs/GameDesign.md) | 게임 기획서 (규칙, 스테이지, 적, 아이템, 메타 시스템) |
 | [Docs/Goals.md](Docs/Goals.md) | 퀘스트·업적 목록 (원본 `Docs/Goals.xlsx`에서 자동 생성) |
 | [Docs/InGameRenewal.md](Docs/InGameRenewal.md) | 인게임 화면 개편 작업 계획 (완료 후 삭제 예정) |
+| [Docs/InGameArtDraft.html](Docs/InGameArtDraft.html) | 인게임 그림 확정 시안 (적 12종, 플레이어, 배경. 브라우저로 연다) |
 | [CLAUDE.md](CLAUDE.md) | 코드 구조와 작업 규칙 (Claude Code용 지침) |
