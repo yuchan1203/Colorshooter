@@ -1,0 +1,1391 @@
+fileFormatVersion: 2
+guid: c22655f17cd0f2c4197dd7de341f1511
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5303698568429963056
+    second: Act3_Near_0
+  - first:
+      213: 7188424986360760757
+    second: Act3_Near_1
+  - first:
+      213: -2973069507946964012
+    second: Act3_Near_2
+  - first:
+      213: -2436062776481135119
+    second: Act3_Near_3
+  - first:
+      213: 694134768775880579
+    second: Act3_Near_4
+  - first:
+      213: 2920178771043064499
+    second: Act3_Near_5
+  - first:
+      213: 5920282780581230235
+    second: Act3_Near_6
+  - first:
+      213: 4696575528657275922
+    second: Act3_Near_7
+  - first:
+      213: 9070334130286525734
+    second: Act3_Near_8
+  - first:
+      213: 3272398062701811338
+    second: Act3_Near_9
+  - first:
+      213: 4482669761201077851
+    second: Act3_Near_10
+  - first:
+      213: -3283503095175857857
+    second: Act3_Near_11
+  - first:
+      213: 3745967564795315287
+    second: Act3_Near_12
+  - first:
+      213: -5133263398907922930
+    second: Act3_Near_13
+  - first:
+      213: 7058843227655698909
+    second: Act3_Near_14
+  - first:
+      213: -3942121684061906907
+    second: Act3_Near_15
+  - first:
+      213: 7035371639484032004
+    second: Act3_Near_16
+  - first:
+      213: 2219151502492286043
+    second: Act3_Near_17
+  - first:
+      213: -97573872486230924
+    second: Act3_Near_18
+  - first:
+      213: -5393266200543982452
+    second: Act3_Near_19
+  - first:
+      213: -85997429312456028
+    second: Act3_Near_20
+  - first:
+      213: 1002001203810079048
+    second: Act3_Near_21
+  - first:
+      213: -6612645801501526161
+    second: Act3_Near_22
+  - first:
+      213: -2153095972766252887
+    second: Act3_Near_23
+  - first:
+      213: 5261505956119652842
+    second: Act3_Near_24
+  - first:
+      213: -9007690285010403781
+    second: Act3_Near_25
+  - first:
+      213: -4462101844065688305
+    second: Act3_Near_26
+  - first:
+      213: -2220497585049301383
+    second: Act3_Near_27
+  - first:
+      213: 2808704510435360969
+    second: Act3_Near_28
+  - first:
+      213: -8218218729781041335
+    second: Act3_Near_29
+  - first:
+      213: 2572451637579801697
+    second: Act3_Near_30
+  - first:
+      213: -9110830584270270716
+    second: Act3_Near_31
+  - first:
+      213: 1795803805811761167
+    second: Act3_Near_32
+  - first:
+      213: -39457318972370284
+    second: Act3_Near_33
+  - first:
+      213: 3898754046295032160
+    second: Act3_Near_34
+  - first:
+      213: -2816140730457500048
+    second: Act3_Near_35
+  - first:
+      213: 3729378779033562403
+    second: Act3_Near_36
+  - first:
+      213: 7462082848818218151
+    second: Act3_Near_37
+  - first:
+      213: -1214995384030603067
+    second: Act3_Near_38
+  - first:
+      213: -8446634654993043824
+    second: Act3_Near_39
+  - first:
+      213: -6912329753741857130
+    second: Act3_Near_40
+  - first:
+      213: 8709051016901930262
+    second: Act3_Near_41
+  - first:
+      213: 1419265198465290570
+    second: Act3_Near_42
+  - first:
+      213: 6306889693824540829
+    second: Act3_Near_43
+  - first:
+      213: -6151721937894073269
+    second: Act3_Near_44
+  - first:
+      213: -8881351022524454585
+    second: Act3_Near_45
+  - first:
+      213: 735293739031446739
+    second: Act3_Near_46
+  - first:
+      213: 3542211076308569976
+    second: Act3_Near_47
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 195
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Act3_Near_0
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 1875
+        width: 127
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 037040f6fb58a9940800000000000000
+      internalID: 5303698568429963056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_1
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 1832
+        width: 37
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b9439e607a62c360800000000000000
+      internalID: 7188424986360760757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_2
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 1800
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4db9646d8098db6d0800000000000000
+      internalID: -2973069507946964012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_3
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 1657
+        width: 127
+        height: 135
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f54a45cfcd513ed0800000000000000
+      internalID: -2436062776481135119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_4
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 1534
+        width: 98
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38f522ff4ef02a900800000000000000
+      internalID: 694134768775880579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_5
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 1597
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ba98a8de1f868820800000000000000
+      internalID: 2920178771043064499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_6
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 1606
+        width: 27
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b96f76a62d1192250800000000000000
+      internalID: 5920282780581230235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_7
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 1444
+        width: 26
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21cc86e4f869d2140800000000000000
+      internalID: 4696575528657275922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_8
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 1434
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62d74d5b5dc40ed70800000000000000
+      internalID: 9070334130286525734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_9
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 1405
+        width: 98
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a86940b33b4e96d20800000000000000
+      internalID: 3272398062701811338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_10
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 1219
+        width: 127
+        height: 135
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5e76c9c564a53e30800000000000000
+      internalID: 4482669761201077851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_11
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 1325
+        width: 22
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f39b529e457ae62d0800000000000000
+      internalID: -3283503095175857857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_12
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 1319
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75482c737a95cf330800000000000000
+      internalID: 3745967564795315287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_13
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 1306
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e063499c22cf2c8b0800000000000000
+      internalID: -5133263398907922930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_14
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 1303
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd9f695248c06f160800000000000000
+      internalID: 7058843227655698909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_15
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 1189
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5281020f635ca49c0800000000000000
+      internalID: -3942121684061906907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_16
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 1192
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 404ad4a2b39a2a160800000000000000
+      internalID: 7035371639484032004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_17
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 1165
+        width: 24
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5cb3d0b8820cce10800000000000000
+      internalID: 2219151502492286043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_18
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 1055
+        width: 127
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4745917741955aef0800000000000000
+      internalID: -97573872486230924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_19
+      rect:
+        serializedVersion: 2
+        x: 339
+        y: 1147
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8c847127f44725b0800000000000000
+      internalID: -5393266200543982452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_20
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 1012
+        width: 22
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aafb3e2bc97ecef0800000000000000
+      internalID: -85997429312456028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_21
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 990
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8411d9939c2d7ed00800000000000000
+      internalID: 1002001203810079048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_22
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 980
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f67f508cda92b34a0800000000000000
+      internalID: -6612645801501526161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_23
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 881
+        width: 98
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a081ffce9aae12e0800000000000000
+      internalID: -2153095972766252887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_24
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 815
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae92d1a5acf940940800000000000000
+      internalID: 5261505956119652842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_25
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 735
+        width: 98
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3eb73b19614ef280800000000000000
+      internalID: -9007690285010403781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_26
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 794
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0569d8930e6312c0800000000000000
+      internalID: -4462101844065688305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_27
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 785
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97e068a06353f21e0800000000000000
+      internalID: -2220497585049301383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_28
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 568
+        width: 127
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c0898ffed58af620800000000000000
+      internalID: 2808704510435360969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_29
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 680
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94760f47b9503fd80800000000000000
+      internalID: -8218218729781041335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_30
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 633
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 164e0db822f23b320800000000000000
+      internalID: 2572451637579801697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_31
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 647
+        width: 22
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40f4ec7dad3df8180800000000000000
+      internalID: -9110830584270270716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_32
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 641
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0064bbfb0afbe810800000000000000
+      internalID: 1795803805811761167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_33
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 501
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 492dcd607c1d37ff0800000000000000
+      internalID: -39457318972370284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_34
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 505
+        width: 21
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 061480c06282b1630800000000000000
+      internalID: 3898754046295032160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_35
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 265
+        width: 98
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 076529b1dee0be8d0800000000000000
+      internalID: -2816140730457500048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_36
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 358
+        width: 127
+        height: 135
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32dec2d8d3a61c330800000000000000
+      internalID: 3729378779033562403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_37
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 309
+        width: 21
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a44850b0d4ae8760800000000000000
+      internalID: 7462082848818218151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_38
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 326
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c8dd13b228732fe0800000000000000
+      internalID: -1214995384030603067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_39
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 285
+        width: 22
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09ea2a1988687ca80800000000000000
+      internalID: -8446634654993043824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_40
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 199
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69e6ad946b87210a0800000000000000
+      internalID: -6912329753741857130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_41
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 207
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61da131e1c3ccd870800000000000000
+      internalID: 8709051016901930262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_42
+      rect:
+        serializedVersion: 2
+        x: 775
+        y: 111
+        width: 97
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a41199cad2e32b310800000000000000
+      internalID: 1419265198465290570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_43
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 187
+        width: 22
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d90ebfdd2c2968750800000000000000
+      internalID: 6306889693824540829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_44
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 166
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4c98de9d71b0aaa0800000000000000
+      internalID: -6151721937894073269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_45
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 0
+        width: 127
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 749a0e8ec4a1fb480800000000000000
+      internalID: -8881351022524454585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_46
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 16
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d4c98882c9443a00800000000000000
+      internalID: 735293739031446739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act3_Near_47
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 30
+        width: 34
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87f83dad436782130800000000000000
+      internalID: 3542211076308569976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Act3_Near_0: 5303698568429963056
+      Act3_Near_1: 7188424986360760757
+      Act3_Near_10: 4482669761201077851
+      Act3_Near_11: -3283503095175857857
+      Act3_Near_12: 3745967564795315287
+      Act3_Near_13: -5133263398907922930
+      Act3_Near_14: 7058843227655698909
+      Act3_Near_15: -3942121684061906907
+      Act3_Near_16: 7035371639484032004
+      Act3_Near_17: 2219151502492286043
+      Act3_Near_18: -97573872486230924
+      Act3_Near_19: -5393266200543982452
+      Act3_Near_2: -2973069507946964012
+      Act3_Near_20: -85997429312456028
+      Act3_Near_21: 1002001203810079048
+      Act3_Near_22: -6612645801501526161
+      Act3_Near_23: -2153095972766252887
+      Act3_Near_24: 5261505956119652842
+      Act3_Near_25: -9007690285010403781
+      Act3_Near_26: -4462101844065688305
+      Act3_Near_27: -2220497585049301383
+      Act3_Near_28: 2808704510435360969
+      Act3_Near_29: -8218218729781041335
+      Act3_Near_3: -2436062776481135119
+      Act3_Near_30: 2572451637579801697
+      Act3_Near_31: -9110830584270270716
+      Act3_Near_32: 1795803805811761167
+      Act3_Near_33: -39457318972370284
+      Act3_Near_34: 3898754046295032160
+      Act3_Near_35: -2816140730457500048
+      Act3_Near_36: 3729378779033562403
+      Act3_Near_37: 7462082848818218151
+      Act3_Near_38: -1214995384030603067
+      Act3_Near_39: -8446634654993043824
+      Act3_Near_4: 694134768775880579
+      Act3_Near_40: -6912329753741857130
+      Act3_Near_41: 8709051016901930262
+      Act3_Near_42: 1419265198465290570
+      Act3_Near_43: 6306889693824540829
+      Act3_Near_44: -6151721937894073269
+      Act3_Near_45: -8881351022524454585
+      Act3_Near_46: 735293739031446739
+      Act3_Near_47: 3542211076308569976
+      Act3_Near_5: 2920178771043064499
+      Act3_Near_6: 5920282780581230235
+      Act3_Near_7: 4696575528657275922
+      Act3_Near_8: 9070334130286525734
+      Act3_Near_9: 3272398062701811338
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
