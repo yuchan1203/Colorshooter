@@ -51,7 +51,6 @@ public static class GoalTracker
         int current = goal.Condition switch
         {
             GoalConditionType.Stat => ReadStat(goal.Stat),
-            GoalConditionType.Campaign => CampaignProgress.ClearedCount,
             GoalConditionType.KillsByKind => CountKindsDone(goal),
             _ => 0
         };
@@ -116,8 +115,6 @@ public static class GoalTracker
         {
             case GoalConditionType.Stat:
                 return ReadStat(goal.Stat) >= goal.Target;
-            case GoalConditionType.Campaign:
-                return CampaignProgress.ClearedCount >= goal.Target;
             case GoalConditionType.Run:
                 // 한 판 조건은 클리어한 판에서만 판정한다.
                 return run != null && run.Cleared && goal.RunCheck != null && goal.RunCheck(run);
@@ -143,6 +140,7 @@ public static class GoalTracker
             StatKey.NoHitClears => s.NoHitClears,
             StatKey.ClearStreak => s.ClearStreak,
             StatKey.ShapesPopped => s.ShapesPopped,
+            StatKey.ClearedStages => CampaignProgress.ClearedCount,
             _ => 0
         };
     }

@@ -10,5 +10,6 @@ public enum StatKey
     BulletsCancelled,
     NoHitClears,
     ClearStreak,
-    ShapesPopped
+    ShapesPopped,
+    ClearedStages   // 클리어한 캠페인 스테이지 수
 }
