@@ -5,6 +5,8 @@ public class GoalDefinition
 {
     public string Id;
     public GoalKind Kind;
+    // 같은 묶음의 퀘스트는 단계로 이어진다. 목록 팝업은 아직 받지 않은 가장 앞 단계만 보여 준다. 없으면 null.
+    public string Group;
     public string Title;
     public string Description;
     public int Reward;
