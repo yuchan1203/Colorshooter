@@ -80,3 +80,6 @@ crashlytics-build.properties
 
 # 라이더 설정 파일 
 .idea
+
+# Excel lock file created while Docs/Goals.xlsx is open
+~$*
