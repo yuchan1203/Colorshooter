@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="24" viewBox="-26 -12 52 24">
+  <!-- 부품 Halo. 원점이 붙는 자리다. -->
+  <ellipse cx="0" cy="0" rx="21" ry="7" fill="none" stroke="#151c30" stroke-width="9"/>
+  <ellipse cx="0" cy="0" rx="21" ry="7" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+</svg>

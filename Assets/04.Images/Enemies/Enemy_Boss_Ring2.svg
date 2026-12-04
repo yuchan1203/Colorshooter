@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="172" viewBox="-86 -86 172 172">
+  <!-- 부품 Ring2. 원점이 붙는 자리다. -->
+  <circle cx="0" cy="0" r="70" fill="none" stroke="#151c30" stroke-width="7" stroke-dasharray="70.37 17.59"/>
+  <circle cx="0" cy="0" r="70" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-opacity="0.9" stroke-dasharray="70.37 17.59"/>
+</svg>

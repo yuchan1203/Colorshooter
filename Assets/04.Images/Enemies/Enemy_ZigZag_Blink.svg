@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="82" viewBox="-65 -41 130 82">
+  <!-- 눈 깜빡임 무늬. -->
+  <path d="M 0 -38 C 18 -38 28 -30 32 -20 C 42 -22 54 -22 62 -18 C 56 -6 46 4 34 10 C 32 28 18 38 0 38 C -18 38 -32 28 -34 10 C -46 4 -56 -6 -62 -18 C -54 -22 -42 -22 -32 -20 C -28 -30 -18 -38 0 -38 Z" fill="none" stroke="#151c30" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 36 -12 L 54 -17 M 35 -2 L 47 -8 M -36 -12 L -54 -17 M -35 -2 L -47 -8" stroke="#151c30" stroke-width="3" stroke-linecap="round" stroke-opacity="0.55"/>
+  <ellipse cx="-13" cy="-26" rx="9.35" ry="5.1" fill="#ffffff" fill-opacity="0.6" transform="rotate(-30 -13 -26)"/>
+  <path d="M -17 -8.2 L -5 -8.2" fill="none" stroke="#151c30" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 5 -8.2 L 17 -8.2" fill="none" stroke="#151c30" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

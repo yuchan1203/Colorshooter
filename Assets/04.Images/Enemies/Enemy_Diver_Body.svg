@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="116" viewBox="-47 -58 94 116">
+  <!-- 몸통: 흰 바탕에 아래쪽 음영(회색). 게임에서 현재 색을 곱한다. 짙은 선은 곱해도 짙게 남는다. -->
+  <path d="M -26 -30 L -44 -54 L -10 -40 Z M 26 -30 L 44 -54 L 10 -40 Z" fill="#ffffff" stroke="#151c30" stroke-width="4.5" stroke-linejoin="round"/>
+  <defs><clipPath id="b10"><path d="M 0 44 C -8 36 -40 22 -40 -6 C -40 -30 -20 -42 0 -42 C 20 -42 40 -30 40 -6 C 40 22 8 36 0 44 Z"/></clipPath></defs>
+  <path d="M 0 44 C -8 36 -40 22 -40 -6 C -40 -30 -20 -42 0 -42 C 20 -42 40 -30 40 -6 C 40 22 8 36 0 44 Z" fill="#ffffff"/>
+  <g clip-path="url(#b10)"><ellipse cx="0" cy="60" rx="84" ry="38" fill="#000000" fill-opacity="0.2"/></g>
+</svg>

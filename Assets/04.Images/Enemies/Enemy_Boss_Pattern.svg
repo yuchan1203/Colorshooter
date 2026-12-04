@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="130" viewBox="-65 -65 130 130">
+  <!-- 무늬: 윤곽선, 반사광, 눈. 색이 바뀌지 않는다. -->
+  <path d="M -44 4 C -44 -26 -30 -40 -18 -42 L -22 -58 L -8 -46 L 0 -62 L 8 -46 L 22 -58 L 18 -42 C 30 -40 44 -26 44 4 C 44 32 24 44 0 44 C -24 44 -44 32 -44 4 Z" fill="none" stroke="#151c30" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="-22" cy="-24" rx="11" ry="6" fill="#ffffff" fill-opacity="0.6" transform="rotate(-30 -22 -24)"/>
+  <ellipse cx="-16" cy="-9" rx="8" ry="9.44" fill="#ffffff" stroke="#151c30" stroke-width="2.5"/>
+  <circle cx="-15.2" cy="-7" r="4.16" fill="#151c30"/>
+  <ellipse cx="16" cy="-9" rx="8" ry="9.44" fill="#ffffff" stroke="#151c30" stroke-width="2.5"/>
+  <circle cx="16.8" cy="-7" r="4.16" fill="#151c30"/>
+  <path d="M -29.54 -24.38 L -9.85 -17" stroke="#151c30" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 29.54 -24.38 L 9.85 -17" stroke="#151c30" stroke-width="4" stroke-linecap="round"/>
+</svg>
