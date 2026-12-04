@@ -21,6 +21,9 @@ public class AbsorberEnemy : NormalEnemy
         count = Absorb(wrong, ref absorbed, count);
         count = Absorb(ColorType.White & ~remaining & ~absorbed, ref absorbed, count);
 
+        // 틀린 색을 먹으면 크게 부풀었다 돌아온다.
+        Pulse(0.24f, 0.55f);
+
         return (remaining | absorbed) & ColorType.White;
     }
 

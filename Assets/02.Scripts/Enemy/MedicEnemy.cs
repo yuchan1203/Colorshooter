@@ -6,13 +6,12 @@ public class MedicEnemy : NormalEnemy
     [SerializeField] private float _healInterval = 3f;
     [SerializeField] private float _healRadius = 3.2f;
 
-    private float _timer;
+    private const float HaloBounceTime = 0.35f;
 
-    protected override void Awake()
-    {
-        base.Awake();
-        AttachBadge("+", new Color(0.05f, 0.45f, 0.1f));
-    }
+    private float _timer;
+    private float _haloTimer;
+    private Vector3 _haloBase;
+    private bool _haloBaseSet;
 
     public override void Init(Transform targetPlayer, ColorType colorType, HitMode hitMode)
     {
@@ -23,6 +22,7 @@ public class MedicEnemy : NormalEnemy
     protected override void Move()
     {
         base.Move();
+        UpdateHalo();
 
         _timer -= Dt;
         if (_timer > 0f) return;
@@ -63,5 +63,28 @@ public class MedicEnemy : NormalEnemy
 
         best.Heal(pick);
         Juice.MedicHeal(transform.position, best.transform.position);
+        _haloTimer = HaloBounceTime;
+    }
+
+    // 회복할 때 머리 위 고리가 들썩인다(실제 시간).
+    private void UpdateHalo()
+    {
+        SpriteRenderer halo = Look != null ? Look.Part("Halo") : null;
+        if (halo == null) return;
+
+        if (!_haloBaseSet)
+        {
+            _haloBase = halo.transform.localPosition;
+            _haloBaseSet = true;
+        }
+
+        float bump = 0f;
+        if (_haloTimer > 0f)
+        {
+            _haloTimer -= Time.deltaTime;
+            bump = Mathf.Sin(Mathf.Clamp01(1f - _haloTimer / HaloBounceTime) * Mathf.PI);
+        }
+        halo.transform.localPosition = _haloBase + Vector3.up * (0.05f * bump);
+        halo.transform.localScale = Vector3.one * (1f + 0.18f * bump);
     }
 }

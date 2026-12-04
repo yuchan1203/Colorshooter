@@ -41,6 +41,17 @@ public class BossEnemy : Enemy
     private float _invulnerableTimer;
     private float _sinceLastHit;
 
+    // 껍질 고리(GameDesign 7.2): 남은 껍질 수만큼 몸을 감싸고 천천히 돈다. 안쪽부터 Ring1·2·3.
+    private const int MaxRings = 3;
+    private readonly SpriteRenderer[] _rings = new SpriteRenderer[MaxRings];
+    // 무적 중 반짝이는 별빛 자리(1유닛 기준)와 크기
+    private static readonly Vector3[] SparkSpots =
+    {
+        new Vector3(-0.36f, 0.38f, 1f), new Vector3(0.38f, 0.19f, 0.78f),
+        new Vector3(-0.21f, -0.32f, 0.67f), new Vector3(0.32f, -0.32f, 0.89f)
+    };
+    private SpriteRenderer[] _sparks;
+
     public int ShellsLeft => _shellsLeft;
     public int ShellCount => _shellCount;
 
@@ -56,6 +67,67 @@ public class BossEnemy : Enemy
         _fireTimer = _fireInterval;
         _summonTimer = _summonInterval * 0.5f;
         Current = this;
+        CreateRings();
+    }
+
+    private void CreateRings()
+    {
+        if (Look == null) return;
+
+        for (int i = 0; i < MaxRings; i++)
+        {
+            if (_rings[i] != null) Destroy(_rings[i].gameObject);
+            _rings[i] = i < _shellsLeft ? Look.NewPart("Ring" + (i + 1)) : null;
+        }
+
+        _sparks = new SpriteRenderer[SparkSpots.Length];
+        for (int i = 0; i < SparkSpots.Length; i++)
+        {
+            _sparks[i] = Look.NewPart("Spark");
+            if (_sparks[i] == null) continue;
+            _sparks[i].transform.localPosition = new Vector3(SparkSpots[i].x, SparkSpots[i].y, 0f);
+            _sparks[i].enabled = false;
+        }
+    }
+
+    // 껍질이 깨지면 바깥 고리가 떨어져 나간다.
+    private void DropOuterRing()
+    {
+        int index = _shellsLeft;
+        if (index < 0 || index >= MaxRings || _rings[index] == null) return;
+
+        SpriteRenderer ring = _rings[index];
+        _rings[index] = null;
+        EnemyDebris debris = EnemyDebris.Create("FallingRing", ring.transform.position, transform.lossyScale, _spriteRenderer);
+        SpriteRenderer copy = debris.AddLayer(ring.sprite, 0, ring.color);
+        copy.transform.rotation = ring.transform.rotation;
+        debris.Launch(new Vector2(0f, -0.6f), 0f, 0.7f, 1.3f, 5f);
+        Destroy(ring.gameObject);
+    }
+
+    // 고리는 천천히 돈다(안쪽과 바깥이 반대로). 무적 중에는 흰 별빛이 반짝인다. 꾸밈이라 실제 시간.
+    private void UpdateLook()
+    {
+        for (int i = 0; i < MaxRings; i++)
+        {
+            if (_rings[i] == null) continue;
+            float speed = i % 2 == 0 ? -360f / 14f : 360f / 18f;
+            _rings[i].transform.Rotate(0f, 0f, speed * Time.deltaTime);
+        }
+
+        if (_sparks == null) return;
+        bool invulnerable = _invulnerableTimer > 0f;
+        for (int i = 0; i < _sparks.Length; i++)
+        {
+            SpriteRenderer spark = _sparks[i];
+            if (spark == null) continue;
+            spark.enabled = invulnerable;
+            if (!invulnerable) continue;
+
+            float wave = 0.5f + 0.5f * Mathf.Sin((Time.time + i * 0.2f) * Mathf.PI / 0.7f);
+            spark.transform.localScale = Vector3.one * (SparkSpots[i].z * Mathf.Lerp(0.3f, 1f, wave));
+            spark.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.2f, 1f, wave));
+        }
     }
 
     private void OnDestroy()
@@ -96,6 +168,7 @@ public class BossEnemy : Enemy
         _shellsLeft--;
         if (_shellsLeft <= 0) return false;
 
+        DropOuterRing();
         ForceColor(ColorType.White);
         _invulnerableTimer = _shellInvulnerableTime;
         _fireTimer = Mathf.Min(_fireTimer, 1f);
@@ -110,6 +183,7 @@ public class BossEnemy : Enemy
     protected override void Move()
     {
         float dt = Dt;
+        UpdateLook();
 
         if (!_entered)
         {
@@ -132,15 +206,7 @@ public class BossEnemy : Enemy
 
     private void UpdateInvulnerable(float dt)
     {
-        if (_invulnerableTimer > 0f)
-        {
-            _invulnerableTimer -= dt;
-            if (_spriteRenderer != null) _spriteRenderer.enabled = ((int)(Time.time * 20f) % 2) == 0;
-        }
-        else if (_spriteRenderer != null && !_spriteRenderer.enabled)
-        {
-            _spriteRenderer.enabled = true;
-        }
+        if (_invulnerableTimer > 0f) _invulnerableTimer -= dt;
     }
 
     private void UpdateRegen(float dt)

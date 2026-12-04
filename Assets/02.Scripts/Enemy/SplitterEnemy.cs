@@ -7,12 +7,6 @@ public class SplitterEnemy : NormalEnemy
     [SerializeField] private float _childSpeedBoost = 1.15f;
     [SerializeField] private float _childSpread = 0.7f;
 
-    protected override void Awake()
-    {
-        base.Awake();
-        AttachBadge("÷", new Color(0.1f, 0.1f, 0.1f));
-    }
-
     protected override void HandleDeath()
     {
         Vector3 position = transform.position;
@@ -21,6 +15,9 @@ public class SplitterEnemy : NormalEnemy
         float speed = SpeedMultiplier;
         HitMode mode = HitMode;
         EnemySpawner spawner = Spawner;
+
+        // 처치되면 이음매대로 쪼개져 날아간다(조각 스폰과 같은 순간).
+        if (Look != null) Look.SpawnHalves();
 
         base.HandleDeath();
 

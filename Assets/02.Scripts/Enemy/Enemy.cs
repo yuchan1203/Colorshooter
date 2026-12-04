@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 // 적의 체력은 색 마스크이며, None이 되면 처치된다.
@@ -47,7 +46,12 @@ public abstract class Enemy : MonoBehaviour
     public virtual int ScoreMultiplier => 1;
 
     protected SpriteRenderer _spriteRenderer;
+    // 그림 겹(EnemyArtSet에 그림이 있는 종류만). 없으면 null.
+    protected EnemyLook Look { get; private set; }
     private Vector3 _baseScale;
+    private float _pulseTimer;
+    private float _pulseDuration;
+    private float _pulseAmount;
     private float _punchTimer;
     private float _flashTimer;
     private float _deflectTimer;
@@ -63,7 +67,7 @@ public abstract class Enemy : MonoBehaviour
     protected virtual void Awake()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
-        EnemyLook.Attach(this, _spriteRenderer);
+        Look = EnemyLook.Attach(this, _spriteRenderer);
         _baseScale = transform.localScale;
         _spawnTimer = SpawnPopDuration;
         _bobPhase = UnityEngine.Random.value * Mathf.PI * 2f;
@@ -104,6 +108,7 @@ public abstract class Enemy : MonoBehaviour
         if (next == CurrentColor)
         {
             _deflectTimer = DeflectDuration;
+            if (Look != null) Look.Hit();
             Juice.Deflect(transform.position);
             return;
         }
@@ -137,22 +142,6 @@ public abstract class Enemy : MonoBehaviour
 
         ColorType next = (CurrentColor | extra) & ColorType.White;
         if (next != CurrentColor) ForceColor(next);
-    }
-
-    protected void AttachBadge(string text, Color color)
-    {
-        GameObject obj = new GameObject("Badge");
-        obj.transform.SetParent(transform, false);
-        obj.transform.localPosition = new Vector3(0.4f, 0.4f, 0f);
-
-        TextMeshPro tmp = obj.AddComponent<TextMeshPro>();
-        tmp.text = text;
-        tmp.fontSize = 4f;
-        tmp.fontStyle = FontStyles.Bold;
-        tmp.alignment = TextAlignmentOptions.Center;
-        tmp.color = color;
-        tmp.rectTransform.sizeDelta = new Vector2(2f, 1f);
-        tmp.sortingOrder = (_spriteRenderer != null ? _spriteRenderer.sortingOrder : 0) + 3;
     }
 
     // true를 돌려주면 처치되지 않는다. (보스 껍질용)
@@ -203,6 +192,7 @@ public abstract class Enemy : MonoBehaviour
             CurrentColor = next;
             RefreshVisual();
             _punchTimer = _punchDuration;
+            if (Look != null) Look.Hit();
             if (penalty)
             {
                 _flashTimer = FlashDuration;
@@ -303,7 +293,18 @@ public abstract class Enemy : MonoBehaviour
         }
     }
 
-    // 스케일 = 등장 팝인 × 색 변경 펀치 × 헛탄 찌그러짐 × 숨쉬기
+    // 흡수형이 틀린 색을 먹었을 때처럼 잠깐 크게 부풀었다 돌아온다(실제 시간).
+    protected void Pulse(float amount, float duration)
+    {
+        _pulseAmount = amount;
+        _pulseDuration = duration;
+        _pulseTimer = duration;
+    }
+
+    // 종류별 모양 변형(돌진형의 웅크림·늘어남 등). 가로·세로 배율.
+    protected virtual Vector2 ShapeScale => Vector2.one;
+
+    // 스케일 = 등장 팝인 × 색 변경 펀치 × 헛탄 찌그러짐 × 숨쉬기 × 부풂 × 모양 변형
     private void UpdateScale()
     {
         float scale = 1f;
@@ -333,7 +334,18 @@ public abstract class Enemy : MonoBehaviour
             squashX = Mathf.Lerp(1f, 0.78f, t);
         }
 
-        transform.localScale = new Vector3(_baseScale.x * scale * squashX, _baseScale.y * scale, _baseScale.z);
+        if (_pulseTimer > 0f)
+        {
+            _pulseTimer -= Time.deltaTime;
+            float t = 1f - Mathf.Clamp01(_pulseTimer / _pulseDuration);
+            // 빠르게 부풀고(앞 30%) 살짝 줄었다가 돌아온다.
+            scale *= 1f + _pulseAmount * (t < 0.3f ? t / 0.3f : Mathf.Cos((t - 0.3f) / 0.7f * Mathf.PI * 1.5f) * (1f - t));
+        }
+
+        Vector2 shape = ShapeScale;
+        if (Look != null) shape = Vector2.Scale(shape, Look.IdleScale);
+
+        transform.localScale = new Vector3(_baseScale.x * scale * squashX * shape.x, _baseScale.y * scale * shape.y, _baseScale.z);
     }
 
     private void UpdateFlash()

@@ -6,15 +6,11 @@ public class ChameleonEnemy : NormalEnemy
     [SerializeField] private float _cycleInterval = 2.2f;
     [SerializeField] private float _warnTime = 0.45f;
 
+    private const float StripeAlpha = 0.45f;
+
     private float _timer;
     private float _baseX;
     private bool _baseXSet;
-
-    protected override void Awake()
-    {
-        base.Awake();
-        AttachBadge("~", new Color(0.1f, 0.1f, 0.1f));
-    }
 
     public override void Init(Transform targetPlayer, ColorType colorType, HitMode hitMode)
     {
@@ -28,7 +24,10 @@ public class ChameleonEnemy : NormalEnemy
 
         _timer -= Dt;
 
-        if (_timer < _warnTime && _timer > 0f)
+        bool warning = _timer < _warnTime && _timer > 0f;
+        UpdateStripes(warning);
+
+        if (warning)
         {
             if (!_baseXSet)
             {
@@ -52,6 +51,16 @@ public class ChameleonEnemy : NormalEnemy
 
         ForceColor(rotated);
         Juice.Chameleon(transform.position, rotated);
+    }
+
+    // 물결 줄무늬는 평소 반투명이고, 바뀌기 전 떨림 동안 번쩍인다.
+    private void UpdateStripes(bool warning)
+    {
+        SpriteRenderer stripes = Look != null ? Look.Part("Stripes") : null;
+        if (stripes == null) return;
+
+        float alpha = warning ? (Mathf.Sin(Time.time * 45f) > 0f ? 1f : 0.3f) : StripeAlpha;
+        stripes.color = new Color(1f, 1f, 1f, alpha);
     }
 
     // R/G/B 3비트를 왼쪽으로 한 칸 돌린다. (B 다음은 R)
