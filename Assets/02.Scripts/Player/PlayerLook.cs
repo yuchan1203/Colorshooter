@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -102,6 +103,15 @@ public class PlayerLook : MonoBehaviour
     private bool _pierce;
     private float _brightness = 1f;
 
+    // 인트로·끝 전환 동작(GameDesign 7.2): 달려 들어오기, 달려 나가기, 쓰러지기.
+    private const float RunInDistance = 3f;
+    private const float RunOutTop = PlayfieldCamera.FieldTop + 2f;
+    private PlayerMovement _movement;
+    private Coroutine _motion;
+    private Vector3 _home;
+    private bool _runningIn;
+    private bool _fallen;
+
     public Transform Muzzle => _muzzleAnchor;
 
     private void Awake()
@@ -109,6 +119,7 @@ public class PlayerLook : MonoBehaviour
         _playerColor = GetComponent<PlayerColor>();
         _attack = GetComponent<PlayerAttack>();
         _health = GetComponent<HealthComponent>();
+        _movement = GetComponent<PlayerMovement>();
         Build();
         _lastPosition = transform.position;
     }
@@ -224,7 +235,7 @@ public class PlayerLook : MonoBehaviour
         if (dt <= 0f) return;
 
         UpdateRun(dt);
-        UpdatePose(dt);
+        if (!_fallen) UpdatePose(dt);
         UpdateItems();
         UpdateColors();
         UpdateRecoil(dt);
@@ -422,6 +433,118 @@ public class PlayerLook : MonoBehaviour
             }
             layer.Renderer.color = c;
         }
+    }
+
+    // 인트로: 지금 자리(시작 자리)보다 아래, 조작 띠 뒤에서 달려 들어와 선다. 그동안은 움직일 수 없다. 게임 시간으로 돈다.
+    public void RunIn(float duration)
+    {
+        StopMotion();
+        _home = transform.position;
+        _runningIn = true;
+        _motion = StartCoroutine(RunInRoutine(duration));
+    }
+
+    private IEnumerator RunInRoutine(float duration)
+    {
+        SetMovement(false);
+        Vector3 from = _home + Vector3.down * RunInDistance;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            float p = 1f - t / duration;
+            transform.position = Vector3.Lerp(from, _home, 1f - p * p * p);
+            yield return null;
+        }
+        EndRunIn();
+    }
+
+    private void EndRunIn()
+    {
+        if (!_runningIn) return;
+        _runningIn = false;
+        transform.position = _home;
+        SetMovement(true);
+        _motion = null;
+    }
+
+    // 달려 들어오는 중이면 바로 시작 자리에 세운다(인트로를 끊을 때).
+    public void FinishRunIn()
+    {
+        if (_motion != null && _runningIn) StopCoroutine(_motion);
+        EndRunIn();
+    }
+
+    // 클리어: 화면 위로 달려 나간다. 게임 시간으로 돈다.
+    public void RunOut(float duration)
+    {
+        StopMotion();
+        _motion = StartCoroutine(RunOutRoutine(duration));
+    }
+
+    private IEnumerator RunOutRoutine(float duration)
+    {
+        SetMovement(false);
+        Vector3 from = transform.position;
+        Vector3 to = new Vector3(from.x, RunOutTop, from.z);
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            float p = t / duration;
+            transform.position = Vector3.Lerp(from, to, p * p);
+            yield return null;
+        }
+        transform.position = to;
+        _motion = null;
+    }
+
+    // 게임오버: 비틀거리다 옆으로 쓰러진다. 게임오버는 시간을 멈추므로 실제 시간(unscaled)으로 돈다.
+    public void Fall()
+    {
+        StopMotion();
+        _fallen = true;
+        _motion = StartCoroutine(FallRoutine());
+    }
+
+    private IEnumerator FallRoutine()
+    {
+        SetMovement(false);
+        const float wobble = 0.15f;
+        const float drop = 0.45f;
+        Vector3 lying = new Vector3(18f / U, -34f / U, 0f);
+        for (float t = 0f; t < wobble + drop; t += Time.unscaledDeltaTime)
+        {
+            float angle;
+            Vector3 offset;
+            if (t < wobble)
+            {
+                angle = Mathf.Lerp(0f, 8f, t / wobble);
+                offset = Vector3.zero;
+            }
+            else
+            {
+                float p = (t - wobble) / drop;
+                p *= p;
+                angle = Mathf.Lerp(8f, -84f, p);
+                offset = Vector3.Lerp(Vector3.zero, lying, p);
+            }
+            _figure.localRotation = Quaternion.Euler(0f, 0f, angle);
+            _figure.localPosition = offset;
+            _figure.localScale = Vector3.one;
+            yield return null;
+        }
+        _figure.localRotation = Quaternion.Euler(0f, 0f, -84f);
+        _figure.localPosition = lying;
+        _motion = null;
+    }
+
+    private void StopMotion()
+    {
+        FinishRunIn();
+        if (_motion != null) StopCoroutine(_motion);
+        _motion = null;
+    }
+
+    private void SetMovement(bool enabled)
+    {
+        if (_movement != null) _movement.enabled = enabled;
     }
 
     // HurtKeys 시간표에서 선형 보간한다.

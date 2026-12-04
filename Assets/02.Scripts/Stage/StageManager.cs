@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -23,9 +24,20 @@ public class StageManager : MonoBehaviour
     [SerializeField] private GoalToastQueue _goalToasts;
     [SerializeField] private ItemDropper _itemDropper;
     [SerializeField] private int _scorePerColorBit = 100;
-    [SerializeField] private float _introTime = 2f;
+
+    // 인트로·끝 전환(GameDesign 7): 플레이어가 달려 들어오고, 클리어하면 달려 나간 뒤, 게임오버면 쓰러진 뒤 결과 팝업을 띄운다.
+    private const float RunInTime = 1.2f;
+    private const float ShortRunInTime = 0.6f;
+    private const float RunOutTime = 0.9f;
+    private const float ClearPopupDelay = 1f;
+    private const float GameOverPopupDelay = 0.8f;
+
+    // 같은 스테이지를 다시 하면 짧은 인트로(READY → GO!)만 보인다.
+    private static int _lastStartedStage = -1;
 
     private HealthComponent _playerHealth;
+    private PlayerLook _playerLook;
+    private PlayerAttack _playerAttack;
     private StageConfig _stage;
     private int _stageIndex;
     private int _score;
@@ -50,7 +62,12 @@ public class StageManager : MonoBehaviour
         _stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
         _stage = _campaign != null ? _campaign.GetStage(_stageIndex) : null;
         Transform playerTransform = _player != null ? _player.transform : null;
-        if (_player != null) _playerHealth = _player.GetComponent<HealthComponent>();
+        if (_player != null)
+        {
+            _playerHealth = _player.GetComponent<HealthComponent>();
+            _playerLook = _player.GetComponent<PlayerLook>();
+            _playerAttack = _player.GetComponent<PlayerAttack>();
+        }
         _pacing = new StagePacing(StagePacingConfig.Instance, _stageIndex, playerTransform, _playerHealth);
         _mechanics = new StageMechanics(_stage, playerTransform, _hud.SetHint);
         _run = new RunStats(_stageIndex);
@@ -60,6 +77,9 @@ public class StageManager : MonoBehaviour
             _run.IsBossStage = (_stageIndex + 1) % 10 == 0;
         }
     }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => _lastStartedStage = -1;
 
     private void OnEnable()
     {
@@ -209,10 +229,15 @@ public class StageManager : MonoBehaviour
         State = GameState.Intro;
         _hud.SetStage(_stageIndex + 1, _stage.StageName);
         _hud.SetHint(string.Empty);
-        _hud.ShowCenter($"STAGE {_stageIndex + 1}\n{_stage.StageName}");
-        UiAudio.Play(SfxId.UiStageIntro);
-        yield return new WaitForSeconds(_introTime);
-        _hud.HideCenter();
+
+        bool shortIntro = _lastStartedStage == _stageIndex;
+        _lastStartedStage = _stageIndex;
+        List<StageNewElements.Element> elements = shortIntro ? null : StageNewElements.Find(_campaign, _stageIndex);
+        SetAttackEnabled(false);
+        if (_playerLook != null) _playerLook.RunIn(shortIntro ? ShortRunInTime : RunInTime);
+        _hud.Intro.Begin(_stageIndex + 1, _stage.StageName, elements, shortIntro);
+        while (!_hud.Intro.GoReached) yield return null;
+        SetAttackEnabled(true);
 
         State = GameState.Playing;
         _playStartTime = Time.time;
@@ -234,7 +259,8 @@ public class StageManager : MonoBehaviour
         if (_isPaused) SetPaused(false);
 
         StopAllCoroutines();
-        _hud.HideCenter();
+        _hud.Intro.Skip();
+        if (_playerLook != null) _playerLook.FinishRunIn();
         if (State == GameState.Intro) _playStartTime = Time.time;
         State = GameState.Playing;
 
@@ -267,6 +293,15 @@ public class StageManager : MonoBehaviour
         string subtitle = campaignClear ? "모든 색을 되찾았습니다" : $"STAGE {_stageIndex + 1}  {_stage.StageName}";
         bool hasNext = !campaignClear && HasNextStage();
 
+        SetAttackEnabled(false);
+        if (_playerLook != null) _playerLook.RunOut(RunOutTime);
+        StartCoroutine(ShowClearLater(title, subtitle, result, gold, hasNext, settlement.NewGoals));
+    }
+
+    // 플레이어가 달려 나가고 배경이 빨라지는 것을 보인 뒤 결과 팝업을 띄운다.
+    private IEnumerator ShowClearLater(string title, string subtitle, StageResult result, int gold, bool hasNext, IReadOnlyList<GoalDefinition> newGoals)
+    {
+        yield return new WaitForSeconds(ClearPopupDelay);
         if (_resultPanel != null)
         {
             _resultPanel.ShowClear(title, subtitle, result.Stars, _score, result.IsNewBest, result.BestScore, gold, hasNext);
@@ -276,7 +311,12 @@ public class StageManager : MonoBehaviour
             _hud.ShowCenter($"{title}\n점수 {_score}\n\nR 다시 도전\nEsc 스테이지 선택");
         }
 
-        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals, ResultSequencePlaying);
+        if (_goalToasts != null) _goalToasts.Enqueue(newGoals, ResultSequencePlaying);
+    }
+
+    private void SetAttackEnabled(bool enabled)
+    {
+        if (_playerAttack != null) _playerAttack.enabled = enabled;
     }
 
     // 목표 알림은 결과 팝업의 별·골드·최고 기록 연출이 끝난 뒤 띄워 소리가 겹치지 않게 한다.
@@ -298,18 +338,22 @@ public class StageManager : MonoBehaviour
         State = GameState.GameOver;
         StopAllCoroutines();
 
-        if (_player != null && _player.TryGetComponent<PlayerAttack>(out var attack))
-        {
-            attack.enabled = false;
-        }
+        SetAttackEnabled(false);
 
         EndPlay();
         StageSettlement.Result settlement = SettleRun(cleared: false);
-        int gold = settlement.Gold.Total;
+        if (_playerLook != null) _playerLook.Fall();
+        Time.timeScale = 0f;
+        StartCoroutine(ShowGameOverLater(settlement.Gold.Total, settlement.NewGoals));
+    }
+
+    // 시간이 멈춘 화면에서 플레이어가 쓰러지는 것을 보인 뒤 결과 팝업을 띄운다(실제 시간으로 기다린다).
+    private IEnumerator ShowGameOverLater(int gold, IReadOnlyList<GoalDefinition> newGoals)
+    {
+        yield return new WaitForSecondsRealtime(GameOverPopupDelay);
         if (_resultPanel != null) _resultPanel.ShowGameOver($"STAGE {_stageIndex + 1}  {_stage.StageName}", _score, gold);
         else _hud.ShowCenter($"GAME OVER\n점수 {_score}\n\nR 같은 스테이지 다시 도전\nEsc 스테이지 선택");
-        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals, ResultSequencePlaying);
-        Time.timeScale = 0f;
+        if (_goalToasts != null) _goalToasts.Enqueue(newGoals, ResultSequencePlaying);
     }
 
     // 한 판의 기록을 마무리해 정산한다. 클리어면 캠페인 진행(클리어·최고 점수·별)도 StageSettlement가 함께 저장한다.

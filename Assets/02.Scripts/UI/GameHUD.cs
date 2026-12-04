@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // 정렬 순서가 높은 별도 Canvas(TopHud, 150)에 코드로 만들고, 기기 안전 영역 안에 둔다. 카드 판은 반투명이고,
 // 적·적 탄이 카드 뒤에 있으면 그 카드가 더 흐려진다(HudOcclusion).
 // 화면 아래에는 R/G/B 조작 띠(ControlStrip)를 두고, 카메라는 게임 영역이 띠 위에 맞도록 PlayfieldCamera가 맞춘다.
-// 가운데 안내(인트로)와 일시정지 팝업은 그 위 Canvas(Overlay, 180)에 둔다. 결과 팝업(200)과 목표 알림(210)은 씬에 따로 있다.
+// 스테이지 인트로(StageIntro)와 일시정지 팝업은 그 위 Canvas(Overlay, 180)에 둔다. 결과 팝업(200)과 목표 알림(210)은 씬에 따로 있다.
 public class GameHUD : MonoBehaviour
 {
     public const int TopHudSortingOrder = 150;
@@ -42,6 +42,8 @@ public class GameHUD : MonoBehaviour
     private RectTransform _devCard;
     private TMP_Text _devPaceText;
     private PausePanel _pausePanel;
+    private StageIntro _intro;
+    private RectTransform _stageCard;
     private float _toastTimer;
 
     public event Action PauseRequested;
@@ -49,6 +51,7 @@ public class GameHUD : MonoBehaviour
     // 개발자 모드의 즉시 클리어 버튼. 보이기·누름 연결은 StageManager가 한다.
     public Button DevClearButton { get; private set; }
     public PausePanel PausePanel => _pausePanel;
+    public StageIntro Intro => _intro;
 
     private void Awake()
     {
@@ -63,7 +66,8 @@ public class GameHUD : MonoBehaviour
         HudOcclusion occlusion = topHud.gameObject.AddComponent<HudOcclusion>();
         occlusion.Init(rootCanvas.worldCamera);
 
-        occlusion.Add(BuildStageCard());
+        _stageCard = BuildStageCard();
+        occlusion.Add(_stageCard);
         occlusion.Add(BuildPauseButton());
         occlusion.Add(BuildHealthCard());
         occlusion.Add(BuildScoreCard());
@@ -79,6 +83,8 @@ public class GameHUD : MonoBehaviour
             UIThemeStyle.AddBacking(_centerText, UIThemeStyle.Theme != null ? UIThemeStyle.Theme.PanelLarge : null,
                 new Color(1f, 1f, 1f, 0.97f), 1f, new Vector4(60f, 60f, 60f, 60f));
         }
+        _intro = MapUi.New<StageIntro>("StageIntro", overlay);
+        _intro.Build(_font, _stageCard);
         _pausePanel = MapUi.New<PausePanel>("PausePanel", overlay);
         _pausePanel.Build(_font);
 
