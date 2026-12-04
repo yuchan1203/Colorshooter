@@ -9,8 +9,10 @@
 | `README.md` | 사람용 짧은 게임 소개, 실행 방법 | 조작·실행 방법·문서 목록이 바뀔 때만 |
 | `CLAUDE.md` | 코드 지도, 코드·에디터·Git 작업 규칙 | 폴더 구조, 규칙, 작업 요령이 바뀔 때 |
 | `Docs/GameDesign.md` | 메인 기획서. 확정된 규칙·콘텐츠·메타 시스템·저장 구조 | 기획이 확정되거나 구현으로 사실이 바뀔 때 |
+| `Docs/Goals.xlsx` | 퀘스트·업적 목록의 원본 (GameDesign 8.4.1) | 목표를 추가·수정할 때 |
+| `Docs/Goals.md` | Goals.xlsx에서 자동 생성한 목록 표. 직접 고치지 않는다 | 임포터가 다시 만든다 |
 
-- 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다.
+- 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다. 단 퀘스트·업적 목록은 `Docs/Goals.xlsx`가 원본이다.
 - 여러 단계로 나뉘는 큰 작업은 `Docs/`에 임시 작업 계획서를 두고 단계를 끝낼 때마다 갱신한다. 계획서에는 기획 내용을 쓰지 않고 GameDesign 절 번호로 참조만 한다. 작업이 끝나면 남은 확정 사항을 GameDesign(기획)과 이 문서(코드·작업 방식)로 옮기고, 계획서를 지운 뒤 README·CLAUDE의 링크를 정리한다.
 
 ## 씬 흐름
@@ -28,22 +30,26 @@ Assets/
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류, 드롭, 획득
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 웨이브 밖 장치(StageMechanics), 스테이지 시계(StageClock), 진행 속도 보정(StagePacing, 수치 StagePacingConfig), 캠페인 저장(CampaignProgress)
-│  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker), 저장(MetaProfile), 설정(GameSettings)
+│  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(목록 GoalCatalog, 판정 GoalTracker, 한 판 조건식 RunCondition, JSON 형식 GoalTableData·GoalRow·GoalRetired), 저장(MetaProfile), 설정(GameSettings)
 │  ├─ UI/            HUD, 결과 팝업(StageResultPanel), 목표 달성 알림(GoalToastQueue), 벡터 그래픽(StarGraphic, IconGraphic, VectorShapes, PathGraphic, TriangleGraphic, GlintGraphic), 스테이지 선택 지도(틀·길·탭 StageMapView, 좌표 StageMapLayout, 배경 풍경 StageMapScenery, 노드 StageMapNode, 정보 카드 StageInfoCard, 별 반짝임 StarTwinkle, 생성 도우미 MapUi, 절차 스프라이트 MapArt), 메인 화면(MainSceneUI, GoldDisplay, SafeArea), 메인 화면 배경 도형(MainSceneAmbient, AmbientShape, ShapeGraphic, AmbientBurst), 토글 스위치(ToggleSwitch, SwitchGraphic), 스크롤 목록 도구(ScrollAwareSlider, ScrollMoreHint), UI 테마
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·퀘스트/업적 목록(GoalListPopup) 팝업, 두 번 눌러 확인하는 초기화 버튼(ResetConfirmButton)
-│  └─ Editor/        캠페인 스테이지 생성기(CampaignBuilder)
+│  └─ Editor/        캠페인 스테이지 생성기(CampaignBuilder), 목표 목록 변환(GoalSheetImporter, 한국어 이름 GoalSheetLabels, .xlsx 읽기 XlsxReader)
 ├─ 03.Prefabs/       적, 탄, 필터 게이트
 ├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 20개, _Legacy 원본)
 ├─ 06.Sounds/        Resources/Sfx (효과음), Resources/Bgm (배경음악)
-└─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig
+└─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig, GoalTable.json (Goals.xlsx에서 생성)
 ```
 - `ThirdParty/`, `Vefects/`, `TextMesh Pro/`는 외부 에셋이다. 수정하지 않는다.
 - 판 하나의 기록 흐름: 게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.SettleClear`(캠페인 진행·최고 점수·별 저장) 또는 `SettleGameOver` → 골드·통계 반영, `GoalTracker.Evaluate`로 목표 판정, 저장. 판이 끝나면(`State`가 `Playing`이 아니면) 다시 정산하지 않는다.
 - 웨이브 밖의 스테이지 장치(필터 게이트, 레이저 레인, 룰 반전, 적 탄 상쇄)는 `StageMechanics`에 모은다. 새 장치는 이 클래스의 `Begin`·`Stop`·`Clear`·`Dispose`만 고치고 `StageManager`는 건드리지 않는다.
 - 연출 수치(어떤 사건에 파티클·흔들림·히트스톱을 얼마나 낼지)는 `Juice`의 `Do…` 함수에 있고, 표현 방식(파티클 움직임, 흔들림 곡선, 비네트 색 전환)은 부품 클래스에 있다. 상황 비네트 색(룰 반전·안전 구역)은 `Juice.AmbientVignette`가 정해 `JuiceOverlay`에 넘긴다.
 - 목표(퀘스트·업적) 시스템:
-  - 정의는 `GoalCatalog`의 코드 목록이고, 팝업 표시 순서도 목록 순서다. `Id`는 저장 키라 바꾸거나 재사용하지 않는다. 수치를 바꾸면 GameDesign 8.3·8.4 표도 함께 고친다.
-  - 조건 종류: `Stat`(누적 값. `StatKey`로 고르고 `GoalTracker.ReadStat` 한 곳에서 읽는다), `Campaign`(클리어 스테이지 수), `Run`(클리어한 한 판의 `RunStats` 판정식), `KillsByKind`(종류별 처치). 새 조건 종류는 `GoalTracker`의 판정·진행도 함수 두 곳에만 추가한다.
+  - 목록의 원본은 `Docs/Goals.xlsx`다. `GoalSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시를 비교해, 바뀌었으면 검증한 뒤 `Resources/GoalTable.json`과 `Docs/Goals.md`를 만든다(메뉴 `ColorShooter/Import Goals`로 강제 실행). 오류가 있으면 아무것도 쓰지 않는다. 두 생성 파일은 엑셀과 함께 커밋한다(엑셀은 diff가 안 보여서 JSON·md로 변경을 본다).
+  - `GoalCatalog`는 JSON을 읽고 캐시한다. 도메인 리로드가 꺼져 있어 임포터가 변환 뒤 `GoalCatalog.Reload()`를 부른다. 팝업 표시 순서는 목록 순서다.
+  - `Id`는 저장 키라 바꾸거나 재사용하지 않는다. 임포터가 중복·폐기 Id 재사용·말없이 사라진 Id(이전 JSON 기준)를 막는다. 옮긴 Id는 `MetaProfile` 불러올 때 저장 상태가 새 Id로 넘어간다.
+  - 시트의 한국어 통계 키 이름과 설명 자동 문구는 `GoalSheetLabels`, 한 판 조건식의 이름은 `RunCondition`에 있다. 엑셀 `목록` 시트(드롭다운 출처)와 같게 유지한다. 새 `StatKey`(맨 뒤에 추가, 값은 `GoalTracker.ReadStat`)나 `RunStats` 값을 조건에 쓰려면 여기와 `목록` 시트에 함께 더한다.
+  - 퀘스트 묶음은 통계 키로 정해진다. 임포터가 묶음을 처음 나온 줄 자리에 모으고 목표 순으로 정렬해 `GoalRow.Group`에 통계 키 이름을 넣고, `GoalListPopup`이 같은 `Group`을 한 줄로 묶어 아직 받지 않은 가장 앞 단계를 보여 준다.
+  - 조건 종류: `Stat`(누적 값. `StatKey`로 고르고 `GoalTracker.ReadStat` 한 곳에서 읽는다. 클리어 스테이지 수는 `StatKey.ClearedStages`), `Run`(클리어한 한 판의 `RunStats` 판정식, 엑셀 '한 판 조건'), `KillsByKind`(종류별 처치, 엑셀 통계 키 '모든 적 종류 처치', 보스는 목표의 1/10). 새 조건 종류는 `GoalTracker`의 판정·진행도 함수 두 곳에만 추가한다.
   - 상태는 `ProfileData.Goals`(`GoalRecord`: Id, State 0 진행 중 · 1 달성 · 2 받음)에 저장한다. 목록에 없는 목표는 진행 중으로 보므로 목표를 추가해도 저장 버전을 올리지 않는다.
   - `GoalTracker.Evaluate`는 판 정산(`StageSettlement`), 메인 화면 진입(`MainSceneUI.Start`), 배경 도형 터뜨리기(`MainSceneAmbient`)에서 부른다. 상태가 바뀌면 `GoalTracker.Changed`로 빨간 점과 목록 팝업이 갱신된다.
 
@@ -77,6 +83,7 @@ Assets/
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 개발 버튼·속도 표시 150, 결과 팝업 200, 목표 알림 210) 준다.
 - 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기 등) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 `MetaProfile` 등의 정적 캐시가 남으므로, 복원한 뒤 `EditorUtility.RequestScriptReload()`로 도메인을 다시 불러와야 다음 플레이에서 테스트 값이 다시 저장되지 않는다.
+- `Docs/Goals.xlsx`를 스크립트로 고칠 때는 드롭다운·서식이 남는 도구(엑셀 COM 또는 스크래치 venv의 openpyxl)를 쓴다. 검증 시험으로 일부러 망가뜨린 파일은 백업에서 되돌린 뒤 `GoalSheetImporter.Import(true)`로 다시 맞춘다.
 - 목표 판정 시험: `script eval`로 `PlayerStats.Data` 값을 목표 직전으로 올린 뒤 메인 화면에 다시 들어가거나 판 하나를 정산한다. 캠페인·한 판 조건은 `[DEV] 클리어`로 해당 스테이지를 깨거나, `RunStats` 값을 바꿔 `GoalTracker.Evaluate(run)`을 직접 불러 경계값(정확히 만족 / 1 모자람)을 확인한다.
 - 진행 속도 보정 시험: 몇십 초짜리 시험은 `EditorApplication.update` 콜백으로 매 프레임 일을 하고, 결과는 `AppDomain` 데이터로 넘긴다(`script_run`마다 새 어셈블리라 정적 필드를 나눌 수 없다). 스폰 즉시 처치는 화면에 들어온 적에 `ApplyHit(색, true)`, 판이 끝나지 않게 하려면 `HealthComponent.HasShield`를 계속 켠다(방어막으로 막은 피격도 보정에는 피격으로 센다). 판이 끝나면 정산 로그 `[Pacing]`에 요약이 남는다.
 - 개발용 기능은 환경설정 `개발자` 묶음의 **개발자 모드**(`GameSettings.DevMode`, 에디터·디버그 빌드 한정)를 켜야 보인다. 같은 묶음의 `스테이지 전체 해금` 스위치로 모든 스테이지에 들어가고, 게임 화면 오른쪽 위 `[DEV] 클리어`로 현재 스테이지를 바로 클리어한다(`즉시 클리어 버튼` 스위치로 숨길 수 있다). 그 아래 `[DEV] 속도·지표`는 진행 속도 보정 값이다(`진행 속도 표시` 스위치). 새 개발용 기능도 `GameSettings.DevMode`로 감싸고, 켜고 끄는 설정은 개발자 묶음에 스위치 한 줄로 둔다. 다른 화면에는 개발용 버튼을 두지 않는다.
