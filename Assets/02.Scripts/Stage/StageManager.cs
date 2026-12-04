@@ -2,7 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public enum GameState
 {
@@ -23,7 +22,6 @@ public class StageManager : MonoBehaviour
     [SerializeField] private StageResultPanel _resultPanel;
     [SerializeField] private GoalToastQueue _goalToasts;
     [SerializeField] private ItemDropper _itemDropper;
-    [SerializeField] private Button _devClearButton;
     [SerializeField] private int _scorePerColorBit = 100;
     [SerializeField] private float _introTime = 2f;
 
@@ -109,13 +107,14 @@ public class StageManager : MonoBehaviour
             _resultPanel.HomeRequested += GoToStageSelect;
         }
 
-        if (_devClearButton != null)
-        {
-            // 환경설정의 개발자 묶음에서 버튼 표시를 따로 끌 수 있다.
-            _devClearButton.gameObject.SetActive(GameSettings.DevMode && GameSettings.DevClearButton);
-            UiAudio.AddClick(_devClearButton);
-            _devClearButton.onClick.AddListener(DevClearStage);
-        }
+        // 환경설정의 개발자 묶음에서 버튼 표시를 따로 끌 수 있다.
+        _hud.SetDevClearVisible(GameSettings.DevMode && GameSettings.DevClearButton);
+        UiAudio.AddClick(_hud.DevClearButton);
+        _hud.DevClearButton.onClick.AddListener(DevClearStage);
+        _hud.PauseRequested += RequestPause;
+        _hud.PausePanel.ResumeRequested += () => SetPaused(false);
+        _hud.PausePanel.RetryRequested += Retry;
+        _hud.PausePanel.HomeRequested += GoToStageSelect;
         _showDevPace = GameSettings.DevMode && GameSettings.DevPaceDisplay;
 
         _hud.SetScore(_score);
@@ -137,7 +136,8 @@ public class StageManager : MonoBehaviour
         if (_isPaused)
         {
             if (keyboard.escapeKey.wasPressedThisFrame) SetPaused(false);
-            else if (keyboard.qKey.wasPressedThisFrame) LoadScene(CampaignProgress.StageSelectSceneName);
+            else if (keyboard.rKey.wasPressedThisFrame) Retry();
+            else if (keyboard.qKey.wasPressedThisFrame) GoToStageSelect();
             return;
         }
 
@@ -147,7 +147,7 @@ public class StageManager : MonoBehaviour
 
         if (!isFinished)
         {
-            if (keyboard.escapeKey.wasPressedThisFrame) SetPaused(true);
+            if (keyboard.escapeKey.wasPressedThisFrame) RequestPause();
             return;
         }
 
@@ -168,11 +168,12 @@ public class StageManager : MonoBehaviour
         _hud.SetDevPace(_pacing.DevLabel());
     }
 
-    // 판이 끝나면(클리어·게임오버) 안내를 지우고, 진행 속도 보정과 스테이지 장치를 멈추고, 개발자 표시를 숨긴다.
+    // 판이 끝나면(클리어·게임오버) 안내를 지우고, 진행 속도 보정과 스테이지 장치를 멈추고, 개발자 표시와 일시정지 버튼을 숨긴다.
     private void EndPlay()
     {
         _hud.SetHint(string.Empty);
-        if (_devClearButton != null) _devClearButton.gameObject.SetActive(false);
+        _hud.SetDevClearVisible(false);
+        _hud.SetPauseButtonVisible(false);
         _pacing.Stop();
         _hud.SetDevPace(null);
         _mechanics.Stop();
@@ -206,8 +207,7 @@ public class StageManager : MonoBehaviour
     private IEnumerator RunStage()
     {
         State = GameState.Intro;
-        string title = $"STAGE {_stageIndex + 1}  {_stage.StageName}";
-        _hud.SetStage(title);
+        _hud.SetStage(_stageIndex + 1, _stage.StageName);
         _hud.SetHint(string.Empty);
         _hud.ShowCenter($"STAGE {_stageIndex + 1}\n{_stage.StageName}");
         UiAudio.Play(SfxId.UiStageIntro);
@@ -328,14 +328,35 @@ public class StageManager : MonoBehaviour
         return result;
     }
 
+    // 판이 끝난 뒤(결과 화면)에는 일시정지하지 않는다.
+    private void RequestPause()
+    {
+        if (_isPaused) return;
+        if (State != GameState.Intro && State != GameState.Playing) return;
+        SetPaused(true);
+    }
+
+    // 앱이 백그라운드로 가면 자동으로 일시정지한다. 포커스는 모바일에서만 본다(에디터·PC는 창을 옮길 때마다 멈추지 않게).
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) RequestPause();
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused && Application.isMobilePlatform) RequestPause();
+    }
+
     private void SetPaused(bool paused)
     {
+        if (_isPaused == paused) return;
+
         _isPaused = paused;
         Time.timeScale = paused ? 0f : 1f;
         UiAudio.Play(paused ? SfxId.UiPause : SfxId.UiResume);
 
-        if (paused) _hud.ShowCenter("일시정지\n\nEsc 계속\nQ 스테이지 선택");
-        else _hud.HideCenter();
+        if (paused) _hud.PausePanel.Show();
+        else _hud.PausePanel.Hide();
     }
 
     private void LoadScene(string sceneName)

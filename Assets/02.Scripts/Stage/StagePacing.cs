@@ -232,7 +232,7 @@ public sealed class StagePacing
     public string DevLabel()
     {
         string state = !_config.Enabled ? " · 꺼짐" : Warming ? " · 관찰" : Holding ? " · 상승 멈춤" : "";
-        return $"[DEV] 속도 ×{Speed:0.00} · 지표 {Indicator:+0.00;-0.00;0.00}{state}";
+        return $"속도 ×{Speed:0.00} · 지표 {Indicator:+0.00;-0.00;0.00}{state}";
     }
 
     // 정산 로그: 판의 평균·최저·최고 속도와 신호 요약

@@ -78,6 +78,9 @@ public abstract class Enemy : MonoBehaviour
         _all.Remove(this);
     }
 
+    // 화면에 그려지는 영역. HUD가 적이 카드 뒤에 있는지 볼 때 쓴다.
+    public Bounds VisualBounds => _spriteRenderer != null ? _spriteRenderer.bounds : new Bounds(transform.position, Vector3.one);
+
     public virtual void Init(Transform targetPlayer, ColorType colorType, HitMode hitMode)
     {
         CurrentColor = colorType;

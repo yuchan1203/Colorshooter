@@ -1,8 +1,17 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 플레이어에게는 색과 무관하게 피해를 준다. 색은 탄 상쇄 규칙에 쓰인다.
 public class EnemyBullet : MonoBehaviour
 {
+    private static readonly List<EnemyBullet> _all = new List<EnemyBullet>();
+
+    // 살아 있는 적 탄. HUD가 탄이 카드 뒤에 있는지 볼 때 쓴다.
+    public static IReadOnlyList<EnemyBullet> All => _all;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => _all.Clear();
+
     // StageMechanics가 플레이 시작 때 켜고, 씬을 떠날 때 끈다.
     public static bool CancelEnabled { get; set; }
 
@@ -19,10 +28,16 @@ public class EnemyBullet : MonoBehaviour
     public ColorType CurrentColor { get; private set; }
     public HitMode HitMode { get; private set; } = HitMode.Toggle;
 
+    public Bounds VisualBounds => _spriteRenderer != null ? _spriteRenderer.bounds : new Bounds(transform.position, Vector3.one * 0.3f);
+
     private void Awake()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
     }
+
+    private void OnEnable() => _all.Add(this);
+
+    private void OnDisable() => _all.Remove(this);
 
     private void Start()
     {
