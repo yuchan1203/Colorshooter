@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 벡터로 그리는 단색 아이콘. 결과 화면 버튼(다음, 다시, 스테이지 선택)과 스테이지 지도의 잠긴 노드(자물쇠)에 쓴다.
+// 벡터로 그리는 단색 아이콘. 결과 화면 버튼(다음, 다시, 스테이지 선택), 스테이지 지도의 잠긴 노드(자물쇠),
+// 게임 화면 HUD(하트, 일시정지, 아이템 효과 칩)에 쓴다.
 // 좌표는 RectTransform 짧은 변을 1로 본 단위 좌표(-0.5 ~ 0.5)로 설계했다.
 [RequireComponent(typeof(CanvasRenderer))]
 public class IconGraphic : MaskableGraphic
@@ -12,7 +13,18 @@ public class IconGraphic : MaskableGraphic
         ArrowRight,
         Retry,
         Home,
-        Lock
+        Lock,
+        Pause,
+        Heart,
+        Shield,
+        Pierce,
+        Spread,
+        Slow,
+        Wild,
+        SafeZone,
+        Flip,
+        Crown,
+        Play
     }
 
     [SerializeField] private Shape _shape = Shape.ArrowRight;
@@ -99,6 +111,125 @@ public class IconGraphic : MaskableGraphic
                 VectorShapes.AddQuad(vh, P(-0.03f, -0.09f), P(-0.05f, -0.25f), P(0.05f, -0.25f), P(0.03f, -0.09f), hole);
                 break;
             }
+
+            case Shape.Pause:
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Rect bar = Rect.MinMaxRect(c.x + (side < 0 ? -0.24f : 0.08f) * size, c.y - 0.3f * size,
+                        c.x + (side < 0 ? -0.08f : 0.24f) * size, c.y + 0.3f * size);
+                    VectorShapes.AddPolygonFan(vh, bar.center, VectorShapes.RoundedRectOutline(bar, 0.04f * size, 3), col);
+                }
+                break;
+
+            case Shape.Heart:
+                VectorShapes.AddPolygonFan(vh, P(0f, -0.02f), HeartOutline(c, size), col);
+                break;
+
+            case Shape.Shield:
+            {
+                Vector2[] outline =
+                {
+                    P(-0.34f, 0.3f), P(-0.17f, 0.36f), P(0f, 0.42f), P(0.17f, 0.36f), P(0.34f, 0.3f),
+                    P(0.32f, 0.02f), P(0.22f, -0.22f), P(0f, -0.42f), P(-0.22f, -0.22f), P(-0.32f, 0.02f)
+                };
+                VectorShapes.AddPolygonFan(vh, P(0f, 0.02f), outline, col);
+                break;
+            }
+
+            case Shape.Pierce:
+                // 과녁을 뚫고 올라가는 화살
+                VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x - 0.06f * size, c.y - 0.42f * size, c.x + 0.06f * size, c.y + 0.14f * size), col);
+                VectorShapes.AddTriangle(vh, P(-0.2f, 0.12f), P(0f, 0.42f), P(0.2f, 0.12f), col);
+                VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x - 0.4f * size, c.y - 0.1f * size, c.x - 0.13f * size, c.y + 0.0f * size), col);
+                VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + 0.13f * size, c.y - 0.1f * size, c.x + 0.4f * size, c.y + 0.0f * size), col);
+                break;
+
+            case Shape.Spread:
+                // 한 점에서 부채꼴로 퍼지는 세 갈래
+                for (int i = -1; i <= 1; i++)
+                {
+                    float rad = (90f - i * 28f) * Mathf.Deg2Rad;
+                    Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+                    Vector2 normal = new Vector2(-dir.y, dir.x) * 0.055f;
+                    Vector2 from = new Vector2(0f, -0.38f);
+                    Vector2 to = from + dir * 0.52f;
+                    VectorShapes.AddQuad(vh, c + (from - normal) * size, c + (to - normal) * size,
+                        c + (to + normal) * size, c + (from + normal) * size, col);
+                    Vector2 headNormal = normal * 2.6f;
+                    VectorShapes.AddTriangle(vh, c + (to - headNormal) * size, c + (to + dir * 0.2f) * size,
+                        c + (to + headNormal) * size, col);
+                }
+                break;
+
+            case Shape.Slow:
+                // 모래시계
+                VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x - 0.32f * size, c.y + 0.34f * size, c.x + 0.32f * size, c.y + 0.42f * size), col);
+                VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x - 0.32f * size, c.y - 0.42f * size, c.x + 0.32f * size, c.y - 0.34f * size), col);
+                VectorShapes.AddTriangle(vh, P(-0.25f, 0.34f), P(0.25f, 0.34f), P(0f, 0.02f), col);
+                VectorShapes.AddTriangle(vh, P(0f, -0.02f), P(0.25f, -0.34f), P(-0.25f, -0.34f), col);
+                break;
+
+            case Shape.Wild:
+                VectorShapes.AddPolygonFan(vh, c, VectorShapes.StarOutline(c, 0.44f * size, 0.45f, 5), col);
+                break;
+
+            case Shape.SafeZone:
+            {
+                // 동그라미 안의 체크 표시
+                VectorShapes.AddArc(vh, c, 0.36f * size, 0.1f * size, 0f, 360f, 40, col);
+                AddLine(vh, P(-0.19f, 0.01f), P(-0.06f, -0.13f), 0.1f * size, col);
+                AddLine(vh, P(-0.09f, -0.1f), P(0.2f, 0.17f), 0.1f * size, col);
+                break;
+            }
+
+            case Shape.Flip:
+                // 서로 반대로 도는 두 화살표
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float y = side * 0.17f;
+                    float dirX = -side;
+                    VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x - 0.3f * size, c.y + (y - 0.055f) * size, c.x + 0.3f * size, c.y + (y + 0.055f) * size), col);
+                    VectorShapes.AddTriangle(vh, P(dirX * 0.24f, y + 0.16f), P(dirX * 0.44f, y), P(dirX * 0.24f, y - 0.16f), col);
+                }
+                break;
+
+            case Shape.Crown:
+            {
+                Vector2[] outline =
+                {
+                    P(-0.38f, -0.3f), P(0.38f, -0.3f), P(0.42f, 0.26f), P(0.2f, 0.04f),
+                    P(0f, 0.36f), P(-0.2f, 0.04f), P(-0.42f, 0.26f)
+                };
+                VectorShapes.AddPolygonFan(vh, P(0f, -0.12f), outline, col);
+                break;
+            }
+
+            case Shape.Play:
+                VectorShapes.AddTriangle(vh, P(-0.22f, 0.34f), P(0.34f, 0f), P(-0.22f, -0.34f), col);
+                break;
         }
+    }
+
+    private static void AddLine(VertexHelper vh, Vector2 from, Vector2 to, float thickness, Color32 color)
+    {
+        Vector2 normal = new Vector2(from.y - to.y, to.x - from.x).normalized * (thickness * 0.5f);
+        VectorShapes.AddQuad(vh, from - normal, to - normal, to + normal, from + normal, color);
+    }
+
+    // 하트 곡선(x = 16sin³t, y = 13cos t − 5cos 2t − 2cos 3t − cos 4t)을 아이콘 크기에 맞춘다.
+    private static Vector2[] HeartOutline(Vector2 center, float size)
+    {
+        const int segments = 48;
+        const float scale = 0.44f / 16f;
+        Vector2[] outline = new Vector2[segments];
+        for (int i = 0; i < segments; i++)
+        {
+            float t = i * Mathf.PI * 2f / segments;
+            float s = Mathf.Sin(t);
+            float x = 16f * s * s * s;
+            float y = 13f * Mathf.Cos(t) - 5f * Mathf.Cos(2f * t) - 2f * Mathf.Cos(3f * t) - Mathf.Cos(4f * t);
+            outline[i] = center + new Vector2(x, y + 2.5f) * (scale * size);
+        }
+        return outline;
     }
 }
