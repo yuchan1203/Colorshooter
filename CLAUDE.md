@@ -28,7 +28,7 @@ Assets/
 ├─ 02.Scripts/
 │  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice, 부품 JuiceParticles·JuicePopups·JuiceOverlay·CameraShake·HitStop), 효과음(JuiceAudio), UI 효과음(UiAudio), 메뉴 배경음악(MenuMusic), 콤보, 체력
 │  ├─ Player/        이동(키보드·끌기 PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 기체 색, 아이템 효과(PlayerEffects)
-│  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 필터 게이트, 적 그림(목록 EnemyArtSet, 겹 붙이기 EnemyLook)
+│  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 필터 게이트, 적 그림(목록 EnemyArtSet, 겹·판정 붙이기 EnemyLook, 떨어져 나가는 조각 EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류, 드롭, 획득
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 웨이브 밖 장치(StageMechanics), 스테이지 시계(StageClock), 카메라 맞춤(PlayfieldCamera), 진행 속도 보정(StagePacing, 수치 StagePacingConfig), 캠페인 저장(CampaignProgress)
@@ -38,7 +38,7 @@ Assets/
 │  └─ Editor/        캠페인 스테이지 생성기(CampaignBuilder), 목표 목록 변환(GoalSheetImporter, 한국어 이름 GoalSheetLabels, .xlsx 읽기 XlsxReader)
 ├─ 03.Prefabs/       적, 탄, 필터 게이트
 ├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 20개, _Legacy 원본)
-├─ 04.Images/        Enemies/ (적 그림 SVG 원본)
+├─ 04.Images/        Enemies/ (적 그림 SVG 원본), Bullets/ (탄 그림 SVG 원본)
 ├─ 06.Sounds/        Resources/Sfx (효과음), Resources/Bgm (배경음악)
 └─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, GoalTable.json (Goals.xlsx에서 생성)
 ```
@@ -67,8 +67,10 @@ Assets/
 - 적 종류는 각 적 프리팹의 `Enemy._kind`에 넣는다(스포너가 넘기는 값은 `PrefabOverride` 때문에 실제 프리팹과 다를 수 있다). 새 적 프리팹을 만들면 이 값을 정한다. 종류별 처치 통계와 A11 판정에 쓰인다. 빌더가 만드는 프리팹(분열·카멜레온·메딕·쌍둥이·다이버·중간 보스)은 다시 만들 때마다 덮어쓰이므로 `CampaignBuilder`의 `MakeEnemy`·`MakeMiniBoss`에서 정한다.
 - 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`, `SettingsPopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘 뒤 `ScrollMoreHint.Attach`로 아래에 더 있음 표시를 붙인다.
 - 환경설정 항목은 `SettingsPopup.CreateItems`의 정의 한 줄(`Header`·`Volume`·`Switch`)로 추가하고, 값은 `GameSettings`에 키를 더해 저장한다. 켜기/끄기는 `ToggleSwitch`(그림은 `SwitchGraphic`)로 만든다. 스크롤 목록 안의 슬라이더는 `ScrollAwareSlider`를 쓴다(기본 `Slider`는 세로 끌기를 가로채 그 위에서 목록이 스크롤되지 않는다).
-- 적 그림(GameDesign 7, 말랑 젤리)은 프리팹에 넣지 않고 `Resources/EnemyArtSet`에 종류(`EnemyKind`)마다 한 줄로 둔다. `Enemy.Awake`에서 `EnemyLook`이 루트 `SpriteRenderer`의 스프라이트를 몸통으로 바꾸고, 무늬(+1)·그림자(−1) 자식과 `SortingGroup`을 붙인다. 그래서 빌더가 프리팹을 다시 만들어도 그림은 남고, 줄이 없는 종류는 사각형 그대로다. 몸통은 흰 바탕(음영은 회색)이라 현재 색과 페널티 플래시가 곱해지고, 무늬(윤곽·눈·반사광)는 색이 바뀌지 않는다.
-- 그림 원본은 `04.Images/Enemies`의 SVG다. 에디터 내장 SVG 가져오기(패키지 없음)로 텍스처 스프라이트로 가져온다: `svgType` 1(TexturedSprite), `useSVGPixelsPerUnit` 켬, `svgPixelsPerUnit` 94(viewBox 94 = 1유닛), 뷰포트 유지, `textureSize` 256(그림자 128), `sampleCount` 4. 설정은 `SVGImporter` 속성으로 바꾸면 저장되지 않으므로 `SerializedObject`로 고친 뒤 다시 가져온다. 메시로 가져오면 MSAA가 꺼져 있어 가장자리가 계단진다.
+- 적 그림(GameDesign 7, 말랑 젤리)은 프리팹에 넣지 않고 `Resources/EnemyArtSet`에 종류(`EnemyKind`)마다 한 줄로 둔다. `Enemy.Awake`에서 `EnemyLook`이 루트 `SpriteRenderer`의 스프라이트를 몸통으로 바꾸고, 무늬(+2)·그림자(−3) 자식과 `SortingGroup`을 붙이고, 프리팹의 사각형 판정을 줄의 판정 값(원·캡슐)으로 바꾼다. 그래서 빌더가 프리팹을 다시 만들어도 그림·판정은 남고, 줄이 없는 종류는 사각형 그대로다. 몸통은 흰 바탕(음영은 회색)이라 현재 색과 페널티 플래시가 곱해지고, 무늬(윤곽·눈·반사광)는 색이 바뀌지 않는다. 짙은 선은 색을 곱해도 짙게 남으므로, 몸통 밑에 깔리는 부품의 윤곽(엘리트 어깨, 돌진형 지느러미, 카멜레온 꼬리)은 몸통 그림에 함께 둔다.
+  - 줄마다 맞은 무늬(`Hit`, `> <`)와 깜빡임 무늬(`Blink`, 없으면 깜빡이지 않음)를 둔다. `Enemy`가 색이 바뀌거나 헛탄을 맞을 때 `Look.Hit()`을 부른다.
+  - 종류별 장식은 줄의 `Parts`(이름·자리·정렬 순서)에 둔다. `AutoAttach`인 것(포신·줄무늬·고리·뿔)은 `EnemyLook`이 바로 붙여 `Look.Part(이름)`으로 찾고, 상태에 따라 만드는 것(보스 고리 `Ring1~3`·별빛 `Spark`, 분열 반쪽, 점선 `Dash`)은 적 클래스가 `Look.NewPart(이름)`로 만든다. 상태가 필요한 동작(포신 조준, 줄무늬 번쩍임, 껍질 고리 수)은 해당 적 클래스가 맡고, 모양 변형은 `Enemy.ShapeScale`·`Pulse`로 크기에 더한다.
+- 그림 원본은 `04.Images/Enemies`의 SVG다. 에디터 내장 SVG 가져오기(패키지 없음)로 텍스처 스프라이트로 가져온다: `svgType` 1(TexturedSprite), `useSVGPixelsPerUnit` 켬, `svgPixelsPerUnit` 94(viewBox 94 = 1유닛), 뷰포트 유지, `textureSize`는 1유닛 256px 기준으로 큰 적(엘리트·보스)은 화면 크기만큼 키운다(그림자 128), `sampleCount` 4. viewBox는 원점(몸통 중심) 대칭으로 그려 피벗이 몸통 중심에 온다. 속성 이름은 `m_SvgType`·`m_SvgPixelsPerUnit`·`m_UseSVGPixelsPerUnit`·`m_TextureSize`처럼 `m_`로 시작한다. 탄 그림(`04.Images/Bullets`)은 프리팹 스프라이트로 넣었고, 판정 원 지름이 1유닛이 되게 ppu를 잡았다(내 탄 25, 적 탄 35). 설정은 `SVGImporter` 속성으로 바꾸면 저장되지 않으므로 `SerializedObject`로 고친 뒤 다시 가져온다. 메시로 가져오면 MSAA가 꺼져 있어 가장자리가 계단진다.
 - UI 스타일은 오브젝트 이름이 아니라 각 씬 UI 스크립트가 `UIThemeStyle`로 입힌다. 스프라이트는 `UITheme`(300Mind UI Kit)에서 가져온다.
 - 효과음은 `Resources/Sfx/<파일명>.wav`에서 불러오고, 목록은 `JuiceAudio`에 있다. 파일이 없으면 소리 없이 넘어간다. 새 효과음은 기존 것과 같이 48kHz 스테레오 WAV로 넣고 임포트에서 모노로 줄인다(정규화 켬).
 - UI 소리(버튼, 팝업, 결과 화면, 알림 등)는 `UiAudio.Play(SfxId)`로 낸다. 씬이 바뀌어도 남는 재생기라 누르자마자 씬을 옮겨도 끊기지 않고, 시간이 멈춰도 난다. 버튼 기본 클릭음은 `UiAudio.AddClick(버튼)`으로 붙이고, 자기 소리가 있는 버튼(팝업 열기·닫기, 받기)에는 붙이지 않는다. 화면을 넘기며 다음 화면이 바로 소리를 내는 버튼(정보 카드의 시작 → 게임 인트로)은 짧은 클릭음만 내서 두 소리가 겹치지 않게 한다. 상황별 소리는 GameDesign 7.1.
@@ -90,7 +92,7 @@ Assets/
 - 스테이지 지도(`StageMapView`)는 코드로 만들고 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. 지도에 새 오브젝트를 더할 때도 `MapUi`로 만들어야 이 플래그가 붙어 씬에 저장되지 않는다. `StageMap/MapRoot/Viewport/Content` 아래 `Node_01`~`Node_20`, `InfoCard`처럼 경로로 찾는다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 상단 HUD `TopHud` 150, 인트로 안내·일시정지 `Overlay` 180, 결과 팝업 200, 목표 알림 210) 준다. 상단 HUD는 `GameHUD`가 실행 때 코드로 만들어 씬에 없다(`MapUi`로 만들어 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. `Canvas/TopHud/SafeArea/StageCard`처럼 경로로 찾는다).
-- 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기 등) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 `MetaProfile` 등의 정적 캐시가 남으므로, 복원한 뒤 `EditorUtility.RequestScriptReload()`로 도메인을 다시 불러와야 다음 플레이에서 테스트 값이 다시 저장되지 않는다.
+- 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기, GameScene에 적을 세워 보는 그림 확인도 플레이어가 맞아 쓰러지면 게임오버 정산이 된다) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 `MetaProfile` 등의 정적 캐시가 남으므로, 복원한 뒤 `EditorUtility.RequestScriptReload()`로 도메인을 다시 불러와야 다음 플레이에서 테스트 값이 다시 저장되지 않는다.
 - `Docs/Goals.xlsx`를 스크립트로 고칠 때는 드롭다운·서식이 남는 도구(엑셀 COM 또는 스크래치 venv의 openpyxl)를 쓴다. 검증 시험으로 일부러 망가뜨린 파일은 백업에서 되돌린 뒤 `GoalSheetImporter.Import(true)`로 다시 맞춘다.
 - 목표 판정 시험: `script eval`로 `PlayerStats.Data` 값을 목표 직전으로 올린 뒤 메인 화면에 다시 들어가거나 판 하나를 정산한다. 캠페인·한 판 조건은 `[DEV] 클리어`로 해당 스테이지를 깨거나, `RunStats` 값을 바꿔 `GoalTracker.Evaluate(run)`을 직접 불러 경계값(정확히 만족 / 1 모자람)을 확인한다.
 - 진행 속도 보정 시험: 몇십 초짜리 시험은 `EditorApplication.update` 콜백으로 매 프레임 일을 하고, 결과는 `AppDomain` 데이터로 넘긴다(`script_run`마다 새 어셈블리라 정적 필드를 나눌 수 없다). 스폰 즉시 처치는 화면에 들어온 적에 `ApplyHit(색, true)`, 판이 끝나지 않게 하려면 `HealthComponent.HasShield`를 계속 켠다(방어막으로 막은 피격도 보정에는 피격으로 센다). 판이 끝나면 정산 로그 `[Pacing]`에 요약이 남는다.
