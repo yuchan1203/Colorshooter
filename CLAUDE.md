@@ -26,13 +26,13 @@ Assets/
 ├─ 01.Scenes/        MainScene, StageSelectScene, GameScene
 ├─ 02.Scripts/
 │  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice, 부품 JuiceParticles·JuicePopups·JuiceOverlay·CameraShake·HitStop), 효과음(JuiceAudio), UI 효과음(UiAudio), 메뉴 배경음악(MenuMusic), 콤보, 체력
-│  ├─ Player/        이동, 발사(PlayerAttack), 기체 색, 아이템 효과(PlayerEffects)
+│  ├─ Player/        이동(키보드·끌기 PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 기체 색, 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 필터 게이트
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류, 드롭, 획득
-│  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 웨이브 밖 장치(StageMechanics), 스테이지 시계(StageClock), 진행 속도 보정(StagePacing, 수치 StagePacingConfig), 캠페인 저장(CampaignProgress)
+│  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 웨이브 밖 장치(StageMechanics), 스테이지 시계(StageClock), 카메라 맞춤(PlayfieldCamera), 진행 속도 보정(StagePacing, 수치 StagePacingConfig), 캠페인 저장(CampaignProgress)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(목록 GoalCatalog, 판정 GoalTracker, 한 판 조건식 RunCondition, JSON 형식 GoalTableData·GoalRow·GoalRetired), 저장(MetaProfile), 설정(GameSettings)
-│  ├─ UI/            게임 화면 HUD(코드로 만드는 GameHUD, 부품 HudHealth·HudScore·HudEffectChips·HudOcclusion, 일시정지 팝업 PausePanel), 결과 팝업(StageResultPanel), 목표 달성 알림(GoalToastQueue), 벡터 그래픽(StarGraphic, IconGraphic, RingGraphic, VectorShapes, PathGraphic, TriangleGraphic, GlintGraphic), 스테이지 선택 지도(틀·길·탭 StageMapView, 좌표 StageMapLayout, 배경 풍경 StageMapScenery, 노드 StageMapNode, 정보 카드 StageInfoCard, 별 반짝임 StarTwinkle, 생성 도우미 MapUi, 절차 스프라이트 MapArt), 메인 화면(MainSceneUI, GoldDisplay, SafeArea), 메인 화면 배경 도형(MainSceneAmbient, AmbientShape, ShapeGraphic, AmbientBurst), 토글 스위치(ToggleSwitch, SwitchGraphic), 스크롤 목록 도구(ScrollAwareSlider, ScrollMoreHint), UI 테마
+│  ├─ UI/            게임 화면 HUD(코드로 만드는 GameHUD, 부품 HudHealth·HudScore·HudEffectChips·HudOcclusion, 일시정지 팝업 PausePanel, 조작 띠 ControlStrip·발사 버튼 FireButton), 결과 팝업(StageResultPanel), 목표 달성 알림(GoalToastQueue), 벡터 그래픽(StarGraphic, IconGraphic, RingGraphic, VectorShapes, PathGraphic, TriangleGraphic, GlintGraphic), 스테이지 선택 지도(틀·길·탭 StageMapView, 좌표 StageMapLayout, 배경 풍경 StageMapScenery, 노드 StageMapNode, 정보 카드 StageInfoCard, 별 반짝임 StarTwinkle, 생성 도우미 MapUi, 절차 스프라이트 MapArt), 메인 화면(MainSceneUI, GoldDisplay, SafeArea), 메인 화면 배경 도형(MainSceneAmbient, AmbientShape, ShapeGraphic, AmbientBurst), 토글 스위치(ToggleSwitch, SwitchGraphic), 스크롤 목록 도구(ScrollAwareSlider, ScrollMoreHint), UI 테마
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·퀘스트/업적 목록(GoalListPopup) 팝업, 두 번 눌러 확인하는 초기화 버튼(ResetConfirmButton)
 │  └─ Editor/        캠페인 스테이지 생성기(CampaignBuilder), 목표 목록 변환(GoalSheetImporter, 한국어 이름 GoalSheetLabels, .xlsx 읽기 XlsxReader)
 ├─ 03.Prefabs/       적, 탄, 필터 게이트
@@ -59,6 +59,8 @@ Assets/
 - 주석은 한국어로, "왜"가 필요한 곳에만 짧게 단다.
 - 직렬화 필드 이름을 바꿀 때는 `[FormerlySerializedAs]`로 씬 연결을 보존한다.
 - enum(`EnemyKind`, `ItemType` 등)은 스테이지 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다.
+- 발사 입력은 `FireInput`으로 읽는다(키보드 J/K/L + 조작 띠 버튼). 키보드를 직접 읽지 않는다. 화면 버튼의 새로 누름은 읽을 때까지 남는 표시라 한 프레임에 한 곳(`PlayerAttack`)에서만 `ConsumeNewPress`를 부른다.
+- 카메라는 `PlayfieldCamera`가 게임 영역(y −5~5)이 조작 띠 위에 맞도록 크기·높이를 맞춘다. 게임 수치는 카메라가 아니라 게임 영역(`PlayfieldCamera.FieldTop/FieldBottom`)을 기준으로 잡는다. 카메라를 옮기는 연출은 `CameraShake`처럼 상대적으로 더하고 뺀다.
 - 시간은 세 가지로 나눠 쓴다(GameDesign 5.5). 적의 이동·타이머는 `Enemy.Dt`(= `Time.deltaTime × GameClock.EnemyScale`)로, 적 탄·레이저도 `GameClock.EnemyScale`을 곱한다. 웨이브·룰 반전처럼 스테이지 진행에 속하는 대기는 `StageClock.Wait`로 기다린다. 플레이어·아이템 지속 시간·연출은 실제 시간을 쓴다. 감속 아이템은 `GameClock.SlowScale`, 진행 속도 보정은 `GameClock.PaceScale`만 바꾼다.
 - 적 종류는 각 적 프리팹의 `Enemy._kind`에 넣는다(스포너가 넘기는 값은 `PrefabOverride` 때문에 실제 프리팹과 다를 수 있다). 새 적 프리팹을 만들면 이 값을 정한다. 종류별 처치 통계와 A11 판정에 쓰인다. 빌더가 만드는 프리팹(분열·카멜레온·메딕·쌍둥이·다이버·중간 보스)은 다시 만들 때마다 덮어쓰이므로 `CampaignBuilder`의 `MakeEnemy`·`MakeMiniBoss`에서 정한다.
 - 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`, `SettingsPopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘 뒤 `ScrollMoreHint.Attach`로 아래에 더 있음 표시를 붙인다.
@@ -79,7 +81,8 @@ Assets/
 - 에셋 이름 변경·이동은 반드시 에디터(AssetDatabase)로 해서 `.meta` GUID를 유지한다. 셸에서 `mv` 하지 않는다.
 - 씬 구성은 일회용 빌더 스크립트를 `script_run`으로 실행해 만들고 저장한다. 빌더 파일은 `Assets/` 밖(스크래치)에 둔다.
 - 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다. 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
-- `runtime_simulate_pointer` 클릭은 에디터에 전달되지 않는 경우가 있다. 버튼 동작은 `ExecuteEvents.pointerClickHandler`로 확인하고, 입력 차단 여부는 `EventSystem.RaycastAll`로 확인한다.
+- `runtime_simulate_pointer` 클릭은 에디터에 전달되지 않는 경우가 있다. 버튼 동작은 `ExecuteEvents.pointerClickHandler`로 확인하고, 입력 차단 여부는 `EventSystem.RaycastAll`로 확인한다. 발사 버튼의 동시 누름·미끄러뜨리기는 `pointerId`를 다르게 준 `PointerEventData`로 `pointerDown/Enter/Exit/Up`을 보내고 `FireInput.Held`를 본다(미끄러뜨릴 때는 `pointerPress`에 처음 누른 버튼을 넣는다).
+- `capture_game_view`의 크기가 Game 뷰 해상도와 다르면 그림이 늘어난다. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 보거나 수치(카메라 크기, 게임 영역 픽셀)로 확인한다.
 - 스테이지 지도(`StageMapView`)는 코드로 만들고 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. 지도에 새 오브젝트를 더할 때도 `MapUi`로 만들어야 이 플래그가 붙어 씬에 저장되지 않는다. `StageMap/MapRoot/Viewport/Content` 아래 `Node_01`~`Node_20`, `InfoCard`처럼 경로로 찾는다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 상단 HUD `TopHud` 150, 인트로 안내·일시정지 `Overlay` 180, 결과 팝업 200, 목표 알림 210) 준다. 상단 HUD는 `GameHUD`가 실행 때 코드로 만들어 씬에 없다(`MapUi`로 만들어 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. `Canvas/TopHud/SafeArea/StageCard`처럼 경로로 찾는다).
