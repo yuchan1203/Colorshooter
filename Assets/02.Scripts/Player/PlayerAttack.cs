@@ -1,7 +1,6 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
-// J=빨강, K=초록, L=파랑. 꾹 누르면 연사, 여러 키를 함께 누르면 혼합탄
+// J=빨강, K=초록, L=파랑(화면의 R/G/B 버튼도 같다, FireInput). 꾹 누르면 연사, 여러 키를 함께 누르면 혼합탄
 // (J+K=노랑, J+L=자홍, K+L=청록, J+K+L=흰색)
 public class PlayerAttack : MonoBehaviour
 {
@@ -35,10 +34,7 @@ public class PlayerAttack : MonoBehaviour
     {
         if (_cooldownTimer > 0f) _cooldownTimer -= Time.deltaTime;
 
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null) return;
-
-        ColorType held = ReadHeld(keyboard);
+        ColorType held = FireInput.Held;
 
         if (_pendingTimer > 0f)
         {
@@ -51,7 +47,7 @@ public class PlayerAttack : MonoBehaviour
         if (held == ColorType.None) return;
         if (_cooldownTimer > 0f) return;
 
-        bool newPress = WasAnyPressedThisFrame(keyboard);
+        bool newPress = FireInput.ConsumeNewPress();
         if (newPress && _combineWindow > 0f)
         {
             _pendingMask = held;
@@ -61,22 +57,6 @@ public class PlayerAttack : MonoBehaviour
         {
             Fire(held);
         }
-    }
-
-    private static ColorType ReadHeld(Keyboard keyboard)
-    {
-        ColorType mask = ColorType.None;
-        if (keyboard.jKey.isPressed) mask |= ColorType.Red;
-        if (keyboard.kKey.isPressed) mask |= ColorType.Green;
-        if (keyboard.lKey.isPressed) mask |= ColorType.Blue;
-        return mask;
-    }
-
-    private static bool WasAnyPressedThisFrame(Keyboard keyboard)
-    {
-        return keyboard.jKey.wasPressedThisFrame
-               || keyboard.kKey.wasPressedThisFrame
-               || keyboard.lKey.wasPressedThisFrame;
     }
 
     private void Fire(ColorType color)
