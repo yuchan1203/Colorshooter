@@ -15,6 +15,7 @@
 | `Docs/Stages.md` | Stages.xlsx에서 자동 생성한 스테이지 표와 검증 결과(적 수, 길이, 어림 콤보, 경고). 직접 고치지 않는다 | 임포터가 다시 만든다 |
 | `Docs/ImprovementPlan.md` | 개선 작업 계획(임시). 클리어 전환·기믹 정리·스테이지 시트·25스테이지·아이템 그림·새 요소 안내·효과음·게임 음악의 제안, 결정, 단계 진행 | 결정이 나오거나 단계를 끝낼 때마다 |
 | `Docs/InGameArtDraft.html` | 확정된 인게임 그림 시안(GameDesign 7.2). 브라우저로 연다. 적·플레이어·배경 그림 원본 SVG를 여기서 꺼낸다 | 확정된 그림을 바꿀 때 |
+| `Docs/ItemArtDraft.html` | 아이템 그림 시안 3종과 고른 ② 젤리 방울(GameDesign 6.2) | 아이템 그림을 바꿀 때 |
 
 - 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다. 단 퀘스트·업적 목록은 `Docs/Goals.xlsx`, 스테이지 데이터는 `Docs/Stages.xlsx`가 원본이다.
 - 여러 단계로 나뉘는 큰 작업은 `Docs/`에 임시 작업 계획서를 두고 단계를 끝낼 때마다 갱신한다. 계획서에는 기획 내용을 쓰지 않고 GameDesign 절 번호로 참조만 한다. 작업이 끝나면 남은 확정 사항을 GameDesign(기획)과 이 문서(코드·작업 방식)로 옮기고, 계획서를 지운 뒤 README·CLAUDE의 링크를 정리한다.
@@ -32,7 +33,7 @@ Assets/
 │  ├─ Player/        이동(키보드·끌기 PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(목록 EnemyArtSet, 겹·판정 붙이기 EnemyLook, 떨어져 나가는 조각 EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
-│  ├─ Item/          아이템 종류, 드롭, 획득
+│  ├─ Item/          아이템 종류, 드롭, 획득·동작(ItemPickup), 그림 목록(ItemArtSet), 먹을 때 HUD로 날아가는 연출(ItemFlyer)
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 웨이브 밖 장치(StageMechanics), 스테이지 시계(StageClock), 카메라 맞춤(PlayfieldCamera), 진행 속도 보정(StagePacing, 수치 StagePacingConfig), 배경 흐름(StageBackground), 캠페인 저장(CampaignProgress), 인트로의 새 요소 고르기(StageNewElements)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(목록 GoalCatalog, 판정 GoalTracker, 한 판 조건식 RunCondition, JSON 형식 GoalTableData·GoalRow·GoalRetired), 저장(MetaProfile), 설정(GameSettings)
 │  ├─ UI/            게임 화면 HUD(코드로 만드는 GameHUD, 부품 HudHealth·HudScore·HudEffectChips·HudOcclusion, 일시정지 팝업 PausePanel, 스테이지 인트로 StageIntro, 조작 띠 ControlStrip·발사 버튼 FireButton), 결과 팝업(StageResultPanel), 목표 달성 알림(GoalToastQueue), 벡터 그래픽(StarGraphic, IconGraphic, RingGraphic, VectorShapes, PathGraphic, TriangleGraphic, GlintGraphic), 스테이지 선택 지도(틀·길·탭 StageMapView, 좌표 StageMapLayout, 배경 풍경 StageMapScenery, 노드 StageMapNode, 정보 카드 StageInfoCard, 별 반짝임 StarTwinkle, 생성 도우미 MapUi, 절차 스프라이트 MapArt), 메인 화면(MainSceneUI, 등장 연출 MainSceneIntro, GoldDisplay, SafeArea), 메인 화면 배경 도형(MainSceneAmbient, AmbientShape, ShapeGraphic, AmbientBurst), 토글 스위치(ToggleSwitch, SwitchGraphic), 스크롤 목록 도구(ScrollAwareSlider, ScrollMoreHint), UI 테마
@@ -40,9 +41,9 @@ Assets/
 │  └─ Editor/        스테이지 시트 변환(StageSheetImporter, 시트 읽기 StageSheet, 규칙 검사·콤보 어림 StageSheetCheck, 표 StageSheetMarkdown, 한국어 이름 StageSheetNames), 목표 목록 변환(GoalSheetImporter, 한국어 이름 GoalSheetLabels, .xlsx 읽기 XlsxReader)
 ├─ 03.Prefabs/       적, 탄, 아이템
 ├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 25개, StageNN)
-├─ 04.Images/        Enemies/ (적 그림 SVG 원본), Bullets/ (탄 그림 SVG 원본), Player/ (플레이어 부품 SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
+├─ 04.Images/        Enemies/ (적 그림 SVG 원본), Items/ (아이템 그림 SVG 원본), Bullets/ (탄 그림 SVG 원본), Player/ (플레이어 부품 SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
 ├─ 06.Sounds/        Resources/Sfx (효과음), Resources/Bgm (배경음악)
-└─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, GoalTable.json (Goals.xlsx에서 생성)
+└─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, GoalTable.json (Goals.xlsx에서 생성)
 ```
 - `ThirdParty/`, `Vefects/`, `TextMesh Pro/`는 외부 에셋이다. 수정하지 않는다.
 - 판 하나의 기록 흐름: 게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.SettleClear`(캠페인 진행·최고 점수·별 저장) 또는 `SettleGameOver` → 골드·통계 반영, `GoalTracker.Evaluate`로 목표 판정, 저장. 판이 끝나면(`State`가 `Playing`이 아니면) 다시 정산하지 않는다.
@@ -76,6 +77,7 @@ Assets/
 - 그림 원본은 `04.Images/Enemies`의 SVG다. 에디터 내장 SVG 가져오기(패키지 없음)로 텍스처 스프라이트로 가져온다: `svgType` 1(TexturedSprite), `useSVGPixelsPerUnit` 켬, `svgPixelsPerUnit` 94(viewBox 94 = 1유닛), 뷰포트 유지, `textureSize`는 1유닛 256px 기준으로 큰 적(엘리트·보스)은 화면 크기만큼 키운다(그림자 128), `sampleCount` 4. viewBox는 원점(몸통 중심) 대칭으로 그려 피벗이 몸통 중심에 온다. 속성 이름은 `m_SvgType`·`m_SvgPixelsPerUnit`·`m_UseSVGPixelsPerUnit`·`m_TextureSize`처럼 `m_`로 시작한다. 탄 그림(`04.Images/Bullets`)은 프리팹 스프라이트로 넣었고, 판정 원 지름이 1유닛이 되게 ppu를 잡았다(내 탄 25, 적 탄 35). 설정은 `SVGImporter` 속성으로 바꾸면 저장되지 않으므로 `SerializedObject`로 고친 뒤 다시 가져온다. 메시로 가져오면 MSAA가 꺼져 있어 가장자리가 계단진다.
 - 플레이어 그림(GameDesign 7.2)은 `04.Images/Player`의 부품 SVG(다리·몸통·물감 통·목도리·머리·포신·띠·포구·빛·방울 등)다. 부품마다 viewBox를 피벗(다리는 엉덩이, 목도리는 어깨, 포구는 위 끝) 대칭으로 그렸다. GameScene `Player`의 `PlayerLook`이 이 스프라이트들을 받아 `Awake`에서 `Figure/Upper/Gun/Muzzle` 계층을 만들고(부품 자리는 시안 `player()` 좌표 그대로, 94 = 1유닛), 달리기·기울기·반동·피격·방어막·아이템별 대포를 실제 시간으로 움직인다. 인트로·끝 전환의 달려 들어오기(`RunIn`, 끝날 때까지 `PlayerMovement`를 끈다)·달려 나가기(`RunOut`)·쓰러지기(`Fall`, 시간이 멈춘 뒤라 실제 시간)도 `PlayerLook`이 하고, `StageManager`가 부른다. 색이 바뀌는 부분(통, 띠, 포구 빛, 섬광)은 흰 그림에 색을 곱한다. 피격 번쩍임은 `SpriteRenderer.color`를 1보다 크게 줘서 밝힌다. `PlayerColor`는 마지막으로 쏜 색만 들고 그림은 칠하지 않는다. `FirePoint`는 실행 때 포구 아래로 옮겨진다. `FirePoint`에도 `Player` 태그가 붙어 있어 `FindWithTag("Player")`가 플레이어 대신 이것을 돌려줄 수 있으니 플레이어는 `FindAnyObjectByType<Player>()`로 찾는다.
 - 배경(GameDesign 7.2)은 GameScene `Background`의 `StageBackground`가 `Resources/Backgrounds/Act{막}_{Far|Road|Near|Fast}`를 불러 정렬 레이어 `Background`(Default 아래)에 타일로 깔고 실제 시간으로 흘린다. 흐름 속도는 `StageManager.State`와 `Enemy.All`의 보스로 정하므로 `StageManager`는 배경을 모른다. 그림은 큰 텍스처라 메모리를 줄이려고 SVG 원본(`04.Images/BackgroundSource~`, 1080×1950, 195px = 1유닛)을 PNG로 구워 압축한다. 원본을 고치면 크롬 헤드리스(`--headless=new --window-size=1080,1950 --default-background-color=00000000 --screenshot`)로 다시 굽는다. 위아래(길 외에는 좌우도)로 이어지는 타일이라 원본은 모든 내용을 한 장 크기만큼 옮긴 복사본과 함께 그리고, 줄 맞춘 무늬의 간격은 1950의 약수로 둔다. 가져오기는 스프라이트, ppu 195, 밉맵 없음, Clamp, FullRect다. 배경은 `Sprite-Unlit-Default` 재질로 그린다(`StageBackground._material`). 씬의 Global Light 2D는 `Default` 레이어만 비춰서, 새 정렬 레이어에 조명 재질(`Sprite-Lit-Default`)로 그리면 검게 나온다. 정렬 레이어를 추가한 직후의 에디터에서는 조명이 새 레이어를 비추는 것처럼 보일 수 있으니 확인은 에디터를 다시 불러온 뒤 메인 화면부터 들어가서 한다.
+- 아이템 그림(GameDesign 6.2)은 `04.Images/Items`의 SVG(종류마다 몸통과 아이콘을 한 장에, 그림자 한 장)다. 가져오기 설정은 적 그림과 같다. `Resources/ItemArtSet`에 종류마다 한 줄 두고 `ItemPickup.Init`이 바꿔 끼운다. `Item` 프리팹은 루트가 땅의 자리(판정은 몸통 높이로 올림)이고 `Shadow`는 루트에, `Body`는 높이만큼 띄워 그린다. 정렬 순서는 몸통 −1·그림자 −2로 적(0)보다 아래다. 흐름 속도는 `StageBackground.Speed` × 길 속도다.
 - UI 스타일은 오브젝트 이름이 아니라 각 씬 UI 스크립트가 `UIThemeStyle`로 입힌다. 스프라이트는 `UITheme`(300Mind UI Kit)에서 가져온다.
 - 효과음은 `Resources/Sfx/<파일명>.wav`에서 불러오고, 목록은 `JuiceAudio`에 있다. 파일이 없으면 소리 없이 넘어간다. 새 효과음은 기존 것과 같이 48kHz 스테레오 WAV로 넣고 임포트에서 모노로 줄인다(정규화 켬).
 - UI 소리(버튼, 팝업, 결과 화면, 알림 등)는 `UiAudio.Play(SfxId)`로 낸다. 씬이 바뀌어도 남는 재생기라 누르자마자 씬을 옮겨도 끊기지 않고, 시간이 멈춰도 난다. 버튼 기본 클릭음은 `UiAudio.AddClick(버튼)`으로 붙이고, 자기 소리가 있는 버튼(팝업 열기·닫기, 받기)에는 붙이지 않는다. 화면을 넘기며 다음 화면이 바로 소리를 내는 버튼(정보 카드의 시작 → 게임 인트로)은 짧은 클릭음만 내서 두 소리가 겹치지 않게 한다. 상황별 소리는 GameDesign 7.1.
