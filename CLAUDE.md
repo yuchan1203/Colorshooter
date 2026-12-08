@@ -28,16 +28,16 @@ Assets/
 ├─ 02.Scripts/
 │  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice, 부품 JuiceParticles·JuicePopups·JuiceOverlay·CameraShake·HitStop), 효과음(JuiceAudio), UI 효과음(UiAudio), 메뉴 배경음악(MenuMusic), 콤보, 체력
 │  ├─ Player/        이동(키보드·끌기 PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
-│  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 필터 게이트, 적 그림(목록 EnemyArtSet, 겹·판정 붙이기 EnemyLook, 떨어져 나가는 조각 EnemyDebris)
+│  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(목록 EnemyArtSet, 겹·판정 붙이기 EnemyLook, 떨어져 나가는 조각 EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류, 드롭, 획득
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 웨이브 밖 장치(StageMechanics), 스테이지 시계(StageClock), 카메라 맞춤(PlayfieldCamera), 진행 속도 보정(StagePacing, 수치 StagePacingConfig), 배경 흐름(StageBackground), 캠페인 저장(CampaignProgress), 인트로의 새 요소 고르기(StageNewElements)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(목록 GoalCatalog, 판정 GoalTracker, 한 판 조건식 RunCondition, JSON 형식 GoalTableData·GoalRow·GoalRetired), 저장(MetaProfile), 설정(GameSettings)
 │  ├─ UI/            게임 화면 HUD(코드로 만드는 GameHUD, 부품 HudHealth·HudScore·HudEffectChips·HudOcclusion, 일시정지 팝업 PausePanel, 스테이지 인트로 StageIntro, 조작 띠 ControlStrip·발사 버튼 FireButton), 결과 팝업(StageResultPanel), 목표 달성 알림(GoalToastQueue), 벡터 그래픽(StarGraphic, IconGraphic, RingGraphic, VectorShapes, PathGraphic, TriangleGraphic, GlintGraphic), 스테이지 선택 지도(틀·길·탭 StageMapView, 좌표 StageMapLayout, 배경 풍경 StageMapScenery, 노드 StageMapNode, 정보 카드 StageInfoCard, 별 반짝임 StarTwinkle, 생성 도우미 MapUi, 절차 스프라이트 MapArt), 메인 화면(MainSceneUI, 등장 연출 MainSceneIntro, GoldDisplay, SafeArea), 메인 화면 배경 도형(MainSceneAmbient, AmbientShape, ShapeGraphic, AmbientBurst), 토글 스위치(ToggleSwitch, SwitchGraphic), 스크롤 목록 도구(ScrollAwareSlider, ScrollMoreHint), UI 테마
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·퀘스트/업적 목록(GoalListPopup) 팝업, 두 번 눌러 확인하는 초기화 버튼(ResetConfirmButton)
-│  └─ Editor/        캠페인 스테이지 생성기(CampaignBuilder), 목표 목록 변환(GoalSheetImporter, 한국어 이름 GoalSheetLabels, .xlsx 읽기 XlsxReader)
-├─ 03.Prefabs/       적, 탄, 필터 게이트
-├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 20개, _Legacy 원본)
+│  └─ Editor/        목표 목록 변환(GoalSheetImporter, 한국어 이름 GoalSheetLabels, .xlsx 읽기 XlsxReader)
+├─ 03.Prefabs/       적, 탄, 아이템
+├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 20개)
 ├─ 04.Images/        Enemies/ (적 그림 SVG 원본), Bullets/ (탄 그림 SVG 원본), Player/ (플레이어 부품 SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
 ├─ 06.Sounds/        Resources/Sfx (효과음), Resources/Bgm (배경음악)
 └─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, GoalTable.json (Goals.xlsx에서 생성)
@@ -45,8 +45,8 @@ Assets/
 - `ThirdParty/`, `Vefects/`, `TextMesh Pro/`는 외부 에셋이다. 수정하지 않는다.
 - 판 하나의 기록 흐름: 게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.SettleClear`(캠페인 진행·최고 점수·별 저장) 또는 `SettleGameOver` → 골드·통계 반영, `GoalTracker.Evaluate`로 목표 판정, 저장. 판이 끝나면(`State`가 `Playing`이 아니면) 다시 정산하지 않는다.
 - 스테이지 인트로(GameDesign 7)는 `GameHUD`가 `Overlay` 캔버스에 만드는 `StageIntro`가 게임 시간으로 진행하고, `StageManager.RunStage`가 `GameHUD.Intro.GoReached`를 기다린 뒤 플레이를 시작한다(그때까지 `PlayerAttack`을 끈다). 새 요소는 `StageNewElements.Find`가 앞 스테이지들과 비교해 고르며, 적 종류는 웨이브의 `PrefabOverride` 프리팹 값을 본다. 짧은 인트로 여부는 `StageManager`의 정적 `_lastStartedStage`로 정한다. 끝 전환은 `CompleteStage`·`HandlePlayerDied`가 정산한 뒤 플레이어 동작을 시작하고 코루틴으로 결과 팝업을 늦게 띄운다.
-- 웨이브 밖의 스테이지 장치(필터 게이트, 레이저 레인, 룰 반전, 적 탄 상쇄)는 `StageMechanics`에 모은다. 새 장치는 이 클래스의 `Begin`·`Stop`·`Clear`·`Dispose`만 고치고 `StageManager`는 건드리지 않는다.
-- 연출 수치(어떤 사건에 파티클·흔들림·히트스톱을 얼마나 낼지)는 `Juice`의 `Do…` 함수에 있고, 표현 방식(파티클 움직임, 흔들림 곡선, 비네트 색 전환)은 부품 클래스에 있다. 상황 비네트 색(룰 반전·안전 구역)은 `Juice.AmbientVignette`가 정해 `JuiceOverlay`에 넘긴다.
+- 웨이브 밖의 스테이지 장치(지금은 레이저 레인)는 `StageMechanics`에 모은다. 적 탄 상쇄는 장치가 아니라 언제나 켜진 규칙이다(`Bullet`). 새 장치는 이 클래스의 `Begin`·`Stop`·`Clear`·`Dispose`만 고치고 `StageManager`는 건드리지 않는다.
+- 연출 수치(어떤 사건에 파티클·흔들림·히트스톱을 얼마나 낼지)는 `Juice`의 `Do…` 함수에 있고, 표현 방식(파티클 움직임, 흔들림 곡선, 비네트 색 전환)은 부품 클래스에 있다. 상황 비네트 색(안전 구역)은 `Juice.AmbientVignette`가 정해 `JuiceOverlay`에 넘긴다.
 - 목표(퀘스트·업적) 시스템:
   - 목록의 원본은 `Docs/Goals.xlsx`다. `GoalSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시를 비교해, 바뀌었으면 검증한 뒤 `Resources/GoalTable.json`과 `Docs/Goals.md`를 만든다(메뉴 `ColorShooter/Import Goals`로 강제 실행). 오류가 있으면 아무것도 쓰지 않는다. 두 생성 파일은 엑셀과 함께 커밋한다(엑셀은 diff가 안 보여서 JSON·md로 변경을 본다).
   - `GoalCatalog`는 JSON을 읽고 캐시한다. 도메인 리로드가 꺼져 있어 임포터가 변환 뒤 `GoalCatalog.Reload()`를 부른다. 팝업 표시 순서는 목록 순서다.
@@ -65,7 +65,7 @@ Assets/
 - 발사 입력은 `FireInput`으로 읽는다(키보드 J/K/L + 조작 띠 버튼). 키보드를 직접 읽지 않는다. 화면 버튼의 새로 누름은 읽을 때까지 남는 표시라 한 프레임에 한 곳(`PlayerAttack`)에서만 `ConsumeNewPress`를 부른다.
 - 카메라는 `PlayfieldCamera`가 게임 영역(y −5~5)이 조작 띠 위에 맞도록 크기·높이를 맞춘다. 게임 수치는 카메라가 아니라 게임 영역(`PlayfieldCamera.FieldTop/FieldBottom`)을 기준으로 잡는다. 카메라를 옮기는 연출은 `CameraShake`처럼 상대적으로 더하고 뺀다.
 - 시간은 세 가지로 나눠 쓴다(GameDesign 5.5). 적의 이동·타이머는 `Enemy.Dt`(= `Time.deltaTime × GameClock.EnemyScale`)로, 적 탄·레이저도 `GameClock.EnemyScale`을 곱한다. 웨이브·룰 반전처럼 스테이지 진행에 속하는 대기는 `StageClock.Wait`로 기다린다. 플레이어·아이템 지속 시간·연출은 실제 시간을 쓴다. 감속 아이템은 `GameClock.SlowScale`, 진행 속도 보정은 `GameClock.PaceScale`만 바꾼다.
-- 적 종류는 각 적 프리팹의 `Enemy._kind`에 넣는다(스포너가 넘기는 값은 `PrefabOverride` 때문에 실제 프리팹과 다를 수 있다). 새 적 프리팹을 만들면 이 값을 정한다. 종류별 처치 통계와 A11 판정에 쓰인다. 빌더가 만드는 프리팹(분열·카멜레온·메딕·쌍둥이·다이버·중간 보스)은 다시 만들 때마다 덮어쓰이므로 `CampaignBuilder`의 `MakeEnemy`·`MakeMiniBoss`에서 정한다.
+- 적 종류는 각 적 프리팹의 `Enemy._kind`에 넣는다(스포너가 넘기는 값은 `PrefabOverride` 때문에 실제 프리팹과 다를 수 있다). 새 적 프리팹을 만들면 이 값을 정한다. 종류별 처치 통계와 A11 판정에 쓰인다.
 - 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`, `SettingsPopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘 뒤 `ScrollMoreHint.Attach`로 아래에 더 있음 표시를 붙인다.
 - 환경설정 항목은 `SettingsPopup.CreateItems`의 정의 한 줄(`Header`·`Volume`·`Switch`)로 추가하고, 값은 `GameSettings`에 키를 더해 저장한다. 켜기/끄기는 `ToggleSwitch`(그림은 `SwitchGraphic`)로 만든다. 스크롤 목록 안의 슬라이더는 `ScrollAwareSlider`를 쓴다(기본 `Slider`는 세로 끌기를 가로채 그 위에서 목록이 스크롤되지 않는다).
 - 적 그림(GameDesign 7, 말랑 젤리)은 프리팹에 넣지 않고 `Resources/EnemyArtSet`에 종류(`EnemyKind`)마다 한 줄로 둔다. `Enemy.Awake`에서 `EnemyLook`이 루트 `SpriteRenderer`의 스프라이트를 몸통으로 바꾸고, 무늬(+2)·그림자(−3) 자식과 `SortingGroup`을 붙이고, 프리팹의 사각형 판정을 줄의 판정 값(원·캡슐)으로 바꾼다. 그래서 빌더가 프리팹을 다시 만들어도 그림·판정은 남고, 줄이 없는 종류는 사각형 그대로다. 몸통은 흰 바탕(음영은 회색)이라 현재 색과 페널티 플래시가 곱해지고, 무늬(윤곽·눈·반사광)는 색이 바뀌지 않는다. 짙은 선은 색을 곱해도 짙게 남으므로, 몸통 밑에 깔리는 부품의 윤곽(엘리트 어깨, 돌진형 지느러미, 카멜레온 꼬리)은 몸통 그림에 함께 둔다.
@@ -81,9 +81,7 @@ Assets/
 - 배경음악은 `Resources/Bgm`에 OGG로 두고 `MenuMusic`이 반복 재생한다. 긴 곡은 스트리밍으로 임포트한다.
 - 새 효과음·배경음악은 일래븐랩스 커넥터로 만들 수 있다(메인 화면·UI 효과음과 메뉴 배경음악이 그렇게 만들어졌다). 효과음은 상황마다 후보 4개를 만들어 길이·음높이·좌우 상관(모노 손실)을 재서 고르고, 앞 무음을 자르고 꼬리를 줄여 -1dBFS로 맞춘다. 한 번에 많이 돌리면 429로 일부가 빠지니 나눠 돌린다. UI 효과음의 남은 후보는 플로우 `Color Shooter UI 효과음`에 있고, 교체할 때는 같은 이름의 WAV를 덮어쓰고 표 볼륨을 다시 잰다. 배경음악은 박자를 재서 마디 단위로 자르고 한 박 크로스페이드로 이어 반복용으로 만든다.
 - 저장은 `PlayerPrefs`, 키 접두사 `ColorShooter.`. 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`. 기존 키 의미를 바꾸면 `CampaignProgress`의 저장 버전 마이그레이션을 따른다.
-- 20스테이지 데이터는 `ColorShooter/Build 20 Stages` 메뉴(`CampaignBuilder`)로 `_Legacy` 원본에서 다시 만든다. 에셋을 직접 고친 내용은 덮어쓰이므로 스테이지 에셋을 손으로 고치지 말고 빌더를 고친다.
-  - 빌더는 적 프리팹을 지우고 원본에서 복제해 다시 만들어서, 돌릴 때마다 빌더 프리팹의 `.meta` GUID와 스테이지 에셋 안의 프리팹 참조가 바뀐다. 이 변경은 빌드 결과와 함께 커밋한다.
-  - 빌더는 직렬화 필드를 이름(문자열)으로 읽고 쓰며, 이름이 없거나 형식이 다르면 예외로 멈춘다. 적·스테이지 클래스의 직렬화 필드 이름을 바꾸면 빌더의 문자열도 함께 고친다.
+- 스테이지 데이터는 `04.Data/Stages`의 스테이지 에셋이다. 캠페인 빌더(`CampaignBuilder`)와 `_Legacy` 원본은 지웠고, 빌더가 만들던 적 프리팹(분열·카멜레온·힐러·쌍둥이·돌진·중간 보스)은 이제 보통 프리팹이다.
 
 ## Unity 에디터 작업
 - 에디터가 열려 있으면 unity-editor MCP 도구를 쓴다. MCP 도구가 없으면 `unity` CLI의 같은 명령(`unity command script run|eval|recompile`, `capture game_view`, `editor.playmode start|stop`, `console get`)을 `--project-path`와 함께 쓴다.
