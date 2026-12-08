@@ -348,7 +348,7 @@ public static class StageSheet
                 if (formations.TryGetValue(name, out Formation formation)) wave.Formations.Add(formation);
                 else row.Error($"편대 '{name}'이 편대 시트에 없습니다.");
             }
-            bool boss = wave.Enemy == StageSheetNames.Boss || wave.Enemy == "중간 보스";
+            bool boss = wave.Enemy == StageSheetNames.Boss;
             if (boss && wave.Colors.Count == 0) wave.Colors.Add(ColorType.White);
             if (wave.Colors.Count > 0 && wave.Formations.Count > 0) row.Error("색과 편대 중 하나만 적습니다(편대는 칸마다 색이 있다).");
             wave.Mirror = !row.Mark("좌우 반전", "X");

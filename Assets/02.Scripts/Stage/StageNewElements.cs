@@ -88,14 +88,9 @@ public static class StageNewElements
 
                 // 적 종류는 웨이브 값이 아니라 실제로 나오는 프리팹의 값이 맞다(CLAUDE.md).
                 EnemyKind kind = wave.Kind;
-                bool miniBoss = false;
-                if (wave.PrefabOverride != null && wave.PrefabOverride.TryGetComponent(out Enemy prefab))
-                {
-                    kind = prefab.Kind;
-                    miniBoss = kind == EnemyKind.Boss && wave.PrefabOverride.name.Contains("Mini");
-                }
+                if (wave.PrefabOverride != null && wave.PrefabOverride.TryGetComponent(out Enemy prefab)) kind = prefab.Kind;
 
-                string name = EnemyName(kind, miniBoss);
+                string name = EnemyName(kind);
                 if (enemyNames.Add(name))
                 {
                     ColorType color = kind == EnemyKind.Elite || kind == EnemyKind.Boss
@@ -139,7 +134,7 @@ public static class StageNewElements
         return ColorType.Red;
     }
 
-    public static string EnemyName(EnemyKind kind, bool miniBoss = false)
+    public static string EnemyName(EnemyKind kind)
     {
         return kind switch
         {
@@ -148,7 +143,7 @@ public static class StageNewElements
             EnemyKind.Elite => "흰색 엘리트",
             EnemyKind.Shooter => "사격",
             EnemyKind.Absorber => "흡수",
-            EnemyKind.Boss => miniBoss ? "중간 보스" : "보스",
+            EnemyKind.Boss => "보스",
             EnemyKind.Splitter => "분열",
             EnemyKind.Chameleon => "카멜레온",
             EnemyKind.Medic => "힐러",

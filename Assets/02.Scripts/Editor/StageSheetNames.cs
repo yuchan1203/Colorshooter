@@ -51,7 +51,6 @@ public static class StageSheetNames
         { "돌진", new EnemyEntry { Kind = EnemyKind.Diver, Prefab = "Enemy_Diver", Override = true, Slow = true } },
         { "쌍둥이", new EnemyEntry { Kind = EnemyKind.Twin, Prefab = "Enemy_Twin", Override = true } },
         { "보스", new EnemyEntry { Kind = EnemyKind.Boss, Prefab = "Enemy_Boss", Override = true, Slow = true } },
-        { "중간 보스", new EnemyEntry { Kind = EnemyKind.Boss, Prefab = "Enemy_MiniBoss", Override = true, Slow = true } },
     };
 
     // 소개 요소(GameDesign 5.4 규칙 6): 이름 → 이 요소를 소개해야 쓸 수 있는 것. 비어 있으면 아무것도 막지 않는다(연사, 혼합탄).

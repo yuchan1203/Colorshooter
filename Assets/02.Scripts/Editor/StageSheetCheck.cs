@@ -131,7 +131,7 @@ public static class StageSheetCheck
 
     private static IEnumerable<ColorType> WaveColors(StageSheet.Wave wave)
     {
-        if (wave.Enemy == StageSheetNames.Boss || wave.Enemy == "중간 보스") return Enumerable.Empty<ColorType>();
+        if (wave.Enemy == StageSheetNames.Boss) return Enumerable.Empty<ColorType>();
         return wave.Colors.Concat(wave.Formations.SelectMany(f => f.Slots.Select(s => s.Color)));
     }
 
