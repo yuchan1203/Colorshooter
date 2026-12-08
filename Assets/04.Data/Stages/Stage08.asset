@@ -19,8 +19,7 @@ MonoBehaviour:
   - "\uD770\uC0C9 \uC5D8\uB9AC\uD2B8"
   - "\uC9C0\uADF8\uC7AC\uADF8"
   Waves:
-  - Hint: "\uC88C\uC6B0\uB85C \uD295\uAE30\uBA70 \uB0B4\uB824\uC624\uB294 \uC801\uC774
-      \uB098\uC640\uC694"
+  - Hint: 
     Kind: 1
     Colors: 010000000200000004000000
     Formations: []
@@ -44,8 +43,7 @@ MonoBehaviour:
     PrefabOverride: {fileID: 0}
     SupplyItems: 
     StartWithPrevious: 0
-  - Hint: "\uD770\uC0C9 = \uBE68\uAC15 + \uCD08\uB85D + \uD30C\uB791\r\n\uD06C\uACE0
-      \uB290\uB9AC\uC9C0\uB9CC \uC138 \uBC88 \uB9DE\uD600\uC57C \uD574\uC694"
+  - Hint: 
     Kind: 2
     Colors: 07000000
     Formations: []

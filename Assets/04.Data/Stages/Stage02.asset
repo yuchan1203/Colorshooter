@@ -29,7 +29,7 @@ MonoBehaviour:
     PrefabOverride: {fileID: 0}
     SupplyItems: 
     StartWithPrevious: 0
-  - Hint: "\uC801\uC774 \uC904\uC9C0\uC5B4 \uB0B4\uB824\uC640\uC694"
+  - Hint: 
     Kind: 0
     Colors: 
     Formations:

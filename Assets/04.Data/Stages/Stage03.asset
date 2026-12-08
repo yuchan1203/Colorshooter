@@ -19,9 +19,7 @@ MonoBehaviour:
   - "2\uCC28\uC0C9"
   - "\uD63C\uD569\uD0C4"
   Waves:
-  - Hint: "\uB178\uB791 = \uBE68\uAC15 + \uCD08\uB85D\r\n\uBE68\uAC15\uC73C\uB85C
-      \uC3D8\uBA74 \uCD08\uB85D\uC774 \uB3FC\uC694. \uC774\uC81C \uCD08\uB85D\uC73C\uB85C
-      \uCC98\uCE58\uD558\uC138\uC694!"
+  - Hint: 
     Kind: 0
     Colors: 03000000
     Formations: []
@@ -33,8 +31,7 @@ MonoBehaviour:
     PrefabOverride: {fileID: 0}
     SupplyItems: 
     StartWithPrevious: 0
-  - Hint: "\uC790\uD64D = \uBE68\uAC15 + \uD30C\uB791, \uCCAD\uB85D = \uCD08\uB85D
-      + \uD30C\uB791\r\n2\uCC28\uC0C9\uC740 \uB450 \uBC88 \uB9DE\uD600\uC57C \uD574\uC694"
+  - Hint: 
     Kind: 0
     Colors: 0500000006000000
     Formations: []
@@ -46,8 +43,7 @@ MonoBehaviour:
     PrefabOverride: {fileID: 0}
     SupplyItems: 
     StartWithPrevious: 0
-  - Hint: "\uD0A4\uB97C \uB3D9\uC2DC\uC5D0 \uB204\uB974\uBA74 \uC11E\uC778 \uD0C4\uC774
-      \uB098\uAC00\uC694\r\nJ+K = \uB178\uB791   J+L = \uC790\uD64D   K+L = \uCCAD\uB85D"
+  - Hint: 
     Kind: 0
     Colors: 030000000500000006000000
     Formations: []

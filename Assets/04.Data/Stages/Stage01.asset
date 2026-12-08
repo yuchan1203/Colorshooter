@@ -19,8 +19,7 @@ MonoBehaviour:
   - "\uC6D0\uC0C9"
   - "\uC5F0\uC0AC"
   Waves:
-  - Hint: "\uAC19\uC740 \uC0C9 \uC801\uC744 \uC3D8\uBA74 \uC0AC\uB77C\uC838\uC694\r\nJ
-      = \uBE68\uAC15   K = \uCD08\uB85D   L = \uD30C\uB791"
+  - Hint: 
     Kind: 0
     Colors: 01000000
     Formations: []
@@ -32,9 +31,7 @@ MonoBehaviour:
     PrefabOverride: {fileID: 0}
     SupplyItems: 
     StartWithPrevious: 0
-  - Hint: "\uCD08\uB85D\uACFC \uD30C\uB791\uB3C4 \uC3F4 \uBCF4\uC138\uC694\r\n(\uC774
-      \uC2A4\uD14C\uC774\uC9C0\uB294 \uD2C0\uB9B0 \uC0C9\uC744 \uC3F4\uB3C4 \uC544\uBB34
-      \uC77C\uB3C4 \uC5C6\uC5B4\uC694)"
+  - Hint: 
     Kind: 0
     Colors: 0200000004000000
     Formations: []
@@ -46,7 +43,7 @@ MonoBehaviour:
     PrefabOverride: {fileID: 0}
     SupplyItems: 
     StartWithPrevious: 0
-  - Hint: "\uAFB9 \uB204\uB974\uACE0 \uC788\uC73C\uBA74 \uC5F0\uC0AC\uD574\uC694"
+  - Hint: 
     Kind: 0
     Colors: 010000000200000004000000
     Formations: []

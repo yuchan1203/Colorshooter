@@ -65,8 +65,7 @@ MonoBehaviour:
     PrefabOverride: {fileID: 0}
     SupplyItems: 
     StartWithPrevious: 1
-  - Hint: "\uBCF4\uC2A4! \uC624\uB798 \uB450\uBA74 \uBC97\uAE34 \uAECD\uC9C8\uC774
-      \uB418\uC0B4\uC544\uB098\uC694. \uBAB0\uC544\uCCD0\uC11C \uBC97\uAE30\uC138\uC694"
+  - Hint: 
     Kind: 5
     Colors: 07000000
     Formations: []
