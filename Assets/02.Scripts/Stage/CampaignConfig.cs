@@ -1,10 +1,14 @@
 using UnityEngine;
 
-// 스테이지 슬롯 20개. 비어 있는(null) 슬롯은 준비 중이다.
+// 캠페인 스테이지 슬롯. 비어 있는(null) 슬롯은 준비 중이다. StageSheetImporter가 채운다.
 [CreateAssetMenu(menuName = "ColorShooter/Campaign Config", fileName = "CampaignConfig")]
 public class CampaignConfig : ScriptableObject
 {
     [SerializeField] private StageConfig[] _stages = new StageConfig[CampaignProgress.TotalStages];
+    // 마지막으로 반영한 Docs/Stages.xlsx의 해시. 바뀌었을 때만 다시 만든다.
+    [SerializeField] private string _sourceHash;
+
+    public string SourceHash => _sourceHash;
 
     public int SlotCount => CampaignProgress.TotalStages;
 

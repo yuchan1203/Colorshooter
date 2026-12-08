@@ -5,50 +5,70 @@ using Random = UnityEngine.Random;
 
 // 스테이지의 웨이브를 순서대로 스폰하고, 모두 스폰한 뒤 적이 전멸할 때까지 기다린다.
 // 간격은 스테이지 시간(StageClock)으로 기다려 진행 속도 보정을 따른다.
-// 마지막 스폰 뒤에는 간격·대기를 기다리지 않아 마지막 적이 사라지는 순간 클리어된다(GameDesign 5.1).
+// '동시 시작' 웨이브는 앞 웨이브와 함께 돌고, 다음 웨이브는 함께 시작한 웨이브가 모두 끝난 뒤 시작한다.
+// 마지막 묶음의 웨이브는 마지막 스폰 뒤 간격·대기를 기다리지 않아 마지막 적이 사라지는 순간 클리어된다(GameDesign 5.1).
 public sealed class WaveRunner
 {
     private readonly StageConfig _stage;
     private readonly EnemySpawner _spawner;
     private readonly ItemDropper _itemDropper;
     private readonly Action<string> _showHint;
+    private readonly MonoBehaviour _host;
 
-    public WaveRunner(StageConfig stage, EnemySpawner spawner, ItemDropper itemDropper, Action<string> showHint)
+    public WaveRunner(StageConfig stage, EnemySpawner spawner, ItemDropper itemDropper, Action<string> showHint, MonoBehaviour host)
     {
         _stage = stage;
         _spawner = spawner;
         _itemDropper = itemDropper;
         _showHint = showHint;
+        _host = host;
     }
 
     public IEnumerator Run()
     {
-        for (int w = 0; w < _stage.Waves.Length; w++)
+        WaveData[] waves = _stage.Waves;
+        int start = 0;
+        while (start < waves.Length)
         {
-            WaveData wave = _stage.Waves[w];
-            bool lastWave = w == _stage.Waves.Length - 1;
-            if (!string.IsNullOrEmpty(wave.Hint)) _showHint?.Invoke(wave.Hint);
-            SpawnSupplyItems(wave);
+            int end = start + 1;
+            while (end < waves.Length && waves[end].StartWithPrevious) end++;
+            bool lastGroup = end == waves.Length;
 
-            for (int i = 0; i < wave.Count; i++)
+            int running = end - start;
+            for (int w = start; w < end; w++)
             {
-                if (wave.Formations != null && wave.Formations.Length > 0)
-                {
-                    SpawnFormation(wave);
-                }
-                else
-                {
-                    ColorType color = wave.Colors[Random.Range(0, wave.Colors.Length)];
-                    _spawner.Spawn(wave.Kind, color, _stage.HitMode, wave.SpeedMultiplier, wave.PrefabOverride);
-                }
-                if (lastWave && i == wave.Count - 1) break;
-                yield return StageClock.Wait(wave.Interval);
+                _host.StartCoroutine(RunWave(waves[w], lastGroup, () => running--));
             }
-
-            if (!lastWave) yield return StageClock.Wait(wave.DelayAfter);
+            while (running > 0) yield return null;
+            start = end;
         }
 
         yield return new WaitUntil(() => !Enemy.AnyInPlay());
+    }
+
+    private IEnumerator RunWave(WaveData wave, bool lastGroup, Action done)
+    {
+        if (!string.IsNullOrEmpty(wave.Hint)) _showHint?.Invoke(wave.Hint);
+        SpawnSupplyItems(wave);
+
+        for (int i = 0; i < wave.Count; i++)
+        {
+            if (wave.Formations != null && wave.Formations.Length > 0)
+            {
+                SpawnFormation(wave);
+            }
+            else
+            {
+                ColorType color = wave.Colors[Random.Range(0, wave.Colors.Length)];
+                Enemy enemy = _spawner.Spawn(wave.Kind, color, _stage.HitMode, wave.SpeedMultiplier, wave.PrefabOverride);
+                if (enemy is BossEnemy boss && _stage.HasBoss) boss.Configure(_stage.Boss);
+            }
+            if (lastGroup && i == wave.Count - 1) break;
+            yield return StageClock.Wait(wave.Interval);
+        }
+
+        if (!lastGroup) yield return StageClock.Wait(wave.DelayAfter);
+        done();
     }
 
     private void SpawnSupplyItems(WaveData wave)

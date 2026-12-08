@@ -82,7 +82,7 @@ public class StageManager : MonoBehaviour
         if (_stage != null)
         {
             _run.IsToggleStage = _stage.HitMode == HitMode.Toggle;
-            _run.IsBossStage = (_stageIndex + 1) % 10 == 0;
+            _run.IsBossStage = _stage.Kind == StageKind.Boss;
         }
     }
 
@@ -253,7 +253,7 @@ public class StageManager : MonoBehaviour
         if (_itemDropper != null) _itemDropper.Configure(_stage.ItemDropChance, _stage.ItemPool);
         _mechanics.Begin();
 
-        WaveRunner waves = new WaveRunner(_stage, _spawner, _itemDropper, _hud.SetHint);
+        WaveRunner waves = new WaveRunner(_stage, _spawner, _itemDropper, _hud.SetHint, this);
         yield return StartCoroutine(waves.Run());
 
         CompleteStage();

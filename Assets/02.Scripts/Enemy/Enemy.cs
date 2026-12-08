@@ -70,6 +70,9 @@ public abstract class Enemy : MonoBehaviour
     // 그림 겹(EnemyArtSet에 그림이 있는 종류만). 없으면 null.
     protected EnemyLook Look { get; private set; }
     private Vector3 _baseScale;
+
+    // 보스처럼 스테이지마다 크기가 다른 적이 프리팹 크기에 배율을 곱한다.
+    protected void ScaleBase(float factor) => _baseScale *= factor;
     private float _pulseTimer;
     private float _pulseDuration;
     private float _pulseAmount;

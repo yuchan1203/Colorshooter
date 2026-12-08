@@ -25,6 +25,8 @@ public class BossEnemy : Enemy
     [SerializeField] private float _summonInterval = 7f;
     [SerializeField] private int _maxMinions = 8;
 
+    private GameObject[] _minions;
+
     private static readonly ColorType[] ShotColors =
     {
         ColorType.Red, ColorType.Green, ColorType.Blue,
@@ -70,9 +72,35 @@ public class BossEnemy : Enemy
         CreateRings();
     }
 
+    // 보스 스테이지의 설정(GameDesign 6.1)을 덮어쓴다. Init 뒤 웨이브가 부른다.
+    public void Configure(BossSettings settings)
+    {
+        if (settings == null) return;
+
+        _shellCount = Mathf.Clamp(settings.Shells, 1, MaxRings);
+        _shellsLeft = _shellCount;
+        if (!settings.Regen) _regenDelay = float.PositiveInfinity;
+        _fireInterval = settings.FireInterval;
+        _fireTimer = _fireInterval;
+        _summonInterval = settings.SummonInterval;
+        _summonTimer = _summonInterval * 0.5f;
+        _maxMinions = settings.MaxMinions;
+        _minions = settings.Minions;
+        if (settings.Scale > 0f && !Mathf.Approximately(settings.Scale, 1f)) ScaleBase(settings.Scale);
+        CreateRings();
+    }
+
     private void CreateRings()
     {
         if (Look == null) return;
+
+        if (_sparks != null)
+        {
+            foreach (SpriteRenderer spark in _sparks)
+            {
+                if (spark != null) Destroy(spark.gameObject);
+            }
+        }
 
         for (int i = 0; i < MaxRings; i++)
         {
@@ -235,7 +263,7 @@ public class BossEnemy : Enemy
     // 껍질이 줄수록 발사 간격이 짧아지고 부채꼴 탄이 1 → 3 → 5발로 늘어난다.
     private void UpdateFire(float dt)
     {
-        if (_bulletPrefab == null || _invulnerableTimer > 0f) return;
+        if (_bulletPrefab == null || _fireInterval <= 0f || _invulnerableTimer > 0f) return;
 
         _fireTimer -= dt;
         if (_fireTimer > 0f) return;
@@ -256,9 +284,10 @@ public class BossEnemy : Enemy
         }
     }
 
+    // 졸개는 2마리씩 부른다. 종류를 고를 수 있고, 쌍둥이는 둘이 짝이 되도록 같은 색으로 부른다.
     private void UpdateSummon(float dt)
     {
-        if (Spawner == null || _invulnerableTimer > 0f) return;
+        if (Spawner == null || _summonInterval <= 0f || _invulnerableTimer > 0f) return;
 
         _summonTimer -= dt;
         if (_summonTimer > 0f) return;
@@ -266,10 +295,16 @@ public class BossEnemy : Enemy
         _summonTimer = _summonInterval;
         if (ActiveCount >= _maxMinions) return;
 
+        GameObject prefab = _minions != null && _minions.Length > 0 ? _minions[Random.Range(0, _minions.Length)] : null;
+        Enemy minion = prefab != null ? prefab.GetComponent<Enemy>() : null;
+        EnemyKind kind = minion != null ? minion.Kind : EnemyKind.Normal;
+        ColorType shared = ShotColors[Random.Range(0, ShotColors.Length)];
         for (int i = 0; i < 2; i++)
         {
-            ColorType color = ShotColors[Random.Range(0, ShotColors.Length)];
-            Spawner.Spawn(EnemyKind.Normal, color, HitMode);
+            ColorType color = kind == EnemyKind.Elite ? ColorType.White
+                : kind == EnemyKind.Twin ? shared
+                : ShotColors[Random.Range(0, ShotColors.Length)];
+            Spawner.Spawn(kind, color, HitMode, 1f, prefab);
         }
     }
 }

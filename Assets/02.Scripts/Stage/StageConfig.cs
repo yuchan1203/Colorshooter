@@ -46,13 +46,30 @@ public class WaveData
     public float DelayAfter = 2f;
     public GameObject PrefabOverride;              // 스폰 테이블 대신 쓸 프리팹
     public ItemType[] SupplyItems;                 // 웨이브 시작 때 떨어뜨릴 보급 아이템
+    public bool StartWithPrevious;                 // 앞 웨이브와 같이 시작한다(동시 시작). 다음 웨이브는 함께 시작한 웨이브가 모두 끝난 뒤 시작
 }
 
+// 보스 스테이지마다 다른 보스(GameDesign 6.1). 보스 프리팹은 하나이고, 나올 때 이 값으로 덮어쓴다.
+[Serializable]
+public class BossSettings
+{
+    public int Shells = 3;
+    public bool Regen = true;             // 한동안 맞지 않으면 벗긴 색이 되살아난다
+    public float FireInterval = 2.2f;     // 0이면 쏘지 않는다
+    public float SummonInterval = 7f;     // 0이면 부르지 않는다
+    public int MaxMinions = 8;
+    public GameObject[] Minions;          // 졸개 프리팹(무작위로 고른다). 비면 일반 적
+    public float Scale = 1f;              // 프리팹 크기에 곱한다
+}
+
+// 스테이지 데이터. Docs/Stages.xlsx에서 StageSheetImporter가 만든다. 에셋을 손으로 고치지 않는다.
 [CreateAssetMenu(menuName = "ColorShooter/Stage Config", fileName = "StageConfig")]
 public class StageConfig : ScriptableObject
 {
     public string StageName = "Stage";
+    public StageKind Kind = StageKind.Normal;
     public HitMode HitMode = HitMode.Safe;
+    public string[] IntroElements;                       // 새 기믹 스테이지가 소개하는 요소(시트의 '소개 요소' 이름)
     public WaveData[] Waves;
 
     public LaserData[] Lasers;
@@ -60,4 +77,8 @@ public class StageConfig : ScriptableObject
 
     [Range(0f, 1f)] public float ItemDropChance = 0f;
     public ItemType[] ItemPool;                          // 같은 종류를 여러 번 넣어 가중치 조절
+
+    public bool HasBoss;                                 // 켜져 있으면 나오는 보스에 Boss 값을 덮어쓴다
+    public string BossName;
+    public BossSettings Boss;
 }
