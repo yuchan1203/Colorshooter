@@ -13,7 +13,6 @@
 | `Docs/Goals.md` | Goals.xlsx에서 자동 생성한 목록 표. 직접 고치지 않는다 | 임포터가 다시 만든다 |
 | `Docs/Stages.xlsx` | 스테이지 데이터의 원본 (GameDesign 5.4) | 스테이지 구성·문구를 바꿀 때 |
 | `Docs/Stages.md` | Stages.xlsx에서 자동 생성한 스테이지 표와 검증 결과(적 수, 길이, 어림 콤보, 경고). 직접 고치지 않는다 | 임포터가 다시 만든다 |
-| `Docs/ImprovementPlan.md` | 개선 작업 계획(임시). 클리어 전환·기믹 정리·스테이지 시트·25스테이지·아이템 그림·새 요소 안내·효과음·게임 음악의 제안, 결정, 단계 진행 | 결정이 나오거나 단계를 끝낼 때마다 |
 | `Docs/InGameArtDraft.html` | 확정된 인게임 그림 시안(GameDesign 7.2). 브라우저로 연다. 적·플레이어·배경 그림 원본 SVG를 여기서 꺼낸다 | 확정된 그림을 바꿀 때 |
 | `Docs/ItemArtDraft.html` | 아이템 그림 시안 3종과 고른 ② 젤리 방울(GameDesign 6.2) | 아이템 그림을 바꿀 때 |
 
