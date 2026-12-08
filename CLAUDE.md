@@ -39,7 +39,7 @@ Assets/
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·퀘스트/업적 목록(GoalListPopup) 팝업, 두 번 눌러 확인하는 초기화 버튼(ResetConfirmButton)
 │  └─ Editor/        스테이지 시트 변환(StageSheetImporter, 시트 읽기 StageSheet, 규칙 검사·콤보 어림 StageSheetCheck, 표 StageSheetMarkdown, 한국어 이름 StageSheetNames), 목표 목록 변환(GoalSheetImporter, 한국어 이름 GoalSheetLabels, .xlsx 읽기 XlsxReader)
 ├─ 03.Prefabs/       적, 탄, 아이템
-├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 20개)
+├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 25개, StageNN)
 ├─ 04.Images/        Enemies/ (적 그림 SVG 원본), Bullets/ (탄 그림 SVG 원본), Player/ (플레이어 부품 SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
 ├─ 06.Sounds/        Resources/Sfx (효과음), Resources/Bgm (배경음악)
 └─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, GoalTable.json (Goals.xlsx에서 생성)
