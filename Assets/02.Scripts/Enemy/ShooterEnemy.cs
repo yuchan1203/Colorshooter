@@ -95,5 +95,6 @@ public class ShooterEnemy : Enemy
 
         _fireTimer = _fireInterval;
         FireBullet(_bulletPrefab, CurrentColor, DirectionTo(_target, Vector2.down) * _bulletSpeed);
+        Juice.Sfx(SfxId.EnemyShot);
     }
 }

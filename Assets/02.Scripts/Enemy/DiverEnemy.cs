@@ -72,6 +72,7 @@ public class DiverEnemy : Enemy
                 if (_timer <= 0f)
                 {
                     _state = State.Dash;
+                    Juice.Sfx(SfxId.DiveStart);
                     if (_telegraph != null) _telegraph.enabled = false;
                     if (_telegraphBase != null) _telegraphBase.enabled = false;
                 }

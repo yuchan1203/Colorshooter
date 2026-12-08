@@ -45,7 +45,7 @@ public class Juice : MonoBehaviour
     public static void PlayerDeath(Vector2 pos) => Instance?.DoPlayerDeath(pos);
     public static void ShieldBreak(Vector2 pos) => Instance?.DoShieldBreak(pos);
     public static void ItemPickup(ItemType type, Vector2 pos) => Instance?.DoItemPickup(type, pos);
-    public static void StageClear() => Instance?.DoStageClear();
+    public static void StageClear(bool campaign = false) => Instance?.DoStageClear(campaign);
     public static void StageFinish(Vector2 pos, bool hasPos, bool big) => Instance?.DoStageFinish(pos, hasPos, big);
     public static void BulletFizzle(Vector2 pos, ColorType color) => Instance?.DoBulletFizzle(pos, color);
     public static void Split(Vector2 pos, ColorType color) => Instance?.DoSplit(pos, color);
@@ -218,7 +218,7 @@ public class Juice : MonoBehaviour
     {
         _particles.Burst(pos, color.ToColor(), 6, 3.5f, 0.11f, 0.25f);
         _particles.Ring(pos, color.ToColor(), 0.3f, 0.9f, 0.18f);
-        PlaySfx(SfxId.Hit, 1.5f, 0.6f);
+        PlaySfx(SfxId.BulletCancel, 1f, 1f);
     }
 
     private void DoPlayerHit(Vector2 pos)
@@ -270,8 +270,22 @@ public class Juice : MonoBehaviour
             default:
                 _particles.Ring(pos, c, 0.5f, 2.6f, 0.4f);
                 _particles.Burst(pos, c, 12, 4f, 0.16f, 0.5f);
-                PlaySfx(SfxId.ItemPickup, type == ItemType.SafeZone ? 1.2f : 1f, 1f);
+                PlaySfx(PickupSfx(type), 1f, 1f);
                 break;
+        }
+    }
+
+    // 획득음은 쓰임별로 나눈다: 공격(분광·필살탄), 보호(방어막·안전 구역), 감속.
+    private static SfxId PickupSfx(ItemType type)
+    {
+        switch (type)
+        {
+            case ItemType.Spread:
+            case ItemType.Wild: return SfxId.PickupAttack;
+            case ItemType.Shield:
+            case ItemType.SafeZone: return SfxId.PickupGuard;
+            case ItemType.Slow: return SfxId.PickupSlow;
+            default: return SfxId.ItemPickup;
         }
     }
 
@@ -287,6 +301,7 @@ public class Juice : MonoBehaviour
     {
         _particles.Ring(pos, color.ToColor(), 0.4f, 1.3f, 0.22f);
         _particles.Burst(pos, color.ToColor(), 4, 2.5f, 0.1f, 0.25f);
+        PlaySfx(SfxId.ChameleonShift, 1f, 1f);
     }
 
     private void DoMedicHeal(Vector2 from, Vector2 to)
@@ -321,6 +336,7 @@ public class Juice : MonoBehaviour
         }
         if (!big) _hitStop.Trigger(0.12f);
         _overlay.Flash(new Color(1f, 1f, 1f, 0.45f), 0.35f);
+        PlaySfx(SfxId.Finish, 1f, big ? 0.6f : 1f);
     }
 
     private void DoBulletFizzle(Vector2 pos, ColorType color)
@@ -329,9 +345,9 @@ public class Juice : MonoBehaviour
         _particles.Flash(pos, 0.5f, 0.08f);
     }
 
-    private void DoStageClear()
+    private void DoStageClear(bool campaign)
     {
         _overlay.Flash(new Color(1f, 1f, 1f, 0.35f), 0.5f);
-        PlaySfx(SfxId.StageClear, 1f, 1f);
+        PlaySfx(campaign ? SfxId.CampaignClear : SfxId.StageClear, 1f, 1f);
     }
 }

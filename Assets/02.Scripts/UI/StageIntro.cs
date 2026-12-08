@@ -57,6 +57,8 @@ public class StageIntro : MonoBehaviour
     private float _time;
     private bool _jinglePlayed;
     private bool _newSoundPlayed;
+    private bool _readyPlayed;
+    private bool _goPlayed;
     private bool _flown;
     private bool _lettersDone;
     private Vector2 _flyFrom;
@@ -168,6 +170,7 @@ public class StageIntro : MonoBehaviour
         _name.text = stageName;
         BuildNew(_hasNew ? cardKeys : null);
         _newSoundPlayed = false;
+        _readyPlayed = _goPlayed = false;
 
         _time = 0f;
         _running = true;
@@ -334,6 +337,11 @@ public class StageIntro : MonoBehaviour
     {
         bool ready = _time >= ReadyAt && _time < GoAt;
         _ready.gameObject.SetActive(ready);
+        if (ready && !_readyPlayed)
+        {
+            _readyPlayed = true;
+            Juice.Sfx(SfxId.Ready);
+        }
         if (ready)
         {
             float p = Mathf.Clamp01((_time - ReadyAt) / PopTime);
@@ -345,6 +353,11 @@ public class StageIntro : MonoBehaviour
         bool go = _time >= GoAt && _time < GoAt + GoTime;
         _go.gameObject.SetActive(go);
         if (!go) return;
+        if (!_goPlayed)
+        {
+            _goPlayed = true;
+            Juice.Sfx(SfxId.Go);
+        }
 
         float t = _time - GoAt;
         float scale;

@@ -26,7 +26,9 @@ public class PlayerEffects : MonoBehaviour
 
     private static PlayerEffects _current;
 
-    private readonly TimedEffect _safeZone = new TimedEffect("안전 구역 종료", () => Juice.Sfx(SfxId.ItemPickup, 0.7f, 0.7f));
+    private const float TickFrom = 1.5f;   // 끝나기 이만큼 전부터 0.5초마다 틱 소리
+
+    private readonly TimedEffect _safeZone = new TimedEffect("안전 구역 종료");
     private readonly TimedEffect _spread = new TimedEffect("분광 종료");
     private readonly TimedEffect _slow = new TimedEffect("감속 종료", () => GameClock.SlowScale = 1f);
     private TimedEffect[] _timedEffects;
@@ -83,11 +85,21 @@ public class PlayerEffects : MonoBehaviour
         {
             if (!effect.Active) continue;
 
+            float before = effect.Remaining;
             effect.Remaining -= dt;
-            if (effect.Active) continue;
+            if (effect.Active)
+            {
+                // 1.5·1.0·0.5초 남은 순간마다 틱
+                for (float t = TickFrom; t > 0f; t -= 0.5f)
+                {
+                    if (before > t && effect.Remaining <= t) Juice.Sfx(SfxId.EffectTick);
+                }
+                continue;
+            }
 
             effect.Remaining = 0f;
             effect.OnEnd?.Invoke();
+            Juice.Sfx(SfxId.EffectEnd);
             Message?.Invoke(effect.EndMessage);
         }
     }

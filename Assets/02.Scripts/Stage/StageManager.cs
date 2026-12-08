@@ -45,6 +45,7 @@ public class StageManager : MonoBehaviour
     private int _stageIndex;
     private int _score;
     private int _hitsTaken;
+    private bool _comboGoalReached;
     private bool _isPaused;
     private RunStats _run;
     private float _playStartTime;
@@ -295,7 +296,7 @@ public class StageManager : MonoBehaviour
         Juice.StageFinish(_lastKillPos, _hasLastKill, finishBig);
         EnemyBullet.FizzleAll();
         ItemPickup.VanishAll();
-        Juice.StageClear();
+        Juice.StageClear(!HasNextStage() && _stageIndex >= CampaignProgress.TotalStages - 1);
         GameRules.Reset();
         StageSettlement.Result settlement = SettleRun(cleared: true);
         StageResult result = settlement.Stage;
@@ -344,6 +345,13 @@ public class StageManager : MonoBehaviour
 
         _score += enemy.InitialColor.BitCount() * enemy.ScoreMultiplier * _scorePerColorBit;
         _hud.SetScore(_score);
+
+        // 별 3개 콤보 조건(피격 0 + 최대 콤보)을 채운 순간을 한 번 알린다.
+        if (!_comboGoalReached && _hitsTaken == 0 && _stage.ComboGoal > 0 && ComboTracker.Max >= _stage.ComboGoal)
+        {
+            _comboGoalReached = true;
+            Juice.Sfx(SfxId.ComboGoal);
+        }
 
         bool big = enemy.ScoreMultiplier > 1;
         if (_hasLastKill && _lastKillBig && !big && _lastKillFrame == Time.frameCount) return;

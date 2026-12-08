@@ -70,6 +70,7 @@ public class BossEnemy : Enemy
         _summonTimer = _summonInterval * 0.5f;
         Current = this;
         CreateRings();
+        Juice.Sfx(SfxId.BossAppear);
     }
 
     // 보스 스테이지의 설정(GameDesign 6.1)을 덮어쓴다. Init 뒤 웨이브가 부른다.
@@ -256,6 +257,7 @@ public class BossEnemy : Enemy
         {
             if (CurrentColor.Has(primary)) continue;
             ForceColor(CurrentColor | primary);
+            Juice.Sfx(SfxId.BossRegen);
             break;
         }
     }
@@ -282,6 +284,7 @@ public class BossEnemy : Enemy
             Vector2 velocity = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * _bulletSpeed;
             FireBullet(_bulletPrefab, ShotColors[Random.Range(0, ShotColors.Length)], velocity);
         }
+        Juice.Sfx(SfxId.EnemyShot, 0.85f);
     }
 
     // 졸개는 2마리씩 부른다. 종류를 고를 수 있고, 쌍둥이는 둘이 짝이 되도록 같은 색으로 부른다.

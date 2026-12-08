@@ -469,6 +469,7 @@ public class PlayerLook : MonoBehaviour
     public void RunOut(float duration)
     {
         StopMotion();
+        Juice.Sfx(SfxId.RunOut);
         _motion = StartCoroutine(RunOutRoutine(duration));
     }
 
