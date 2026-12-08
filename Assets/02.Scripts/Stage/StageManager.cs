@@ -60,6 +60,7 @@ public class StageManager : MonoBehaviour
     private int _lastKillFrame = -1;
 
     public GameState State { get; private set; } = GameState.Intro;
+    public bool IsPaused => _isPaused;
 
     private void Awake()
     {
@@ -244,6 +245,7 @@ public class StageManager : MonoBehaviour
         List<string> cards = IntroCards.KeysFor(_stage);
         _hud.PausePanel.SetCards(cards);
         SetAttackEnabled(false);
+        GameMusic.Attach(this, _stageIndex);
         if (_playerLook != null) _playerLook.RunIn(shortIntro ? ShortRunInTime : RunInTime);
         _hud.Intro.Begin(_stageIndex + 1, _stage.StageName, shortIntro ? null : cards, shortIntro);
         while (!_hud.Intro.GoReached) yield return null;

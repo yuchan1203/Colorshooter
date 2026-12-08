@@ -1,0 +1,185 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// 게임 화면 배경음악(GameDesign 8.1). 다시 도전·다음 스테이지에서 끊기지 않도록 씬이 바뀌어도 남고,
+// 메뉴 씬이 열리면 작아지며 사라진다. StageManager가 인트로를 시작할 때 Attach()를 부른다.
+// 막마다 일반 곡 두 곡을 번갈아 쓰고, 보스가 나오면 보스 곡으로 넘어간다(보스도 두 곡을 번갈아).
+// 곡마다 재생기를 따로 두어, 보스 곡이 도는 동안 멈춘 일반 곡은 다음 스테이지에서 이어서 튼다.
+// 클립은 Resources/Bgm에서 불러오며, 없으면 소리 없이 넘어간다. 볼륨은 GameSettings.BgmVolume을 바로 따른다.
+public class GameMusic : MonoBehaviour
+{
+    // 곡 이름과 기본 볼륨. 볼륨은 메뉴 곡(0.5)과 같은 음량으로 들리게 잰 값이다(가져오기 정규화 뒤 통합 음량).
+    private static readonly (string Clip, float Volume)[] Tracks =
+    {
+        ("Bgm/bgm_game_1", 0.46f),
+        ("Bgm/bgm_game_2", 0.425f),
+        ("Bgm/bgm_boss_1", 0.52f),
+        ("Bgm/bgm_boss_2", 0.427f),
+    };
+    private const int BossTrackOffset = 2;
+    private const int StagesPerAct = 5;
+
+    private const float FadeInTime = 1.5f;      // 인트로에서 커지며 시작
+    private const float CrossfadeTime = 1f;     // 막이 바뀌거나 보스가 나올 때
+    private const float StopTime = 0.3f;        // 클리어·게임오버
+    private const float LeaveTime = 0.6f;       // 메뉴로 돌아갈 때
+    private const float PausedLevel = 0.3f;
+    private const float PauseFadeTime = 0.2f;
+    private const float MaxFrameTime = 0.1f;
+
+    private static GameMusic _instance;
+
+    private class Track
+    {
+        public AudioSource Source;
+        public float Volume;
+        public float Fade;
+        public bool Started;
+        public bool FadingIn;   // 다른 곡 없이 처음 커지는 중(크로스페이드보다 천천히)
+    }
+
+    private readonly Track[] _tracks = new Track[Tracks.Length];
+    private readonly bool[] _missing = new bool[Tracks.Length];
+    private StageManager _stage;
+    private int _stageIndex;
+    private float _pauseLevel = 1f;
+    private bool _leaving;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => _instance = null;
+
+    public static void Attach(StageManager stage, int stageIndex)
+    {
+        if (_instance == null)
+        {
+            GameObject obj = new GameObject("GameMusic");
+            DontDestroyOnLoad(obj);
+            _instance = obj.AddComponent<GameMusic>();
+        }
+
+        _instance._stage = stage;
+        _instance._stageIndex = stageIndex;
+        _instance._leaving = false;
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnDestroy()
+    {
+        if (_instance == this) _instance = null;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (mode == LoadSceneMode.Single && scene.name != CampaignProgress.GameSceneName) _leaving = true;
+    }
+
+    // 지금 들려야 할 곡. -1이면 모두 줄인다.
+    private int DesiredTrack(out float fadeTime)
+    {
+        fadeTime = CrossfadeTime;
+        if (_leaving)
+        {
+            fadeTime = LeaveTime;
+            return -1;
+        }
+
+        int act = _stageIndex / StagesPerAct;
+        switch (_stage.State)
+        {
+            case GameState.StageClear:
+            case GameState.CampaignClear:
+            case GameState.GameOver:
+                fadeTime = StopTime;
+                return -1;
+            case GameState.Playing:
+                if (BossEnemy.Current != null) return BossTrackOffset + act % 2;
+                break;
+        }
+        return act % 2;
+    }
+
+    private void Update()
+    {
+        // 씬을 옮기는 사이(StageManager가 없을 때)에는 지금 상태를 그대로 둔다.
+        if (_stage == null && !_leaving) return;
+
+        // 씬을 불러온 첫 프레임은 간격이 커서 페이드가 건너뛰어지므로 한 프레임 몫을 제한한다.
+        float dt = Mathf.Min(Time.unscaledDeltaTime, MaxFrameTime);
+        int desired = DesiredTrack(out float fadeTime);
+        bool anyAudible = false;
+
+        for (int i = 0; i < _tracks.Length; i++)
+        {
+            Track track = _tracks[i];
+            bool wanted = i == desired;
+            if (track == null)
+            {
+                if (!wanted || _missing[i]) continue;
+                track = _tracks[i] = CreateTrack(i);
+                if (track == null)
+                {
+                    _missing[i] = true;
+                    continue;
+                }
+            }
+
+            if (wanted && !track.Source.isPlaying)
+            {
+                // 보스 곡은 보스가 나올 때마다 처음부터, 일반 곡은 멈춘 자리부터 튼다.
+                if (!track.Started || i >= BossTrackOffset) track.Source.Play();
+                else track.Source.UnPause();
+                track.Started = true;
+                track.FadingIn = track.Fade <= 0f && !AnyOtherAudible(i);
+            }
+            if (!wanted || track.Fade >= 1f) track.FadingIn = false;
+
+            float time = track.FadingIn ? FadeInTime : fadeTime;
+            track.Fade = Mathf.MoveTowards(track.Fade, wanted ? 1f : 0f, dt / time);
+            if (!wanted && track.Fade <= 0f && track.Source.isPlaying) track.Source.Pause();
+            if (track.Fade > 0f) anyAudible = true;
+        }
+
+        bool paused = _stage != null && _stage.IsPaused;
+        _pauseLevel = Mathf.MoveTowards(_pauseLevel, paused ? PausedLevel : 1f, dt / PauseFadeTime * (1f - PausedLevel));
+
+        foreach (Track track in _tracks)
+        {
+            if (track != null) track.Source.volume = track.Volume * track.Fade * _pauseLevel * GameSettings.BgmVolume;
+        }
+
+        if (_leaving && !anyAudible) Destroy(gameObject);
+    }
+
+    private bool AnyOtherAudible(int index)
+    {
+        for (int i = 0; i < _tracks.Length; i++)
+        {
+            if (i != index && _tracks[i] != null && _tracks[i].Fade > 0f) return true;
+        }
+        return false;
+    }
+
+    private Track CreateTrack(int index)
+    {
+        AudioClip clip = Resources.Load<AudioClip>(Tracks[index].Clip);
+        if (clip == null) return null;
+
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.clip = clip;
+        source.loop = true;
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.priority = 0;   // 효과음이 몰려도 배경음악이 밀리지 않게 한다
+        source.volume = 0f;
+        return new Track { Source = source, Volume = Tracks[index].Volume };
+    }
+}

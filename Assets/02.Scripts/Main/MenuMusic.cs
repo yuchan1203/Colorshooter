@@ -77,7 +77,8 @@ public class MenuMusic : MonoBehaviour
     {
         if (_source == null) return;
 
-        float dt = Time.unscaledDeltaTime;
+        // 씬을 불러온 첫 프레임은 간격이 커서 페이드가 건너뛰어지므로 한 프레임 몫을 제한한다.
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
         _fade = _stopping
             ? Mathf.MoveTowards(_fade, 0f, dt / FadeOutDuration)
             : Mathf.MoveTowards(_fade, 1f, dt / FadeInDuration);
