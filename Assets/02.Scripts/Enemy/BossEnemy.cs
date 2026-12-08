@@ -180,6 +180,12 @@ public class BossEnemy : Enemy
     {
     }
 
+    protected override void HandleDeath()
+    {
+        base.HandleDeath();
+        PopAllExcept(this);
+    }
+
     protected override void Move()
     {
         float dt = Dt;

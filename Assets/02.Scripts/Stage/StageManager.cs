@@ -29,7 +29,10 @@ public class StageManager : MonoBehaviour
     private const float RunInTime = 1.2f;
     private const float ShortRunInTime = 0.6f;
     private const float RunOutTime = 0.9f;
-    private const float ClearPopupDelay = 1f;
+    // 마지막 처치 → 피니시 히트스톱 → 달려 나가기 → 결과 팝업(실제 시간). 보스는 터지는 연출이 커서 팝업을 조금 늦춘다.
+    private const float FinishHold = 0.12f;
+    private const float ClearPopupDelay = 0.45f;
+    private const float BossClearPopupDelay = 0.8f;
     private const float GameOverPopupDelay = 0.8f;
 
     // 같은 스테이지를 다시 하면 짧은 인트로(READY → GO!)만 보인다.
@@ -49,6 +52,11 @@ public class StageManager : MonoBehaviour
     private StageMechanics _mechanics;
     private bool _showDevPace;
     private float _devPaceTimer;
+    // 피니시 연출 자리: 마지막으로 처치된 적. 보스가 쓰러질 때 함께 터진 졸개가 덮어쓰지 않게 보스 처치를 우선한다.
+    private bool _hasLastKill;
+    private Vector2 _lastKillPos;
+    private bool _lastKillBig;
+    private int _lastKillFrame = -1;
 
     public GameState State { get; private set; } = GameState.Intro;
 
@@ -280,6 +288,10 @@ public class StageManager : MonoBehaviour
     {
         EndPlay();
 
+        bool finishBig = _hasLastKill && _lastKillBig;
+        Juice.StageFinish(_lastKillPos, _hasLastKill, finishBig);
+        EnemyBullet.FizzleAll();
+        ItemPickup.VanishAll();
         Juice.StageClear();
         GameRules.Reset();
         StageSettlement.Result settlement = SettleRun(cleared: true);
@@ -294,14 +306,15 @@ public class StageManager : MonoBehaviour
         bool hasNext = !campaignClear && HasNextStage();
 
         SetAttackEnabled(false);
-        if (_playerLook != null) _playerLook.RunOut(RunOutTime);
-        StartCoroutine(ShowClearLater(title, subtitle, result, gold, hasNext, settlement.NewGoals));
+        StartCoroutine(ShowClearLater(title, subtitle, result, gold, hasNext, settlement.NewGoals, finishBig));
     }
 
-    // 플레이어가 달려 나가고 배경이 빨라지는 것을 보인 뒤 결과 팝업을 띄운다.
-    private IEnumerator ShowClearLater(string title, string subtitle, StageResult result, int gold, bool hasNext, IReadOnlyList<GoalDefinition> newGoals)
+    // 피니시 히트스톱 뒤 플레이어가 달려 나가기 시작하고, 달려 나가는 중에 결과 팝업을 띄운다(실제 시간으로 잰다).
+    private IEnumerator ShowClearLater(string title, string subtitle, StageResult result, int gold, bool hasNext, IReadOnlyList<GoalDefinition> newGoals, bool boss)
     {
-        yield return new WaitForSeconds(ClearPopupDelay);
+        yield return new WaitForSecondsRealtime(FinishHold);
+        if (_playerLook != null) _playerLook.RunOut(RunOutTime);
+        yield return new WaitForSecondsRealtime((boss ? BossClearPopupDelay : ClearPopupDelay) - FinishHold);
         if (_resultPanel != null)
         {
             _resultPanel.ShowClear(title, subtitle, result.Stars, _score, result.IsNewBest, result.BestScore, gold, hasNext);
@@ -328,6 +341,13 @@ public class StageManager : MonoBehaviour
 
         _score += enemy.InitialColor.BitCount() * enemy.ScoreMultiplier * _scorePerColorBit;
         _hud.SetScore(_score);
+
+        bool big = enemy.ScoreMultiplier > 1;
+        if (_hasLastKill && _lastKillBig && !big && _lastKillFrame == Time.frameCount) return;
+        _hasLastKill = true;
+        _lastKillPos = enemy.transform.position;
+        _lastKillBig = big;
+        _lastKillFrame = Time.frameCount;
     }
 
     private void HandlePlayerDied()

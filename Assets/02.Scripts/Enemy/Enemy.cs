@@ -11,6 +11,27 @@ public abstract class Enemy : MonoBehaviour
     public static IReadOnlyList<Enemy> All => _all;
     public static int ActiveCount => _all.Count;
 
+    // 아직 처리해야 하는 적이 남았는지. 게임 영역 아래 끝을 지난 적은 빠진 것으로 본다(클리어 판정용).
+    public static bool AnyInPlay()
+    {
+        for (int i = _all.Count - 1; i >= 0; i--)
+        {
+            if (_all[i] != null && _all[i].IsInPlay) return true;
+        }
+        return false;
+    }
+
+    // 보스가 쓰러질 때 남은 졸개를 함께 터뜨린다. 아이템 처치와 같아 점수만 주고 드롭·콤보는 없다.
+    public static void PopAllExcept(Enemy keep)
+    {
+        for (int i = _all.Count - 1; i >= 0; i--)
+        {
+            if (i >= _all.Count) continue;
+            Enemy enemy = _all[i];
+            if (enemy != null && enemy != keep) enemy.PopByItem();
+        }
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => _all.Clear();
 
@@ -81,6 +102,15 @@ public abstract class Enemy : MonoBehaviour
     private void OnDisable()
     {
         _all.Remove(this);
+    }
+
+    public bool IsInPlay => !_isDead && (!DespawnBelowScreen || transform.position.y >= PlayfieldCamera.FieldBottom);
+
+    public void PopByItem()
+    {
+        if (_isDead) return;
+        KilledByItem = true;
+        HandleDeath();
     }
 
     // 화면에 그려지는 영역. HUD가 적이 카드 뒤에 있는지 볼 때 쓴다.

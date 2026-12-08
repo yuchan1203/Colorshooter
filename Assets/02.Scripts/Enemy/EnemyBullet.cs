@@ -18,6 +18,19 @@ public class EnemyBullet : MonoBehaviour
     // 플레이어 탄에 상쇄되어 사라졌을 때
     public static event System.Action<EnemyBullet> Cancelled;
 
+    // 클리어하면 남은 적 탄은 작은 반짝임으로 터지며 사라진다.
+    public static void FizzleAll()
+    {
+        for (int i = _all.Count - 1; i >= 0; i--)
+        {
+            EnemyBullet bullet = _all[i];
+            if (bullet == null || bullet._consumed) continue;
+            bullet._consumed = true;
+            Juice.BulletFizzle(bullet.transform.position, bullet.CurrentColor);
+            Destroy(bullet.gameObject);
+        }
+    }
+
     [SerializeField] private int _damage = 1;
     [SerializeField] private float _lifeTime = 10f;
 

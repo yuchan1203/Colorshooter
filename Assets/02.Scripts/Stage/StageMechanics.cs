@@ -32,13 +32,20 @@ public sealed class StageMechanics : IDisposable
         if (_stage.RuleFlipPhase > 0f) host.StartCoroutine(RunRuleFlip());
     }
 
-    // 판이 끝나면(클리어·게임오버) 룰 반전을 멈춘다. 게이트·레이저는 결과 화면 뒤에 그대로 남는다.
+    // 판이 끝나면(클리어·게임오버) 룰 반전을 멈추고 레이저를 끈다. 게이트는 결과 화면 뒤에 그대로 남는다.
     public void Stop()
     {
         _running = false;
+        for (int i = _objects.Count - 1; i >= 0; i--)
+        {
+            GameObject obj = _objects[i];
+            if (obj == null || obj.GetComponent<LaserLane>() == null) continue;
+            Object.Destroy(obj);
+            _objects.RemoveAt(i);
+        }
     }
 
-    // 개발용 즉시 클리어: 게이트·레이저까지 지운다.
+    // 개발용 즉시 클리어: 게이트까지 지운다.
     public void Clear()
     {
         Stop();

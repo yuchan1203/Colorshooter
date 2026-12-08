@@ -46,6 +46,8 @@ public class Juice : MonoBehaviour
     public static void ShieldBreak(Vector2 pos) => Instance?.DoShieldBreak(pos);
     public static void ItemPickup(ItemType type, Vector2 pos) => Instance?.DoItemPickup(type, pos);
     public static void StageClear() => Instance?.DoStageClear();
+    public static void StageFinish(Vector2 pos, bool hasPos, bool big) => Instance?.DoStageFinish(pos, hasPos, big);
+    public static void BulletFizzle(Vector2 pos, ColorType color) => Instance?.DoBulletFizzle(pos, color);
     public static void Split(Vector2 pos, ColorType color) => Instance?.DoSplit(pos, color);
     public static void Chameleon(Vector2 pos, ColorType color) => Instance?.DoChameleon(pos, color);
     public static void MedicHeal(Vector2 from, Vector2 to) => Instance?.DoMedicHeal(from, to);
@@ -313,6 +315,30 @@ public class Juice : MonoBehaviour
         _overlay.Flash(nowToggle ? new Color(1f, 0.4f, 0.1f, 0.4f) : new Color(0.4f, 0.8f, 1f, 0.35f), 0.35f);
         _shake.Add(0.3f);
         PlaySfx(SfxId.RuleFlip, nowToggle ? 0.9f : 1.15f, 1f);
+    }
+
+    // 마지막 적 처치(피니시): 빛 고리 두 겹과 흰 섬광, 히트스톱으로 "끝"을 알린다.
+    // 보스는 처치 연출이 이미 크므로 고리만 더한다. 처치 없이 빠져서 끝나면 위치가 없어 섬광만 낸다.
+    private void DoStageFinish(Vector2 pos, bool hasPos, bool big)
+    {
+        if (hasPos)
+        {
+            _particles.Ring(pos, Color.white, 0.6f, 5.5f, 0.5f);
+            _particles.Ring(pos, new Color(1f, 0.95f, 0.7f), 0.3f, 3.5f, 0.4f);
+            if (!big)
+            {
+                _particles.Flash(pos, 3f, 0.16f);
+                _shake.Add(0.45f);
+            }
+        }
+        if (!big) _hitStop.Trigger(0.12f);
+        _overlay.Flash(new Color(1f, 1f, 1f, 0.45f), 0.35f);
+    }
+
+    private void DoBulletFizzle(Vector2 pos, ColorType color)
+    {
+        _particles.Burst(pos, Color.Lerp(color.ToColor(), Color.white, 0.5f), 4, 2.5f, 0.08f, 0.22f);
+        _particles.Flash(pos, 0.5f, 0.08f);
     }
 
     private void DoStageClear()
