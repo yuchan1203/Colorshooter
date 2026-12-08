@@ -29,7 +29,7 @@
 Assets/
 ├─ 01.Scenes/        MainScene, StageSelectScene, GameScene
 ├─ 02.Scripts/
-│  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice, 부품 JuiceParticles·JuicePopups·JuiceOverlay·CameraShake·HitStop), 효과음(JuiceAudio), UI 효과음(UiAudio), 메뉴 배경음악(MenuMusic), 콤보, 체력
+│  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice, 부품 JuiceParticles·JuicePopups·JuiceOverlay·CameraShake·HitStop), 효과음(JuiceAudio), UI 효과음(UiAudio), 메뉴 배경음악(MenuMusic), 게임 배경음악(GameMusic), 콤보, 체력
 │  ├─ Player/        이동(키보드·끌기 PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(목록 EnemyArtSet, 겹·판정 붙이기 EnemyLook, 떨어져 나가는 조각 EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
@@ -42,7 +42,7 @@ Assets/
 ├─ 03.Prefabs/       적, 탄, 아이템
 ├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 25개, StageNN)
 ├─ 04.Images/        Enemies/ (적 그림 SVG 원본), Items/ (아이템 그림 SVG 원본), Bullets/ (탄 그림 SVG 원본), Player/ (플레이어 부품 SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
-├─ 06.Sounds/        Resources/Sfx (효과음), Resources/Bgm (배경음악)
+├─ 06.Sounds/        Resources/Sfx (효과음), Resources/Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본, 유니티가 가져오지 않음)
 └─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, GoalTable.json (Goals.xlsx에서 생성)
 ```
 - `ThirdParty/`, `Vefects/`, `TextMesh Pro/`는 외부 에셋이다. 수정하지 않는다.
@@ -83,8 +83,8 @@ Assets/
 - 효과음은 `Resources/Sfx/<파일명>.wav`에서 불러오고, 목록은 `JuiceAudio`에 있다. 파일이 없으면 소리 없이 넘어간다. 같은 소리의 최소 간격은 `JuiceAudio.MinGap`에서 정한다(자주 나는 적 소리는 길게). 새 효과음은 기존 것과 같이 48kHz 스테레오 WAV로 넣고 임포트에서 모노로 줄인다(정규화 켬).
 - UI 소리(버튼, 팝업, 결과 화면, 알림 등)는 `UiAudio.Play(SfxId)`로 낸다. 씬이 바뀌어도 남는 재생기라 누르자마자 씬을 옮겨도 끊기지 않고, 시간이 멈춰도 난다. 버튼 기본 클릭음은 `UiAudio.AddClick(버튼)`으로 붙이고, 자기 소리가 있는 버튼(팝업 열기·닫기, 받기)에는 붙이지 않는다. 화면을 넘기며 다음 화면이 바로 소리를 내는 버튼(정보 카드의 시작 → 게임 인트로)은 짧은 클릭음만 내서 두 소리가 겹치지 않게 한다. 상황별 소리는 GameDesign 7.1.
 - `JuiceAudio` 표 볼륨은 짐작하지 말고 음량을 재서 정한다. 임포트가 모노로 합친 뒤 최고점을 맞추므로 짧은 소리일수록 작게 들린다. K-가중 음량(200ms 창 최대)에 표 볼륨을 곱해 기존 소리와 비교한다.
-- 배경음악은 `Resources/Bgm`에 OGG로 두고 `MenuMusic`이 반복 재생한다. 긴 곡은 스트리밍으로 임포트한다.
-- 새 효과음·배경음악은 일래븐랩스 커넥터로 만들 수 있다(메인 화면·UI 효과음과 메뉴 배경음악이 그렇게 만들어졌다). 효과음은 상황마다 후보 4개를 만들어 길이·음높이·좌우 상관(모노 손실)을 재서 고르고, 앞 무음을 자르고 꼬리를 줄여 -1dBFS로 맞춘다. 한 번에 많이 돌리면 429로 일부가 빠지니 나눠 돌린다. UI 효과음의 남은 후보는 플로우 `Color Shooter UI 효과음`, 게임 효과음은 `Color Shooter 인게임 효과음`에 있고, 교체할 때는 같은 이름의 WAV를 덮어쓰고 표 볼륨을 다시 잰다. 배경음악은 박자를 재서 마디 단위로 자르고 한 박 크로스페이드로 이어 반복용으로 만든다.
+- 배경음악은 `Resources/Bgm`에 OGG로 두고 반복 재생한다. 긴 곡은 스트리밍으로 임포트한다(Vorbis 0.7, 정규화 켬). 메뉴 곡은 `MenuMusic`, 게임 곡은 `GameMusic`이 맡고 둘 다 씬이 바뀌어도 남는다. `GameMusic`은 `StageManager.RunStage`가 `Attach`로 붙이고, `StageManager.State`·`IsPaused`와 `BossEnemy.Current`를 보고 곡과 볼륨을 정한다(GameDesign 8.1). 곡마다 재생기를 따로 두어 멈춘 일반 곡은 이어서 튼다. 곡별 기본 볼륨은 가져오기 정규화 뒤 통합 음량을 재서 메뉴 곡(0.5)과 같게 맞춘 값이다. 페이드는 씬을 불러온 첫 프레임의 큰 간격에 건너뛰지 않도록 한 프레임 몫을 0.1초로 제한한다.
+- 새 효과음·배경음악은 일래븐랩스 커넥터로 만들 수 있다(메인 화면·UI 효과음과 메뉴 배경음악이 그렇게 만들어졌다). 효과음은 상황마다 후보 4개를 만들어 길이·음높이·좌우 상관(모노 손실)을 재서 고르고, 앞 무음을 자르고 꼬리를 줄여 -1dBFS로 맞춘다. 한 번에 많이 돌리면 429로 일부가 빠지니 나눠 돌린다. UI 효과음의 남은 후보는 플로우 `Color Shooter UI 효과음`, 게임 효과음은 `Color Shooter 인게임 효과음`에 있고, 교체할 때는 같은 이름의 WAV를 덮어쓰고 표 볼륨을 다시 잰다. 배경음악은 박자를 재서 마디 단위로 자르고 한 박 크로스페이드로 이어 반복용으로 만든다. 이음새는 8마디 배수 길이 가운데 앞뒤 2박의 파형 상관이 높은 자리로 고른다. 게임 곡은 사용자가 만든 WAV(`BgmSource~`)를 이렇게 편집했다.
 - 저장은 `PlayerPrefs`, 키 접두사 `ColorShooter.`. 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`. 기존 키 의미를 바꾸면 `CampaignProgress`의 저장 버전 마이그레이션을 따른다.
 - 스테이지 데이터의 원본은 `Docs/Stages.xlsx`다. 스테이지 에셋(`04.Data/Stages/StageNN`)을 손으로 고치지 않는다(다음 반영 때 덮어쓰인다).
   - `StageSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시(`CampaignConfig._sourceHash`)를 비교해, 바뀌었으면 검증한 뒤 에셋과 `Docs/Stages.md`를 만든다(메뉴 `ColorShooter/Import Stages`로 강제 실행). 오류가 있으면 아무것도 쓰지 않고 시트·행 번호와 함께 콘솔에 알린다. 엑셀과 `Stages.md`를 함께 커밋한다.
