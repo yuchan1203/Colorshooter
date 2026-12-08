@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
+  m_Name: Stage08
+  m_EditorClassIdentifier: Assembly-CSharp::StageConfig
+  StageName: "\uD770 \uC7A5\uBCBD"
+  Kind: 0
+  HitMode: 1
+  IntroElements:
+  - "\uD770\uC0C9 \uC5D8\uB9AC\uD2B8"
+  - "\uC9C0\uADF8\uC7AC\uADF8"
+  Waves:
+  - Hint: "\uC88C\uC6B0\uB85C \uD295\uAE30\uBA70 \uB0B4\uB824\uC624\uB294 \uC801\uC774
+      \uB098\uC640\uC694"
+    Kind: 1
+    Colors: 010000000200000004000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 6
+    Interval: 1.8
+    SpeedMultiplier: 0.9
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+    StartWithPrevious: 0
+  - Hint: 
+    Kind: 1
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.6
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+    StartWithPrevious: 0
+  - Hint: "\uD770\uC0C9 = \uBE68\uAC15 + \uCD08\uB85D + \uD30C\uB791\r\n\uD06C\uACE0
+      \uB290\uB9AC\uC9C0\uB9CC \uC138 \uBC88 \uB9DE\uD600\uC57C \uD574\uC694"
+    Kind: 2
+    Colors: 07000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 2
+    Interval: 5
+    SpeedMultiplier: 1
+    DelayAfter: 3
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+    StartWithPrevious: 0
+  - Hint: 
+    Kind: 0
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.6
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+    StartWithPrevious: 1
+  - Hint: 
+    Kind: 0
+    Colors: 
+    Formations:
+    - Name: "\uB9C8\uB984\uBAA8"
+      Slots:
+      - X: 0
+        Y: 0
+        Color: 5
+      - X: -0.9
+        Y: 0.8
+        Color: 3
+      - X: 0.9
+        Y: 0.8
+        Color: 6
+      - X: 0
+        Y: 1.6
+        Color: 5
+    - Name: "\uAC00\uB85C 2\uCC28\uC0C9"
+      Slots:
+      - X: -1
+        Y: 0
+        Color: 3
+      - X: 0
+        Y: 0
+        Color: 5
+      - X: 1
+        Y: 0
+        Color: 6
+    - Name: "V\uC790"
+      Slots:
+      - X: 0
+        Y: 0
+        Color: 3
+      - X: -0.9
+        Y: 0.8
+        Color: 1
+      - X: 0.9
+        Y: 0.8
+        Color: 2
+      - X: -1.8
+        Y: 1.6
+        Color: 1
+      - X: 1.8
+        Y: 1.6
+        Color: 2
+    MirrorRandomly: 1
+    Count: 3
+    Interval: 1.8
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+    StartWithPrevious: 0
+  - Hint: 
+    Kind: 2
+    Colors: 07000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 3
+    Interval: 4.5
+    SpeedMultiplier: 1
+    DelayAfter: 3
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+    StartWithPrevious: 0
+  - Hint: 
+    Kind: 1
+    Colors: 030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.6
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+    StartWithPrevious: 1
+  Lasers: []
+  ComboGoal: 5
+  ItemDropChance: 0.1
+  ItemPool: 01000000
+  HasBoss: 0
+  BossName: 
+  Boss:
+    Shells: 3
+    Regen: 1
+    FireInterval: 2.2
+    SummonInterval: 7
+    MaxMinions: 8
+    Minions: []
+    Scale: 1

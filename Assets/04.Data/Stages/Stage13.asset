@@ -10,48 +10,54 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
-  m_Name: Stage13_Absorber
+  m_Name: Stage13
   m_EditorClassIdentifier: Assembly-CSharp::StageConfig
   StageName: "\uD761\uC218"
+  Kind: 0
   HitMode: 1
+  IntroElements:
+  - "\uD761\uC218\uD615"
+  - "\uD3ED\uD0C4"
   Waves:
-  - Hint: "\uBCF4\uAE09\uD488\uC774 \uB5A8\uC5B4\uC838\uC694!\n\uAC10\uC18D: \uC801\uACFC
-      \uC801 \uD0C4\uC774 \uB290\uB824\uC838\uC694 / \uBD84\uAD11: 3\uAC08\uB798\uB85C
-      \uBC1C\uC0AC\uD574\uC694"
-    Kind: 0
-    Colors: 010000000200000004000000
-    Formations: []
-    MirrorRandomly: 1
-    Count: 0
-    Interval: 1
-    SpeedMultiplier: 1
-    DelayAfter: 4.5
-    PrefabOverride: {fileID: 0}
-    SupplyItems: 0500000007000000
-  - Hint: "\uD761\uC218\uD615 \uC801! \uD2C0\uB9B0 \uC0C9\uC744 \uB9DE\uC73C\uBA74
-      \uC0C9\uC774 \uB450 \uAC1C\uB098 \uB298\uC5B4\uB098\uC694\n\uC815\uD655\uD55C
-      \uC0C9\uC73C\uB85C\uB9CC \uB9DE\uCD94\uC138\uC694"
+  - Hint: "\uD761\uC218\uD615! \uD2C0\uB9B0 \uC0C9\uC744 \uB9DE\uC73C\uBA74 \uC0C9\uC774
+      \uB450 \uAC1C\uB098 \uB298\uC5B4\uB098\uC694\r\n\uC815\uD655\uD55C \uC0C9\uC73C\uB85C\uB9CC
+      \uB9DE\uCD94\uC138\uC694"
     Kind: 4
     Colors: 010000000200000004000000
     Formations: []
     MirrorRandomly: 1
     Count: 5
-    Interval: 3
+    Interval: 1.8
     SpeedMultiplier: 0.9
     DelayAfter: 2
     PrefabOverride: {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
-    SupplyItems: 02000000
+    SupplyItems: 
+    StartWithPrevious: 0
+  - Hint: "\uD3ED\uD0C4: \uB9C8\uC9C0\uB9C9\uC73C\uB85C \uC3DC \uC0C9\uC744 \uBAA8\uB4E0
+      \uC801\uC5D0\uC11C \uC9C0\uC6CC\uC694"
+    Kind: 0
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 0
+    Interval: 1.8
+    SpeedMultiplier: 1
+    DelayAfter: 4
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 00000000
+    StartWithPrevious: 0
   - Hint: 
     Kind: 4
     Colors: 030000000500000006000000
     Formations: []
     MirrorRandomly: 1
     Count: 6
-    Interval: 2.6
+    Interval: 1.8
     SpeedMultiplier: 0.9
     DelayAfter: 2
     PrefabOverride: {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
     SupplyItems: 
+    StartWithPrevious: 0
   - Hint: 
     Kind: 0
     Colors: 
@@ -97,23 +103,35 @@ MonoBehaviour:
         Color: 2
     MirrorRandomly: 1
     Count: 3
-    Interval: 3.5
+    Interval: 1.8
     SpeedMultiplier: 1
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
     SupplyItems: 
+    StartWithPrevious: 0
   - Hint: 
     Kind: 4
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
     Count: 8
-    Interval: 2
-    SpeedMultiplier: 1.1
-    DelayAfter: 2
+    Interval: 1.6
+    SpeedMultiplier: 1.05
+    DelayAfter: 3
     PrefabOverride: {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
     SupplyItems: 
+    StartWithPrevious: 0
   Lasers: []
   ComboGoal: 6
   ItemDropChance: 0.14
-  ItemPool: 0000000000000000010000000200000003000000050000000600000007000000
+  ItemPool: 0000000000000000010000000200000003000000
+  HasBoss: 0
+  BossName: 
+  Boss:
+    Shells: 3
+    Regen: 1
+    FireInterval: 2.2
+    SummonInterval: 7
+    MaxMinions: 8
+    Minions: []
+    Scale: 1
