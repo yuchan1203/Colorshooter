@@ -240,12 +240,15 @@ public class StageManager : MonoBehaviour
 
         bool shortIntro = _lastStartedStage == _stageIndex;
         _lastStartedStage = _stageIndex;
-        List<StageNewElements.Element> elements = shortIntro ? null : StageNewElements.Find(_campaign, _stageIndex);
+        List<string> cards = IntroCards.KeysFor(_stage);
+        _hud.PausePanel.SetCards(cards);
         SetAttackEnabled(false);
         if (_playerLook != null) _playerLook.RunIn(shortIntro ? ShortRunInTime : RunInTime);
-        _hud.Intro.Begin(_stageIndex + 1, _stage.StageName, elements, shortIntro);
+        _hud.Intro.Begin(_stageIndex + 1, _stage.StageName, shortIntro ? null : cards, shortIntro);
         while (!_hud.Intro.GoReached) yield return null;
         SetAttackEnabled(true);
+        _hud.FirstEncounter.Watch(cards, _stage);
+        if (cards.Contains(IntroCards.Primary)) _hud.ControlGuide.Begin();
 
         State = GameState.Playing;
         _playStartTime = Time.time;

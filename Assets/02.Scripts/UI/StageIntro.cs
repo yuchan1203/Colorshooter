@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 스테이지 인트로(GameDesign 7): 번호 카드가 튀어 오르고 이름이 한 글자씩 나온 뒤, 새 요소(NEW)를 보이고,
+// 스테이지 인트로(GameDesign 7): 번호 카드가 튀어 오르고 이름이 한 글자씩 나온 뒤, 새 요소의 그림 공식 카드(NEW)를 보이고,
 // 카드가 왼쪽 위 HUD 스테이지 카드 자리로 날아가 HUD 카드가 된 다음 READY → GO!로 플레이를 시작한다.
 // 같은 스테이지를 다시 하면 카드 없이 READY → GO!만 보인다(짧은 인트로).
 // 게임 시간으로 흘러 일시정지하면 함께 멈춘다. GameHUD가 Overlay Canvas에 만들고 StageManager가 시작한다.
@@ -16,7 +16,7 @@ public class StageIntro : MonoBehaviour
     private const float LetterPop = 0.25f;
     private const float NewIn = 0.6f;
     private const float FlyAt = 1.4f;
-    private const float NewHold = 0.8f;
+    private const float NewHold = 1.6f;
     private const float FlyTime = 0.25f;
     private const float ReadyAfterFly = 0.2f;
     private const float GoAfterFly = 0.6f;
@@ -32,8 +32,9 @@ public class StageIntro : MonoBehaviour
     private const float CardY = 330f;
     private const float NewY = -60f;
     private const float WordY = 60f;
-    private const float CellWidth = 270f;
-    private const float IconSize = 150f;
+    private const float MainCardScale = 1.25f;
+    private const float SubCardScale = 0.85f;
+    private const float CardGap = 24f;
 
     private static readonly Color LabelColor = new Color(0.62f, 0.85f, 1f);
     private static readonly Color GoColor = new Color(1f, 0.88f, 0.3f);
@@ -55,6 +56,7 @@ public class StageIntro : MonoBehaviour
     private bool _hasNew;
     private float _time;
     private bool _jinglePlayed;
+    private bool _newSoundPlayed;
     private bool _flown;
     private bool _lettersDone;
     private Vector2 _flyFrom;
@@ -91,7 +93,7 @@ public class StageIntro : MonoBehaviour
         _name.fontSizeMax = 52f;
 
         _new = MapUi.NewRect("New", _root);
-        MapUi.Place(_new, new Vector2(0.5f, 0.5f), new Vector2(0f, NewY), new Vector2(CellWidth * 2f + 80f, 340f));
+        MapUi.Place(_new, new Vector2(0.5f, 0.5f), new Vector2(0f, NewY), new Vector2(900f, 340f));
         _newGroup = _new.gameObject.AddComponent<CanvasGroup>();
 
         _ready = NewWord("Ready", "READY", 150f, Color.white);
@@ -130,90 +132,42 @@ public class StageIntro : MonoBehaviour
         return text;
     }
 
-    // 새 요소 줄: NEW 알약과 요소마다 그림·이름 칸.
-    private void BuildNew(IReadOnlyList<StageNewElements.Element> elements)
+    // 새 요소 줄: NEW 알약과 그림 공식 카드. 주 요소는 크게, 딸린 것은 그 아래 작게 보인다.
+    private void BuildNew(IReadOnlyList<string> keys)
     {
         for (int i = _new.childCount - 1; i >= 0; i--) Destroy(_new.GetChild(i).gameObject);
-        if (elements == null || elements.Count == 0) return;
+        if (keys == null || keys.Count == 0) return;
 
         UITheme theme = UIThemeStyle.Theme;
-        float width = CellWidth * elements.Count + 40f;
-        Image panel = MapUi.NewImage("Panel", _new, theme != null ? theme.Chip : null, new Color(1f, 1f, 1f, 0.85f));
-        panel.type = Image.Type.Sliced;
-        panel.pixelsPerUnitMultiplier = 2f;
-        MapUi.Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0f, -25f), new Vector2(width, 300f));
-
         Image pill = MapUi.NewImage("Pill", _new, theme != null ? theme.PillPurple : null, Color.white);
         pill.type = Image.Type.Sliced;
-        MapUi.Place(pill, new Vector2(0.5f, 0.5f), new Vector2(0f, 125f), new Vector2(180f, 74f));
+        MapUi.Place(pill, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(180f, 74f));
         TMP_Text pillText = NewText(pill.rectTransform, "Text", 40f, Color.white, TextAlignmentOptions.Center);
         MapUi.Stretch(pillText.rectTransform);
         pillText.text = "NEW";
 
-        for (int i = 0; i < elements.Count; i++)
+        float y = 100f;
+        for (int i = 0; i < keys.Count; i++)
         {
-            float x = (i - (elements.Count - 1) * 0.5f) * CellWidth;
-            RectTransform cell = MapUi.NewRect("Cell" + i, _new);
-            MapUi.Place(cell, new Vector2(0.5f, 0.5f), new Vector2(x, -15f), new Vector2(CellWidth, 260f));
-            BuildIcon(cell, elements[i]);
-            TMP_Text name = NewText(cell, "Name", 40f, Color.white, TextAlignmentOptions.Center);
-            MapUi.Place(name.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -95f), new Vector2(CellWidth - 20f, 56f));
-            name.enableAutoSizing = true;
-            name.fontSizeMin = 24f;
-            name.fontSizeMax = 40f;
-            name.text = elements[i].Name;
+            IntroCards.Entry entry = IntroCards.Find(keys[i]);
+            if (entry == null) continue;
+            IntroCardView card = IntroCardView.Create(_new, entry, _font, i == 0 ? MainCardScale : SubCardScale, true);
+            RectTransform rect = (RectTransform)card.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, y);
+            y -= rect.sizeDelta.y + CardGap;
         }
     }
 
-    // 적은 그림 세트의 몸통(색을 곱한다)과 무늬, 아이템은 떨어지는 보급품처럼 색 원과 글자, 장치는 짙은 원과 글자.
-    private void BuildIcon(RectTransform cell, StageNewElements.Element element)
-    {
-        Vector2 position = new Vector2(0f, 30f);
-        Vector2 size = new Vector2(IconSize, IconSize);
-        if (element.Category == StageNewElements.Category.Enemy)
-        {
-            EnemyArtSet.Entry entry = EnemyArtSet.Instance != null ? EnemyArtSet.Instance.Find(element.Enemy) : null;
-            if (entry != null && entry.Body != null)
-            {
-                Image body = MapUi.NewImage("Body", cell, entry.Body, element.EnemyColor.ToColor());
-                body.preserveAspect = true;
-                MapUi.Place(body, new Vector2(0.5f, 0.5f), position, size);
-                if (entry.Pattern != null)
-                {
-                    Image pattern = MapUi.NewImage("Pattern", cell, entry.Pattern, Color.white);
-                    pattern.preserveAspect = true;
-                    MapUi.Place(pattern, new Vector2(0.5f, 0.5f), position, size);
-                }
-                return;
-            }
-        }
-
-        bool item = element.Category == StageNewElements.Category.Item;
-        Color color = item ? element.Item.ToColor() : new Color(0.16f, 0.2f, 0.34f);
-        Image disc = MapUi.NewImage("Disc", cell, ProcSprites.Disc, color);
-        MapUi.Place(disc, new Vector2(0.5f, 0.5f), position, size * 0.9f);
-        TMP_Text label = NewText(disc.rectTransform, "Label", item ? 34f : 30f, item ? new Color(0.08f, 0.1f, 0.18f) : Color.white, TextAlignmentOptions.Center);
-        MapUi.Stretch(label.rectTransform);
-        label.text = item ? element.Item.ToLabel() : MechanicMark(element.Mechanic);
-    }
-
-    private static string MechanicMark(StageNewElements.Mechanic mechanic)
-    {
-        return mechanic switch
-        {
-            StageNewElements.Mechanic.Toggle => "XOR",
-            StageNewElements.Mechanic.Laser => "레이저",
-            _ => "!"
-        };
-    }
-
-    public void Begin(int number, string stageName, IReadOnlyList<StageNewElements.Element> elements, bool shortIntro)
+    public void Begin(int number, string stageName, IReadOnlyList<string> cardKeys, bool shortIntro)
     {
         _short = shortIntro;
-        _hasNew = !shortIntro && elements != null && elements.Count > 0;
+        _hasNew = !shortIntro && cardKeys != null && cardKeys.Count > 0;
         _label.text = $"STAGE {number}";
         _name.text = stageName;
-        BuildNew(_hasNew ? elements : null);
+        BuildNew(_hasNew ? cardKeys : null);
+        _newSoundPlayed = false;
 
         _time = 0f;
         _running = true;
@@ -361,6 +315,11 @@ public class StageIntro : MonoBehaviour
         bool show = _hasNew && _time >= NewIn && _time < FlyStart + 0.2f;
         _new.gameObject.SetActive(show);
         if (!show) return;
+        if (!_newSoundPlayed)
+        {
+            _newSoundPlayed = true;
+            UiAudio.Play(SfxId.NewElement);
+        }
 
         float p = Mathf.Clamp01((_time - NewIn) / PopTime);
         Vector2 pop = p < 1f ? PopupBase.OpenScale(p) : Vector2.one;

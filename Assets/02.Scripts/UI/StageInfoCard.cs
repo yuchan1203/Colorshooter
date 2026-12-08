@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +15,8 @@ public class StageInfoCard : MonoBehaviour
     private const float TitleHeight = 54f;
     private const float DetailHeight = 40f;
     private const float ButtonGap = 14f;
+    private const float IconRow = 70f;          // 소개 요소 그림 줄(H-1)
+    private const float IconSize = 62f;
     private const float ButtonWidth = 210f;
     private const float ButtonHeight = 80f;
     private const float MinWidth = 300f;
@@ -49,6 +52,9 @@ public class StageInfoCard : MonoBehaviour
     private TMP_Text _title;
     private TMP_Text _detail;
     private Button _startButton;
+    private RectTransform _icons;
+    private TMP_FontAsset _font;
+    private int _iconCount;
 
     private Vector2 _basePosition;
     private float _room;
@@ -77,7 +83,8 @@ public class StageInfoCard : MonoBehaviour
 
     // canStart가 false면 시작 버튼 없이 이름과 안내 한 줄만 보인다.
     // nodeCenter·nodeRadius는 Content 기준 노드 위치와 반지름, mapWidth는 지도(Content) 폭이다.
-    public void Show(int stageIndex, string title, string detail, bool canStart,
+    // introKeys: 이 스테이지가 소개하는 요소(안내 카드 키). 열린 스테이지에서만 작은 그림으로 보인다.
+    public void Show(int stageIndex, string title, string detail, bool canStart, IReadOnlyList<string> introKeys,
         Vector2 nodeCenter, float nodeRadius, bool onRight, float mapWidth, bool animate)
     {
         StageIndex = stageIndex;
@@ -96,6 +103,7 @@ public class StageInfoCard : MonoBehaviour
         _tail.anchoredPosition = new Vector2(-side * (TailLength * 0.5f - TailOverlap), 0f);
         _tail.localScale = new Vector3(-side, 1f, 1f);
 
+        SetIcons(canStart ? introKeys : null);
         SetContent(title, detail, canStart);
 
         if (animate)
@@ -171,9 +179,37 @@ public class StageInfoCard : MonoBehaviour
 
         float textWidth = Mathf.Max(PreferredWidth(_title, title, TitleSize), PreferredWidth(_detail, detail, DetailSize));
         if (canStart) textWidth = Mathf.Max(textWidth, ButtonWidth);
+        textWidth = Mathf.Max(textWidth, _iconCount * IconRow);
         float width = Mathf.Min(Mathf.Clamp(textWidth + PaddingX * 2f, MinWidth, MaxWidth), _room);
-        float height = PaddingTop + TitleHeight + DetailHeight + (canStart ? ButtonGap + ButtonHeight : 0f) + PaddingBottom;
+        float height = PaddingTop + TitleHeight + DetailHeight + (_iconCount > 0 ? IconRow : 0f) +
+                       (canStart ? ButtonGap + ButtonHeight : 0f) + PaddingBottom;
         _rect.sizeDelta = new Vector2(width, height);
+    }
+
+    // 소개 요소마다 안내 카드의 대표 그림 하나를 가운데 정렬로 늘어놓는다.
+    private void SetIcons(IReadOnlyList<string> keys)
+    {
+        // Destroy는 프레임 끝에 지우므로 옛 칸이 아직 자식으로 남는다. 새로 만든 칸만 모아 늘어놓는다.
+        for (int i = _icons.childCount - 1; i >= 0; i--) Destroy(_icons.GetChild(i).gameObject);
+        List<RectTransform> cells = new List<RectTransform>();
+        if (keys != null)
+        {
+            foreach (string key in keys)
+            {
+                IntroCards.Entry entry = IntroCards.Find(key);
+                if (entry == null) continue;
+                RectTransform cell = MapUi.NewRect("Icon_" + key, _icons);
+                cell.sizeDelta = new Vector2(IconSize, IconSize);
+                IntroCardView.BuildIcon(cell, entry, IconSize, _font);
+                cells.Add(cell);
+            }
+        }
+        _iconCount = cells.Count;
+        for (int i = 0; i < cells.Count; i++)
+        {
+            cells[i].anchorMin = cells[i].anchorMax = new Vector2(0.5f, 0.5f);
+            cells[i].anchoredPosition = new Vector2((i - (_iconCount - 1) * 0.5f) * IconRow, 0f);
+        }
     }
 
     // 자동 크기 맞춤을 잠시 끄고 원래 글자 크기로 잰다.
@@ -224,6 +260,9 @@ public class StageInfoCard : MonoBehaviour
         TopRow(_title.rectTransform, PaddingTop, TitleHeight);
         _detail = NewText("Detail", rect, font, DetailSize, DetailColor);
         TopRow(_detail.rectTransform, PaddingTop + TitleHeight, DetailHeight);
+        _font = font;
+        _icons = MapUi.NewRect("Icons", rect);
+        TopRow(_icons, PaddingTop + TitleHeight + DetailHeight, IconRow);
 
         RectTransform buttonRect = MapUi.NewRect("StartButton", rect);
         buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0.5f, 0f);

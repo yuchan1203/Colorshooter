@@ -42,7 +42,8 @@ public enum SfxId
     UiResume,
     UiStageIntro,
 
-    ItemLand        // 아이템이 땅에 닿음
+    ItemLand,       // 아이템이 땅에 닿음
+    NewElement      // 안내 카드·첫 만남 표시
 }
 
 // 효과음 재생. 클립은 Resources/Sfx/<파일명>.wav에서 불러오며, 없으면 건너뛴다.
@@ -93,7 +94,8 @@ public sealed class JuiceAudio
         (SfxId.UiResume, "sfx_ui_resume", 0.5f),
         (SfxId.UiStageIntro, "sfx_ui_stage_intro", 0.9f),
 
-        (SfxId.ItemLand, "sfx_item_land", 0.6f)
+        (SfxId.ItemLand, "sfx_item_land", 0.6f),
+        (SfxId.NewElement, "sfx_new_element", 0.6f)
     };
 
     private readonly AudioSource[] _sources;

@@ -1,0 +1,314 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 그림 공식 카드(GameDesign 7): 요소의 규칙을 "그림 → 그림" 한 줄로 보인다. 글자는 이름 하나와 아주 짧은 말뿐이다.
+// 공식 문법: 칸을 띄어쓰기로, 장면을 ' / '로 나눈다. 장면은 칸이 하나씩 튀어나오며 차례로 바뀌고 반복한다.
+//   적:<적 이름>:<색>   적 그림(이름의 띄어쓰기는 _. 일반·지그재그·흰색_엘리트·사격·흡수·분열·카멜레온·힐러·돌진·쌍둥이·보스)
+//   탄:<색>  내 탄       적탄:<색>  적 탄       별탄  필살탄       버튼:R / 버튼:RG  조작 버튼(함께 누름)
+//   아이템:<ItemType>   = + <- ->  기호       ok / no  맞음·틀림       펑  터짐       점선 · 빔 · 지그재그  선
+//   글:<짧은 말>  (밑줄 _는 띄어쓰기)
+public class IntroCardView : MonoBehaviour
+{
+    private const float Cell = 104f;
+    private const float StepTime = 0.16f;
+    private const float SceneHold = 0.9f;
+    private const float PopTime = 0.22f;
+    private const float MaxWidth = 960f;
+
+    private static readonly Color Ink = new Color32(0x15, 0x1c, 0x30, 0xff);
+    // 짙은 판에 흰 그림·글을 올린다(게임 화면 위에서도 읽히게).
+    private static readonly Color PanelColor = new Color(0.08f, 0.1f, 0.18f, 0.86f);
+
+    private static readonly Dictionary<string, EnemyKind> EnemyNames = new Dictionary<string, EnemyKind>
+    {
+        { "일반", EnemyKind.Normal }, { "지그재그", EnemyKind.ZigZag }, { "흰색 엘리트", EnemyKind.Elite }, { "사격", EnemyKind.Shooter },
+        { "흡수", EnemyKind.Absorber }, { "분열", EnemyKind.Splitter }, { "카멜레온", EnemyKind.Chameleon }, { "힐러", EnemyKind.Medic },
+        { "돌진", EnemyKind.Diver }, { "쌍둥이", EnemyKind.Twin }, { "보스", EnemyKind.Boss }
+    };
+
+    private static readonly Dictionary<string, ColorType> ColorNames = new Dictionary<string, ColorType>
+    {
+        { "빨강", ColorType.Red }, { "초록", ColorType.Green }, { "파랑", ColorType.Blue }, { "노랑", ColorType.Yellow },
+        { "자홍", ColorType.Magenta }, { "청록", ColorType.Cyan }, { "흰색", ColorType.White }
+    };
+
+    private readonly List<List<RectTransform>> _scenes = new List<List<RectTransform>>();
+    private TMP_FontAsset _font;
+    private float _time;
+    private bool _animate;
+
+    public float Width { get; private set; }
+
+    // scale: 칸 크기 배율. animate가 false면 첫 장면을 다 보인 채 멈춘다(일시정지 화면).
+    public static IntroCardView Create(RectTransform parent, IntroCards.Entry entry, TMP_FontAsset font, float scale, bool animate)
+    {
+        IntroCardView view = MapUi.New<IntroCardView>("Card_" + entry.Key, parent);
+        view._font = font;
+        view._animate = animate;
+        view.Build(entry, scale);
+        return view;
+    }
+
+    private void Build(IntroCards.Entry entry, float scale)
+    {
+        RectTransform root = (RectTransform)transform;
+        string[] scenes = (entry.Formula ?? string.Empty).Split(new[] { " / " }, System.StringSplitOptions.RemoveEmptyEntries);
+        int widest = 1;
+        foreach (string scene in scenes) widest = Mathf.Max(widest, Tokens(scene).Length);
+
+        // 칸이 많으면 화면 폭(MaxWidth)에 들어오게 칸만 줄인다.
+        float cell = Mathf.Min(Cell * scale, (MaxWidth - 60f * scale) / widest);
+        Width = Mathf.Max(widest * cell + 60f * scale, 360f * scale);
+        float height = cell + 96f * scale;
+        root.sizeDelta = new Vector2(Width, height);
+
+        UITheme theme = UIThemeStyle.Theme;
+        Image panel = MapUi.NewImage("Panel", root, theme != null ? theme.Chip : null, PanelColor);
+        panel.type = Image.Type.Sliced;
+        panel.pixelsPerUnitMultiplier = 2f;
+        MapUi.Stretch(panel.rectTransform);
+
+        TMP_Text name = UIThemeStyle.CreateText(root, "Name", entry.Name, _font, 40f * scale, Color.white,
+            new Vector2(0.5f, 1f), new Vector2(0f, -30f * scale), new Vector2(Width - 40f, 50f * scale));
+        name.fontStyle = FontStyles.Bold;
+        name.alignment = TextAlignmentOptions.Center;
+
+        foreach (string scene in scenes)
+        {
+            string[] tokens = Tokens(scene);
+            List<RectTransform> cells = new List<RectTransform>();
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                RectTransform rect = MapUi.NewRect("Cell", root);
+                float x = (i - (tokens.Length - 1) * 0.5f) * cell;
+                MapUi.Place(rect, new Vector2(0.5f, 0f), new Vector2(x, cell * 0.5f + 18f * scale), new Vector2(cell, cell));
+                BuildToken(rect, tokens[i], cell, _font);
+                cells.Add(rect);
+            }
+            _scenes.Add(cells);
+        }
+        SetTime(_animate ? 0f : 99f);
+    }
+
+    private static string[] Tokens(string scene) => scene.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+
+    private float SceneLength(int index) => _scenes[index].Count * StepTime + PopTime + SceneHold;
+
+    private void Update()
+    {
+        if (!_animate) return;
+        _time += Time.deltaTime;
+        SetTime(_time);
+    }
+
+    // 장면을 차례로 보이고 끝나면 처음부터 다시. 장면이 하나면 다 보인 뒤 잠깐 쉬고 다시 튀어나온다.
+    public void SetTime(float time)
+    {
+        if (_scenes.Count == 0) return;
+        float total = 0f;
+        for (int i = 0; i < _scenes.Count; i++) total += SceneLength(i);
+        float t = _animate ? Mathf.Repeat(time, total) : SceneLength(0) - 0.01f;
+
+        int current = 0;
+        while (current < _scenes.Count - 1 && t >= SceneLength(current))
+        {
+            t -= SceneLength(current);
+            current++;
+        }
+        for (int s = 0; s < _scenes.Count; s++)
+        {
+            List<RectTransform> cells = _scenes[s];
+            for (int i = 0; i < cells.Count; i++)
+            {
+                bool show = s == current;
+                float p = show ? Mathf.Clamp01((t - i * StepTime) / PopTime) : 0f;
+                cells[i].gameObject.SetActive(show && p > 0f);
+                if (show && p > 0f)
+                {
+                    Vector2 pop = p < 1f ? PopupBase.OpenScale(p) : Vector2.one;
+                    cells[i].localScale = new Vector3(pop.x, pop.y, 1f);
+                }
+            }
+        }
+    }
+
+    // 지도 정보 카드처럼 공식 대신 대표 그림 하나만 보일 때: 공식의 첫 그림 칸(적·아이템·탄)을 쓴다.
+    public static void BuildIcon(RectTransform parent, IntroCards.Entry entry, float size, TMP_FontAsset font)
+    {
+        if (entry == null) return;
+        foreach (string token in Tokens((entry.Formula ?? string.Empty).Replace(" / ", " ")))
+        {
+            if (!token.StartsWith("적:") && !token.StartsWith("아이템:") && !token.StartsWith("버튼:")) continue;
+            BuildToken(parent, token, size, font);
+            return;
+        }
+    }
+
+    private static void BuildToken(RectTransform cell, string token, float size, TMP_FontAsset font)
+    {
+        string[] parts = token.Split(':');
+        switch (parts[0])
+        {
+            case "적":
+                if (parts.Length >= 3) Enemy(cell, parts[1], parts[2], size);
+                break;
+            case "탄":
+                Bullet(cell, parts.Length > 1 ? parts[1] : "흰색", size * 0.34f, false);
+                break;
+            case "적탄":
+                Bullet(cell, parts.Length > 1 ? parts[1] : "흰색", size * 0.36f, true);
+                break;
+            case "별탄":
+                Image star = MapUi.NewImage("Star", cell, MapArt.Star, new Color(1f, 0.95f, 0.6f));
+                MapUi.Place(star, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.55f);
+                break;
+            case "버튼":
+                Buttons(cell, parts.Length > 1 ? parts[1] : "R", size, font);
+                break;
+            case "아이템":
+                Item(cell, parts.Length > 1 ? parts[1] : string.Empty, size);
+                break;
+            case "ok":
+                Icon(cell, IconGraphic.Shape.Check, new Color(0.35f, 0.85f, 0.4f), size * 0.62f);
+                break;
+            case "no":
+                Icon(cell, IconGraphic.Shape.Cross, new Color(1f, 0.35f, 0.35f), size * 0.58f);
+                break;
+            case "->":
+                Icon(cell, IconGraphic.Shape.ArrowRight, Color.white, size * 0.5f);
+                break;
+            case "<-":
+                Icon(cell, IconGraphic.Shape.ArrowRight, Color.white, size * 0.5f).rectTransform.localEulerAngles = new Vector3(0f, 0f, 180f);
+                break;
+            case "펑":
+                Burst(cell, size);
+                break;
+            case "점선":
+            case "빔":
+            case "지그재그":
+                Line(cell, parts[0], size);
+                break;
+            case "글":
+                Word(cell, parts.Length > 1 ? parts[1].Replace('_', ' ') : string.Empty, size, font, 30f);
+                break;
+            default:
+                Word(cell, token, size, font, 64f);
+                break;
+        }
+    }
+
+    private static void Enemy(RectTransform cell, string kindName, string colorName, float size)
+    {
+        if (!EnemyNames.TryGetValue(kindName.Replace('_', ' '), out EnemyKind kind)) return;
+        ColorType color = ColorNames.TryGetValue(colorName, out ColorType c) ? c : ColorType.White;
+        EnemyArtSet.Entry entry = EnemyArtSet.Instance != null ? EnemyArtSet.Instance.Find(kind) : null;
+        if (entry == null || entry.Body == null) return;
+        float s = size * (kind == EnemyKind.Boss || kind == EnemyKind.Elite ? 1f : 0.86f);
+        Image body = MapUi.NewImage("Body", cell, entry.Body, color.ToColor());
+        body.preserveAspect = true;
+        MapUi.Place(body, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * s);
+        if (entry.Pattern == null) return;
+        Image pattern = MapUi.NewImage("Pattern", cell, entry.Pattern, Color.white);
+        pattern.preserveAspect = true;
+        MapUi.Place(pattern, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * s);
+    }
+
+    private static void Bullet(RectTransform cell, string colorName, float size, bool enemy)
+    {
+        ColorType color = ColorNames.TryGetValue(colorName, out ColorType c) ? c : ColorType.White;
+        Image outline = MapUi.NewImage("Outline", cell, MapArt.Circle, Ink);
+        MapUi.Place(outline, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * (size + 8f));
+        Image fill = MapUi.NewImage("Fill", cell, MapArt.Circle, color.ToColor());
+        MapUi.Place(fill, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size);
+        if (!enemy) return;
+        // 적 탄은 가운데가 짙은 고리로 내 탄과 구분한다.
+        Image core = MapUi.NewImage("Core", cell, MapArt.Circle, Ink);
+        MapUi.Place(core, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.38f);
+    }
+
+    private static void Buttons(RectTransform cell, string letters, float size, TMP_FontAsset font)
+    {
+        int count = letters.Length;
+        float button = size * (count == 1 ? 0.72f : 0.5f);
+        for (int i = 0; i < count; i++)
+        {
+            ColorType color = letters[i] switch { 'G' => ColorType.Green, 'B' => ColorType.Blue, _ => ColorType.Red };
+            float x = (i - (count - 1) * 0.5f) * button * 0.92f;
+            Image disc = MapUi.NewImage("Button", cell, MapArt.Circle, color.ToColor());
+            MapUi.Place(disc, new Vector2(0.5f, 0.5f), new Vector2(x, 0f), Vector2.one * button);
+            TMP_Text text = UIThemeStyle.CreateText(disc.rectTransform, "Letter", letters[i].ToString(), font, button * 0.5f, Color.white,
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * button);
+            text.fontStyle = FontStyles.Bold;
+            text.alignment = TextAlignmentOptions.Center;
+        }
+    }
+
+    private static void Item(RectTransform cell, string typeName, float size)
+    {
+        if (!System.Enum.TryParse(typeName, out ItemType type)) return;
+        ItemArtSet art = ItemArtSet.Load();
+        Sprite sprite = art != null ? art.Get(type) : null;
+        if (sprite == null) return;
+        Image image = MapUi.NewImage("Item", cell, sprite, Color.white);
+        image.preserveAspect = true;
+        MapUi.Place(image, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.95f);
+    }
+
+    private static IconGraphic Icon(RectTransform cell, IconGraphic.Shape shape, Color color, float size)
+    {
+        IconGraphic icon = MapUi.New<IconGraphic>("Icon", cell);
+        icon.IconShape = shape;
+        icon.color = color;
+        icon.raycastTarget = false;
+        MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size);
+        return icon;
+    }
+
+    private static void Burst(RectTransform cell, float size)
+    {
+        Image back = MapUi.NewImage("Burst", cell, MapArt.Star, new Color(1f, 0.85f, 0.3f));
+        MapUi.Place(back, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.85f);
+        Image front = MapUi.NewImage("BurstCore", cell, MapArt.Star, Color.white);
+        MapUi.Place(front, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.45f);
+        front.rectTransform.localEulerAngles = new Vector3(0f, 0f, 36f);
+    }
+
+    // 세로 점선(조준·예고), 굵은 빔, 벽에 튕기는 지그재그 궤적.
+    private static void Line(RectTransform cell, string kind, float size)
+    {
+        float h = size * 0.42f;
+        Color red = new Color(1f, 0.35f, 0.35f);
+        if (kind == "빔")
+        {
+            Image beam = MapUi.NewImage("Beam", cell, null, red);
+            MapUi.Place(beam, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 0.24f, h * 2f));
+            Image core = MapUi.NewImage("BeamCore", cell, null, new Color(1f, 0.9f, 0.9f));
+            MapUi.Place(core, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 0.08f, h * 2f));
+            return;
+        }
+        if (kind == "점선")
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                Image dash = MapUi.NewImage("Dash", cell, null, red);
+                MapUi.Place(dash, new Vector2(0.5f, 0.5f), new Vector2(0f, h - i * h * 0.5f), new Vector2(6f, h * 0.28f));
+            }
+            return;
+        }
+        List<Vector2> points = new List<Vector2>();
+        // 경로 점은 칸 아래 끝 가운데 기준이다(MapUi.NewPath).
+        for (int i = 0; i <= 4; i++) points.Add(new Vector2(i % 2 == 0 ? -size * 0.3f : size * 0.3f, size * 0.5f + h - i * h * 0.5f));
+        MapUi.NewPath("Zigzag", cell, points, 7f, Color.white);
+    }
+
+    private static void Word(RectTransform cell, string text, float size, TMP_FontAsset font, float fontSize)
+    {
+        TMP_Text label = UIThemeStyle.CreateText(cell, "Word", text, font, fontSize, Color.white,
+            new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 1.6f, size));
+        label.fontStyle = FontStyles.Bold;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.Normal;
+    }
+}

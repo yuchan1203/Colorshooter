@@ -41,6 +41,16 @@ public class ControlStrip : MonoBehaviour
     private float _mixAlpha;
     private bool _keysShown;
 
+    // 색 버튼의 자리(조작 안내가 그 위에 고리를 띄운다). 원색이 아니면 null.
+    public RectTransform ButtonRect(ColorType color)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            if (Colors[i] == color && _slots[i] != null) return _slots[i].Root;
+        }
+        return null;
+    }
+
     public void Build(TMP_FontAsset font)
     {
         RectTransform root = (RectTransform)transform;

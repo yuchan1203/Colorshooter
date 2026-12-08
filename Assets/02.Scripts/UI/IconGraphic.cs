@@ -22,7 +22,9 @@ public class IconGraphic : MaskableGraphic
         Wild,
         SafeZone,
         Crown,
-        Play
+        Play,
+        Check,      // 안내 카드의 맞음
+        Cross       // 안내 카드의 틀림
     }
 
     [SerializeField] private Shape _shape = Shape.ArrowRight;
@@ -171,6 +173,16 @@ public class IconGraphic : MaskableGraphic
                 AddLine(vh, P(-0.09f, -0.1f), P(0.2f, 0.17f), 0.1f * size, col);
                 break;
             }
+
+            case Shape.Check:
+                AddLine(vh, P(-0.36f, 0.02f), P(-0.1f, -0.26f), 0.16f * size, col);
+                AddLine(vh, P(-0.16f, -0.2f), P(0.38f, 0.32f), 0.16f * size, col);
+                break;
+
+            case Shape.Cross:
+                AddLine(vh, P(-0.32f, 0.32f), P(0.32f, -0.32f), 0.17f * size, col);
+                AddLine(vh, P(-0.32f, -0.32f), P(0.32f, 0.32f), 0.17f * size, col);
+                break;
 
             case Shape.Crown:
             {

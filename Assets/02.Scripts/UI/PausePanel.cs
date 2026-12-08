@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,8 +27,15 @@ public class PausePanel : MonoBehaviour
 
     public bool IsOpen { get; private set; }
 
+    private RectTransform _cards;
+    private TMP_FontAsset _font;
+    private const float CardScale = 0.8f;
+    private const float CardGap = 16f;
+    private const float CardRoom = 150f;    // 패널을 올리지 않고 패널 아래에 들어가는 카드 높이
+
     public void Build(TMP_FontAsset font)
     {
+        _font = font;
         UITheme theme = UIThemeStyle.Theme;
         RectTransform root = (RectTransform)transform;
         MapUi.Stretch(root);
@@ -75,6 +83,37 @@ public class PausePanel : MonoBehaviour
         UIThemeStyle.StyleButton(button, sprite);
         if (click) UiAudio.AddClick(button);
         button.onClick.AddListener(() => onClick());
+    }
+
+    // 이번 스테이지의 안내 카드를 패널 아래에 다시 보인다(움직이지 않는 첫 장면).
+    // 카드가 있으면 패널을 그만큼 올려 카드가 조작 띠에 닿지 않게 한다.
+    public void SetCards(IReadOnlyList<string> keys)
+    {
+        if (_cards == null)
+        {
+            _cards = MapUi.NewRect("Cards", (RectTransform)transform);
+            _cards.anchorMin = _cards.anchorMax = new Vector2(0.5f, 0.5f);
+        }
+        for (int i = _cards.childCount - 1; i >= 0; i--) Destroy(_cards.GetChild(i).gameObject);
+
+        float y = 0f;
+        if (keys != null)
+        {
+            foreach (string key in keys)
+            {
+                IntroCards.Entry entry = IntroCards.Find(key);
+                if (entry == null) continue;
+                IntroCardView card = IntroCardView.Create(_cards, entry, _font, CardScale, false);
+                RectTransform rect = (RectTransform)card.transform;
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+                rect.pivot = new Vector2(0.5f, 1f);
+                rect.anchoredPosition = new Vector2(0f, y);
+                y -= rect.sizeDelta.y + CardGap;
+            }
+        }
+        float shift = Mathf.Max(0f, -y - CardRoom);
+        _panel.anchoredPosition = new Vector2(0f, shift);
+        _cards.anchoredPosition = new Vector2(0f, shift - _panel.sizeDelta.y * 0.5f - 56f);
     }
 
     public void Show()

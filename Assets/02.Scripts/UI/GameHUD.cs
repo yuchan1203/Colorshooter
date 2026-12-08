@@ -52,6 +52,11 @@ public class GameHUD : MonoBehaviour
     public Button DevClearButton { get; private set; }
     public PausePanel PausePanel => _pausePanel;
     public StageIntro Intro => _intro;
+    public FirstEncounter FirstEncounter => _firstEncounter;
+    public ControlGuide ControlGuide => _controlGuide;
+
+    private FirstEncounter _firstEncounter;
+    private ControlGuide _controlGuide;
 
     private void Awake()
     {
@@ -74,7 +79,7 @@ public class GameHUD : MonoBehaviour
         occlusion.Add(BuildDevCard());
         occlusion.Add(BuildEffectChips());
         MoveToast();
-        BuildControlStrip(rootCanvas);
+        ControlStrip strip = BuildControlStrip(rootCanvas);
 
         RectTransform overlay = NewCanvas("Overlay", rootCanvas.transform, OverlaySortingOrder);
         if (_centerText != null)
@@ -85,13 +90,18 @@ public class GameHUD : MonoBehaviour
         }
         _intro = MapUi.New<StageIntro>("StageIntro", overlay);
         _intro.Build(_font, _stageCard);
+        Camera camera = rootCanvas.worldCamera != null ? rootCanvas.worldCamera : Camera.main;
+        _firstEncounter = MapUi.New<FirstEncounter>("FirstEncounter", overlay);
+        _firstEncounter.Build(_font, camera);
+        _controlGuide = MapUi.New<ControlGuide>("ControlGuide", overlay);
+        _controlGuide.Build(camera, strip);
         _pausePanel = MapUi.New<PausePanel>("PausePanel", overlay);
         _pausePanel.Build(_font);
 
     }
 
     // 조작 띠를 화면 아래에 두고, 게임 영역이 띠 위에 꼭 맞도록 카메라를 맞춘다. 안내 문구는 띠 바로 위로 옮긴다.
-    private void BuildControlStrip(Canvas rootCanvas)
+    private ControlStrip BuildControlStrip(Canvas rootCanvas)
     {
         ControlStrip strip = MapUi.New<ControlStrip>("ControlStrip", _safeArea);
         strip.transform.SetAsFirstSibling();
@@ -104,7 +114,7 @@ public class GameHUD : MonoBehaviour
             PlayfieldCamera.Attach(camera, () => Screen.safeArea.yMin + ControlStrip.Height * ScaleFactor(scaler, rootCanvas));
         }
 
-        if (_hintText == null) return;
+        if (_hintText == null) return strip;
         RectTransform rect = _hintText.rectTransform;
         rect.SetParent(_safeArea, false);
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0f);
@@ -114,6 +124,7 @@ public class GameHUD : MonoBehaviour
         {
             UIThemeStyle.AddBacking(_hintText, theme.BarDark, new Color(1f, 1f, 1f, 0.85f), 1.5f, new Vector4(30f, 12f, 30f, 12f));
         }
+        return strip;
     }
 
     // CanvasScaler(화면 크기에 맞춤)가 정할 배율을 계산한다. 첫 프레임 전에도 띠의 픽셀 높이를 알 수 있다.

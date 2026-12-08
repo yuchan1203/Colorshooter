@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3faf8bfdf6837745b84d4d736b44207, type: 3}
+  m_Name: IntroCards
+  m_EditorClassIdentifier: Assembly-CSharp::IntroCards
+  _entries:
+  - Key: "\uC6D0\uC0C9"
+    Name: "\uC6D0\uC0C9"
+    Formula: "\uC801:\uC77C\uBC18:\uBE68\uAC15 <- \uBC84\uD2BC:R = \uD391 ok"
+  - Key: "\uC5F0\uC0AC"
+    Name: "\uAFB9 \uB20C\uB7EC \uC5F0\uC0AC"
+    Formula: "\uAE00:\uAFB9 \uBC84\uD2BC:R = \uD0C4:\uBE68\uAC15 \uD0C4:\uBE68\uAC15
+      \uD0C4:\uBE68\uAC15"
+  - Key: "2\uCC28\uC0C9"
+    Name: "2\uCC28\uC0C9"
+    Formula: "\uC801:\uC77C\uBC18:\uB178\uB791 <- \uD0C4:\uBE68\uAC15 = \uC801:\uC77C\uBC18:\uCD08\uB85D
+      / \uC801:\uC77C\uBC18:\uCD08\uB85D <- \uD0C4:\uCD08\uB85D = \uD391 ok"
+  - Key: "\uD63C\uD569\uD0C4"
+    Name: "\uD63C\uD569\uD0C4"
+    Formula: "\uBC84\uD2BC:RG = \uD0C4:\uB178\uB791 / \uC801:\uC77C\uBC18:\uB178\uB791
+      <- \uD0C4:\uB178\uB791 = \uD391 ok"
+  - Key: "\uD1A0\uAE00"
+    Name: "\uD1A0\uAE00"
+    Formula: "\uC801:\uC77C\uBC18:\uB178\uB791 <- \uD0C4:\uD30C\uB791 = \uC801:\uC77C\uBC18:\uD770\uC0C9
+      no"
+  - Key: "\uC548\uC804 \uAD6C\uC5ED"
+    Name: "\uC548\uC804 \uAD6C\uC5ED"
+    Formula: "\uC544\uC774\uD15C:SafeZone = \uAE00:5\uCD08 / \uC801:\uC77C\uBC18:\uB178\uB791
+      <- \uD0C4:\uD30C\uB791 = \uC801:\uC77C\uBC18:\uB178\uB791 ok"
+  - Key: "\uD770\uC0C9 \uC5D8\uB9AC\uD2B8"
+    Name: "\uD770\uC0C9 \uC5D8\uB9AC\uD2B8"
+    Formula: "\uC801:\uD770\uC0C9_\uC5D8\uB9AC\uD2B8:\uD770\uC0C9 <- \uD0C4:\uBE68\uAC15
+      = \uC801:\uD770\uC0C9_\uC5D8\uB9AC\uD2B8:\uCCAD\uB85D / \uC801:\uD770\uC0C9_\uC5D8\uB9AC\uD2B8:\uD770\uC0C9
+      <- \uD0C4:\uD770\uC0C9 = \uD391 ok"
+  - Key: "\uC9C0\uADF8\uC7AC\uADF8"
+    Name: "\uC9C0\uADF8\uC7AC\uADF8"
+    Formula: "\uC801:\uC9C0\uADF8\uC7AC\uADF8:\uD30C\uB791 \uC9C0\uADF8\uC7AC\uADF8"
+  - Key: "\uC0AC\uACA9 \uC801"
+    Name: "\uC0AC\uACA9 \uC801"
+    Formula: "\uC801:\uC0AC\uACA9:\uBE68\uAC15 -> \uC801\uD0C4:\uBE68\uAC15 <- \uD0C4:\uBE68\uAC15
+      = \uD391 ok / \uC801\uD0C4:\uBE68\uAC15 <- \uD0C4:\uCD08\uB85D = \uC801\uD0C4:\uB178\uB791
+      no"
+  - Key: "\uBC29\uC5B4\uB9C9\xB7\uD558\uD2B8"
+    Name: "\uBC29\uC5B4\uB9C9\xB7\uD558\uD2B8"
+    Formula: "\uC801\uD0C4:\uBE68\uAC15 -> \uC544\uC774\uD15C:Shield ok / \uC544\uC774\uD15C:Heart
+      = \uAE00:HP_+1"
+  - Key: "\uD761\uC218\uD615"
+    Name: "\uD761\uC218\uD615"
+    Formula: "\uC801:\uD761\uC218:\uBE68\uAC15 <- \uD0C4:\uCD08\uB85D = \uC801:\uD761\uC218:\uD770\uC0C9
+      no"
+  - Key: "\uD3ED\uD0C4"
+    Name: "\uD3ED\uD0C4"
+    Formula: "\uD0C4:\uBE68\uAC15 + \uC544\uC774\uD15C:PrismBomb / \uC801:\uC77C\uBC18:\uBE68\uAC15
+      = \uD391 + \uC801:\uC77C\uBC18:\uB178\uB791 = \uC801:\uC77C\uBC18:\uCD08\uB85D"
+  - Key: "\uBD84\uC5F4\uD615"
+    Name: "\uBD84\uC5F4\uD615"
+    Formula: "\uC801:\uBD84\uC5F4:\uB178\uB791 = \uD391 -> \uC801:\uC77C\uBC18:\uBE68\uAC15
+      + \uC801:\uC77C\uBC18:\uCD08\uB85D"
+  - Key: "\uAC10\uC18D\xB7\uBD84\uAD11"
+    Name: "\uAC10\uC18D\xB7\uBD84\uAD11"
+    Formula: "\uC544\uC774\uD15C:Slow = \uAE00:\uB290\uB9AC\uAC8C / \uC544\uC774\uD15C:Spread
+      = \uD0C4:\uBE68\uAC15 \uD0C4:\uBE68\uAC15 \uD0C4:\uBE68\uAC15"
+  - Key: "\uCE74\uBA5C\uB808\uC628"
+    Name: "\uCE74\uBA5C\uB808\uC628"
+    Formula: "\uC801:\uCE74\uBA5C\uB808\uC628:\uBE68\uAC15 -> \uC801:\uCE74\uBA5C\uB808\uC628:\uCD08\uB85D
+      -> \uC801:\uCE74\uBA5C\uB808\uC628:\uD30C\uB791"
+  - Key: "\uD544\uC0B4\uD0C4"
+    Name: "\uD544\uC0B4\uD0C4"
+    Formula: "\uC544\uC774\uD15C:Wild = \uBCC4\uD0C4 -> \uC801:\uD770\uC0C9_\uC5D8\uB9AC\uD2B8:\uD770\uC0C9
+      = \uD391"
+  - Key: "\uB3CC\uC9C4\uD615"
+    Name: "\uB3CC\uC9C4\uD615"
+    Formula: "\uC801:\uB3CC\uC9C4:\uBE68\uAC15 -> \uC810\uC120 = \uAE00:\uC606\uC73C\uB85C!
+      ok"
+  - Key: "\uB808\uC774\uC800"
+    Name: "\uB808\uC774\uC800"
+    Formula: "\uC810\uC120 -> \uBE54 = \uAE00:\uC606\uC73C\uB85C! ok"
+  - Key: "\uC30D\uB465\uC774"
+    Name: "\uC30D\uB465\uC774"
+    Formula: "\uC801:\uC30D\uB465\uC774:\uBE68\uAC15 + \uC801:\uC30D\uB465\uC774:\uBE68\uAC15
+      <- \uD0C4:\uBE68\uAC15 = \uD391 \uD391"
+  - Key: "\uD790\uB7EC"
+    Name: "\uD790\uB7EC"
+    Formula: "\uC801:\uD790\uB7EC:\uCD08\uB85D -> \uC801:\uC77C\uBC18:\uBE68\uAC15
+      = \uC801:\uC77C\uBC18:\uB178\uB791 / \uC801:\uD790\uB7EC:\uCD08\uB85D <- \uD0C4:\uCD08\uB85D
+      = \uD391 ok"
+  - Key: "\uBCF4\uC2A4 1"
+    Name: "\uBCF4\uC2A4 1"
+    Formula: "\uC801:\uBCF4\uC2A4:\uD770\uC0C9 <- \uD0C4:\uBE68\uAC15 = \uC801:\uBCF4\uC2A4:\uCCAD\uB85D
+      ok / \uC801:\uBCF4\uC2A4:\uD770\uC0C9 <- \uD0C4:\uB178\uB791 = no"
+  - Key: "\uBCF4\uC2A4 2"
+    Name: "\uBCF4\uC2A4 2"
+    Formula: "\uC801:\uBCF4\uC2A4:\uCCAD\uB85D <- \uD0C4:\uCD08\uB85D = \uC801:\uBCF4\uC2A4:\uD30C\uB791
+      ok / \uC801:\uBCF4\uC2A4:\uCCAD\uB85D <- \uD0C4:\uBE68\uAC15 = \uC801:\uBCF4\uC2A4:\uD770\uC0C9
+      no"
+  - Key: "\uBCF4\uC2A4 3"
+    Name: "\uBCF4\uC2A4 3"
+    Formula: "\uC801:\uBCF4\uC2A4:\uD770\uC0C9 -> \uC801\uD0C4:\uBE68\uAC15 <- \uD0C4:\uBE68\uAC15
+      = \uD391 ok"
+  - Key: "\uBCF4\uC2A4 4"
+    Name: "\uBCF4\uC2A4 4"
+    Formula: "\uC801:\uBCF4\uC2A4:\uD30C\uB791 -> \uAE00:4\uCD08 = \uC801:\uBCF4\uC2A4:\uCCAD\uB85D
+      no"
+  - Key: "\uCD5C\uC885 \uBCF4\uC2A4"
+    Name: "\uCD5C\uC885 \uBCF4\uC2A4"
+    Formula: "\uC801:\uBCF4\uC2A4:\uD770\uC0C9 + \uC801:\uB3CC\uC9C4:\uBE68\uAC15
+      + \uC801:\uC30D\uB465\uC774:\uB178\uB791 + \uBE54"

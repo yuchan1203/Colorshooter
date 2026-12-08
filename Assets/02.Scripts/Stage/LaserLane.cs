@@ -3,6 +3,9 @@ using UnityEngine;
 // 대기 → 예고(가는 선) → 발사(굵은 빔)를 반복하는 세로 레이저. 발사 중 빔 안의 플레이어만 피해를 입는다.
 public class LaserLane : MonoBehaviour
 {
+    // 예고가 시작될 때 레이저의 x. 첫 만남 표시(FirstEncounter)가 듣는다.
+    public static event System.Action<float> Warned;
+
     private enum Phase { Delay, Idle, Warn, Fire }
 
     private const float BeamHeight = 18f;
@@ -83,6 +86,7 @@ public class LaserLane : MonoBehaviour
         _timer = Mathf.Max(0.3f, _data.WarnTime);
         _renderer.enabled = true;
         Juice.Sfx(SfxId.LaserWarn);
+        Warned?.Invoke(transform.position.x);
     }
 
     private void UpdateWarn()

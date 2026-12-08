@@ -275,7 +275,9 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
 
         StageMapNode node = _nodes[index];
         DescribeStage(index, out string title, out string detail, out bool canStart);
-        _card.Show(index, title, detail, canStart, node.Position, node.Radius, CardOnRight(node), _content.rect.width, animate);
+        StageConfig stage = _campaign != null ? _campaign.GetStage(index) : null;
+        _card.Show(index, title, detail, canStart, IntroCards.KeysFor(stage), node.Position, node.Radius, CardOnRight(node),
+            _content.rect.width, animate);
     }
 
     private void DescribeStage(int index, out string title, out string detail, out bool canStart)
