@@ -20,7 +20,6 @@ public class PlayerEffects : MonoBehaviour
 
     [SerializeField] private PlayerColor _playerColor;
     [SerializeField] private float _safeZoneDuration = 5f;
-    [SerializeField] private float _pierceDuration = 8f;
     [SerializeField] private float _slowDuration = 5f;
     [SerializeField] private float _slowScale = 0.5f;
     [SerializeField] private float _spreadDuration = 8f;
@@ -28,7 +27,6 @@ public class PlayerEffects : MonoBehaviour
     private static PlayerEffects _current;
 
     private readonly TimedEffect _safeZone = new TimedEffect("안전 구역 종료", () => Juice.Sfx(SfxId.ItemPickup, 0.7f, 0.7f));
-    private readonly TimedEffect _pierce = new TimedEffect("관통탄 종료");
     private readonly TimedEffect _spread = new TimedEffect("분광 종료");
     private readonly TimedEffect _slow = new TimedEffect("감속 종료", () => GameClock.SlowScale = 1f);
     private TimedEffect[] _timedEffects;
@@ -37,12 +35,10 @@ public class PlayerEffects : MonoBehaviour
     private int _wildCharges;
 
     public static bool SafeZoneActive => _current != null && _current._safeZone.Active;
-    public static bool PierceActive => _current != null && _current._pierce.Active;
     public static bool SpreadActive => _current != null && _current._spread.Active;
     public static int WildCharges => _current != null ? _current._wildCharges : 0;
 
     public float SafeZoneRemaining => _safeZone.Remaining;
-    public float PierceRemaining => _pierce.Remaining;
     public float SlowRemaining => _slow.Remaining;
     public float SpreadRemaining => _spread.Remaining;
     public bool HasShield => _health != null && _health.HasShield;
@@ -55,7 +51,7 @@ public class PlayerEffects : MonoBehaviour
     private void Awake()
     {
         _health = GetComponent<HealthComponent>();
-        _timedEffects = new[] { _safeZone, _pierce, _spread, _slow };
+        _timedEffects = new[] { _safeZone, _spread, _slow };
     }
 
     private void OnEnable()
@@ -116,10 +112,6 @@ public class PlayerEffects : MonoBehaviour
             case ItemType.Heart:
                 int healed = _health != null ? _health.Heal(1) : 0;
                 Message?.Invoke(healed > 0 ? "체력 회복!" : "체력이 이미 가득 찼어요");
-                break;
-            case ItemType.Pierce:
-                _pierce.Remaining = _pierceDuration;
-                Message?.Invoke($"관통탄! {_pierceDuration:0}초 동안 탄이 적을 뚫고 지나가요");
                 break;
             case ItemType.Slow:
                 _slow.Remaining = _slowDuration;

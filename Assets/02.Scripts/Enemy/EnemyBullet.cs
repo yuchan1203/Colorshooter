@@ -12,9 +12,6 @@ public class EnemyBullet : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => _all.Clear();
 
-    // StageMechanics가 플레이 시작 때 켜고, 씬을 떠날 때 끈다.
-    public static bool CancelEnabled { get; set; }
-
     // 플레이어 탄에 상쇄되어 사라졌을 때
     public static event System.Action<EnemyBullet> Cancelled;
 

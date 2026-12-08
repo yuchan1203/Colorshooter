@@ -73,12 +73,7 @@ MonoBehaviour:
     DelayAfter: 3
     PrefabOverride: {fileID: 2729569105245499470, guid: 4c4654622b666d54fbe1d15f8f8bd39c, type: 3}
     SupplyItems: 
-  GatePrefab: {fileID: 0}
-  Gates: []
-  BulletCancel: 0
-  RuleFlipPhase: 0
-  RuleFlipWarn: 2
   Lasers: []
   ComboGoal: 7
   ItemDropChance: 0.14
-  ItemPool: 000000000000000001000000020000000300000004000000050000000600000007000000
+  ItemPool: 0000000000000000010000000200000003000000050000000600000007000000

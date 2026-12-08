@@ -202,9 +202,6 @@ public class StageIntro : MonoBehaviour
         return mechanic switch
         {
             StageNewElements.Mechanic.Toggle => "XOR",
-            StageNewElements.Mechanic.Gate => "게이트",
-            StageNewElements.Mechanic.Cancel => "상쇄",
-            StageNewElements.Mechanic.RuleFlip => "반전",
             StageNewElements.Mechanic.Laser => "레이저",
             _ => "!"
         };

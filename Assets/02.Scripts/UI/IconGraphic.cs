@@ -17,12 +17,10 @@ public class IconGraphic : MaskableGraphic
         Pause,
         Heart,
         Shield,
-        Pierce,
         Spread,
         Slow,
         Wild,
         SafeZone,
-        Flip,
         Crown,
         Play
     }
@@ -136,14 +134,6 @@ public class IconGraphic : MaskableGraphic
                 break;
             }
 
-            case Shape.Pierce:
-                // 과녁을 뚫고 올라가는 화살
-                VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x - 0.06f * size, c.y - 0.42f * size, c.x + 0.06f * size, c.y + 0.14f * size), col);
-                VectorShapes.AddTriangle(vh, P(-0.2f, 0.12f), P(0f, 0.42f), P(0.2f, 0.12f), col);
-                VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x - 0.4f * size, c.y - 0.1f * size, c.x - 0.13f * size, c.y + 0.0f * size), col);
-                VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + 0.13f * size, c.y - 0.1f * size, c.x + 0.4f * size, c.y + 0.0f * size), col);
-                break;
-
             case Shape.Spread:
                 // 한 점에서 부채꼴로 퍼지는 세 갈래
                 for (int i = -1; i <= 1; i++)
@@ -181,17 +171,6 @@ public class IconGraphic : MaskableGraphic
                 AddLine(vh, P(-0.09f, -0.1f), P(0.2f, 0.17f), 0.1f * size, col);
                 break;
             }
-
-            case Shape.Flip:
-                // 서로 반대로 도는 두 화살표
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    float y = side * 0.17f;
-                    float dirX = -side;
-                    VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x - 0.3f * size, c.y + (y - 0.055f) * size, c.x + 0.3f * size, c.y + (y + 0.055f) * size), col);
-                    VectorShapes.AddTriangle(vh, P(dirX * 0.24f, y + 0.16f), P(dirX * 0.44f, y), P(dirX * 0.24f, y - 0.16f), col);
-                }
-                break;
 
             case Shape.Crown:
             {

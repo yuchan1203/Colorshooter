@@ -135,7 +135,7 @@ public class BossEnemy : Enemy
         if (Current == this) Current = null;
     }
 
-    // 혼합탄(게이트를 지나 섞인 탄 포함)은 튕겨 낸다. 흰색 탄 한 발에 껍질이 깨지지 않게 원색으로만 벗기게 한다.
+    // 혼합탄은 튕겨 낸다. 흰색 탄 한 발에 껍질이 깨지지 않게 원색으로만 벗기게 한다.
     // 튕긴 탄은 맞은 것으로 치지 않아 색 재생성도 늦추지 못한다.
     protected override ColorType ResolveHit(ColorType bulletColor, HitMode mode)
     {

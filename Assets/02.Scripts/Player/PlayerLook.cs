@@ -18,7 +18,6 @@ public class PlayerLook : MonoBehaviour
     private const float FlashTime = 0.17f;
     private const float HurtTime = 0.56f;
     private const float BubblePopTime = 0.2f;
-    private const float PierceLength = 26f;
 
     private static readonly Color TankOff = new Color32(0x3e, 0x46, 0x59, 0xff);
     private static readonly Color BandOff = new Color32(0x59, 0x62, 0x7a, 0xff);
@@ -41,7 +40,6 @@ public class PlayerLook : MonoBehaviour
     [SerializeField] private Sprite _scarf;
     [SerializeField] private Sprite _head;
     [SerializeField] private Sprite _barrel;
-    [SerializeField] private Sprite _barrelLong;
     [SerializeField] private Sprite _band;
     [SerializeField] private Sprite _bandLine;
     [SerializeField] private Sprite _muzzle;
@@ -100,7 +98,6 @@ public class PlayerLook : MonoBehaviour
     private float _bubblePopAge = BubblePopTime;
     private bool _bubbleShown;
     private bool _spread;
-    private bool _pierce;
     private float _brightness = 1f;
 
     // 인트로·끝 전환 동작(GameDesign 7.2): 달려 들어오기, 달려 나가기, 쓰러지기.
@@ -294,18 +291,13 @@ public class PlayerLook : MonoBehaviour
         _figure.localRotation = Quaternion.Euler(0f, 0f, -TiltDegrees * _tilt + hurtAngle);
     }
 
-    // 아이템 효과 중 대포: 분광은 포구 3갈래, 관통은 긴 포신, 필살탄은 포구의 별빛.
+    // 아이템 효과 중 대포: 분광은 포구 3갈래, 필살탄은 포구의 별빛.
     private void UpdateItems()
     {
         bool spread = PlayerEffects.SpreadActive;
-        bool pierce = PlayerEffects.PierceActive;
-        if (spread != _spread || pierce != _pierce)
+        if (spread != _spread)
         {
             _spread = spread;
-            _pierce = pierce;
-            _barrelLayer.Renderer.sprite = pierce ? _barrelLong : _barrel;
-            _barrelLayer.Renderer.transform.localPosition = pierce ? At(28f, -44f) : At(28f, -31f);
-            _muzzleAnchor.localPosition = At(28f, -92f - (pierce ? PierceLength : 0f));
             _muzzleLayer.Renderer.sprite = spread ? _muzzleSpread : _muzzle;
             Vector3 glow = At(0f, spread ? -14f : -2f);
             _glowLayer.Renderer.transform.localPosition = glow;

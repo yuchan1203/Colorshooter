@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 게임 화면 HUD의 효과 칩. 켜진 아이템 효과·보스 껍질·룰 반전을 아이콘 칩으로 스테이지 카드 아래에 늘어놓는다.
+// 게임 화면 HUD의 효과 칩. 켜진 아이템 효과·보스 껍질을 아이콘 칩으로 스테이지 카드 아래에 늘어놓는다.
 // 시간이 정해진 효과는 칩 테두리 고리가 남은 시간만큼 줄어들고, 끝나기 직전에는 깜빡인다. 방어막은 하트 옆에 따로 보인다.
 public class HudEffectChips : MonoBehaviour
 {
@@ -21,11 +21,9 @@ public class HudEffectChips : MonoBehaviour
     {
         Boss,
         SafeZone,
-        Pierce,
         Spread,
         Slow,
-        Wild,
-        Flip
+        Wild
     }
 
     private class Chip
@@ -39,7 +37,7 @@ public class HudEffectChips : MonoBehaviour
         public float Pop = -1f;
     }
 
-    private readonly Chip[] _chips = new Chip[7];
+    private readonly Chip[] _chips = new Chip[System.Enum.GetValues(typeof(Kind)).Length];
     private PlayerEffects _effects;
     private RectTransform _root;
     private int _activeCount = -1;
@@ -52,11 +50,9 @@ public class HudEffectChips : MonoBehaviour
 
         _chips[(int)Kind.Boss] = NewChip("Boss", IconGraphic.Shape.Crown, sprite, font, BossColor);
         _chips[(int)Kind.SafeZone] = NewChip("SafeZone", IconGraphic.Shape.SafeZone, sprite, font, RingColor);
-        _chips[(int)Kind.Pierce] = NewChip("Pierce", IconGraphic.Shape.Pierce, sprite, font, RingColor);
         _chips[(int)Kind.Spread] = NewChip("Spread", IconGraphic.Shape.Spread, sprite, font, RingColor);
         _chips[(int)Kind.Slow] = NewChip("Slow", IconGraphic.Shape.Slow, sprite, font, RingColor);
         _chips[(int)Kind.Wild] = NewChip("Wild", IconGraphic.Shape.Wild, sprite, font, RingColor);
-        _chips[(int)Kind.Flip] = NewChip("Flip", IconGraphic.Shape.Flip, sprite, font, RingColor);
         Layout();
     }
 
@@ -102,12 +98,10 @@ public class HudEffectChips : MonoBehaviour
         int count = 0;
         count += Counted(SetCount(Kind.Boss, boss != null, boss != null ? $"{boss.ShellsLeft}/{boss.ShellCount}" : null));
         count += Counted(SetTimed(Kind.SafeZone, _effects.SafeZoneRemaining));
-        count += Counted(SetTimed(Kind.Pierce, _effects.PierceRemaining));
         count += Counted(SetTimed(Kind.Spread, _effects.SpreadRemaining));
         count += Counted(SetTimed(Kind.Slow, _effects.SlowRemaining));
         int wild = PlayerEffects.WildCharges;
         count += Counted(SetCount(Kind.Wild, wild > 0, wild > 1 ? $"x{wild}" : null));
-        count += Counted(SetCount(Kind.Flip, GameRules.Flipped, null));
 
         if (count != _activeCount) Layout();
         Animate(Time.unscaledDeltaTime);

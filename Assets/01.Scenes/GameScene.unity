@@ -2750,7 +2750,6 @@ MonoBehaviour:
   _goalToasts: {fileID: 1034181091}
   _itemDropper: {fileID: 1562234359}
   _scorePerColorBit: 100
-  _introTime: 2
 --- !u!4 &1445284777
 Transform:
   m_ObjectHideFlags: 0
@@ -2922,7 +2921,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerEffects
   _playerColor: {fileID: 1491475986}
   _safeZoneDuration: 5
-  _pierceDuration: 8
   _slowDuration: 5
   _slowScale: 0.5
   _spreadDuration: 8
@@ -2984,7 +2982,6 @@ MonoBehaviour:
   _scarf: {fileID: 3286163911610860551, guid: 599ff7a79b628fd46abb0ba084d3c838, type: 3}
   _head: {fileID: 3286163911610860551, guid: db3047081e4d6f447b5ef37130055376, type: 3}
   _barrel: {fileID: 3286163911610860551, guid: 7bf961f06ea0dbc43914f483b6f83d93, type: 3}
-  _barrelLong: {fileID: 3286163911610860551, guid: 2017f0df6ed24514194bb98d0ed83776, type: 3}
   _band: {fileID: 3286163911610860551, guid: 1b6ebc29c2cb7a64da5a2f3509e4f0c4, type: 3}
   _bandLine: {fileID: 3286163911610860551, guid: 2d052de5660c6ca4fb77e839d84be399, type: 3}
   _muzzle: {fileID: 3286163911610860551, guid: 237aef756301a2c4985b97e7e6a400a2, type: 3}

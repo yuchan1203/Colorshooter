@@ -19,7 +19,7 @@ public class RunStats
     public readonly int[] KillsByKind = new int[EnemyKindCount];
 
     // 업적 판정용 스테이지 정보. StageManager가 판 시작 때 채운다.
-    public bool IsToggleStage;   // 틀린 색 타격이 페널티가 되는 스테이지(토글, 룰 반전)
+    public bool IsToggleStage;   // 틀린 색 타격이 페널티가 되는 스테이지(토글)
     public bool IsBossStage;
 
     public static readonly int EnemyKindCount = Enum.GetValues(typeof(EnemyKind)).Length;

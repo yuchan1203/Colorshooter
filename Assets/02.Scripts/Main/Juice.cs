@@ -52,7 +52,6 @@ public class Juice : MonoBehaviour
     public static void Chameleon(Vector2 pos, ColorType color) => Instance?.DoChameleon(pos, color);
     public static void MedicHeal(Vector2 from, Vector2 to) => Instance?.DoMedicHeal(from, to);
     public static void LaserFire(float x) => Instance?.DoLaserFire(x);
-    public static void RuleFlip(bool nowToggle) => Instance?.DoRuleFlip(nowToggle);
 
     public static void Sfx(SfxId id, float pitch = 1f, float volume = 1f) => Instance?.PlaySfx(id, pitch, volume);
 
@@ -99,13 +98,9 @@ public class Juice : MonoBehaviour
         _shake.Apply(Time.unscaledDeltaTime);
     }
 
-    // 피격 비네트가 없을 때 까는 상황 색: 룰 반전(주황)이 먼저, 아니면 안전 구역(청록). 둘 다 아니면 없음.
+    // 피격 비네트가 없을 때 까는 상황 색: 안전 구역(청록). 아니면 없음.
     private static Color AmbientVignette()
     {
-        if (GameRules.Flipped)
-        {
-            return new Color(1f, 0.5f, 0.1f, 0.3f + 0.1f * Mathf.Sin(Time.unscaledTime * 6f));
-        }
         if (PlayerEffects.SafeZoneActive)
         {
             return new Color(0.3f, 0.95f, 0.85f, 0.28f + 0.1f * Mathf.Sin(Time.unscaledTime * 4f));
@@ -308,13 +303,6 @@ public class Juice : MonoBehaviour
         _shake.Add(0.4f);
         _overlay.Flash(new Color(1f, 0.3f, 0.3f, 0.18f), 0.15f);
         PlaySfx(SfxId.LaserFire, 1f, 1f);
-    }
-
-    private void DoRuleFlip(bool nowToggle)
-    {
-        _overlay.Flash(nowToggle ? new Color(1f, 0.4f, 0.1f, 0.4f) : new Color(0.4f, 0.8f, 1f, 0.35f), 0.35f);
-        _shake.Add(0.3f);
-        PlaySfx(SfxId.RuleFlip, nowToggle ? 0.9f : 1.15f, 1f);
     }
 
     // 마지막 적 처치(피니시): 빛 고리 두 겹과 흰 섬광, 히트스톱으로 "끝"을 알린다.

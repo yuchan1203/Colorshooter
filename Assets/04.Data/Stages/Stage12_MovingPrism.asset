@@ -27,7 +27,7 @@ MonoBehaviour:
     SpeedMultiplier: 1
     DelayAfter: 4.5
     PrefabOverride: {fileID: 0}
-    SupplyItems: 0400000006000000
+    SupplyItems: 06000000
   - Hint: "\uC6C0\uC9C1\uC774\uB294 \uAC8C\uC774\uD2B8\uB3C4 \uC788\uC5B4\uC694.
       \uBE68\uAC15 \uAC8C\uC774\uD2B8\uB97C \uC9C0\uB098\uBA74 \uD30C\uB791 \uD0C4\uC774
       \uC790\uD64D \uD0C4\uC774 \uB3FC\uC694"
@@ -63,24 +63,7 @@ MonoBehaviour:
     DelayAfter: 3
     PrefabOverride: {fileID: 0}
     SupplyItems: 
-  GatePrefab: {fileID: 2729569105245499470, guid: ac0364e46210403fb3553ce3de0dc8a7, type: 3}
-  Gates:
-  - Color: 2
-    X: -1.6
-    Y: -1.6
-    Width: 1.6
-    MoveRange: 0
-    MoveSpeed: 1
-  - Color: 1
-    X: 1.4
-    Y: -1.6
-    Width: 1.4
-    MoveRange: 0.5
-    MoveSpeed: 0.9
-  BulletCancel: 0
-  RuleFlipPhase: 0
-  RuleFlipWarn: 2
   Lasers: []
   ComboGoal: 6
   ItemDropChance: 0.15
-  ItemPool: 000000000000000001000000020000000300000004000000050000000600000007000000
+  ItemPool: 0000000000000000010000000200000003000000050000000600000007000000

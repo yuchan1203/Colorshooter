@@ -19,17 +19,6 @@ public class FormationData
 }
 
 [Serializable]
-public class GateData
-{
-    public ColorType Color = ColorType.Green;
-    public float X = 0f;
-    public float Y = -2f;
-    public float Width = 1.6f;
-    public float MoveRange = 0f;   // 0이면 고정형, 0보다 크면 좌우로 이 폭만큼 왕복
-    public float MoveSpeed = 1f;   // 왕복 속도 (라디안/초)
-}
-
-[Serializable]
 public class LaserData
 {
     public float X = 0f;
@@ -66,12 +55,6 @@ public class StageConfig : ScriptableObject
     public HitMode HitMode = HitMode.Safe;
     public WaveData[] Waves;
 
-    public GameObject GatePrefab;
-    public GateData[] Gates;
-    public bool BulletCancel;
-
-    public float RuleFlipPhase = 0f;                     // 0보다 크면 이 간격(초)마다 타격 모드가 안전 ↔ 토글로 반전
-    public float RuleFlipWarn = 2f;
     public LaserData[] Lasers;
     public int ComboGoal = 6;                            // 별 3개 조건: 피격 0회 + 최대 콤보가 이 값 이상
 

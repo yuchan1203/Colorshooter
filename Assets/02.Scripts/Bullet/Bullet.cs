@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Bullet : MonoBehaviour
@@ -7,7 +6,6 @@ public class Bullet : MonoBehaviour
 
     private SpriteRenderer _spriteRenderer;
     private bool _consumed;
-    private HashSet<Enemy> _pierced;
 
     public ColorType CurrentColor { get; private set; }
     public bool IsWild { get; private set; }
@@ -73,25 +71,13 @@ public class Bullet : MonoBehaviour
         SetTrailColor(display);
     }
 
-    // 필터 게이트 통과 시 호출된다.
-    public void AddColor(ColorType gateColor)
-    {
-        CurrentColor |= gateColor;
-        if (IsWild) return;
-
-        if (_spriteRenderer != null) _spriteRenderer.color = CurrentColor.ToColor();
-        SetTrailColor(CurrentColor.ToColor());
-    }
-
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (_consumed) return;
 
-        // 탄 상쇄: 적 탄에도 같은 타격 규칙을 적용한다. 관통탄도 적 탄에는 막힌다.
+        // 탄 상쇄: 적 탄에도 같은 타격 규칙을 적용한다(언제나 켜져 있다).
         if (other.TryGetComponent<EnemyBullet>(out var enemyBullet))
         {
-            if (!EnemyBullet.CancelEnabled) return;
-
             _consumed = true;
             enemyBullet.ApplyPlayerBullet(CurrentColor, IsWild);
             Destroy(gameObject);
@@ -101,21 +87,9 @@ public class Bullet : MonoBehaviour
         if (!other.CompareTag("Enemy")) return;
         if (!other.TryGetComponent<Enemy>(out var enemy)) return;
 
-        // 관통 중에는 같은 적을 두 번 맞히지 않는다. 필살탄은 관통하지 않는다.
-        bool pierce = PierceActive && !IsWild;
-        if (pierce)
-        {
-            _pierced ??= new HashSet<Enemy>();
-            if (!_pierced.Add(enemy)) return;
-        }
-
         enemy.ApplyHit(CurrentColor, IsWild);
-
-        if (pierce) return;
 
         _consumed = true;
         Destroy(gameObject);
     }
-
-    private static bool PierceActive => PlayerEffects.PierceActive;
 }

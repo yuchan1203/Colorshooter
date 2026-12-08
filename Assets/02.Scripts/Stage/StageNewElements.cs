@@ -15,9 +15,6 @@ public static class StageNewElements
     public enum Mechanic
     {
         Toggle,
-        Gate,
-        Cancel,
-        RuleFlip,
         Laser
     }
 
@@ -112,9 +109,6 @@ public static class StageNewElements
         }
 
         if (stage.HitMode == HitMode.Toggle) contents.Mechanics.Add(Mechanic.Toggle);
-        if (stage.Gates != null && stage.Gates.Length > 0) contents.Mechanics.Add(Mechanic.Gate);
-        if (stage.BulletCancel) contents.Mechanics.Add(Mechanic.Cancel);
-        if (stage.RuleFlipPhase > 0f) contents.Mechanics.Add(Mechanic.RuleFlip);
         if (stage.Lasers != null && stage.Lasers.Length > 0) contents.Mechanics.Add(Mechanic.Laser);
         if (stage.ItemDropChance > 0f && stage.ItemPool != null) AddItems(contents.Items, stage.ItemPool);
         return contents;
@@ -169,9 +163,6 @@ public static class StageNewElements
         return mechanic switch
         {
             Mechanic.Toggle => "토글 모드",
-            Mechanic.Gate => "필터 게이트",
-            Mechanic.Cancel => "탄 상쇄",
-            Mechanic.RuleFlip => "룰 반전",
             Mechanic.Laser => "레이저",
             _ => mechanic.ToString()
         };
@@ -185,7 +176,6 @@ public static class StageNewElements
             ItemType.SafeZone => "안전 구역",
             ItemType.Shield => "방어막",
             ItemType.Heart => "하트",
-            ItemType.Pierce => "관통탄",
             ItemType.Slow => "감속",
             ItemType.Wild => "필살탄",
             ItemType.Spread => "분광",

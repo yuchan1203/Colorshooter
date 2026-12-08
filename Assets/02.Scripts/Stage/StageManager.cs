@@ -77,11 +77,11 @@ public class StageManager : MonoBehaviour
             _playerAttack = _player.GetComponent<PlayerAttack>();
         }
         _pacing = new StagePacing(StagePacingConfig.Instance, _stageIndex, playerTransform, _playerHealth);
-        _mechanics = new StageMechanics(_stage, playerTransform, _hud.SetHint);
+        _mechanics = new StageMechanics(_stage, playerTransform);
         _run = new RunStats(_stageIndex);
         if (_stage != null)
         {
-            _run.IsToggleStage = _stage.HitMode == HitMode.Toggle || _stage.RuleFlipPhase > 0f;
+            _run.IsToggleStage = _stage.HitMode == HitMode.Toggle;
             _run.IsBossStage = (_stageIndex + 1) % 10 == 0;
         }
     }
@@ -251,7 +251,7 @@ public class StageManager : MonoBehaviour
         _playStartTime = Time.time;
         _pacing.Begin();
         if (_itemDropper != null) _itemDropper.Configure(_stage.ItemDropChance, _stage.ItemPool);
-        _mechanics.Begin(this);
+        _mechanics.Begin();
 
         WaveRunner waves = new WaveRunner(_stage, _spawner, _itemDropper, _hud.SetHint);
         yield return StartCoroutine(waves.Run());

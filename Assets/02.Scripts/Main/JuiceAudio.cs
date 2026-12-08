@@ -19,7 +19,6 @@ public enum SfxId
     Split,
     LaserWarn,
     LaserFire,
-    RuleFlip,
     DashWarn,
     MedicHeal,
     ShapePop,       // 메인 화면 배경 도형 터짐
@@ -68,7 +67,6 @@ public sealed class JuiceAudio
         (SfxId.Split, "sfx_split", 0.8f),
         (SfxId.LaserWarn, "sfx_laser_warn", 0.7f),
         (SfxId.LaserFire, "sfx_laser_fire", 1f),
-        (SfxId.RuleFlip, "sfx_rule_flip", 0.9f),
         (SfxId.DashWarn, "sfx_dash_warn", 0.7f),
         (SfxId.MedicHeal, "sfx_medic_heal", 0.7f),
         (SfxId.ShapePop, "sfx_shape_pop", 0.75f),
