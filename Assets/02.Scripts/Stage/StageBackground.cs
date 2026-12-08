@@ -57,7 +57,7 @@ public class StageBackground : MonoBehaviour
         _stage = FindAnyObjectByType<StageManager>();
         _camera = Camera.main;
         int stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
-        int act = Mathf.Clamp(stageIndex / 5, 0, 3) + 1;
+        int act = Mathf.Clamp(stageIndex / 5, 0, 4) + 1;
 
         // 같은 막이라도 스테이지마다 흐름 시작 위치를 다르게 한다(같은 스테이지는 늘 같다).
         System.Random random = new System.Random(stageIndex * 31 + 7);

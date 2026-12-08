@@ -53,6 +53,12 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
 
     private int StageCount => CampaignProgress.TotalStages;
 
+    private bool IsBossStage(int index)
+    {
+        StageConfig stage = _campaign != null ? _campaign.GetStage(index) : null;
+        return stage != null && stage.Kind == StageKind.Boss;
+    }
+
     private void OnEnable()
     {
         Build();
@@ -110,7 +116,7 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         StageMapScenery.BuildUnderPath(_content, _layout);
         BuildPath();
         StageMapScenery.BuildOverPath(_content, _layout);
-        for (int i = 0; i < StageCount; i++) _nodes.Add(StageMapNode.Create(_content, _layout, i, _font, OnNodeClicked));
+        for (int i = 0; i < StageCount; i++) _nodes.Add(StageMapNode.Create(_content, _layout, i, IsBossStage(i), _font, OnNodeClicked));
 
         // 노드보다 나중에 만들어 노드 위에 그린다.
         _card = StageInfoCard.Create(_content, _font, _theme);

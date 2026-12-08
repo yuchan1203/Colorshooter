@@ -11,7 +11,7 @@ public class StagePacingConfig : ScriptableObject
     public float MinSpeed = 0.8f;
     public float MaxSpeed = 1.2f;
     [Tooltip("1번부터 이 번호까지(튜토리얼)는 상한을 EasyMaxSpeed로 낮춘다.")]
-    public int EasyStageCount = 4;
+    public int EasyStageCount = 5;
     public float EasyMaxSpeed = 1.1f;
 
     [Header("속도 변화 (초당)")]

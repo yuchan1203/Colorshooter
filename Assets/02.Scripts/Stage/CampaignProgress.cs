@@ -2,7 +2,7 @@ using UnityEngine;
 
 public static class CampaignProgress
 {
-    public const int TotalStages = 20;
+    public const int TotalStages = 25;
     public const string MainSceneName = "MainScene";
     public const string StageSelectSceneName = "StageSelectScene";
     public const string GameSceneName = "GameScene";
@@ -14,15 +14,18 @@ public static class CampaignProgress
     private const string SaveVersionKey = "ColorShooter.SaveVersion";
 
     // 저장 버전. 스테이지 번호 체계가 바뀌면 올리고, 낮은 버전의 저장은 한 번 초기화한다.
-    // 1 → 2: 스테이지 10개 → 20개로 재구성
-    private const int CurrentSaveVersion = 2;
+    // 1 → 2: 스테이지 10개 → 20개로 재구성(전부 초기화)
+    // 2 → 3: 스테이지 20개 → 25개로 재구성(캠페인 진행만 초기화)
+    private const int CurrentSaveVersion = 3;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void MigrateSave()
     {
-        if (PlayerPrefs.GetInt(SaveVersionKey, 1) >= CurrentSaveVersion) return;
+        int version = PlayerPrefs.GetInt(SaveVersionKey, 1);
+        if (version >= CurrentSaveVersion) return;
 
-        ResetAll();
+        if (version < 2) ResetAll();
+        else ResetCampaign();
         PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
         PlayerPrefs.Save();
     }
@@ -94,7 +97,15 @@ public static class CampaignProgress
         PlayerPrefs.Save();
     }
 
+    // 진행 초기화는 골드·통계·퀘스트·업적까지 함께 지운다. 사용자 설정(GameSettings)은 남긴다.
     public static void ResetAll()
+    {
+        ResetCampaign();
+        MetaProfile.ResetAll();
+    }
+
+    // 스테이지 진행(클리어 수, 최고 점수, 별)만 지운다.
+    public static void ResetCampaign()
     {
         PlayerPrefs.DeleteKey(ClearedKey);
         for (int i = 0; i < TotalStages; i++)
@@ -104,8 +115,5 @@ public static class CampaignProgress
         }
         PlayerPrefs.Save();
         SelectedStageIndex = 0;
-
-        // 진행 초기화는 골드·통계(이후 퀘스트·업적)까지 함께 지운다. 사용자 설정(GameSettings)은 남긴다.
-        MetaProfile.ResetAll();
     }
 }

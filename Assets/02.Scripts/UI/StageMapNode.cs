@@ -57,10 +57,9 @@ public sealed class StageMapNode
     public RectTransform Root { get; }
     public int EarnedStars { get; private set; }
 
-    // 10, 20번(보스)은 노드를 크게 그린다. 잠긴 노드도 눌러서 카드(여는 조건)를 볼 수 있으므로 버튼은 늘 켜 둔다.
-    public static StageMapNode Create(RectTransform content, StageMapLayout layout, int index, TMP_FontAsset font, Action<int> clicked)
+    // 보스 스테이지는 노드를 크게 그린다. 잠긴 노드도 눌러서 카드(여는 조건)를 볼 수 있으므로 버튼은 늘 켜 둔다.
+    public static StageMapNode Create(RectTransform content, StageMapLayout layout, int index, bool isBoss, TMP_FontAsset font, Action<int> clicked)
     {
-        bool isBoss = (index + 1) % 10 == 0;
         float size = isBoss ? layout.NodeSize * 1.3f : layout.NodeSize;
         Vector2 position = layout.NodePosition(index);
 

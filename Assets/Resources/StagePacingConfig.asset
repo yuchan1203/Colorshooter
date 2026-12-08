@@ -15,7 +15,7 @@ MonoBehaviour:
   Enabled: 1
   MinSpeed: 0.8
   MaxSpeed: 1.2
-  EasyStageCount: 4
+  EasyStageCount: 5
   EasyMaxSpeed: 1.1
   RiseRate: 0.01
   FallRate: 0.03
