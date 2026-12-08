@@ -11,10 +11,12 @@
 | `Docs/GameDesign.md` | 메인 기획서. 확정된 규칙·콘텐츠·메타 시스템·저장 구조 | 기획이 확정되거나 구현으로 사실이 바뀔 때 |
 | `Docs/Goals.xlsx` | 퀘스트·업적 목록의 원본 (GameDesign 8.4.1) | 목표를 추가·수정할 때 |
 | `Docs/Goals.md` | Goals.xlsx에서 자동 생성한 목록 표. 직접 고치지 않는다 | 임포터가 다시 만든다 |
+| `Docs/Stages.xlsx` | 스테이지 데이터의 원본 (GameDesign 5.4) | 스테이지 구성·문구를 바꿀 때 |
+| `Docs/Stages.md` | Stages.xlsx에서 자동 생성한 스테이지 표와 검증 결과(적 수, 길이, 어림 콤보, 경고). 직접 고치지 않는다 | 임포터가 다시 만든다 |
 | `Docs/ImprovementPlan.md` | 개선 작업 계획(임시). 클리어 전환·기믹 정리·스테이지 시트·25스테이지·아이템 그림·새 요소 안내·효과음·게임 음악의 제안, 결정, 단계 진행 | 결정이 나오거나 단계를 끝낼 때마다 |
 | `Docs/InGameArtDraft.html` | 확정된 인게임 그림 시안(GameDesign 7.2). 브라우저로 연다. 적·플레이어·배경 그림 원본 SVG를 여기서 꺼낸다 | 확정된 그림을 바꿀 때 |
 
-- 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다. 단 퀘스트·업적 목록은 `Docs/Goals.xlsx`가 원본이다.
+- 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다. 단 퀘스트·업적 목록은 `Docs/Goals.xlsx`, 스테이지 데이터는 `Docs/Stages.xlsx`가 원본이다.
 - 여러 단계로 나뉘는 큰 작업은 `Docs/`에 임시 작업 계획서를 두고 단계를 끝낼 때마다 갱신한다. 계획서에는 기획 내용을 쓰지 않고 GameDesign 절 번호로 참조만 한다. 작업이 끝나면 남은 확정 사항을 GameDesign(기획)과 이 문서(코드·작업 방식)로 옮기고, 계획서를 지운 뒤 README·CLAUDE의 링크를 정리한다.
 
 ## 씬 흐름
@@ -35,7 +37,7 @@ Assets/
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(목록 GoalCatalog, 판정 GoalTracker, 한 판 조건식 RunCondition, JSON 형식 GoalTableData·GoalRow·GoalRetired), 저장(MetaProfile), 설정(GameSettings)
 │  ├─ UI/            게임 화면 HUD(코드로 만드는 GameHUD, 부품 HudHealth·HudScore·HudEffectChips·HudOcclusion, 일시정지 팝업 PausePanel, 스테이지 인트로 StageIntro, 조작 띠 ControlStrip·발사 버튼 FireButton), 결과 팝업(StageResultPanel), 목표 달성 알림(GoalToastQueue), 벡터 그래픽(StarGraphic, IconGraphic, RingGraphic, VectorShapes, PathGraphic, TriangleGraphic, GlintGraphic), 스테이지 선택 지도(틀·길·탭 StageMapView, 좌표 StageMapLayout, 배경 풍경 StageMapScenery, 노드 StageMapNode, 정보 카드 StageInfoCard, 별 반짝임 StarTwinkle, 생성 도우미 MapUi, 절차 스프라이트 MapArt), 메인 화면(MainSceneUI, 등장 연출 MainSceneIntro, GoldDisplay, SafeArea), 메인 화면 배경 도형(MainSceneAmbient, AmbientShape, ShapeGraphic, AmbientBurst), 토글 스위치(ToggleSwitch, SwitchGraphic), 스크롤 목록 도구(ScrollAwareSlider, ScrollMoreHint), UI 테마
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·퀘스트/업적 목록(GoalListPopup) 팝업, 두 번 눌러 확인하는 초기화 버튼(ResetConfirmButton)
-│  └─ Editor/        목표 목록 변환(GoalSheetImporter, 한국어 이름 GoalSheetLabels, .xlsx 읽기 XlsxReader)
+│  └─ Editor/        스테이지 시트 변환(StageSheetImporter, 시트 읽기 StageSheet, 규칙 검사·콤보 어림 StageSheetCheck, 표 StageSheetMarkdown, 한국어 이름 StageSheetNames), 목표 목록 변환(GoalSheetImporter, 한국어 이름 GoalSheetLabels, .xlsx 읽기 XlsxReader)
 ├─ 03.Prefabs/       적, 탄, 아이템
 ├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋 20개)
 ├─ 04.Images/        Enemies/ (적 그림 SVG 원본), Bullets/ (탄 그림 SVG 원본), Player/ (플레이어 부품 SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
@@ -81,7 +83,13 @@ Assets/
 - 배경음악은 `Resources/Bgm`에 OGG로 두고 `MenuMusic`이 반복 재생한다. 긴 곡은 스트리밍으로 임포트한다.
 - 새 효과음·배경음악은 일래븐랩스 커넥터로 만들 수 있다(메인 화면·UI 효과음과 메뉴 배경음악이 그렇게 만들어졌다). 효과음은 상황마다 후보 4개를 만들어 길이·음높이·좌우 상관(모노 손실)을 재서 고르고, 앞 무음을 자르고 꼬리를 줄여 -1dBFS로 맞춘다. 한 번에 많이 돌리면 429로 일부가 빠지니 나눠 돌린다. UI 효과음의 남은 후보는 플로우 `Color Shooter UI 효과음`에 있고, 교체할 때는 같은 이름의 WAV를 덮어쓰고 표 볼륨을 다시 잰다. 배경음악은 박자를 재서 마디 단위로 자르고 한 박 크로스페이드로 이어 반복용으로 만든다.
 - 저장은 `PlayerPrefs`, 키 접두사 `ColorShooter.`. 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`. 기존 키 의미를 바꾸면 `CampaignProgress`의 저장 버전 마이그레이션을 따른다.
-- 스테이지 데이터는 `04.Data/Stages`의 스테이지 에셋이다. 캠페인 빌더(`CampaignBuilder`)와 `_Legacy` 원본은 지웠고, 빌더가 만들던 적 프리팹(분열·카멜레온·힐러·쌍둥이·돌진·중간 보스)은 이제 보통 프리팹이다.
+- 스테이지 데이터의 원본은 `Docs/Stages.xlsx`다. 스테이지 에셋(`04.Data/Stages/StageNN`)을 손으로 고치지 않는다(다음 반영 때 덮어쓰인다).
+  - `StageSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시(`CampaignConfig._sourceHash`)를 비교해, 바뀌었으면 검증한 뒤 에셋과 `Docs/Stages.md`를 만든다(메뉴 `ColorShooter/Import Stages`로 강제 실행). 오류가 있으면 아무것도 쓰지 않고 시트·행 번호와 함께 콘솔에 알린다. 엑셀과 `Stages.md`를 함께 커밋한다.
+  - 에셋은 지우지 않고 제자리에서 고쳐 GUID를 지킨다. 스테이지 수는 `CampaignProgress.TotalStages`와 같아야 한다.
+  - 시트의 한국어 이름(적·색·아이템·소개 요소)은 `StageSheetNames`에 있고 엑셀 `목록` 시트와 같게 유지한다. 새 적 종류는 `Enemies`(종류·프리팹·느린 적 여부)와 `EnemyElement`, 새 아이템은 `Items`·`ItemElement`에 더한다.
+  - 구성 규칙 1~7과 콤보 어림은 `StageSheetCheck`에 있다(GameDesign 5.4). 시트를 고친 뒤 `Stages.md`의 경고를 본다.
+  - 시트를 스크립트로 고칠 때는 `Goals.xlsx`처럼 드롭다운·서식이 남는 도구(엑셀 COM 또는 스크래치 venv의 openpyxl)를 쓴다.
+  - 캠페인 빌더(`CampaignBuilder`)와 `_Legacy` 원본은 지웠다. 빌더가 만들던 적 프리팹(분열·카멜레온·힐러·쌍둥이·돌진)은 이제 보통 프리팹이다.
 
 ## Unity 에디터 작업
 - 에디터가 열려 있으면 unity-editor MCP 도구를 쓴다. MCP 도구가 없으면 `unity` CLI의 같은 명령(`unity command script run|eval|recompile`, `capture game_view`, `editor.playmode start|stop`, `console get`)을 `--project-path`와 함께 쓴다.
