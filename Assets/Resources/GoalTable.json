@@ -1,5 +1,5 @@
 {
-    "SourceHash": "f63d8cc1318e0efb4d4c04c80238949340d0c2c0",
+    "SourceHash": "c5a76aa3ac61436c3c3e8ccd92c7a0d1d8d1e840",
     "Goals": [
         {
             "Id": "Q01",
@@ -57,7 +57,7 @@
             "Id": "Q09",
             "Kind": "Quest",
             "Group": "클리어 스테이지",
-            "Title": "중간 보스 격파",
+            "Title": "초원 돌파",
             "Description": "스테이지 10 클리어",
             "Reward": 200,
             "Hidden": false,
@@ -70,7 +70,7 @@
             "Id": "Q13",
             "Kind": "Quest",
             "Group": "클리어 스테이지",
-            "Title": "막바지",
+            "Title": "언덕 돌파",
             "Description": "스테이지 15 클리어",
             "Reward": 200,
             "Hidden": false,
@@ -83,13 +83,26 @@
             "Id": "Q17",
             "Kind": "Quest",
             "Group": "클리어 스테이지",
-            "Title": "색을 되찾다",
+            "Title": "밤하늘 돌파",
             "Description": "스테이지 20 클리어",
-            "Reward": 500,
+            "Reward": 300,
             "Hidden": false,
             "Condition": "Stat",
             "Stat": "ClearedStages",
             "Target": 20,
+            "Detail": ""
+        },
+        {
+            "Id": "Q19",
+            "Kind": "Quest",
+            "Group": "클리어 스테이지",
+            "Title": "색을 되찾다",
+            "Description": "스테이지 25 클리어",
+            "Reward": 500,
+            "Hidden": false,
+            "Condition": "Stat",
+            "Stat": "ClearedStages",
+            "Target": 25,
             "Detail": ""
         },
         {
@@ -184,16 +197,16 @@
             "Detail": ""
         },
         {
-            "Id": "Q18",
+            "Id": "Q20",
             "Kind": "Quest",
             "Group": "별 합계",
             "Title": "완벽주의자",
-            "Description": "모든 스테이지 별 3개 (60개)",
+            "Description": "모든 스테이지 별 3개 (75개)",
             "Reward": 1000,
             "Hidden": false,
             "Condition": "Stat",
             "Stat": "TotalStars",
-            "Target": 60,
+            "Target": 75,
             "Detail": ""
         },
         {
@@ -236,30 +249,30 @@
             "Detail": ""
         },
         {
-            "Id": "A02",
+            "Id": "A13",
             "Kind": "Achievement",
             "Group": "",
             "Title": "무결점 피날레",
-            "Description": "스테이지 20을 피격 0회로 클리어",
+            "Description": "스테이지 25를 피격 0회로 클리어",
             "Reward": 600,
             "Hidden": false,
             "Condition": "Run",
             "Stat": "",
             "Target": 0,
-            "Detail": "스테이지==20, 피격==0"
+            "Detail": "스테이지==25, 피격==0"
         },
         {
             "Id": "A03",
             "Kind": "Achievement",
             "Group": "",
             "Title": "오발 금지",
-            "Description": "스테이지 11 이상을 틀린 색 타격 0회로 클리어",
+            "Description": "스테이지 13 이상을 틀린 색 타격 0회로 클리어",
             "Reward": 500,
             "Hidden": false,
             "Condition": "Run",
             "Stat": "",
             "Target": 0,
-            "Detail": "스테이지>=11, 토글스테이지, 오발==0"
+            "Detail": "스테이지>=13, 토글스테이지, 오발==0"
         },
         {
             "Id": "A04",
@@ -279,39 +292,39 @@
             "Kind": "Achievement",
             "Group": "",
             "Title": "순수한 빛",
-            "Description": "혼합탄 없이 스테이지 15 이상 클리어",
+            "Description": "혼합탄 없이 스테이지 19 이상 클리어",
             "Reward": 400,
             "Hidden": false,
             "Condition": "Run",
             "Stat": "",
             "Target": 0,
-            "Detail": "스테이지>=15, 혼합탄==0, 발사>0"
+            "Detail": "스테이지>=19, 혼합탄==0, 발사>0"
         },
         {
             "Id": "A06",
             "Kind": "Achievement",
             "Group": "",
             "Title": "맨손",
-            "Description": "아이템 없이 스테이지 15 이상 클리어",
+            "Description": "아이템 없이 스테이지 19 이상 클리어",
             "Reward": 400,
             "Hidden": false,
             "Condition": "Run",
             "Stat": "",
             "Target": 0,
-            "Detail": "스테이지>=15, 아이템==0"
+            "Detail": "스테이지>=19, 아이템==0"
         },
         {
             "Id": "A07",
             "Kind": "Achievement",
             "Group": "",
             "Title": "벼랑 끝",
-            "Description": "남은 HP 1로 보스 스테이지 클리어",
+            "Description": "남은 HP 1로 스테이지 10 이상의 보스 스테이지 클리어",
             "Reward": 300,
             "Hidden": true,
             "Condition": "Run",
             "Stat": "",
             "Target": 0,
-            "Detail": "보스스테이지, 남은HP==1"
+            "Detail": "보스스테이지, 스테이지>=10, 남은HP==1"
         },
         {
             "Id": "A08",
@@ -369,10 +382,18 @@
     "Retired": [
         {
             "Id": "A01",
-            "To": "Q18"
+            "To": ""
         },
         {
             "Id": "A10",
+            "To": ""
+        },
+        {
+            "Id": "Q18",
+            "To": ""
+        },
+        {
+            "Id": "A02",
             "To": ""
         }
     ]
