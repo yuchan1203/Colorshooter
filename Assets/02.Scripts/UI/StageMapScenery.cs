@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 스테이지 지도의 배경 풍경: 땅·하늘 그라데이션, 언덕·구름·점·반짝이, 지도 끝 너머의 모래사장·바다·하늘, 나무 부두, 길 끝 구름.
+// 스테이지 지도의 배경 풍경: 땅·하늘 그라데이션, 무지개 고리, 언덕·구름·점·반짝이, 지도 끝 너머의 모래사장·바다·하늘, 나무 부두, 길 끝 구름.
 // 한 번 만들면 바뀌지 않는다. 장식은 고정 시드로 놓으므로 매번 같은 자리에 나온다(난수를 뽑는 순서를 바꾸면 배치가 달라진다).
 public static class StageMapScenery
 {
@@ -23,15 +23,28 @@ public static class StageMapScenery
     private static readonly Color Sand = new Color(0.93f, 0.84f, 0.62f);
     private static readonly Color SkyTop = new Color(0.60f, 0.80f, 0.96f);
 
+    // 다섯 지역이 다섯 막과 대략 맞도록 높이 비율로 잇는다(막 경계: 0.21, 0.40, 0.59, 0.77).
     private static readonly (float t, Color color)[] GroundKeys =
     {
         (0.00f, Sand), // 모래사장
         (0.07f, Sand),
         (0.14f, new Color(0.52f, 0.78f, 0.28f)), // 초원
-        (0.55f, new Color(0.68f, 0.84f, 0.32f)),
-        (0.78f, new Color(0.97f, 0.80f, 0.40f)), // 꿀빛 언덕
-        (0.90f, new Color(0.82f, 0.90f, 0.98f)), // 하늘
+        (0.36f, new Color(0.68f, 0.84f, 0.32f)),
+        (0.50f, new Color(0.97f, 0.80f, 0.40f)), // 꿀빛 언덕
+        (0.64f, new Color(0.82f, 0.90f, 0.98f)), // 하늘
+        (0.73f, new Color(0.80f, 0.86f, 0.98f)),
+        (0.79f, new Color(0.86f, 0.80f, 0.98f)), // 무지개 하늘(연보라 → 분홍 → 살구 → 민트)
+        (0.84f, new Color(0.98f, 0.82f, 0.91f)),
+        (0.89f, new Color(1.00f, 0.90f, 0.78f)),
+        (0.94f, new Color(0.82f, 0.95f, 0.88f)),
         (1.00f, SkyTop)
+    };
+
+    // 무지개 하늘 지역의 고리 색(바깥부터)
+    private static readonly Color[] RainbowBands =
+    {
+        new Color(1f, 0.62f, 0.68f), new Color(1f, 0.78f, 0.55f), new Color(1f, 0.93f, 0.55f),
+        new Color(0.62f, 0.90f, 0.62f), new Color(0.58f, 0.78f, 1f), new Color(0.74f, 0.62f, 1f)
     };
 
     // 아래 끝 너머: 물가로 갈수록 젖은 모래색이 되고, 물가 아래는 얕은 물에서 먼바다로 짙어진다.
@@ -68,6 +81,7 @@ public static class StageMapScenery
     public static void BuildUnderPath(RectTransform content, StageMapLayout layout)
     {
         BuildBackground(content);
+        BuildRainbows(content, layout);
         BuildDecor(content, layout);
         BuildEdgeDecor(content, layout);
     }
@@ -99,6 +113,29 @@ public static class StageMapScenery
         AddWave(content, "Foam", -ShoreDepth, 7f, 180f, 0f, 24f, new Color(1f, 1f, 1f, 0.95f));
         AddWave(content, "Ripple", -ShoreDepth - 80f, 6f, 240f, 70f, 9f, new Color(1f, 1f, 1f, 0.45f));
         AddWave(content, "Ripple", -ShoreDepth - 190f, 5f, 300f, 150f, 7f, new Color(1f, 1f, 1f, 0.28f));
+    }
+
+    // 무지개 하늘 지역(5막)의 양옆 무지개 고리. 언덕·구름보다 먼저 그려 그 아래로 지나가게 한다.
+    private static void BuildRainbows(RectTransform content, StageMapLayout layout)
+    {
+        (float side, float t, float radius)[] arcs = { (-1f, 0.81f, 330f), (1f, 0.90f, 290f) };
+        foreach (var (side, t, radius) in arcs)
+        {
+            Vector2 center = new Vector2(side * 560f, layout.ContentHeight * t);
+            for (int band = 0; band < RainbowBands.Length; band++)
+            {
+                float r = radius - band * 24f;
+                List<Vector2> points = new List<Vector2>();
+                for (int i = 0; i <= 40; i++)
+                {
+                    float angle = Mathf.PI * i / 40f;
+                    points.Add(center + new Vector2(Mathf.Cos(angle) * r, Mathf.Sin(angle) * r));
+                }
+                Color color = RainbowBands[band];
+                color.a = 0.75f;
+                MapUi.NewPath("Rainbow", content, points, 24f, color);
+            }
+        }
     }
 
     // 지도 안 장식: 양옆 언덕, 위쪽 구름, 색 점, 반짝이. 길 위는 비운다.
