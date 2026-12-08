@@ -75,11 +75,13 @@ public sealed class WaveRunner
     {
         if (_itemDropper == null || wave.SupplyItems == null) return;
 
-        float limit = _spawner.MaxPositionX;
-        float y = _spawner.transform.position.y;
-        foreach (ItemType type in wave.SupplyItems)
+        // 보급품은 게임 영역 위쪽 땅에 떨어져 길을 따라 내려온다. 여러 개면 좌우로 나눠 놓는다.
+        float limit = _spawner.MaxPositionX * 0.8f;
+        int count = wave.SupplyItems.Length;
+        for (int i = 0; i < count; i++)
         {
-            _itemDropper.Spawn(type, new Vector2(Random.Range(-limit, limit), y));
+            float x = count == 1 ? Random.Range(-limit, limit) : Mathf.Lerp(-limit, limit, (i + Random.Range(0.2f, 0.8f)) / count);
+            _itemDropper.Spawn(wave.SupplyItems[i], new Vector2(x, Random.Range(1.5f, 2.8f)), true);
         }
     }
 

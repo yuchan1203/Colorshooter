@@ -1,24 +1,49 @@
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
+// 바닥에 떨어진 아이템(GameDesign 6.2). 루트가 땅의 자리이고, 그림자는 루트에, 몸통은 높이만큼 위로 띄워 그린다.
+// 처치 자리에서 톡 튀어나와 말랑 착지하고, 보급품은 그림자가 먼저 커진 뒤 하늘에서 떨어진다.
+// 놓이면 길과 같은 속도로 흐르고(배경이 멈추면 함께 멈춘다), 플레이어 가까이 오면 살짝 끌려간다.
 public class ItemPickup : MonoBehaviour
 {
-    [SerializeField] private float _fallSpeed = 1.5f;
-    [SerializeField] private float _despawnY = -6f;
-    [SerializeField] private SpriteRenderer _sprite;
-    [SerializeField] private TMP_Text _label;
+    [SerializeField] private SpriteRenderer _body;
+    [SerializeField] private SpriteRenderer _shadow;
 
     public static event System.Action<ItemType> Collected;
 
     private static readonly List<ItemPickup> _all = new List<ItemPickup>();
+    private static StageBackground _background;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => _all.Clear();
+    private static void ResetStatics()
+    {
+        _all.Clear();
+        _background = null;
+    }
 
+    private const float RoadSpeed = 170f / 195f;   // 배경 길 층의 정속(StageBackground)
+    private const float DespawnMargin = 0.6f;
+    private const float PopTime = 0.38f;            // 처치 자리에서 튀어 떨어지기까지
+    private const float PopHeight = 0.55f;
+    private const float SupplyTime = 0.55f;         // 보급품이 하늘에서 떨어지기까지
+    private const float SupplyHeight = 4f;
+    private const float LandTime = 0.32f;
+    private const float AttractRadius = 1.1f;       // 플레이어 판정 끝에서 약 0.6유닛
+    private const float AttractSpeed = 1.6f;
     private const float VanishTime = 0.35f;
+
+    private float _height;
+    private float _air = -1f;        // 공중 시간(0부터). 음수면 놓여 있다
+    private float _airTime;
+    private float _airHeight;
+    private bool _fromSky;
+    private float _landed = -1f;
+    private float _idlePhase;
     private bool _vanishing;
+    private Transform _player;
+
+    public ItemType Type { get; private set; }
 
     // 클리어하면 화면의 아이템은 흐려지며 사라진다. 자동으로 먹지 않는다(업적 '맨손'은 아이템 0개 조건).
     public static void VanishAll()
@@ -33,6 +58,143 @@ public class ItemPickup : MonoBehaviour
 
     private void OnDisable() => _all.Remove(this);
 
+    // fromSky: 보급품. 위에서 떨어지는 대신 지금 자리 위 하늘에서 떨어진다.
+    public void Init(ItemType type, bool fromSky = false)
+    {
+        Type = type;
+        ItemArtSet art = ItemArtSet.Load();
+        if (_body != null && art != null)
+        {
+            Sprite sprite = art.Get(type);
+            if (sprite != null) _body.sprite = sprite;
+        }
+        if (_shadow != null && art != null && art.Shadow != null) _shadow.sprite = art.Shadow;
+
+        _fromSky = fromSky;
+        _air = 0f;
+        _airTime = fromSky ? SupplyTime : PopTime;
+        _airHeight = fromSky ? SupplyHeight : PopHeight;
+        _idlePhase = Random.value * 10f;
+        Apply();
+    }
+
+    private void Update()
+    {
+        if (_vanishing) return;
+        float dt = Time.deltaTime;
+
+        if (_air >= 0f)
+        {
+            _air += dt;
+            if (_air >= _airTime)
+            {
+                _air = -1f;
+                _landed = 0f;
+                Juice.Sfx(SfxId.ItemLand, Random.Range(0.95f, 1.08f), 0.8f);
+            }
+        }
+        else
+        {
+            Flow(dt);
+        }
+        if (_landed >= 0f) _landed += dt;
+        Apply();
+
+        if (transform.position.y < PlayfieldCamera.FieldBottom - DespawnMargin) Destroy(gameObject);
+    }
+
+    // 놓인 아이템: 길과 함께 흐르고, 가까운 플레이어 쪽으로 살짝 끌려간다.
+    private void Flow(float dt)
+    {
+        if (_background == null) _background = FindAnyObjectByType<StageBackground>();
+        float flow = RoadSpeed * (_background != null ? _background.Speed : 1f);
+        Vector3 position = transform.position + Vector3.down * (flow * dt);
+
+        if (_player == null)
+        {
+            Player player = FindAnyObjectByType<Player>();
+            if (player != null) _player = player.transform;
+        }
+        if (_player != null && _player.gameObject.activeInHierarchy)
+        {
+            Vector3 toPlayer = _player.position - position;
+            float distance = toPlayer.magnitude;
+            if (distance < AttractRadius && distance > 0.01f)
+            {
+                float pull = AttractSpeed * (1f - distance / AttractRadius);
+                position += toPlayer / distance * Mathf.Min(distance, pull * dt);
+            }
+        }
+        transform.position = position;
+    }
+
+    // 높이·찌그러짐·그림자를 그린다.
+    private void Apply()
+    {
+        float squashX = 1f, squashY = 1f;
+        float shadow = 1f;
+        _height = 0f;
+
+        if (_air >= 0f)
+        {
+            float t = Mathf.Clamp01(_air / _airTime);
+            if (_fromSky)
+            {
+                _height = _airHeight * (1f - t * t);
+                shadow = Mathf.Lerp(0.2f, 1f, t);
+                squashY = 1.12f;
+                squashX = 0.9f;
+            }
+            else
+            {
+                // 위로 톡 튀었다가 떨어지는 포물선. 처음엔 작게 나와 커진다.
+                _height = _airHeight * 4f * t * (1f - t);
+                float grow = Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(t * 3f));
+                squashX = squashY = grow;
+                shadow = Mathf.Lerp(0.8f, 0.55f, _height / _airHeight) * grow;
+            }
+        }
+        else if (_landed >= 0f && _landed < LandTime)
+        {
+            // 착지: 납작하게 눌렸다가 한 번 통 튀며 돌아온다.
+            float t = _landed / LandTime;
+            float wobble = Mathf.Sin(t * Mathf.PI * 2.5f) * (1f - t);
+            squashX = 1f + 0.28f * wobble;
+            squashY = 1f - 0.24f * wobble;
+            _height = Mathf.Max(0f, Mathf.Sin(Mathf.Clamp01((t - 0.35f) / 0.4f) * Mathf.PI)) * 0.12f;
+        }
+        else
+        {
+            // 놓여 있음: 말랑하게 출렁인다.
+            float s = Mathf.Sin((Time.time + _idlePhase) * 3.2f);
+            squashX = 1f + 0.04f * s;
+            squashY = 1f - 0.04f * s;
+        }
+
+        if (_body != null)
+        {
+            Transform body = _body.transform;
+            // 몸통 피벗은 가운데라 바닥에 닿도록 반 높이만큼 올린다.
+            body.localPosition = new Vector3(0f, BodyLift * squashY + _height, 0f);
+            body.localScale = new Vector3(squashX, squashY, 1f);
+        }
+        if (_shadow != null) _shadow.transform.localScale = new Vector3(shadow, shadow, 1f);
+    }
+
+    private const float BodyLift = 0.46f;
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (_vanishing || _air >= 0f && _height > 0.4f || !other.CompareTag("Player")) return;
+
+        PlayerEffects effects = other.GetComponentInParent<PlayerEffects>();
+        if (effects != null) effects.Apply(Type);
+        Collected?.Invoke(Type);
+
+        ItemFlyer.Launch(Type, _body != null ? _body.transform.position : transform.position, _body != null ? _body.sprite : null);
+        Destroy(gameObject);
+    }
+
     private void Vanish()
     {
         if (_vanishing) return;
@@ -43,43 +205,21 @@ public class ItemPickup : MonoBehaviour
 
     private IEnumerator VanishRoutine()
     {
-        Color sprite = _sprite != null ? _sprite.color : Color.white;
-        Color label = _label != null ? _label.color : Color.white;
+        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>();
+        Color[] colors = new Color[renderers.Length];
+        for (int i = 0; i < renderers.Length; i++) colors[i] = renderers[i].color;
         Vector3 scale = transform.localScale;
         for (float t = 0f; t < VanishTime; t += Time.unscaledDeltaTime)
         {
             float k = 1f - t / VanishTime;
-            if (_sprite != null) _sprite.color = new Color(sprite.r, sprite.g, sprite.b, sprite.a * k);
-            if (_label != null) _label.color = new Color(label.r, label.g, label.b, label.a * k);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Color c = colors[i];
+                renderers[i].color = new Color(c.r, c.g, c.b, c.a * k);
+            }
             transform.localScale = scale * Mathf.Lerp(0.7f, 1f, k);
             yield return null;
         }
-        Destroy(gameObject);
-    }
-
-    public ItemType Type { get; private set; }
-
-    public void Init(ItemType type)
-    {
-        Type = type;
-        if (_sprite != null) _sprite.color = type.ToColor();
-        if (_label != null) _label.text = type.ToLabel();
-    }
-
-    private void Update()
-    {
-        transform.Translate(Vector3.down * (_fallSpeed * Time.deltaTime), Space.World);
-        if (transform.position.y < _despawnY) Destroy(gameObject);
-    }
-
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        if (_vanishing || !other.CompareTag("Player")) return;
-
-        PlayerEffects effects = other.GetComponentInParent<PlayerEffects>();
-        if (effects != null) effects.Apply(Type);
-        Collected?.Invoke(Type);
-
         Destroy(gameObject);
     }
 }

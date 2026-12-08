@@ -15,22 +15,23 @@ public enum ItemType
 
 public static class ItemTypeExtensions
 {
+    // 아이템 이름. 획득 알림과 안내 카드에 쓴다(바닥의 아이템 그림에는 글자가 없다).
     public static string ToLabel(this ItemType type)
     {
         return type switch
         {
             ItemType.PrismBomb => "폭탄",
-            ItemType.SafeZone => "안전",
-            ItemType.Shield => "방어",
-            ItemType.Heart => "회복",
+            ItemType.SafeZone => "안전 구역",
+            ItemType.Shield => "방어막",
+            ItemType.Heart => "하트",
             ItemType.Slow => "감속",
-            ItemType.Wild => "필살",
+            ItemType.Wild => "필살탄",
             ItemType.Spread => "분광",
             _ => "?"
         };
     }
 
-    // 적(R/G/B 계열)과 헷갈리지 않도록 원색이 아닌 색을 쓴다.
+    // 아이템을 먹을 때 연출 색. 적(R/G/B 계열)과 헷갈리지 않도록 원색이 아닌 색을 쓴다.
     public static Color ToColor(this ItemType type)
     {
         return type switch

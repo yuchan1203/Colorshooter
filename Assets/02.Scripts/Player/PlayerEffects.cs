@@ -103,28 +103,28 @@ public class PlayerEffects : MonoBehaviour
                 break;
             case ItemType.SafeZone:
                 _safeZone.Remaining = _safeZoneDuration;
-                Message?.Invoke($"안전 구역! {_safeZoneDuration:0}초 동안 틀린 색을 쏴도 괜찮아요");
+                Message?.Invoke("안전 구역!");
                 break;
             case ItemType.Shield:
                 if (_health != null) _health.HasShield = true;
-                Message?.Invoke("방어막! 다음 피격 1회를 막아요");
+                Message?.Invoke("방어막!");
                 break;
             case ItemType.Heart:
                 int healed = _health != null ? _health.Heal(1) : 0;
-                Message?.Invoke(healed > 0 ? "체력 회복!" : "체력이 이미 가득 찼어요");
+                Message?.Invoke(healed > 0 ? "회복!" : "체력이 가득해요");
                 break;
             case ItemType.Slow:
                 _slow.Remaining = _slowDuration;
                 GameClock.SlowScale = _slowScale;
-                Message?.Invoke($"감속! {_slowDuration:0}초 동안 적과 적 탄이 느려져요");
+                Message?.Invoke("감속!");
                 break;
             case ItemType.Wild:
                 _wildCharges++;
-                Message?.Invoke("필살탄! 다음 1발은 색과 상관없이 적을 처치해요");
+                Message?.Invoke("필살탄!");
                 break;
             case ItemType.Spread:
                 _spread.Remaining = _spreadDuration;
-                Message?.Invoke($"분광! {_spreadDuration:0}초 동안 3갈래로 발사해요");
+                Message?.Invoke("분광!");
                 break;
         }
     }
@@ -134,6 +134,6 @@ public class PlayerEffects : MonoBehaviour
         ColorType color = _playerColor != null ? _playerColor.CurrentColor : ColorType.Red;
 
         for (int i = Enemy.All.Count - 1; i >= 0; i--) Enemy.All[i].ApplyBomb(color);
-        Message?.Invoke($"프리즘 폭탄! 모든 적에서 {color.ToKoreanName()} 제거");
+        Message?.Invoke($"폭탄! {color.ToKoreanName()} 제거");
     }
 }
