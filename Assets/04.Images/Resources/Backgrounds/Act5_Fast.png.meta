@@ -1,0 +1,754 @@
+fileFormatVersion: 2
+guid: 5bce4678cc52c37468b57ff9e3a1c7ce
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8918527665016672772
+    second: Act5_Fast_0
+  - first:
+      213: -4353347573099509334
+    second: Act5_Fast_1
+  - first:
+      213: -2881871304318224066
+    second: Act5_Fast_2
+  - first:
+      213: 5464846136300246828
+    second: Act5_Fast_3
+  - first:
+      213: 6640790876995351649
+    second: Act5_Fast_4
+  - first:
+      213: 6265307909080201388
+    second: Act5_Fast_5
+  - first:
+      213: -245361244131770966
+    second: Act5_Fast_6
+  - first:
+      213: 4118486403311363160
+    second: Act5_Fast_7
+  - first:
+      213: 2793581139517180893
+    second: Act5_Fast_8
+  - first:
+      213: -9175212345507172277
+    second: Act5_Fast_9
+  - first:
+      213: -5770627499720522851
+    second: Act5_Fast_10
+  - first:
+      213: 6053548464901501358
+    second: Act5_Fast_11
+  - first:
+      213: -4527896456015824518
+    second: Act5_Fast_12
+  - first:
+      213: -4760414184014536232
+    second: Act5_Fast_13
+  - first:
+      213: 8746113856202136327
+    second: Act5_Fast_14
+  - first:
+      213: 2797386948065303963
+    second: Act5_Fast_15
+  - first:
+      213: 4693079648265949404
+    second: Act5_Fast_16
+  - first:
+      213: -2490613267116425771
+    second: Act5_Fast_17
+  - first:
+      213: -5802616086554829339
+    second: Act5_Fast_18
+  - first:
+      213: 4738477407356031737
+    second: Act5_Fast_19
+  - first:
+      213: -8038271949003531359
+    second: Act5_Fast_20
+  - first:
+      213: -670033551655562526
+    second: Act5_Fast_21
+  - first:
+      213: 4926489094960581989
+    second: Act5_Fast_22
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 195
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Act5_Fast_0
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 1930
+        width: 7
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40210d0b8a9f4cb70800000000000000
+      internalID: 8918527665016672772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_1
+      rect:
+        serializedVersion: 2
+        x: 1062
+        y: 1837
+        width: 7
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa94891827dc593c0800000000000000
+      internalID: -4353347573099509334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_2
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 1810
+        width: 7
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3978b941598108d0800000000000000
+      internalID: -2881871304318224066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_3
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 1568
+        width: 11
+        height: 274
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2797526b9807db40800000000000000
+      internalID: 5464846136300246828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_4
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 1651
+        width: 7
+        height: 123
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16476f24e14d82c50800000000000000
+      internalID: 6640790876995351649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_5
+      rect:
+        serializedVersion: 2
+        x: 1053
+        y: 1541
+        width: 7
+        height: 142
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca8bb292958d2f650800000000000000
+      internalID: 6265307909080201388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_6
+      rect:
+        serializedVersion: 2
+        x: 997
+        y: 1445
+        width: 7
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aadb0e99f3d489cf0800000000000000
+      internalID: -245361244131770966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_7
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 1218
+        width: 7
+        height: 173
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85466a9209dc72930800000000000000
+      internalID: 4118486403311363160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_8
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 1313
+        width: 7
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb0720de3bc4c620800000000000000
+      internalID: 2793581139517180893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_9
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 1160
+        width: 7
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b40344febf81ba080800000000000000
+      internalID: -9175212345507172277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_10
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 1031
+        width: 7
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d93ce04fcdc9aefa0800000000000000
+      internalID: -5770627499720522851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_11
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 992
+        width: 6
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea1b0197146820450800000000000000
+      internalID: 6053548464901501358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_12
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 874
+        width: 7
+        height: 177
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a793d6fb92ea921c0800000000000000
+      internalID: -4527896456015824518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_13
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 888
+        width: 6
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d1251a758c9fedb0800000000000000
+      internalID: -4760414184014536232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_14
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 851
+        width: 7
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70bdc0c9630706970800000000000000
+      internalID: 8746113856202136327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_15
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 641
+        width: 8
+        height: 327
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9d1fbaab9052d620800000000000000
+      internalID: 2797386948065303963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_16
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 636
+        width: 7
+        height: 151
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd0d189331b212140800000000000000
+      internalID: 4693079648265949404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_17
+      rect:
+        serializedVersion: 2
+        x: 1038
+        y: 723
+        width: 7
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dd76aced609f6dd0800000000000000
+      internalID: -2490613267116425771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_18
+      rect:
+        serializedVersion: 2
+        x: 1058
+        y: 645
+        width: 7
+        height: 127
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ed9ee0b967f87fa0800000000000000
+      internalID: -5802616086554829339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_19
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 538
+        width: 7
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f29ba1b81472c140800000000000000
+      internalID: 4738477407356031737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_20
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 189
+        width: 7
+        height: 119
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ab58af3042527090800000000000000
+      internalID: -8038271949003531359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_21
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 10
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e21af5e80093b6f0800000000000000
+      internalID: -670033551655562526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act5_Fast_22
+      rect:
+        serializedVersion: 2
+        x: 1062
+        y: 0
+        width: 7
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56d06feeab76e5440800000000000000
+      internalID: 4926489094960581989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Act5_Fast_0: 8918527665016672772
+      Act5_Fast_1: -4353347573099509334
+      Act5_Fast_10: -5770627499720522851
+      Act5_Fast_11: 6053548464901501358
+      Act5_Fast_12: -4527896456015824518
+      Act5_Fast_13: -4760414184014536232
+      Act5_Fast_14: 8746113856202136327
+      Act5_Fast_15: 2797386948065303963
+      Act5_Fast_16: 4693079648265949404
+      Act5_Fast_17: -2490613267116425771
+      Act5_Fast_18: -5802616086554829339
+      Act5_Fast_19: 4738477407356031737
+      Act5_Fast_2: -2881871304318224066
+      Act5_Fast_20: -8038271949003531359
+      Act5_Fast_21: -670033551655562526
+      Act5_Fast_22: 4926489094960581989
+      Act5_Fast_3: 5464846136300246828
+      Act5_Fast_4: 6640790876995351649
+      Act5_Fast_5: 6265307909080201388
+      Act5_Fast_6: -245361244131770966
+      Act5_Fast_7: 4118486403311363160
+      Act5_Fast_8: 2793581139517180893
+      Act5_Fast_9: -9175212345507172277
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
