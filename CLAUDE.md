@@ -59,7 +59,7 @@ Assets/
 - 클래스는 네임스페이스 없이 파일 하나에 하나. private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`.
 - 주석은 한국어로, "왜"가 필요한 곳에만 짧게 단다.
 - 직렬화 필드 이름을 바꿀 때는 `[FormerlySerializedAs]`로 씬 연결을 보존한다.
-- enum(`EnemyKind`, `ItemType`, `StatKey` 등)은 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다.
+- enum(`EnemyKind`, `ItemType`, `StatKey` 등)은 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다. 없앤 값(`ItemType.Pierce` 등)도 지우지 않고 남겨 둔 채 쓰지 않는다.
 - 발사 입력은 `FireInput`으로 읽는다(키보드 J/K/L + 조작 띠 버튼). 키보드를 직접 읽지 않는다. 화면 버튼의 새로 누름은 읽을 때까지 남는 표시라 한 프레임에 한 곳(`PlayerAttack`)에서만 `ConsumeNewPress`를 부른다.
 - 카메라는 `PlayfieldCamera`가 게임 영역(y −5~5)이 조작 띠 위에 맞도록 크기·높이를 맞춘다. 게임 수치는 카메라가 아니라 게임 영역(`PlayfieldCamera.FieldTop/FieldBottom`)을 기준으로 잡는다. 카메라를 옮기는 연출은 `CameraShake`처럼 상대적으로 더하고 뺀다.
 - 시간은 세 가지로 나눠 쓴다(GameDesign 5.5). 적의 이동·타이머는 `Enemy.Dt`(= `Time.deltaTime × GameClock.EnemyScale`)로, 적 탄·레이저도 `GameClock.EnemyScale`을 곱한다. 웨이브·룰 반전처럼 스테이지 진행에 속하는 대기는 `StageClock.Wait`로 기다린다. 플레이어·아이템 지속 시간·연출은 실제 시간을 쓴다. 감속 아이템은 `GameClock.SlowScale`, 진행 속도 보정은 `GameClock.PaceScale`만 바꾼다.
