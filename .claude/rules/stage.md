@@ -1,0 +1,40 @@
+---
+paths:
+  - "Assets/02.Scripts/Stage/**"
+  - "Assets/02.Scripts/Editor/StageSheet*.cs"
+  - "Assets/04.Data/**"
+  - "Docs/Stages.*"
+  - "Assets/02.Scripts/UI/StageIntro.cs"
+  - "Assets/02.Scripts/UI/IntroCard*.cs"
+  - "Assets/02.Scripts/UI/FirstEncounter.cs"
+  - "Assets/02.Scripts/UI/PausePanel.cs"
+  - "Assets/02.Scripts/UI/StageInfoCard.cs"
+  - "Assets/02.Scripts/UI/ControlGuide.cs"
+  - "Assets/Resources/IntroCards.asset"
+  - "Assets/Resources/StagePacingConfig.asset"
+---
+
+# 스테이지(데이터·진행·인트로)
+
+## 스테이지 데이터
+- 원본은 `Docs/Stages.xlsx`다. 스테이지 에셋(`04.Data/Stages/StageNN`)을 손으로 고치지 않는다(다음 반영 때 덮어쓰인다).
+- `StageSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시(`CampaignConfig._sourceHash`)를 비교해, 바뀌었으면 검증한 뒤 에셋과 `Docs/Stages.md`를 만든다(메뉴 `ColorShooter/Import Stages`로 강제 실행). 오류가 있으면 아무것도 쓰지 않고 시트·행 번호와 함께 콘솔에 알린다. 엑셀과 `Stages.md`를 함께 커밋한다.
+- 에셋은 지우지 않고 제자리에서 고쳐 GUID를 지킨다. 스테이지 수는 `CampaignProgress.TotalStages`와 같아야 한다.
+- 시트의 한국어 이름(적·색·아이템·소개 요소)은 `StageSheetNames`에 있고 엑셀 `목록` 시트와 같게 유지한다. 새 적 종류는 `Enemies`(종류·프리팹·느린 적 여부)와 `EnemyElement`, 새 아이템은 `Items`·`ItemElement`에 더한다.
+- 구성 규칙 1~7과 콤보 어림은 `StageSheetCheck`에 있다(GameDesign 5.4). 시트를 고친 뒤 `Stages.md`의 경고를 본다.
+- 시트를 스크립트로 고칠 때는 드롭다운·서식이 남는 도구(엑셀 COM 또는 스크래치 venv의 openpyxl)를 쓴다.
+- 캠페인 빌더(`CampaignBuilder`)와 `_Legacy` 원본은 지웠다. 빌더가 만들던 적 프리팹(분열·카멜레온·힐러·쌍둥이·돌진)은 이제 보통 프리팹이다.
+
+## 진행 흐름
+- 스테이지 인트로(GameDesign 7)는 `GameHUD`가 `Overlay` 캔버스에 만드는 `StageIntro`가 게임 시간으로 진행하고, `StageManager.RunStage`가 `GameHUD.Intro.GoReached`를 기다린 뒤 플레이를 시작한다(그때까지 `PlayerAttack`을 끈다). 짧은 인트로 여부는 `StageManager`의 정적 `_lastStartedStage`로 정한다.
+- 끝 전환은 `CompleteStage`·`HandlePlayerDied`가 정산한 뒤 플레이어 동작을 시작하고 코루틴으로 결과 팝업을 늦게 띄운다.
+- 웨이브 밖의 스테이지 장치(지금은 레이저 레인)는 `StageMechanics`에 모은다. 적 탄 상쇄는 장치가 아니라 언제나 켜진 규칙이다(`Bullet`). 새 장치는 이 클래스의 `Begin`·`Stop`·`Clear`·`Dispose`만 고치고 `StageManager`는 건드리지 않는다.
+
+## 안내 카드
+- 카드 키는 `IntroCards.KeysFor`가 정한다(새 기믹은 시트의 '소개 요소', 보스는 `BossName`). 같은 키로 `StageIntro`(인트로 카드), `PausePanel.SetCards`(일시정지 카드), `FirstEncounter.Watch`(첫 만남 표시), 지도 `StageInfoCard`(작은 그림)가 그린다. 원색을 소개하면 `ControlGuide`도 켠다.
+- 카드는 `Resources/IntroCards`에 요소마다 한 줄(키·이름·공식)로 두고 코드 없이 인스펙터에서 고친다. 공식 문법은 `IntroCardView` 위 주석에 있다(칸은 띄어쓰기, 장면은 ` / `, 이름 안의 띄어쓰기는 `_`). 새 소개 요소나 보스를 시트에 더하면 같은 키로 한 줄을 더한다(없으면 카드 없이 넘어간다).
+- 웨이브 안내 칸(`안내`)은 비우고 꼭 필요한 짧은 경고만 쓴다.
+
+## 진행 속도 보정 시험
+- 몇십 초짜리 시험은 `EditorApplication.update` 콜백으로 매 프레임 일을 하고, 결과는 `AppDomain` 데이터로 넘긴다(`script_run`마다 새 어셈블리라 정적 필드를 나눌 수 없다).
+- 스폰 즉시 처치는 화면에 들어온 적에 `ApplyHit(색, true)`, 판이 끝나지 않게 하려면 `HealthComponent.HasShield`를 계속 켠다(방어막으로 막은 피격도 보정에는 피격으로 센다). 판이 끝나면 정산 로그 `[Pacing]`에 요약이 남는다.
