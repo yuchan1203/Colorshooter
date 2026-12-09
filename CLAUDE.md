@@ -22,8 +22,6 @@
 | `Docs/GameDesign.md` | 메인 기획서. 확정된 규칙·콘텐츠·메타 시스템·저장 구조 | 기획이 확정되거나 구현으로 사실이 바뀔 때 |
 | `Docs/Goals.xlsx` → `Goals.md` | 퀘스트·업적 목록 원본(GameDesign 8.4.1) → 자동 생성 표(직접 고치지 않음) | 목표를 추가·수정할 때 |
 | `Docs/Stages.xlsx` → `Stages.md` | 스테이지 데이터 원본(GameDesign 5.4) → 자동 생성 표·검증 결과(직접 고치지 않음) | 스테이지 구성·문구를 바꿀 때 |
-| `Docs/InGameArtDraft.html` | 확정된 인게임 그림 시안(GameDesign 7.2). 적·플레이어·배경 원본 SVG를 여기서 꺼낸다 | 확정된 그림을 바꿀 때 |
-| `Docs/ItemArtDraft.html` | 아이템 그림 시안 3종과 고른 ② 젤리 방울(GameDesign 6.2) | 아이템 그림을 바꿀 때 |
 
 - 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다. 단 퀘스트·업적 목록은 `Docs/Goals.xlsx`, 스테이지 데이터는 `Docs/Stages.xlsx`가 원본이다.
 - 여러 단계로 나뉘는 큰 작업은 `Docs/`에 임시 작업 계획서를 두고 단계를 끝낼 때마다 갱신한다. 계획서에는 기획 내용을 쓰지 않고 GameDesign 절 번호로 참조만 한다. 작업이 끝나면 남은 확정 사항을 GameDesign(기획)과 CLAUDE·규칙 파일(코드·작업 방식)로 옮기고, 계획서를 지운 뒤 README·CLAUDE의 링크를 정리한다.

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // 플레이어 그림(GameDesign 7.2): 부품 스프라이트로 사람과 색 대포를 만들고 코드로 움직인다.
-// 부품 자리는 확정 시안(Docs/InGameArtDraft.html)의 player() 좌표를 그대로 쓴다(94 = 1유닛, y 아래가 +).
+// 부품 자리는 확정 시안의 player() 좌표를 옮겨 왔고 지금은 이 코드가 원본이다(94 = 1유닛, y 아래가 +).
 // 꾸밈 동작이라 실제 시간(Time.deltaTime)으로 돌고, 일시정지 때 멈춘다.
 public class PlayerLook : MonoBehaviour
 {

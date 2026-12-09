@@ -9,7 +9,6 @@ paths:
   - "Assets/02.Scripts/Stage/StageBackground.cs"
   - "Assets/Resources/EnemyArtSet.asset"
   - "Assets/Resources/ItemArtSet.asset"
-  - "Docs/*ArtDraft.html"
 ---
 
 # 그림과 게임 오브젝트(적·플레이어·아이템·탄·배경)
@@ -31,7 +30,7 @@ paths:
 
 ## 플레이어 그림 (GameDesign 7.2)
 - `04.Images/Player`의 부품 SVG(다리·몸통·물감 통·목도리·머리·포신·띠·포구·빛·방울 등)다. 부품마다 viewBox를 피벗(다리는 엉덩이, 목도리는 어깨, 포구는 위 끝) 대칭으로 그렸다.
-- GameScene `Player`의 `PlayerLook`이 이 스프라이트들을 받아 `Awake`에서 `Figure/Upper/Gun/Muzzle` 계층을 만들고(부품 자리는 시안 `player()` 좌표 그대로, 94 = 1유닛), 달리기·기울기·반동·피격·방어막·아이템별 대포를 실제 시간으로 움직인다.
+- GameScene `Player`의 `PlayerLook`이 이 스프라이트들을 받아 `Awake`에서 `Figure/Upper/Gun/Muzzle` 계층을 만들고(부품 자리는 `PlayerLook` 코드가 원본, 94 = 1유닛), 달리기·기울기·반동·피격·방어막·아이템별 대포를 실제 시간으로 움직인다.
 - 인트로·끝 전환의 달려 들어오기(`RunIn`, 끝날 때까지 `PlayerMovement`를 끈다)·달려 나가기(`RunOut`)·쓰러지기(`Fall`, 시간이 멈춘 뒤라 실제 시간)도 `PlayerLook`이 하고, `StageManager`가 부른다.
 - 색이 바뀌는 부분(통, 띠, 포구 빛, 섬광)은 흰 그림에 색을 곱한다. 피격 번쩍임은 `SpriteRenderer.color`를 1보다 크게 줘서 밝힌다. `PlayerColor`는 마지막으로 쏜 색만 들고 그림은 칠하지 않는다. `FirePoint`는 실행 때 포구 아래로 옮겨진다.
 
