@@ -59,7 +59,7 @@
 | Task | 내용 | 상태 |
 |---|---|---|
 | 1 | `UIPalette`와 `GameAssets` 연결 | 완료 |
-| 2 | 톤 윤곽 판 `JellyBoxGraphic` | 대기 |
+| 2 | 톤 윤곽 판 `JellyBoxGraphic` | 완료 |
 | 3 | 슬라임 `SlimeGraphic`·`SlimeEyes`·`SlimeIdle` | 대기 |
 | 4 | 움직임 `JellyMotion`·`JellyPress` | 대기 |
 | 5 | 아이콘·스타일 도우미·부품 견본 | 대기 |
@@ -101,38 +101,39 @@
 ### Task 2: 톤 윤곽 판 `JellyBoxGraphic`
 
 **Files:**
-- Create: `Assets/01.Script/UI/Graphic/JellyShapes.cs`, `Assets/01.Script/UI/Graphic/JellyBoxGraphic.cs`
+- Create: `Assets/01.Script/UI/Graphic/JellyBoxGraphic.cs`
+- Modify: `Assets/01.Script/UI/Graphic/VectorShapes.cs`(`RoundedRectOutline`에 `into` 인자, 공용 흐림 폭 `FeatherWidth(Canvas)` 추가)
 - Test: `Assets/01.Script/Tests/EditMode/JellyShapeTests.cs`
 
 **Interfaces:**
 - Consumes: `UIPalette`, `UIRole`, `VectorShapes.AddPolygonFan/AddRing`
 - Produces:
-  - `static List<Vector2> JellyShapes.RoundedRect(Rect rect, float radius, int cornerSegments)` — 반지름은 `min(w,h)/2`로 자르고(알약·원), 점 수는 늘 `4 × (cornerSegments + 1)`, 반시계 방향, 첫 점은 오른쪽 위 모서리 호의 시작. 같은 인자 수면 안쪽·바깥쪽 외곽선 점 수가 같아 `AddRing`에 쓸 수 있다.
+  - `static List<Vector2> VectorShapes.RoundedRectOutline(Rect rect, float radius, int cornerSegments, List<Vector2> into = null)` — 처음 계획한 `JellyShapes.RoundedRect`와 같은 동작이 이미 있어 새로 만들지 않고 이것을 쓴다. 반지름은 `min(w,h)/2`로 자르고(알약·원), 점 수는 늘 `4 × (cornerSegments + 1)`, 반시계 방향, 첫 점은 오른쪽 위 모서리 호의 시작. 같은 인자 수면 안쪽·바깥쪽 외곽선 점 수가 같아 `AddRing`에 쓸 수 있다.
   - `static Rect JellyBoxGraphic.BodyRect(Rect rect, float depth, float pressed)` — 두께를 뺀 몸 자리. `pressed`(0~1)만큼 아래로 내려간다(높이는 그대로).
-  - `JellyBoxGraphic : MaskableGraphic` — 필드 `_role(UIRole)`, `_large(bool)`, `_useCustom(bool)`, `_customFill/_customEdge(Color)`, `_highlight(bool, 기본 켬)`, `_radius(float, 0이면 팔레트 값)`. 속성 `Role`, `Pressed`(0~1, 바꾸면 `SetVerticesDirty`), `Depth`(팔레트의 작은/큰 두께), `void SetColors(Color fill, Color edge)`(게임 색·목록 줄·빈 칸용). `Graphic.color`는 전체에 곱하는 색(반투명 HUD판은 알파만 낮춘다).
-  - 그리는 순서: 두께(윤곽색 둥근 사각, 몸 자리를 `Depth`만큼 내린 것) → 윤곽(윤곽색, 몸 자리) → 바탕(윤곽 두께만큼 줄인 몸 자리) → 왼쪽 위 반사광(흰색 알파 0.7 타원, 짧은 변의 약 0.18 × 0.09) → 바깥 1px 남짓 흐림(`ShapeGraphic.FeatherWidth`와 같은 방식).
+  - `JellyBoxGraphic : MaskableGraphic` — 필드 `_role(UIRole)`, `_large(bool)`, `_useCustom(bool)`, `_customFill/_customEdge(Color)`, `_highlight(bool, 기본 켬)`, `_radius(float, 0이면 팔레트 값)`. 속성 `Role`(정하면 역할 색으로 돌아감), `Large`, `Radius`, `Highlight`, `Pressed`(0~1, 바꾸면 `SetVerticesDirty`), `Depth`(팔레트의 작은/큰 두께), `void SetColors(Color fill, Color edge)`(게임 색·목록 줄·빈 칸용). `Graphic.color`는 전체에 곱하는 색(반투명 HUD판은 알파만 낮춘다).
+  - 그리는 순서(면을 겹치지 않아 반투명해도 고르게 비친다): 바탕(몸에서 윤곽 두께만큼 줄인 자리) → 바탕과 윤곽 사이 흐림 → 윤곽·두께 띠(겉 = 몸 윗부분 + 바닥에 고정된 두께, 다 눌리면 몸과 같다) → 바깥 1px 남짓 흐림(`VectorShapes.FeatherWidth`) → 왼쪽 위 반사광(흰색 알파 0.7 타원, 몸 짧은 변(300까지만 봄)의 0.18 × 0.09, 오른쪽이 20° 올라가게, 모서리 호 안쪽).
+  - 구현 메모: 어두운 판은 윤곽 `#463D80`이 바탕보다 밝아서 두께가 밝은 띠로 보인다(시안의 어두운 판은 두께만 `#0D0B1D`였다). Task 5 견본에서 함께 정한다.
 
-- [ ] **Step 1: 실패하는 테스트 작성** — `JellyShapeTests`
+- [x] **Step 1: 실패하는 테스트 작성** — `JellyShapeTests`
   - `둥근_사각_점_수는_모서리_분할로_정해진다`: `RoundedRect(new Rect(0,0,200,100), 30, 6).Count == 28`.
   - `둥근_사각은_사각_안에_있다`: 모든 점이 rect 안(오차 0.001).
   - `반지름이_크면_알약이_된다`: `RoundedRect(new Rect(0,0,200,100), 999, 6)`의 가장 왼쪽 점 x == 0, 위 끝 점 y == 100, 오른쪽 끝 x == 200.
   - `눌리지_않으면_몸이_두께만큼_위에_있다`: `BodyRect(new Rect(0,0,100,60), 14, 0)` == `Rect(0,14,100,46)`.
   - `다_눌리면_몸이_바닥까지_내려간다`: `BodyRect(..., 14, 1)` == `Rect(0,0,100,46)`.
-- [ ] **Step 2: 실패 확인** — `test_run`. 기대: 컴파일 오류.
-- [ ] **Step 3: `JellyShapes.RoundedRect`, `JellyBoxGraphic` 구현**
-- [ ] **Step 4: 통과 확인** — `test_run` 모두 PASS.
-- [ ] **Step 5: 눈으로 확인** — 스크래치 빌더로 MainScene을 저장하지 않은 채 플레이 모드에서 캔버스에 역할 7개 × (작은/큰, 알약, 원) 견본을 만들고 `capture_game_view`. 가장자리 계단, 반사광 자리, 두께 색을 본다. 씬은 저장하지 않는다.
-- [ ] **Step 6: 커밋** — `feat: 톤 윤곽 판을 메시로 그리는 JellyBoxGraphic 추가`
+- [x] **Step 2: 실패 확인** — `test_run`. 기대: 컴파일 오류.
+- [x] **Step 3: `JellyBoxGraphic` 구현(둥근 사각은 `VectorShapes.RoundedRectOutline`)**
+- [x] **Step 4: 통과 확인** — `test_run` 모두 PASS.
+- [x] **Step 5: 눈으로 확인** — 스크래치 빌더로 MainScene을 저장하지 않은 채 플레이 모드에서 캔버스에 역할 7개 × (작은/큰, 알약, 원) 견본을 만들고 `capture_game_view`. 가장자리 계단, 반사광 자리, 두께 색을 본다. 씬은 저장하지 않는다.
+- [x] **Step 6: 커밋** — `feat: 톤 윤곽 판을 메시로 그리는 JellyBoxGraphic 추가`
 
 ### Task 3: 슬라임 `SlimeGraphic`·`SlimeEyes`·`SlimeIdle`
 
 **Files:**
-- Create: `Assets/01.Script/UI/Graphic/SlimeGraphic.cs`, `Assets/01.Script/UI/Graphic/SlimeEyes.cs`, `Assets/01.Script/UI/Common/SlimeIdle.cs`, `Assets/01.Script/UI/Common/SlimeUi.cs`
-- Modify: `Assets/01.Script/UI/Graphic/JellyShapes.cs`
+- Create: `Assets/01.Script/UI/Graphic/JellyShapes.cs`(Task 2에서 만들지 않았다), `Assets/01.Script/UI/Graphic/SlimeGraphic.cs`, `Assets/01.Script/UI/Graphic/SlimeEyes.cs`, `Assets/01.Script/UI/Common/SlimeIdle.cs`, `Assets/01.Script/UI/Common/SlimeUi.cs`
 - Test: `Assets/01.Script/Tests/EditMode/JellyShapeTests.cs`
 
 **Interfaces:**
-- Consumes: `UIPalette`, `UIRole`, `JellyShapes`
+- Consumes: `UIPalette`, `UIRole`, `JellyShapes`, `VectorShapes.FeatherWidth`(가장자리 흐림 폭)
 - Produces:
   - `static List<Vector2> JellyShapes.SlimeOutline(Rect rect, int segments)` — 아래가 평평한 둥근 몸(시안의 경로: 위는 반원에 가깝고 아래 모서리는 둥글게 말림). 좌우 대칭, 가장 낮은 y는 `rect.yMin`, 모든 점이 rect 안. 가로로 늘리면 점이 가로로만 늘어난다.
   - `SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter` — 필드 `_role`, `_useCustom`, `_customFill/_customEdge`, `_crown(bool)`, `_shadow(bool, 기본 켬: 아래 납작한 그림자 알파 0.35)`. 속성 `Role`, `Pressed`(0~1: 가로 1.06 × 세로 0.9까지 납작해짐), `Squash`(Vector2, 숨쉬기용 바닥 기준 배율), `BodyRadius`(짧은 변/2 × 0.9), `void SetColors(Color fill, Color edge)`. 몸 아래쪽에 윤곽색 알파 0.45 음영 띠, 왼쪽 위 반사광. 누름 판정은 rect에 내접한 타원(도형보다 넉넉하게 rect 전체 타원).
@@ -202,7 +203,7 @@
 
 - [ ] **Step 1: 아이콘 3개, `JellyStyle`, `BackdropGraphic` 구현**
 - [ ] **Step 2: `script_recompile`, 콘솔 에러 0, `test_run` PASS**
-- [ ] **Step 3: 부품 견본 캡처** — 스크래치 빌더로 플레이 중 MainScene 위에 `BackdropGraphic` 전체 화면, 역할 7개 버튼(글자 포함, `JellyStyle.Label`), 아이콘 전부(흰색, 메뉴 슬라임 배에 얹은 것), 슬라임 버튼(주 행동, 글자 `#0E4F28`)을 늘어놓고 1080×2280 캡처. 사용자에게 보이고 수치(윤곽·두께·모서리·반사광)를 고칠지 묻는다. 고친 값은 `UIPalette` 초깃값과 7.3 표에 함께 반영한다.
+- [ ] **Step 3: 부품 견본 캡처** — 스크래치 빌더로 플레이 중 MainScene 위에 `BackdropGraphic` 전체 화면, 역할 7개 버튼(글자 포함, `JellyStyle.Label`), 아이콘 전부(흰색, 메뉴 슬라임 배에 얹은 것), 슬라임 버튼(주 행동, 글자 `#0E4F28`)을 늘어놓고 1080×2280 캡처. 사용자에게 보이고 수치(윤곽·두께·모서리·반사광)와 어두운 판의 두께 색(Task 2 메모)을 고칠지 묻는다. 고친 값은 `UIPalette` 초깃값과 7.3 표에 함께 반영한다.
 - [ ] **Step 4: 커밋** — `feat: 메뉴 아이콘과 젤리 스타일 도우미 추가`
 
 ### Task 6: 메인 화면
@@ -367,7 +368,7 @@
 - Delete: `Assets/ThirdParty/300Mind/`, `Assets/01.Script/UI/Common/UITheme.cs`, `Assets/03.Data/UITheme.asset`, `Assets/01.Script/UI/Common/UIThemeStyle.cs`, 이 문서
 - Modify: `Main/GameAssets.cs`(`_uiTheme`·`UITheme` 삭제), `Docs/GameDesign.md`, `CLAUDE.md`, `.claude/rules/ui.md`, `.claude/rules/art.md`(필요하면), `README.md`(문서 목록에 이 문서 링크가 있으면)
 
-- [ ] **Step 1: 남은 참조 확인** — `ThirdParty/300Mind` 아래 모든 `.meta`의 guid를 `Assets/`의 `.unity/.prefab/.asset`에서 검색해 0건, `grep -rn "UITheme\b\|UIThemeStyle" Assets/01.Script` 0건(주석 포함).
+- [ ] **Step 1: 남은 참조 확인** — `ThirdParty/300Mind` 아래 모든 `.meta`의 guid를 `Assets/`의 `.unity/.prefab/.asset`에서 검색해 0건, `grep -rn "UITheme\b\|UIThemeStyle" Assets/01.Script` 0건(주석 포함). `ShapeGraphic`(구슬·보석 도형)을 쓰는 곳이 남았는지도 보고, 없으면 함께 지운다(Task 6·9에서 배경 도형과 R/G/B 버튼이 바뀐다).
 - [ ] **Step 2: 삭제** — 에디터(`AssetDatabase.DeleteAsset`)로 폴더와 파일을 지우고 `GameAssets` 필드를 지운다.
 - [ ] **Step 3: `script_recompile` → 콘솔 → `test_run`** — `씬과_에셋이_가리키는_GUID는_모두_프로젝트에_있다` 포함 모두 PASS.
 - [ ] **Step 4: 전체 다시 캡처**(PlayerPrefs 백업)
