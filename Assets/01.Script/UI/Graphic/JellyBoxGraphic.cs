@@ -186,22 +186,10 @@ public class JellyBoxGraphic : MaskableGraphic
 
         Color shine = color;
         shine.a *= HighlightAlpha;
-        EllipseOutline(_shine, center, halfWidth, halfHeight, cos, sin);
-        EllipseOutline(_shineSoft, center, halfWidth + feather * 2f, halfHeight + feather * 2f, cos, sin);
+        JellyShapes.EllipseOutline(center, halfWidth, halfHeight, HighlightTilt, HighlightSegments, _shine);
+        JellyShapes.EllipseOutline(center, halfWidth + feather * 2f, halfHeight + feather * 2f, HighlightTilt, HighlightSegments, _shineSoft);
         VectorShapes.AddPolygonFan(vh, center, _shine, shine);
         VectorShapes.AddRing(vh, _shine, _shineSoft, shine, WithAlpha(shine, 0f));
-    }
-
-    private static void EllipseOutline(List<Vector2> into, Vector2 center, float halfWidth, float halfHeight, float cos, float sin)
-    {
-        into.Clear();
-        for (int i = 0; i < HighlightSegments; i++)
-        {
-            float angle = Mathf.PI * 2f * i / HighlightSegments;
-            float x = Mathf.Cos(angle) * halfWidth;
-            float y = Mathf.Sin(angle) * halfHeight;
-            into.Add(center + new Vector2(x * cos - y * sin, x * sin + y * cos));
-        }
     }
 
     private static Rect Grow(Rect rect, float amount)
