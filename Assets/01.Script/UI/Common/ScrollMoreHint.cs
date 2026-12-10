@@ -10,9 +10,6 @@ public class ScrollMoreHint : MaskableGraphic
     private const float FadeTime = 0.2f;
     private const float MinHidden = 4f;    // 이만큼도 안 남았으면 끝까지 내린 것으로 본다
 
-    // 목록 팝업 패널(UITheme.PanelLarge) 아래쪽 색. 내용이 패널 속으로 사라지듯 보이고, 목록 영역 가장자리가 드러나지 않는다.
-    private static readonly Color ShadeColor = new Color32(0, 123, 225, 255);
-
     private ScrollRect _scroll;
     private float _alpha;
 
@@ -32,7 +29,8 @@ public class ScrollMoreHint : MaskableGraphic
         ScrollMoreHint hint = obj.GetComponent<ScrollMoreHint>();
         hint._scroll = scroll;
         hint.raycastTarget = false;
-        hint.color = ShadeColor;
+        // 목록 팝업 패널(글 판) 바탕색. 내용이 패널 속으로 사라지듯 보이고, 목록 영역 가장자리가 드러나지 않는다.
+        hint.color = GameAssets.UIPalette.Get(UIRole.Paper).Fill;
         hint.canvasRenderer.SetAlpha(0f);
         return hint;
     }

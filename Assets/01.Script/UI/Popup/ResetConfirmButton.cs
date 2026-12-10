@@ -9,11 +9,11 @@ using UnityEngine.UI;
 public class ResetConfirmButton : MonoBehaviour
 {
     // 말풍선: 버튼 바로 위에 떠서 위 줄을 잠시 가린다(손가락이 버튼과 그 아래를 가리므로 위에 둔다).
-    // 버튼에 바로 붙이고 폭도 버튼과 같게 해서 `진행` 제목을 다 덮는다. 바탕은 UI 키트의 안내 문구 막대(불투명)다.
+    // 버튼에 바로 붙이고 폭도 버튼과 같게 해서 `진행` 제목을 다 덮는다. 바탕은 어두운 판(불투명)이다.
     private const float BubbleHeight = 120f;
-    private const float BubblePixelsPerUnit = 1.7f;
     private const float ConfirmBarInset = 60f;
     private const float ConfirmBarHeight = 10f;
+    private const float ConfirmBarGap = 14f;   // 두께를 뺀 몸 아래 가장자리에서 막대까지
 
     private const float ConfirmWindow = 3f;
     private const float DoneDuration = 2f;
@@ -21,9 +21,6 @@ public class ResetConfirmButton : MonoBehaviour
     private const string HintText = "계정 정보가 모두 초기화됩니다.\n한 번 더 눌러 초기화하세요.";
     private const string DoneText = "초기화했습니다";
 
-    private static readonly Color WarningColor = new Color(1f, 0.74f, 0.68f);
-    private static readonly Color DoneColor = new Color(0.88f, 0.94f, 1f);               // 환경설정 줄 이름 색과 같다
-    private static readonly Color BubbleFallbackColor = new Color(0.04f, 0.1f, 0.28f);   // 테마가 없을 때만
 
     private CanvasGroup _bubble;
     private TMP_Text _bubbleText;
@@ -34,11 +31,11 @@ public class ResetConfirmButton : MonoBehaviour
     // 3초 안에 두 번 눌렀을 때
     public event Action Confirmed;
 
-    // row(목록의 한 줄)를 꽉 채우는 빨간 버튼을 만든다. 말풍선은 이 줄의 자식이라 앞선 줄들보다 나중에 그려져 위에 뜬다.
-    public static ResetConfirmButton Create(RectTransform row, TMP_FontAsset font, UITheme theme)
+    // row(목록의 한 줄)를 꽉 채우는 위험 색 버튼을 만든다. 말풍선은 이 줄의 자식이라 앞선 줄들보다 나중에 그려져 위에 뜬다.
+    public static ResetConfirmButton Create(RectTransform row, TMP_FontAsset font)
     {
         ResetConfirmButton reset = row.gameObject.AddComponent<ResetConfirmButton>();
-        reset.Build(row, font, theme);
+        reset.Build(row, font);
         return reset;
     }
 
@@ -78,7 +75,8 @@ public class ResetConfirmButton : MonoBehaviour
         {
             _armedUntil = Time.unscaledTime + ConfirmWindow;
             _doneUntil = -1f;
-            ShowBubble(HintText, WarningColor);
+            // 경고 문구는 어두운 판 위에서 위험 색으로 보인다.
+            ShowBubble(HintText, GameAssets.UIPalette.Get(UIRole.Danger).Fill);
             _confirmBar.gameObject.SetActive(true);
             SetConfirmBar(1f);
             UiAudio.Play(SfxId.UiWarn);
@@ -89,7 +87,7 @@ public class ResetConfirmButton : MonoBehaviour
         Confirmed?.Invoke();
         UiAudio.Play(SfxId.UiReset);
         _doneUntil = Time.unscaledTime + DoneDuration;
-        ShowBubble(DoneText, DoneColor);
+        ShowBubble(DoneText, GameAssets.UIPalette.Get(UIRole.Dark).Text);
     }
 
     private void ShowBubble(string text, Color color)
@@ -110,45 +108,54 @@ public class ResetConfirmButton : MonoBehaviour
         _confirmBar.gameObject.SetActive(false);
     }
 
-    private void Build(RectTransform row, TMP_FontAsset font, UITheme theme)
+    private void Build(RectTransform row, TMP_FontAsset font)
     {
-        RectTransform buttonRect = NewRect("ResetButton", row);
+        // 위험 색 톤 윤곽 판. 글자와 줄어드는 막대는 눌릴 때 두께만큼 함께 내려가는 묶음(Content)에 둔다.
+        JellyBoxGraphic plate = JellyStyle.Box(row, "ResetButton", UIRole.Danger);
+        RectTransform buttonRect = plate.rectTransform;
         Fill(buttonRect);
-        Image buttonImage = buttonRect.gameObject.AddComponent<Image>();
+        float depth = plate.PressDepth;
+        RectTransform content = NewRect("Content", buttonRect);
+        Fill(content);
         Button button = buttonRect.gameObject.AddComponent<Button>();
-        button.targetGraphic = buttonImage;
         button.onClick.AddListener(OnClicked);
-        Fill(UIThemeStyle.CreateText(buttonRect, "Label", "초기화", font, 52f, Color.white,
-            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero).rectTransform);
-        UIThemeStyle.StyleButton(button, theme != null ? theme.ButtonRed : null);
+        JellyStyle.MakeButton(button, content);
 
-        // 첫 누름 뒤 3초 동안 줄어드는 막대(버튼 안쪽 아래). 끝이 둥근 막대는 볼륨 막대와 같은 그림이다.
-        _confirmBar = NewRect("ConfirmBar", buttonRect);
+        TMP_Text label = JellyStyle.CreateText(content, "Label", "초기화", font, UiText.Body, Color.white,
+            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        Fill(label.rectTransform);
+        label.margin = new Vector4(0f, 0f, 0f, depth);
+        JellyStyle.Label(label, UIRole.Danger);
+
+        // 첫 누름 뒤 3초 동안 줄어드는 막대(몸 안쪽 아래, 위험 색 윤곽색)
+        JellyBoxGraphic bar = JellyStyle.Box(content, "ConfirmBar", UIRole.Danger);
+        Color barColor = GameAssets.UIPalette.Get(UIRole.Danger).Edge;
+        bar.SetColors(barColor, barColor);
+        bar.Flat = true;
+        bar.Highlight = false;
+        bar.Radius = 999f;
+        bar.raycastTarget = false;
+        _confirmBar = bar.rectTransform;
         _confirmBar.anchorMin = _confirmBar.anchorMax = Vector2.zero;
         _confirmBar.pivot = Vector2.zero;
-        _confirmBar.anchoredPosition = new Vector2(ConfirmBarInset, 22f);
+        _confirmBar.anchoredPosition = new Vector2(ConfirmBarInset, depth + ConfirmBarGap);
         _confirmBar.sizeDelta = new Vector2(0f, ConfirmBarHeight);
-        Color barColor = new Color(1f, 1f, 1f, 0.85f);
-        Image bar = _confirmBar.gameObject.AddComponent<Image>();
-        bar.raycastTarget = false;
-        bar.color = barColor;
-        if (theme != null) UIThemeStyle.SetSliced(bar, theme.BarLight, barColor, 5.5f);
         _confirmBar.gameObject.SetActive(false);
 
         // 보이는 동안에는 아래 줄을 누르지 못하게 막는다.
-        RectTransform bubbleRect = NewRect("Bubble", row);
+        JellyBoxGraphic bubbleBox = JellyStyle.Box(row, "Bubble", UIRole.Dark);
+        RectTransform bubbleRect = bubbleBox.rectTransform;
         bubbleRect.anchorMin = new Vector2(0f, 1f);
         bubbleRect.anchorMax = new Vector2(1f, 1f);
         bubbleRect.pivot = new Vector2(0.5f, 0f);
         bubbleRect.offsetMin = Vector2.zero;
         bubbleRect.offsetMax = new Vector2(0f, BubbleHeight);
-        Image bubbleImage = bubbleRect.gameObject.AddComponent<Image>();
-        bubbleImage.color = BubbleFallbackColor;
-        if (theme != null) UIThemeStyle.SetSliced(bubbleImage, theme.BarDark, Color.white, BubblePixelsPerUnit);
-        _bubbleText = UIThemeStyle.CreateText(bubbleRect, "Text", string.Empty, font, 34f, WarningColor,
+        _bubbleText = JellyStyle.CreateText(bubbleRect, "Text", string.Empty, font, UiText.Small, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         Fill(_bubbleText.rectTransform);
+        _bubbleText.margin = new Vector4(0f, 0f, 0f, bubbleBox.PressDepth);
         _bubbleText.textWrappingMode = TextWrappingModes.Normal;
+        JellyStyle.Label(_bubbleText, UIRole.Dark);
         _bubble = bubbleRect.gameObject.AddComponent<CanvasGroup>();
         _bubble.alpha = 0f;
         _bubble.blocksRaycasts = false;

@@ -14,10 +14,6 @@ public class StatsPopup : PopupBase
     private const float RowGap = 4f;
     private const float SectionGap = 24f;
 
-    private static readonly Color SectionColor = new Color(1f, 0.9f, 0.35f);
-    private static readonly Color RowColor = new Color(0.02f, 0.12f, 0.35f, 0.35f);
-    private static readonly Color LabelColor = new Color(0.88f, 0.94f, 1f);
-
     [SerializeField] private TMP_Text _title;
     [SerializeField] private ScrollRect _scroll;
     [SerializeField] private RectTransform _content;
@@ -118,11 +114,15 @@ public class StatsPopup : PopupBase
     {
         _built = true;
         _sections = CreateSections();
-        if (_title != null) _title.text = "통계";
+        if (_title != null)
+        {
+            _title.text = "통계";
+            JellyStyle.Label(_title, UIRole.Menu);
+        }
         if (_content == null) return;
 
         TMP_FontAsset font = _title != null ? _title.font : null;
-        UITheme theme = UIThemeStyle.Theme;
+        UIPalette palette = GameAssets.UIPalette;
         float width = _content.rect.width;
         float y = 0f;
 
@@ -130,8 +130,9 @@ public class StatsPopup : PopupBase
         {
             if (s > 0) y -= SectionGap;
 
-            TMP_Text header = UIThemeStyle.CreateText(_content, "Section_" + _sections[s].Name, _sections[s].Name, font,
-                46f, SectionColor, new Vector2(0.5f, 1f), new Vector2(0f, y - SectionHeight * 0.5f),
+            // 묶음 제목은 메뉴 윤곽색(환경설정 묶음 제목과 같다)
+            TMP_Text header = JellyStyle.CreateText(_content, "Section_" + _sections[s].Name, _sections[s].Name, font,
+                UiText.Body, palette.Get(UIRole.Menu).Edge, new Vector2(0.5f, 1f), new Vector2(0f, y - SectionHeight * 0.5f),
                 new Vector2(width, SectionHeight));
             header.alignment = TextAlignmentOptions.Left;
             header.margin = new Vector4(16f, 0f, 16f, 0f);
@@ -140,7 +141,7 @@ public class StatsPopup : PopupBase
             Row[] rows = _sections[s].Rows;
             for (int r = 0; r < rows.Length; r++)
             {
-                rows[r].Text = BuildRow(rows[r].Label, font, theme, width, y);
+                rows[r].Text = BuildRow(rows[r].Label, font, palette, width, y);
                 y -= RowHeight + RowGap;
             }
         }
@@ -150,9 +151,11 @@ public class StatsPopup : PopupBase
         if (_scroll != null) ScrollMoreHint.Attach(_scroll);
     }
 
-    private TMP_Text BuildRow(string label, TMP_FontAsset font, UITheme theme, float width, float top)
+    // 목록 줄 판(흰 바탕, 연한 윤곽)에 이름(왼쪽)과 값(오른쪽). 글자는 글 판 글자색이다.
+    // 줄 높이(56)가 낮아 두께를 주면 바탕이 윤곽에 거의 덮이므로 두께 없이 납작하게 그리고, 글자도 작은 글 크기를 쓴다.
+    private TMP_Text BuildRow(string label, TMP_FontAsset font, UIPalette palette, float width, float top)
     {
-        GameObject rowObject = new GameObject("Row_" + label, typeof(RectTransform), typeof(Image));
+        GameObject rowObject = new GameObject("Row_" + label, typeof(RectTransform));
         RectTransform rect = (RectTransform)rowObject.transform;
         rect.SetParent(_content, false);
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
@@ -160,20 +163,22 @@ public class StatsPopup : PopupBase
         rect.anchoredPosition = new Vector2(0f, top);
         rect.sizeDelta = new Vector2(width, RowHeight);
 
-        Image background = rowObject.GetComponent<Image>();
+        JellyBoxGraphic background = rowObject.AddComponent<JellyBoxGraphic>();
+        background.SetColors(palette.RowFill, palette.RowEdge);
+        background.Flat = true;
         background.raycastTarget = false;
-        background.color = RowColor;
-        if (theme != null) UIThemeStyle.SetSliced(background, theme.BarLight, RowColor, 3f);
+        float depth = background.PressDepth;
+        Color textColor = palette.Get(UIRole.Paper).Text;
 
-        TMP_Text name = UIThemeStyle.CreateText(rect, "Label", label, font, 38f, LabelColor,
+        TMP_Text name = JellyStyle.CreateText(rect, "Label", label, font, UiText.Small, textColor,
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width, RowHeight));
         name.alignment = TextAlignmentOptions.Left;
-        name.margin = new Vector4(28f, 0f, 28f, 0f);
+        name.margin = new Vector4(28f, 0f, 28f, depth);
 
-        TMP_Text value = UIThemeStyle.CreateText(rect, "Value", string.Empty, font, 40f, Color.white,
+        TMP_Text value = JellyStyle.CreateText(rect, "Value", string.Empty, font, UiText.Small, textColor,
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width, RowHeight));
         value.alignment = TextAlignmentOptions.Right;
-        value.margin = new Vector4(28f, 0f, 28f, 0f);
+        value.margin = new Vector4(28f, 0f, 28f, depth);
         return value;
     }
 

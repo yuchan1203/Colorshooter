@@ -25,23 +25,17 @@ public class SettingsPopup : PopupBase
     private const float SwitchWidth = 128f;
     private const float SwitchHeight = 72f;
     private const float SliderHeight = 80f;
-    private const float TrackHeight = 24f;
-    private const float HandleSize = 70f;
+    private const float TrackHeight = 28f;
+    private const float HandleSize = 60f;
+    private const float SliderCenterY = -20f;   // 줄 가운데 기준. 손잡이 두께가 줄 판 아래 가장자리에 걸리지 않을 만큼 올린다
     private const float ResetButtonHeight = 130f;
     private const float VersionHeight = 70f;
 
-    private static readonly Color SectionColor = new Color(1f, 0.9f, 0.35f);   // 통계 팝업과 같다
-    private static readonly Color RowColor = new Color(0.02f, 0.12f, 0.35f, 0.35f);
-    private static readonly Color LabelColor = new Color(0.88f, 0.94f, 1f);
-    private static readonly Color NoteColor = new Color(0.68f, 0.76f, 0.95f);
-    private static readonly Color TrackColor = new Color(0.05f, 0.1f, 0.3f);
-    private static readonly Color FillColor = new Color(0.3f, 0.95f, 0.45f);
-    private static readonly Color VersionColor = new Color(0.75f, 0.8f, 0.95f);
+    private const float NoteFade = 0.35f;   // 설명·버전 글자: 글 판 글자색을 바탕 쪽으로 섞는 정도
 
     [SerializeField] private TMP_Text _title;
     [SerializeField] private ScrollRect _scroll;
     [SerializeField] private RectTransform _content;
-    [SerializeField] private Sprite _sliderHandle;
 
     private enum ItemKind
     {
@@ -75,8 +69,10 @@ public class SettingsPopup : PopupBase
     private List<Item> _items;
     private bool _built;
     private TMP_FontAsset _font;
-    private UITheme _theme;
     private ResetConfirmButton _resetButton;
+    private Color _sectionColor;
+    private Color _labelColor;
+    private Color _noteColor;
 
     // 진행이 바뀌었을 때(초기화, 개발자 모드, 개발용 해금) 메인 화면이 표시를 갱신하도록 알린다.
     public event Action ProgressChanged;
@@ -146,11 +142,18 @@ public class SettingsPopup : PopupBase
     {
         _built = true;
         _items = CreateItems();
-        if (_title != null) _title.text = "환경설정";
+        if (_title != null)
+        {
+            _title.text = "환경설정";
+            JellyStyle.Label(_title, UIRole.Menu);
+        }
         if (_content == null) return;
 
         _font = _title != null ? _title.font : null;
-        _theme = UIThemeStyle.Theme;
+        UIRoleColors paper = GameAssets.UIPalette.Get(UIRole.Paper);
+        _sectionColor = GameAssets.UIPalette.Get(UIRole.Menu).Edge;   // 통계 팝업 묶음 제목과 같다
+        _labelColor = paper.Text;
+        _noteColor = Color.Lerp(paper.Text, paper.Fill, NoteFade);
 
         foreach (Item item in _items)
         {
@@ -171,20 +174,20 @@ public class SettingsPopup : PopupBase
     {
         RectTransform row = CreateRow(item, "Section_" + item.Label, HeaderHeight, false);
 
-        // 통계 팝업 묶음 제목과 같은 모양(노란 46pt, 왼쪽 여백 16)
-        TMP_Text title = RowText(row, "Title", item.Label, 46f, SectionColor, TextAlignmentOptions.Left, 0f, HeaderHeight);
+        // 통계 팝업 묶음 제목과 같은 모양(메뉴 윤곽색 본문 크기, 왼쪽 여백 16)
+        TMP_Text title = RowText(row, "Title", item.Label, UiText.Body, _sectionColor, TextAlignmentOptions.Left, 0f, HeaderHeight);
         title.rectTransform.offsetMin = new Vector2(16f, title.rectTransform.offsetMin.y);
 
         if (item.Note == null) return;
-        TMP_Text note = RowText(row, "Note", item.Note, 28f, NoteColor, TextAlignmentOptions.Right, -4f, HeaderHeight);
+        TMP_Text note = RowText(row, "Note", item.Note, UiText.Small, _noteColor, TextAlignmentOptions.Right, -4f, HeaderHeight);
         note.rectTransform.offsetMax = new Vector2(-16f, note.rectTransform.offsetMax.y);
     }
 
     private void BuildVolume(Item item)
     {
         RectTransform row = CreateRow(item, "Volume_" + item.Label, VolumeRowHeight, true);
-        RowText(row, "Label", item.Label, 40f, LabelColor, TextAlignmentOptions.Left, 36f, 56f);
-        item.Value = RowText(row, "Value", string.Empty, 40f, Color.white, TextAlignmentOptions.Right, 36f, 56f);
+        RowText(row, "Label", item.Label, UiText.Body, _labelColor, TextAlignmentOptions.Left, 36f, 56f);
+        item.Value = RowText(row, "Value", string.Empty, UiText.Body, _labelColor, TextAlignmentOptions.Right, 36f, 56f);
 
         item.Slider = CreateSlider(row);
         item.Slider.onValueChanged.AddListener(step => OnVolumeChanged(item, step));
@@ -193,16 +196,17 @@ public class SettingsPopup : PopupBase
     }
 
     // 5% 단위 볼륨 슬라이더(0~20칸). 줄 아래쪽에 놓고, 투명한 바탕 전체(높이 80)가 누르는 영역이다.
+    // 홈은 어두운 판, 채움은 주 행동 색(둘 다 두께 없이 납작하게), 손잡이는 메뉴 색 톤 윤곽 원이다.
     private ScrollAwareSlider CreateSlider(RectTransform row)
     {
         RectTransform root = NewRect("Slider", row);
         root.anchorMin = new Vector2(0f, 0.5f);
         root.anchorMax = new Vector2(1f, 0.5f);
-        root.offsetMin = new Vector2(RowPadding, -32f - SliderHeight * 0.5f);
-        root.offsetMax = new Vector2(-RowPadding, -32f + SliderHeight * 0.5f);
+        root.offsetMin = new Vector2(RowPadding, SliderCenterY - SliderHeight * 0.5f);
+        root.offsetMax = new Vector2(-RowPadding, SliderCenterY + SliderHeight * 0.5f);
         root.gameObject.AddComponent<Image>().color = Color.clear;
 
-        Bar(StretchX(NewRect("Background", root), 0f, TrackHeight), TrackColor);
+        Bar(StretchX(NewRect("Background", root), 0f, TrackHeight), UIRole.Dark);
 
         // 슬라이더는 채움의 앵커만 움직인다. 왼쪽을 손잡이 반지름만큼 늘려 막대 왼쪽 끝부터 채워 보이게 한다.
         RectTransform fillArea = StretchX(NewRect("Fill Area", root), HandleSize * 0.5f, TrackHeight);
@@ -211,15 +215,18 @@ public class SettingsPopup : PopupBase
         fill.anchorMax = new Vector2(0f, 1f);
         fill.offsetMin = new Vector2(-HandleSize * 0.5f, 0f);
         fill.offsetMax = Vector2.zero;
-        Bar(fill, FillColor);
+        Bar(fill, UIRole.Primary);
 
+        // 손잡이: 몸(두께를 뺀 자리)이 막대 가운데에 오도록 아래로 두께만큼 늘린다. 슬라이더는 앵커만 바꾼다.
         RectTransform handleArea = StretchX(NewRect("Handle Slide Area", root), HandleSize * 0.5f, HandleSize);
         RectTransform handleRect = NewRect("Handle", handleArea);
-        handleRect.sizeDelta = new Vector2(HandleSize, 0f);
-        Image handle = handleRect.gameObject.AddComponent<Image>();
-        handle.sprite = _sliderHandle;
-        handle.preserveAspect = true;
+        JellyBoxGraphic handle = handleRect.gameObject.AddComponent<JellyBoxGraphic>();
+        handle.Role = UIRole.Menu;
+        handle.Radius = 999f;
         handle.raycastTarget = false;
+        float depth = handle.Depth;
+        handleRect.sizeDelta = new Vector2(HandleSize, depth);
+        handleRect.anchoredPosition = new Vector2(0f, -depth * 0.5f);
 
         ScrollAwareSlider slider = root.gameObject.AddComponent<ScrollAwareSlider>();
         slider.fillRect = fill;
@@ -239,19 +246,19 @@ public class SettingsPopup : PopupBase
         RectTransform row = CreateRow(item, "Switch_" + item.Label, hasNote ? SwitchNoteRowHeight : SwitchRowHeight, true);
 
         float reserve = SwitchWidth + 24f;
-        RowText(row, "Label", item.Label, 40f, LabelColor, TextAlignmentOptions.Left, hasNote ? 20f : 0f, 56f, reserve);
-        if (hasNote) RowText(row, "Note", item.Note, 28f, NoteColor, TextAlignmentOptions.Left, -28f, 40f, reserve);
+        RowText(row, "Label", item.Label, UiText.Body, _labelColor, TextAlignmentOptions.Left, hasNote ? 20f : 0f, 56f, reserve);
+        if (hasNote) RowText(row, "Note", item.Note, UiText.Small, _noteColor, TextAlignmentOptions.Left, -28f, 40f, reserve);
 
         RectTransform graphicRect = NewRect("Switch", row);
         graphicRect.anchorMin = graphicRect.anchorMax = new Vector2(1f, 0.5f);
         graphicRect.pivot = new Vector2(1f, 0.5f);
-        graphicRect.anchoredPosition = new Vector2(-RowPadding, 0f);
+        graphicRect.anchoredPosition = new Vector2(-RowPadding, RowLift(row));
         graphicRect.sizeDelta = new Vector2(SwitchWidth, SwitchHeight);
         SwitchGraphic graphic = graphicRect.gameObject.AddComponent<SwitchGraphic>();
         graphic.raycastTarget = false;
 
         // 줄 전체가 누르는 영역이다(이름 글자를 눌러도 바뀐다).
-        Image background = row.GetComponent<Image>();
+        JellyBoxGraphic background = row.GetComponent<JellyBoxGraphic>();
         background.raycastTarget = true;
         ToggleSwitch toggle = row.gameObject.AddComponent<ToggleSwitch>();
         toggle.targetGraphic = background;
@@ -264,17 +271,17 @@ public class SettingsPopup : PopupBase
     private void BuildReset(Item item)
     {
         RectTransform row = CreateRow(item, "Reset", ResetButtonHeight, false);
-        _resetButton = ResetConfirmButton.Create(row, _font, _theme);
+        _resetButton = ResetConfirmButton.Create(row, _font);
         _resetButton.Confirmed += OnResetConfirmed;
     }
 
     private void BuildVersion(Item item)
     {
         RectTransform row = CreateRow(item, "Version", VersionHeight, false);
-        RowText(row, "Text", "v" + Application.version, 32f, VersionColor, TextAlignmentOptions.Center, 0f, VersionHeight);
+        RowText(row, "Text", "v" + Application.version, UiText.Small, _noteColor, TextAlignmentOptions.Center, 0f, VersionHeight);
     }
 
-    // 내용 폭에 맞춰 늘어나는 줄. 세로 위치는 Layout이 정한다. plate면 통계 팝업과 같은 줄 바탕을 깐다.
+    // 내용 폭에 맞춰 늘어나는 줄. 세로 위치는 Layout이 정한다. plate면 통계 팝업과 같은 목록 줄 판(흰 바탕, 연한 윤곽)을 깐다.
     private RectTransform CreateRow(Item item, string name, float height, bool plate)
     {
         RectTransform rect = NewRect(name, _content);
@@ -286,10 +293,9 @@ public class SettingsPopup : PopupBase
 
         if (plate)
         {
-            Image background = rect.gameObject.AddComponent<Image>();
+            JellyBoxGraphic background = rect.gameObject.AddComponent<JellyBoxGraphic>();
+            background.SetColors(GameAssets.UIPalette.RowFill, GameAssets.UIPalette.RowEdge);
             background.raycastTarget = false;
-            background.color = RowColor;
-            if (_theme != null) UIThemeStyle.SetSliced(background, _theme.BarLight, RowColor, 2.5f);
         }
 
         item.Rect = rect;
@@ -297,11 +303,12 @@ public class SettingsPopup : PopupBase
         return rect;
     }
 
-    // 줄 폭에 맞춰 늘어나는 한 줄 글자. centerY는 줄 가운데 기준, rightReserve는 오른쪽에 비워 둘 폭(스위치 자리).
+    // 줄 폭에 맞춰 늘어나는 한 줄 글자. centerY는 줄 판의 몸(두께를 뺀 자리) 가운데 기준, rightReserve는 오른쪽에 비워 둘 폭(스위치 자리).
     private TMP_Text RowText(RectTransform row, string name, string content, float size, Color color,
         TextAlignmentOptions alignment, float centerY, float height, float rightReserve = 0f)
     {
-        TMP_Text text = UIThemeStyle.CreateText(row, name, content, _font, size, color,
+        centerY += RowLift(row);
+        TMP_Text text = JellyStyle.CreateText(row, name, content, _font, size, color,
             new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         RectTransform rect = text.rectTransform;
         rect.anchorMin = new Vector2(0f, 0.5f);
@@ -312,6 +319,13 @@ public class SettingsPopup : PopupBase
         text.textWrappingMode = TextWrappingModes.NoWrap;
         text.overflowMode = TextOverflowModes.Ellipsis;
         return text;
+    }
+
+    // 줄 판이 있으면 몸 가운데가 줄 가운데보다 두께의 절반만큼 위에 있다.
+    private static float RowLift(RectTransform row)
+    {
+        JellyBoxGraphic plate = row.GetComponent<JellyBoxGraphic>();
+        return plate != null ? plate.Depth * 0.5f : 0f;
     }
 
     private static RectTransform NewRect(string name, Transform parent)
@@ -331,13 +345,14 @@ public class SettingsPopup : PopupBase
         return rect;
     }
 
-    // 끝이 둥근 막대(볼륨 막대)
-    private void Bar(RectTransform rect, Color color)
+    // 끝이 둥근 납작한 막대(볼륨 막대의 홈과 채움)
+    private static void Bar(RectTransform rect, UIRole role)
     {
-        Image image = rect.gameObject.AddComponent<Image>();
-        image.raycastTarget = false;
-        image.color = color;
-        if (_theme != null) UIThemeStyle.SetSliced(image, _theme.BarLight, color, 5.5f);
+        JellyBoxGraphic bar = rect.gameObject.AddComponent<JellyBoxGraphic>();
+        bar.Role = role;
+        bar.Flat = true;
+        bar.Radius = 999f;
+        bar.raycastTarget = false;
     }
 
     // ── 배치 ─────────────────────────────────────────────

@@ -15,37 +15,34 @@ public class GoalListPopup : PopupBase
     private const float ClaimAllHeight = 90f;
     private const float ClaimAllGap = 20f;
     private const string HiddenText = "???";
-
-    private static readonly Color RowColor = new Color(0.02f, 0.12f, 0.35f, 0.35f);
-    // 받기 가능한 줄은 받기 버튼과 같은 초록 계열로 눈에 띄게 한다.
-    private static readonly Color RowClaimableColor = new Color(0.05f, 0.55f, 0.25f, 0.6f);
-    private static readonly Color DescriptionColor = new Color(0.82f, 0.9f, 1f);
-    private static readonly Color BarBackColor = new Color(0f, 0.05f, 0.2f, 0.6f);
-    private static readonly Color BarFillColor = new Color(0.35f, 0.9f, 0.45f);
-    private static readonly Color RewardColor = new Color(1f, 0.85f, 0.3f);
-    private static readonly Color DoneColor = new Color(0.75f, 0.8f, 0.9f);
+    private const float NoteFade = 0.35f;     // 조건·진행도 글자: 글 판 글자색을 바탕 쪽으로 섞는 정도
+    private static readonly Vector2 ButtonSize = new Vector2(200f, 72f);
+    private const float ButtonLeft = 548f;
+    private const float ButtonCenterY = -30f;
+    // 받기 슬라임: 상태 판보다 좁고 높아야 납작한 웅덩이가 아니라 슬라임으로 보인다. 그림자 자리는 줄 판 두께 띠에 걸친다.
+    private static readonly Vector2 ClaimSize = new Vector2(160f, 90f);
+    private const float ClaimBottomY = -76f;   // 줄 가운데 기준 rect 아래 끝(lift 전)
+    private const float ClaimEyeDrop = 0.18f;  // 배에 글자를 얹으려고 눈을 위로 올린다
 
     [SerializeField] private GoalKind _kind;
     [SerializeField] private TMP_Text _title;
     [SerializeField] private ScrollRect _scroll;
     [SerializeField] private RectTransform _content;
     [SerializeField] private Button _claimAllButton;
-    [SerializeField] private Sprite _coinSprite;
 
     private class RowView
     {
         public readonly List<GoalDefinition> Steps = new List<GoalDefinition>();
         public GoalDefinition Goal;   // 지금 보여 주는 단계
         public RectTransform Rect;
-        public Image Background;
         public TMP_Text Title;
         public TMP_Text Description;
         public RectTransform BarFill;
         public TMP_Text Progress;
         public TMP_Text Reward;
-        public Button Button;
-        public Image ButtonImage;
-        public TMP_Text ButtonLabel;
+        public GameObject ClaimButton;   // 받기 가능: 주 행동 색 슬라임 [받기]
+        public GameObject StateBox;      // 진행 중·받음: 빈 칸 색 판(누를 수 없음)
+        public TMP_Text StateLabel;
     }
 
     private readonly List<RowView> _rows = new List<RowView>();
@@ -87,7 +84,11 @@ public class GoalListPopup : PopupBase
     private void Build()
     {
         _built = true;
-        if (_title != null) _title.text = _kind == GoalKind.Quest ? "퀘스트" : "업적";
+        if (_title != null)
+        {
+            _title.text = _kind == GoalKind.Quest ? "퀘스트" : "업적";
+            JellyStyle.Label(_title, UIRole.Menu);
+        }
         if (_scroll != null)
         {
             _viewport = (RectTransform)_scroll.transform;
@@ -97,7 +98,6 @@ public class GoalListPopup : PopupBase
         if (_content == null) return;
 
         TMP_FontAsset font = _title != null ? _title.font : null;
-        UITheme theme = UIThemeStyle.Theme;
 
         Dictionary<string, RowView> groups = new Dictionary<string, RowView>();
         foreach (GoalDefinition goal in GoalCatalog.All)
@@ -109,22 +109,27 @@ public class GoalListPopup : PopupBase
                 continue;
             }
 
-            RowView row = BuildRow(goal, font, theme);
+            RowView row = BuildRow(goal, font);
             _rows.Add(row);
             if (goal.Group != null) groups.Add(goal.Group, row);
         }
 
         _content.sizeDelta = new Vector2(_content.sizeDelta.x, _rows.Count * (RowHeight + RowGap));
-        if (_claimAllButton != null) UIThemeStyle.StyleButton(_claimAllButton, theme != null ? theme.ButtonGreen : null);
         if (_scroll != null) ScrollMoreHint.Attach(_scroll);
     }
 
-    private RowView BuildRow(GoalDefinition goal, TMP_FontAsset font, UITheme theme)
+    // 목록 줄 판(흰 바탕, 연한 윤곽) 위 왼쪽에 이름·조건·진행도, 오른쪽에 보상과 상태 버튼.
+    // 글자와 막대는 두께를 뺀 몸 가운데를 기준으로 둔다(lift).
+    private RowView BuildRow(GoalDefinition goal, TMP_FontAsset font)
     {
+        UIPalette palette = GameAssets.UIPalette;
+        UIRoleColors paper = palette.Get(UIRole.Paper);
+        Color noteColor = Color.Lerp(paper.Text, paper.Fill, NoteFade);
+
         RowView row = new RowView { Goal = goal };
         row.Steps.Add(goal);
 
-        GameObject rowObject = new GameObject("Row_" + goal.Id, typeof(RectTransform), typeof(Image));
+        GameObject rowObject = new GameObject("Row_" + goal.Id, typeof(RectTransform));
         row.Rect = (RectTransform)rowObject.transform;
         row.Rect.SetParent(_content, false);
         row.Rect.anchorMin = new Vector2(0f, 1f);
@@ -132,50 +137,87 @@ public class GoalListPopup : PopupBase
         row.Rect.pivot = new Vector2(0.5f, 1f);
         row.Rect.sizeDelta = new Vector2(0f, RowHeight);
 
-        row.Background = rowObject.GetComponent<Image>();
-        row.Background.raycastTarget = false;
-        row.Background.color = RowColor;
-        if (theme != null) UIThemeStyle.SetSliced(row.Background, theme.BarLight, RowColor, 2f);
+        JellyBoxGraphic background = rowObject.AddComponent<JellyBoxGraphic>();
+        background.SetColors(palette.RowFill, palette.RowEdge);
+        background.raycastTarget = false;
+        float lift = background.Depth * 0.5f;
 
         // 왼쪽: 이름, 조건, 진행도
-        row.Title = Text(row.Rect, "Title", font, 40f, Color.white, new Vector2(24f, 38f), new Vector2(470f, 50f));
-        row.Description = Text(row.Rect, "Description", font, 28f, DescriptionColor, new Vector2(24f, -4f), new Vector2(500f, 40f));
+        row.Title = Text(row.Rect, "Title", font, UiText.Body, paper.Text, new Vector2(24f, 38f + lift), new Vector2(500f, 50f));
+        row.Description = Text(row.Rect, "Description", font, UiText.Small, noteColor, new Vector2(24f, -4f + lift), new Vector2(500f, 40f));
         // 긴 조건 설명은 한 줄에 들어가도록 글자를 줄인다.
         row.Description.enableAutoSizing = true;
         row.Description.fontSizeMin = 22f;
-        row.Description.fontSizeMax = 28f;
+        row.Description.fontSizeMax = UiText.Small;
 
-        RectTransform barBack = Box(row.Rect, "BarBack", BarBackColor, new Vector2(24f, -46f), new Vector2(330f, 22f));
-        row.BarFill = Box(barBack, "BarFill", BarFillColor, Vector2.zero, new Vector2(0f, 22f));
-        row.BarFill.anchorMin = row.BarFill.anchorMax = new Vector2(0f, 0.5f);
-        row.BarFill.pivot = new Vector2(0f, 0.5f);
+        RectTransform barBack = Bar(row.Rect, "BarBack", UIRole.Dark, new Vector2(24f, -46f + lift), new Vector2(330f, 22f));
+        row.BarFill = Bar(barBack, "BarFill", UIRole.Primary, Vector2.zero, new Vector2(0f, 22f));
         row.BarFill.anchoredPosition = Vector2.zero;
-        row.Progress = Text(row.Rect, "Progress", font, 26f, DescriptionColor, new Vector2(366f, -46f), new Vector2(150f, 34f));
+        row.Progress = Text(row.Rect, "Progress", font, UiText.Small, noteColor, new Vector2(366f, -46f + lift), new Vector2(160f, 34f));
+        row.Progress.enableAutoSizing = true;
+        row.Progress.fontSizeMin = 22f;
+        row.Progress.fontSizeMax = UiText.Small;
 
-        // 오른쪽: 보상과 상태 버튼
-        if (_coinSprite != null)
-        {
-            Image coin = Box(row.Rect, "Coin", Color.white, new Vector2(548f, 38f), new Vector2(44f, 44f)).GetComponent<Image>();
-            coin.sprite = _coinSprite;
-            coin.preserveAspect = true;
-        }
-        row.Reward = Text(row.Rect, "Reward", font, 36f, RewardColor, new Vector2(598f, 38f), new Vector2(160f, 50f));
+        // 오른쪽: 보상(동전 + 금액)과 상태 버튼
+        RectTransform coinRect = NewRect("Coin", row.Rect, new Vector2(ButtonLeft, 38f + lift), new Vector2(44f, 44f));
+        IconGraphic coin = coinRect.gameObject.AddComponent<IconGraphic>();
+        coin.IconShape = IconGraphic.Shape.Coin;
+        coin.color = palette.Get(UIRole.Reward).Edge;
+        coin.raycastTarget = false;
+        row.Reward = Text(row.Rect, "Reward", font, UiText.Small, palette.Get(UIRole.Reward).Text,
+            new Vector2(ButtonLeft + 50f, 38f + lift), new Vector2(160f, 50f));
 
-        GameObject buttonObject = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(Button));
-        RectTransform buttonRect = (RectTransform)buttonObject.transform;
-        buttonRect.SetParent(row.Rect, false);
-        buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0f, 0.5f);
-        buttonRect.pivot = new Vector2(0f, 0.5f);
-        buttonRect.anchoredPosition = new Vector2(548f, -30f);
-        buttonRect.sizeDelta = new Vector2(200f, 72f);
-        row.ButtonImage = buttonObject.GetComponent<Image>();
-        row.Button = buttonObject.GetComponent<Button>();
-        row.Button.targetGraphic = row.ButtonImage;
-        row.Button.onClick.AddListener(() => Claim(row.Goal.Id));
-        row.ButtonLabel = UIThemeStyle.CreateText(buttonRect, "Label", string.Empty, font, 32f, Color.white,
-            new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 72f));
-
+        row.ClaimButton = BuildClaimButton(row, font, palette, lift);
+        BuildStateBox(row, font, palette, lift);
         return row;
+    }
+
+    // 받기 가능한 줄의 [받기]: 주 행동 색 슬라임. 바닥 가운데 pivot이라 그림자가 땅에 붙은 채 출렁인다.
+    private GameObject BuildClaimButton(RowView row, TMP_FontAsset font, UIPalette palette, float lift)
+    {
+        SlimeView slime = SlimeUi.Create(row.Rect, "ClaimButton", UIRole.Primary, ClaimSize, SlimeEyeStyle.Open);
+        RectTransform rect = slime.Root;
+        rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = new Vector2(ButtonLeft + ButtonSize.x * 0.5f, ClaimBottomY + lift);
+        SlimeUi.PlaceEyes(slime.Body, slime.Eyes, ClaimEyeDrop);
+
+        // 글자 칸: 몸 바닥 음영 위부터 눈 바로 아래까지
+        Rect body = slime.Body.BodyRect;
+        Rect box = rect.rect;
+        float eyeBottom = body.yMax - body.height * ClaimEyeDrop - slime.Eyes.EyeSize * 0.5f;
+        TMP_Text label = JellyStyle.CreateText(slime.Content, "Label", "받기", font, UiText.Small,
+            palette.Get(UIRole.Primary).Text, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        RectTransform labelRect = label.rectTransform;
+        labelRect.anchorMin = Vector2.zero;
+        labelRect.anchorMax = new Vector2(1f, 0f);
+        labelRect.pivot = new Vector2(0.5f, 0f);
+        labelRect.offsetMin = new Vector2(16f, body.yMin + body.height * 0.07f - box.yMin);
+        labelRect.offsetMax = new Vector2(-16f, eyeBottom - 2f - box.yMin);
+
+        Button button = rect.gameObject.AddComponent<Button>();
+        button.onClick.AddListener(() => Claim(row.Goal.Id));
+        JellyStyle.MakeButton(button);
+        return rect.gameObject;
+    }
+
+    // 진행 중·받음: 빈 칸 색 판에 흰 글자. 버튼이 아니라 누를 수 없다.
+    private static void BuildStateBox(RowView row, TMP_FontAsset font, UIPalette palette, float lift)
+    {
+        RectTransform rect = NewRect("StateBox", row.Rect, new Vector2(ButtonLeft, ButtonCenterY + lift), ButtonSize);
+        JellyBoxGraphic box = rect.gameObject.AddComponent<JellyBoxGraphic>();
+        box.SetColors(palette.EmptyFill, palette.EmptyEdge);
+        box.raycastTarget = false;
+
+        TMP_Text label = JellyStyle.CreateText(rect, "Label", string.Empty, font, UiText.Small, Color.white,
+            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        label.rectTransform.anchorMin = Vector2.zero;
+        label.rectTransform.anchorMax = Vector2.one;
+        label.rectTransform.offsetMin = Vector2.zero;
+        label.rectTransform.offsetMax = Vector2.zero;
+        label.margin = new Vector4(0f, 0f, 0f, box.PressDepth);
+        row.StateBox = rect.gameObject;
+        row.StateLabel = label;
     }
 
     // 받기 버튼은 클릭음 대신 동전 소리만 낸다. 메인 화면 골드 칩이 함께 올라가지만 그 숫자에는 소리를 따로 내지 않는다.
@@ -227,8 +269,7 @@ public class GoalListPopup : PopupBase
     {
         if (!_built) return;
 
-        UITheme theme = UIThemeStyle.Theme;
-        foreach (RowView row in _rows) RefreshRow(row, theme);
+        foreach (RowView row in _rows) RefreshRow(row);
 
         // 받을 것이 2개 이상일 때만 [모두 받기]를 보이고, 그만큼 목록을 아래로 내린다.
         bool showClaimAll = GoalTracker.CountClaimable(_kind) >= 2;
@@ -241,7 +282,7 @@ public class GoalListPopup : PopupBase
         }
     }
 
-    private static void RefreshRow(RowView row, UITheme theme)
+    private static void RefreshRow(RowView row)
     {
         GoalDefinition goal = row.Goal = CurrentStep(row);
         row.Reward.text = goal.Reward.ToString("N0");
@@ -257,26 +298,17 @@ public class GoalListPopup : PopupBase
         row.BarFill.sizeDelta = new Vector2(barWidth * ratio, row.BarFill.sizeDelta.y);
         row.Progress.text = hidden ? string.Empty : $"{current:N0} / {target:N0}";
 
-        row.Background.color = state == GoalState.Achieved ? RowClaimableColor : RowColor;
-
-        Sprite sprite = null;
-        if (theme != null) sprite = state == GoalState.Achieved ? theme.ButtonGreen : theme.ButtonNavy;
-        if (sprite != null) UIThemeStyle.SetSliced(row.ButtonImage, sprite, Color.white, 1f);
-        row.ButtonImage.color = state == GoalState.Achieved ? Color.white : new Color(1f, 1f, 1f, 0.55f);
-        row.Button.interactable = state == GoalState.Achieved;
-        row.ButtonLabel.text = state switch
-        {
-            GoalState.Achieved => "받기",
-            GoalState.Claimed => "완료",
-            _ => "진행 중"
-        };
-        row.ButtonLabel.color = state == GoalState.InProgress ? DoneColor : Color.white;
+        // 받기 가능한 줄은 줄 색이 아니라 버튼 모양(슬라임)으로 구분한다.
+        bool claimable = state == GoalState.Achieved;
+        row.ClaimButton.SetActive(claimable);
+        row.StateBox.SetActive(!claimable);
+        row.StateLabel.text = state == GoalState.Claimed ? "완료" : "진행 중";
     }
 
     private static TMP_Text Text(RectTransform parent, string name, TMP_FontAsset font, float size, Color color,
         Vector2 leftPosition, Vector2 boxSize)
     {
-        TMP_Text text = UIThemeStyle.CreateText(parent, name, string.Empty, font, size, color,
+        TMP_Text text = JellyStyle.CreateText(parent, name, string.Empty, font, size, color,
             new Vector2(0f, 0.5f), leftPosition, boxSize);
         text.rectTransform.pivot = new Vector2(0f, 0.5f);
         text.rectTransform.anchoredPosition = leftPosition;
@@ -286,18 +318,27 @@ public class GoalListPopup : PopupBase
         return text;
     }
 
-    private static RectTransform Box(RectTransform parent, string name, Color color, Vector2 leftPosition, Vector2 size)
+    // 부모 왼쪽 가운데 기준으로 왼쪽 끝을 leftPosition에 둔 빈 rect
+    private static RectTransform NewRect(string name, RectTransform parent, Vector2 leftPosition, Vector2 size)
     {
-        GameObject obj = new GameObject(name, typeof(RectTransform), typeof(Image));
-        RectTransform rect = (RectTransform)obj.transform;
+        RectTransform rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
         rect.SetParent(parent, false);
         rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
         rect.pivot = new Vector2(0f, 0.5f);
         rect.anchoredPosition = leftPosition;
         rect.sizeDelta = size;
-        Image image = obj.GetComponent<Image>();
-        image.color = color;
-        image.raycastTarget = false;
+        return rect;
+    }
+
+    // 진행도 막대의 홈(어두운 판)과 채움(주 행동): 두께 없이 끝이 둥근 납작한 막대
+    private static RectTransform Bar(RectTransform parent, string name, UIRole role, Vector2 leftPosition, Vector2 size)
+    {
+        RectTransform rect = NewRect(name, parent, leftPosition, size);
+        JellyBoxGraphic bar = rect.gameObject.AddComponent<JellyBoxGraphic>();
+        bar.Role = role;
+        bar.Flat = true;
+        bar.Radius = 999f;
+        bar.raycastTarget = false;
         return rect;
     }
 }

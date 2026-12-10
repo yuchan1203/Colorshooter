@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 // 판 결과로 새로 달성한 업적·퀘스트를 화면 위쪽에 알림(토스트)으로 하나씩 띄운다.
 // 알림은 차례로 나타나 위로 떠오르다 사라지고, 나타날 때마다 업적·퀘스트 소리를 낸다. 결과 팝업보다 위에 그려지도록 별도 Canvas에 둔다.
@@ -20,9 +19,6 @@ public class GoalToastQueue : MonoBehaviour
     private const float HorizontalPadding = 44f;
     private const float MaxWidth = 960f;
 
-    private const string AchievementTag = "<color=#FFD43B>업적</color>";
-    private const string QuestTag = "<color=#8CE99A>퀘스트</color>";
-    private static readonly Color ToastColor = new Color(0.04f, 0.08f, 0.22f, 0.92f);
 
     [SerializeField] private RectTransform _root;
     [SerializeField] private TMP_FontAsset _font;
@@ -37,18 +33,24 @@ public class GoalToastQueue : MonoBehaviour
     {
         if (goals == null || goals.Count == 0) return;
 
+        // 머리말 색: 업적은 보상(꿀색), 퀘스트는 주 행동(초록) 바탕색
+        UIPalette palette = GameAssets.UIPalette;
+        string achievementTag = Tag("업적", palette.Get(UIRole.Reward).Fill);
+        string questTag = Tag("퀘스트", palette.Get(UIRole.Primary).Fill);
         foreach (GoalDefinition goal in goals)
         {
-            if (goal.Kind == GoalKind.Achievement) _pending.Enqueue(($"{AchievementTag}  {goal.Title} 달성!", goal.Kind));
+            if (goal.Kind == GoalKind.Achievement) _pending.Enqueue(($"{achievementTag}  {goal.Title} 달성!", goal.Kind));
         }
         foreach (GoalDefinition goal in goals)
         {
-            if (goal.Kind == GoalKind.Quest) _pending.Enqueue(($"{QuestTag}  {goal.Title} 완료!", goal.Kind));
+            if (goal.Kind == GoalKind.Quest) _pending.Enqueue(($"{questTag}  {goal.Title} 완료!", goal.Kind));
         }
 
         _waitWhile = waitWhile;
         if (_runner == null) _runner = StartCoroutine(Run());
     }
+
+    private static string Tag(string label, Color color) => $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{label}</color>";
 
     private IEnumerator Run()
     {
@@ -68,25 +70,26 @@ public class GoalToastQueue : MonoBehaviour
     {
         RectTransform parent = _root != null ? _root : (RectTransform)transform;
 
-        GameObject obj = new GameObject("Toast", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
-        RectTransform rect = (RectTransform)obj.transform;
-        rect.SetParent(parent, false);
+        // 어두운 판 알약에 흰 글자(윤곽색 밑그림자). 글자는 두께를 뺀 몸 가운데에 둔다.
+        JellyBoxGraphic background = JellyStyle.Box(parent, "Toast", UIRole.Dark);
+        background.Radius = 999f;
+        background.raycastTarget = false;
+        background.gameObject.AddComponent<CanvasGroup>();
+        RectTransform rect = background.rectTransform;
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = new Vector2(0f, _startY);
+        rect.sizeDelta = new Vector2(MaxWidth, ToastHeight);
+        float depth = background.PressDepth;
 
-        Image background = obj.GetComponent<Image>();
-        background.raycastTarget = false;
-        background.color = ToastColor;
-        UITheme theme = UIThemeStyle.Theme;
-        if (theme != null) UIThemeStyle.SetSliced(background, theme.BarDark, ToastColor, 1f);
-
-        TMP_Text text = UIThemeStyle.CreateText(rect, "Text", message, _font, 44f, Color.white,
+        TMP_Text text = JellyStyle.CreateText(rect, "Text", message, _font, UiText.Body, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(MaxWidth, ToastHeight));
         text.textWrappingMode = TextWrappingModes.NoWrap;
+        JellyStyle.Label(text, UIRole.Dark);
         float width = Mathf.Min(MaxWidth, text.GetPreferredValues(message).x + HorizontalPadding * 2f);
         rect.sizeDelta = new Vector2(width, ToastHeight);
-        text.rectTransform.sizeDelta = new Vector2(width - HorizontalPadding, ToastHeight);
+        text.rectTransform.sizeDelta = new Vector2(width - HorizontalPadding, ToastHeight - depth);
+        text.rectTransform.anchoredPosition = new Vector2(0f, depth * 0.5f);
 
         return rect;
     }
