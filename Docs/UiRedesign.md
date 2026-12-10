@@ -64,7 +64,7 @@
 | 4 | 움직임 `JellyMotion`·`JellyPress` | 완료 |
 | 5 | 아이콘·스타일 도우미·부품 견본 | 완료 |
 | 6 | 메인 화면 | 완료 |
-| 7 | 팝업 | 대기 |
+| 7 | 팝업 | 완료 |
 | 8 | 스테이지 지도 | 대기 |
 | 9 | 게임 화면 | 대기 |
 | 10 | 프롤로그 | 대기 |
@@ -269,7 +269,7 @@
 ### Task 7: 팝업
 
 **Files:**
-- Modify: `Assets/00.Scene/MainScene.unity`(빌더), `UI/Popup/PopupBase.cs`, `SettingsPopup.cs`, `StatsPopup.cs`, `GoalListPopup.cs`, `ResetConfirmButton.cs`, `UI/Common/ScrollMoreHint.cs`, `UI/Common/GoalToastQueue.cs`, `UI/Graphic/SwitchGraphic.cs`
+- Modify: `Assets/00.Scene/MainScene.unity`(빌더), `UI/Popup/PopupBase.cs`, `SettingsPopup.cs`, `StatsPopup.cs`, `GoalListPopup.cs`, `ResetConfirmButton.cs`, `UI/Common/ScrollMoreHint.cs`, `UI/Common/GoalToastQueue.cs`, `UI/Graphic/SwitchGraphic.cs`, (더함) `UI/Graphic/JellyBoxGraphic.cs`
 - Builder: `scratchpad/builders/PopupJelly.cs`
 
 **Interfaces:**
@@ -284,13 +284,29 @@
   - 목표 알림은 Dark 알약에 흰 글자.
 - `GoalListPopup` 받기 버튼: `Achieved`이면 슬라임(Primary, 눈 Open, 글자 `받기`), `InProgress`·`Claimed`이면 `JellyBoxGraphic` `SetColors(EmptyFill, EmptyEdge)`에 흰 글자(지금 문구 그대로). 줄 바탕의 받기 가능 강조색(`RowClaimableColor`)은 지우고 버튼 모양으로만 구분한다. 모두 받기는 Primary 판.
 - 빌더: 세 팝업의 `Panel` → Paper(큰 것), `Title_Backing` → Menu, `CloseButton` → Menu 원 + 흰 `Cross` 아이콘, `ClaimAllButton` → Primary. 제목 리본 오른쪽 위에 장식 슬라임(Menu, 72px, 눈 Happy, `SlimeIdle`, raycast 끔). `Dim` 색은 `#080614` 알파 0.6.
+- (더함) `JellyBoxGraphic.Flat`(직렬화 `_flat`): 두께 없이 그린다. 슬라이더·진행도 막대의 홈과 채움, 초기화의 줄어드는 막대, 통계 줄에 쓴다. 윤곽은 짧은 변의 4분의 1까지만 쓴다(전에는 절반). 22~28px 막대에서 윤곽 10이 바탕을 덮었다. 몸 짧은 변이 40 이상인 판은 그대로다.
+- 구현 메모(계획과 달라진 것·더한 것):
+  - 팝업은 넷(환경설정·통계·퀘스트·업적)이다. 빌더(`scratchpad/builders/PopupJelly.cs`)가 넷 모두 바꿨다.
+  - 제목 글자는 64(전과 같음)이고, 흰 글자 밑그림자 재질은 씬에 저장할 수 없어 각 팝업의 `Build`가 `JellyStyle.Label(_title, Menu)`로 깐다. 장식 슬라임은 몸 바닥이 리본 위 가장자리에 닿게(그림자 자리만 리본에 걸침) 리본 오른쪽 끝에서 70 안쪽에 둔다.
+  - 닫기 원은 몸이 원이 되도록 rect를 84×98로 늘리고 몸 가운데는 예전 자리에 둔다. 흰 X는 40px.
+  - 목록 줄 판(설정·퀘스트·업적)은 두께가 있어 글자·막대·스위치를 두께의 절반만큼 올린다. **통계 줄(높이 56)은 두께를 주면 흰 바탕이 윤곽에 덮여 글자가 넘쳐 납작하게(`Flat`) 그린다.** 줄 글자는 작은 글(32)이다(38·40 → 본문 44는 몸을 넘친다).
+  - 글자 크기: 묶음 제목 46 → 44, 줄 이름·값 40 → 44, 설명 28 → 32, 퀘스트 제목 40 → 44, 조건·진행도·보상 → 32(조건·진행도는 22까지 자동으로 줄임), 초기화 52 → 44, 말풍선 34 → 32, 모두 받기 42 → 44. 설명·진행도·버전 글자는 글 판 글자색을 바탕 쪽으로 35% 섞은 색이다.
+  - 볼륨 슬라이더: 홈 높이 24 → 28, 손잡이 70 → 60(몸이 원이 되게 rect를 아래로 두께만큼 늘림), 줄 가운데 −32 → −20. 손잡이 두께가 줄 판 아래 가장자리에 걸려서 올렸다. 손잡이 스프라이트 필드(`_sliderHandle`)와 `_coinSprite`는 지웠다. 슬라이더의 눌림 색 변화(ColorTint)는 그대로다.
+  - 받기 슬라임은 200×72로 그리니 납작한 웅덩이처럼 보여 160×90으로 했다(가로 가운데는 상태 판과 같고, 그림자 자리는 줄 판 두께 띠에 걸친다). 진행 중·받음은 200×72 빈 칸 색 판이고 누를 수 없다(버튼 없음). 받기 슬라임과 상태 판은 따로 만들어 상태에 따라 하나만 켠다.
+  - 스위치: 켜짐 Primary·꺼짐 Dark 바탕에 각자의 윤곽(5), 손잡이는 흰색에 막대와 같은 윤곽(4). 흐린 그림자는 지웠다.
+  - 초기화 경고 문구는 어두운 말풍선 위에서 위험 바탕색, 완료 문구는 흰색이다. 목표 알림 머리말 색은 업적 보상 바탕, 퀘스트 주 행동 바탕이다.
 
 - [x] **Step 1: `PopupBase` 열기·닫기를 `JellyMotion`으로** — Task 4에서 곡선과 시간(0.4/0.2)을 함께 바꿨다. 열고 0.05초 뒤 닫는 경우(Review Focus 3)는 Step 5에서 본다.
-- [ ] **Step 2: 빌더 실행·저장**
-- [ ] **Step 3: 팝업 코드 색·부품 바꾸기**
-- [ ] **Step 4: `script_recompile` → 콘솔 → `test_run`**
-- [ ] **Step 5: 플레이 확인**(PlayerPrefs 백업) — 환경설정·통계·퀘스트·업적을 차례로 열어 캡처(목록 끝까지 스크롤한 것도). 열고 0.05초 뒤 닫아 0.3초 뒤 `_panel.localScale == 1`, 팝업 비활성인지 확인(Review Focus 3). 초기화 버튼 한 번 눌러 안내 말풍선 캡처(두 번 누르지 않는다). 받기 가능한 목표가 없으면 `GoalTracker` 상태를 백업 상태에서만 바꿔 본다. 복원.
-- [ ] **Step 6: 커밋** — `design: 메인 화면 팝업을 젤리 톤으로 바꿈`
+- [x] **Step 2: 빌더 실행·저장** — 코드(Step 3)를 먼저 바꾸고 실행했다(빌더가 `Flat`을 쓴다).
+- [x] **Step 3: 팝업 코드 색·부품 바꾸기**
+- [x] **Step 4: `script_recompile` → 콘솔 → `test_run`** — 92개 모두 PASS, 콘솔 에러·경고 0.
+- [x] **Step 5: 플레이 확인**(PlayerPrefs 백업) — 환경설정·통계·퀘스트·업적을 차례로 열어 캡처(목록 끝까지 스크롤한 것도). 열고 0.05초 뒤 닫아 0.3초 뒤 `_panel.localScale == 1`, 팝업 비활성인지 확인(Review Focus 3). 초기화 버튼 한 번 눌러 안내 말풍선 캡처(두 번 누르지 않는다). 받기 가능한 목표가 없으면 `GoalTracker` 상태를 백업 상태에서만 바꿔 본다. 복원.
+  - 네 팝업 모두 캡처했고, 업적은 끝까지 내리면 아래 흐림이 사라진다. 통계를 열고 0.05초 뒤 닫아 0.3초 뒤 배율 1, 비활성, `IsOpen` false를 확인했다.
+  - 초기화를 한 번 눌러 어두운 말풍선과 줄어드는 막대를 봤다(두 번 누르지 않았다).
+  - 받기 가능한 퀘스트가 없어 Q19·Q20을 메모리에서만 달성으로 바꿔 받기 슬라임과 모두 받기를 봤다(받지 않았다). 목표 알림은 메인 화면 캔버스에 `GoalToastQueue`를 임시로 붙여 업적·퀘스트 하나씩 띄워 봤다.
+  - 복원 뒤 레지스트리를 다시 내보내 백업과 바이트 단위로 같은 것을 확인했다.
+  - 미확인: 게임 화면(GameScene)의 실제 판 정산에서 뜨는 목표 알림, 다른 화면비.
+- [x] **Step 6: 커밋** — `feat: 톤 윤곽 판을 두께 없이 그릴 수 있게 하고 가는 막대의 윤곽을 줄임`(공용 부품), `design: 메인 화면 팝업을 젤리 톤으로 바꿈`
 
 ### Task 8: 스테이지 지도
 
