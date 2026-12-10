@@ -60,7 +60,7 @@
 |---|---|---|
 | 1 | `UIPalette`와 `GameAssets` 연결 | 완료 |
 | 2 | 톤 윤곽 판 `JellyBoxGraphic` | 완료 |
-| 3 | 슬라임 `SlimeGraphic`·`SlimeEyes`·`SlimeIdle` | 대기 |
+| 3 | 슬라임 `SlimeGraphic`·`SlimeEyes`·`SlimeIdle` | 완료 |
 | 4 | 움직임 `JellyMotion`·`JellyPress` | 대기 |
 | 5 | 아이콘·스타일 도우미·부품 견본 | 대기 |
 | 6 | 메인 화면 | 대기 |
@@ -139,18 +139,23 @@
   - `SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter` — 필드 `_role`, `_useCustom`, `_customFill/_customEdge`, `_crown(bool)`, `_shadow(bool, 기본 켬: 아래 납작한 그림자 알파 0.35)`. 속성 `Role`, `Pressed`(0~1: 가로 1.06 × 세로 0.9까지 납작해짐), `Squash`(Vector2, 숨쉬기용 바닥 기준 배율), `BodyRadius`(짧은 변/2 × 0.9), `void SetColors(Color fill, Color edge)`. 몸 아래쪽에 윤곽색 알파 0.45 음영 띠, 왼쪽 위 반사광. 누름 판정은 rect에 내접한 타원(도형보다 넉넉하게 rect 전체 타원).
   - `public enum SlimeEyeStyle { Open, Happy, Closed }`; `SlimeEyes : MaskableGraphic` — 필드 `_style`, `_eyeSize(float px, 눈 하나의 지름)`, `_gap(float px, 눈 사이)`. 속성 `Style`, `Blink`(0~1, 1이면 감은 선). 색은 `UIPalette.Eye`.
   - `SlimeIdle : MonoBehaviour` — 속성 `bool Bounce { get; set; }`(직렬화 필드 `_bounce`). `static Vector2 BreathScale(float t)`(주기 2.4초, 가로·세로가 반대로 최대 3%, 곱이 1에 가깝다), `static float HopHeight(float t)`(주기 1.1초, 0~1). 깜빡임 간격 2.5~4.5초 무작위, 한 번 0.12초. 감은 눈(`Closed`)이면 깜빡이지 않고 숨쉬기 주기를 1.5배로 늘린다. `Bounce`면 높이를 `rect 높이 × 0.1 × HopHeight`만큼 올린다.
-  - `sealed class SlimeView { RectTransform Root; SlimeGraphic Body; SlimeEyes Eyes; SlimeIdle Idle; }`, `static SlimeView SlimeUi.Create(Transform parent, string name, UIRole role, Vector2 size, SlimeEyeStyle eyes)` — 눈 크기는 몸 높이의 0.11(최대 40px), 눈 사이는 눈 크기 × 1.6, 눈 자리는 몸 위에서 높이의 0.32 아래. 넓은 버튼도 눈 크기는 높이로만 정한다. `MapUi.New`로 만든다.
+  - `sealed class SlimeView { RectTransform Root; SlimeGraphic Body; SlimeEyes Eyes; SlimeIdle Idle; RectTransform Content; }`, `static SlimeView SlimeUi.Create(Transform parent, string name, UIRole role, Vector2 size, SlimeEyeStyle eyes)` — 눈 크기는 몸 높이의 0.11(최대 40px), 눈 사이는 눈 크기 × 1.6, 눈 자리는 몸 위에서 높이의 0.32 아래. 넓은 버튼도 눈 크기는 높이로만 정한다. `MapUi.New`로 만든다. 크기나 그림자를 바꾼 뒤에는 `SlimeUi.PlaceEyes(body, eyes)`로 눈 자리를 다시 정한다.
+  - 구현 메모(계획에 더한 것):
+    - `SlimeGraphic.Content`(RectTransform): 몸을 따라 늘고 줄며 뛰는 자식 묶음(눈, 배의 아이콘·글자). rect를 가득 채우게(앵커 0~1, 여백 0) 두면 `Squash`·`Pressed`·`Lift`만큼 같이 옮긴다. 몸만 메시로 바뀌고 눈·글자가 제자리에 남는 것을 막는다.
+    - `SlimeGraphic.Lift`(뛴 높이 px): `SlimeIdle.Bounce`는 RectTransform을 옮기지 않고 이 값만 바꾼다. 그림자는 땅에 남아 작아진다. 배치 코드가 정한 자리와 부딪지 않는다.
+    - 몸 자리(`BodyRect`): 좌우는 짧은 변의 5%, 아래는 그림자 자리 12%(그림자를 끄면 4%), 위는 4%를 비운다. 왕관은 몸 위로 rect 밖까지 나온다(몸 높이의 약 0.26).
+    - 공용 도구는 `JellyShapes`(`SlimeOutline`, `SlimeShoulder`, `EllipseOutline`, `AddStroke`, `AddDot`, `AddGradientQuad`)에 두었다. `JellyBoxGraphic`의 반사광도 `EllipseOutline`을 쓴다.
 
-- [ ] **Step 1: 실패하는 테스트 작성** (`JellyShapeTests`에 더함)
+- [x] **Step 1: 실패하는 테스트 작성** (`JellyShapeTests`에 더함)
   - `슬라임은_바닥이_평평하고_좌우_대칭이다`: `SlimeOutline(new Rect(0,0,200,180), 48)`의 최소 y == 0, 최소 y를 가진 점이 2개 이상, 각 점 (x,y)에 대해 (200−x, y)와 0.5 이내인 점이 있다.
   - `슬라임은_사각_안에_있다`.
   - `숨쉬기는_3퍼센트_안에서_움직인다`: t를 0~2.4 사이 0.05 간격으로 볼 때 `BreathScale`의 x·y가 [0.97, 1.03] 안, `BreathScale(0)` == (1,1).
   - `통통_튐은_0과_1_사이다`: `HopHeight(0) == 0`, 최댓값 ≤ 1, `HopHeight(1.1)` ≈ 0.
-- [ ] **Step 2: 실패 확인** — `test_run`.
-- [ ] **Step 3: 구현**
-- [ ] **Step 4: 통과 확인** — `test_run`.
-- [ ] **Step 5: 눈으로 확인** — Task 2 견본에 슬라임(역할별, 눈 세 가지, 왕관, 가로로 4배 늘린 것)을 더해 캡처. 늘린 슬라임의 눈이 둥근지, 가운데인지 본다(시안에서 눈이 치우친 실수가 있었다).
-- [ ] **Step 6: 커밋** — `feat: 슬라임 모양 UI 부품(몸·눈·숨쉬기) 추가`
+- [x] **Step 2: 실패 확인** — `test_run`.
+- [x] **Step 3: 구현**
+- [x] **Step 4: 통과 확인** — `test_run`.
+- [x] **Step 5: 눈으로 확인** — Task 2 견본에 슬라임(역할별, 눈 세 가지, 왕관, 가로로 4배 늘린 것)을 더해 캡처. 늘린 슬라임의 눈이 둥근지, 가운데인지 본다(시안에서 눈이 치우친 실수가 있었다).
+- [x] **Step 6: 커밋** — `feat: 슬라임 모양 UI 부품(몸·눈·숨쉬기) 추가`
 
 ### Task 4: 움직임 `JellyMotion`·`JellyPress`
 
@@ -163,7 +168,7 @@
 - Produces:
   - `static class JellyMotion` — 상수 `ReleaseDuration 0.35f`, `OpenDuration 0.4f`, `CloseDuration 0.2f`. `Vector2 Release(float p)`(키: 0→(1,1), 0.3→(1.13,0.85), 0.55→(0.94,1.08), 0.8→(1.03,0.98), 1→(1,1), 키 사이는 smoothstep), `Vector2 Open(float p)`(0→(0.2,0.1), 0.45→(1.08,0.92), 0.7→(0.97,1.04), 1→(1,1)), `Vector2 Close(float p)`(0→(1,1), 1→(0.6,0.2), 가속), `float CloseAlpha(float p)`(앞 30%는 1, 뒤로 0까지). p는 0~1로 자른다.
   - `interface IJellyPressable { float Pressed { set; } }` — `JellyBoxGraphic`, `SlimeGraphic`이 구현.
-  - `JellyPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler` — 필드 `_squish(bool, 기본 켬)`, `_content(RectTransform, 선택: 눌릴 때 두께만큼 함께 내려갈 글자·아이콘 묶음)`. 같은 오브젝트의 `IJellyPressable`의 `Pressed`를 누르는 동안 0.06초에 1로, 떼면 0.06초에 0으로. 손가락을 떼면(눌린 채 밖으로 나간 경우 포함) `_squish`면 `transform.localScale`을 `Release`로 0.35초. `Selectable`이 있고 `interactable`이 꺼져 있으면 아무것도 하지 않는다. 꺼질 때(`OnDisable`) 눌림과 배율을 원래대로. 모두 실제 시간.
+  - `JellyPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler` — 필드 `_squish(bool, 기본 켬)`, `_content(RectTransform, 선택: 눌릴 때 두께만큼 함께 내려갈 글자·아이콘 묶음. 슬라임은 `SlimeGraphic`이 자기 `Content`를 옮기므로 비워 둔다)`. 같은 오브젝트의 `IJellyPressable`의 `Pressed`를 누르는 동안 0.06초에 1로, 떼면 0.06초에 0으로. 손가락을 떼면(눌린 채 밖으로 나간 경우 포함) `_squish`면 `transform.localScale`을 `Release`로 0.35초. `Selectable`이 있고 `interactable`이 꺼져 있으면 아무것도 하지 않는다. 꺼질 때(`OnDisable`) 눌림과 배율을 원래대로. 모두 실제 시간.
   - `public bool IsHeld { get; }` — 지금 눌려 있는지.
   - `static JellyPress JellyPress.Attach(Component target, bool squish = true, RectTransform content = null)`.
 - `PopupBase.OpenScale/CloseScale`은 지우고 쓰던 곳을 `JellyMotion.Open/Close`로 바꾼다. `PopupBase`의 열기·닫기 시간도 `OpenDuration/CloseDuration`으로 바꾼다. 다른 곳(인트로 카드 등)의 시간은 그대로 두고 곡선만 바꾼다.
@@ -219,9 +224,9 @@
 - [ ] **Step 1: 빌더 작성·실행** — 씬 오브젝트를 바꾸고 저장:
   - 맨 뒤에 `Backdrop`(`BackdropGraphic`, 전체 화면) 추가
   - `GoldDisplay`의 `Image` → `JellyBoxGraphic`(Reward, 알약), `CoinIcon` → `IconGraphic.Coin`(보상 윤곽색)
-  - 메뉴 버튼 4개의 `Circle`·`Icon` → 버튼 루트에 `SlimeGraphic`(Menu) + `SlimeEyes` + 흰 `IconGraphic`(배 자리), `JellyPress`
+  - 메뉴 버튼 4개의 `Circle`·`Icon` → 버튼 루트에 `SlimeGraphic`(Menu) + `SlimeEyes` + 흰 `IconGraphic`(배 자리), `JellyPress`. 눈·아이콘은 루트를 가득 채운 `Content` 아래에 두고 `SlimeGraphic.Content`에 연결한다(Task 3 메모)
   - `Badge` 2개 → 작은 `SlimeGraphic`(Danger, 44px, 눈 Open)
-  - 스테이지 선택 버튼 `Image` → `SlimeGraphic`(Primary) + 눈, 글자는 `JellyStyle.Label(Primary)`
+  - 스테이지 선택 버튼 `Image` → `SlimeGraphic`(Primary) + 눈, 글자는 `JellyStyle.Label(Primary)`. 눈·글자는 `Content` 아래
   - 같은 GameObject에 `Image`와 새 Graphic을 함께 둘 수 없으므로 `DestroyImmediate(image)` 뒤 `AddComponent`, 버튼의 `targetGraphic`을 새 Graphic으로.
 - [ ] **Step 2: `MainSceneUI.ApplyTheme`을 `JellyStyle`로 바꾼다** — 로고 색은 그대로, 부제 색은 `Menu` 바탕(`#9B7BFF`)을 흰색 쪽으로 40% 섞은 색.
 - [ ] **Step 3: `AmbientShape`·`MainSceneAmbient`·`AmbientBurst`를 슬라임으로**
@@ -266,7 +271,7 @@
   - 깬 곳: Primary, 눈 Happy
   - 갈 수 있는 곳: Reward, 눈 Open, `SlimeIdle.Bounce = true`
   - 잠긴 곳: `SetColors(LockedFill, LockedEdge)`, 눈 Closed
-  - 보스: 왕관 켬, 열렸으면 Danger, 잠겼으면 잠긴 색
+  - 보스: 왕관 켬, 열렸으면 Danger, 잠겼으면 잠긴 색. 왕관은 지금 늘 보상 색이라 잠긴 보스의 왕관을 회색으로 할지 이때 정한다
   - 번호 글자는 그 상태 역할의 글자색(잠긴 곳은 `LockedEdge`), 몸 가운데보다 높이의 0.12 아래
   - 별은 자리 그대로 두고 얻은 별은 Reward 바탕·윤곽, 못 얻은 별은 빈 칸 색
 - `StageInfoCard`: 카드 판·꼬리는 Paper, 글자는 Paper 글자색, 시작 버튼은 슬라임(Primary, 눈 Open, 글자 `시작`). 작은 공식 그림은 그대로.
