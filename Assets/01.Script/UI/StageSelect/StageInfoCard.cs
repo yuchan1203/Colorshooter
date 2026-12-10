@@ -17,22 +17,26 @@ public class StageInfoCard : MonoBehaviour
     private const float ButtonGap = 14f;
     private const float IconRow = 70f;          // 소개 요소 그림 줄(H-1)
     private const float IconSize = 62f;
-    private const float ButtonWidth = 210f;
-    private const float ButtonHeight = 80f;
+    private const float ButtonWidth = 190f;
+    private const float ButtonHeight = 104f;
+    private const float ButtonSink = 10f;       // 시작 슬라임의 그림자 자리를 아래 여백에 묻는다
+    private const float ButtonEyeDrop = 0.18f;  // 배에 글자를 얹으려고 눈을 위로 올린다
     private const float MinWidth = 300f;
     private const float MaxWidth = 440f;
     private const float EdgeMargin = 16f;       // 지도 좌우 끝과 띄울 거리
     private const float NodeGap = 8f;           // 노드 가장자리와 꼬리 끝 사이
-    private const float TailLength = 24f;
-    private const float TailWidth = 40f;
-    private const float TailOverlap = 6f;       // 꼬리 밑변을 카드 밑에 숨겨 이음매가 보이지 않게 한다
-    private const float CardPixelsPerUnit = 1.7f;
-    private const float ButtonPixelsPerUnit = 1.6f;
-    private const float ShadowOffset = 8f;
 
-    private const float TitleSize = 44f;
-    private const float DetailSize = 30f;
-    private const float ButtonTextSize = 40f;
+    // 꼬리: 윤곽색 삼각형 위에 바탕색 삼각형을 겹쳐 꼬리에도 윤곽을 두른다. 둘 다 밑변을 카드 안에 묻어
+    // 바탕색 삼각형이 카드 윤곽을 덮으므로 카드와 꼬리가 한 판으로 이어진다.
+    private const float TailLength = 30f;       // 카드 가장자리에서 꼬리 끝까지
+    private const float TailWidth = 48f;        // 윤곽 삼각형 밑변
+    private const float TailOverlap = 8f;       // 윤곽 삼각형 밑변을 카드 윤곽 안에 묻는 깊이(카드 윤곽 두께보다 얕게)
+    private const float TailOutline = 8f;
+    private const float TailFillOverlap = 14f;  // 바탕 삼각형 밑변은 카드 윤곽을 지나 바탕까지 들어간다
+
+    private const float TitleSize = UiText.Body;
+    private const float DetailSize = UiText.Small;
+    private const float DetailFade = 0.35f;     // 안내 글자는 글 판 글자색을 바탕 쪽으로 이만큼 섞는다
     private const float MinTextScale = 0.75f;   // 지도가 좁아 카드가 줄면 글자를 이만큼까지 줄인다
 
     private const float OpenDuration = 0.12f;
@@ -40,14 +44,9 @@ public class StageInfoCard : MonoBehaviour
     private const float OpenScale = 0.85f;
     private const float RiseDistance = 14f;
 
-    // UITheme.BarDark 가운데 색. 꼬리를 카드 바탕과 같은 색으로 칠한다(테마가 없을 때 바탕색으로도 쓴다).
-    private static readonly Color CardColor = new Color(0f, 0.282f, 0.537f);
-    private static readonly Color DetailColor = new Color(0.74f, 0.86f, 1f);
-    private static readonly Color ShadowColor = new Color(0f, 0.04f, 0.12f, 0.3f);
-    private static readonly Color ButtonFallbackColor = new Color(0.2f, 0.72f, 0.25f);
-
     private RectTransform _rect;
     private CanvasGroup _group;
+    private JellyBoxGraphic _background;
     private RectTransform _tail;
     private TMP_Text _title;
     private TMP_Text _detail;
@@ -70,13 +69,13 @@ public class StageInfoCard : MonoBehaviour
 
     public event Action<int> StartRequested;
 
-    public static StageInfoCard Create(Transform parent, TMP_FontAsset font, UITheme theme)
+    public static StageInfoCard Create(Transform parent, TMP_FontAsset font)
     {
         RectTransform rect = MapUi.NewRect("InfoCard", parent);
         // 노드와 같이 Content 아래 끝 가운데를 기준점으로 쓴다.
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
         StageInfoCard card = rect.gameObject.AddComponent<StageInfoCard>();
-        card.Build(rect, font, theme);
+        card.Build(rect, font);
         rect.gameObject.SetActive(false);
         return card;
     }
@@ -93,14 +92,17 @@ public class StageInfoCard : MonoBehaviour
         _group.blocksRaycasts = true;
 
         // 노드 쪽 가장자리를 기준점으로 둔다. 커지는 연출이 노드에서 나오는 것처럼 보이고, 폭이 바뀌어도 꼬리 쪽은 그대로다.
+        // 판 아래 두께를 뺀 몸 가운데(꼬리 자리)가 노드 가운데 높이에 오도록 두께의 절반만큼 내린다.
         float side = onRight ? 1f : -1f;
-        float edge = nodeRadius + NodeGap + TailLength - TailOverlap;
+        float edge = nodeRadius + NodeGap + TailLength;
+        float depth = _background.Depth;
         _rect.pivot = new Vector2(onRight ? 0f : 1f, 0.5f);
-        _basePosition = nodeCenter + new Vector2(side * edge, 0f);
+        _basePosition = nodeCenter + new Vector2(side * edge, -depth * 0.5f);
         _room = mapWidth * 0.5f - EdgeMargin - side * _basePosition.x;
 
+        // 꼬리 묶음의 +x가 노드 쪽을 향하게 뒤집는다.
         _tail.anchorMin = _tail.anchorMax = new Vector2(onRight ? 0f : 1f, 0.5f);
-        _tail.anchoredPosition = new Vector2(-side * (TailLength * 0.5f - TailOverlap), 0f);
+        _tail.anchoredPosition = new Vector2(0f, depth * 0.5f);
         _tail.localScale = new Vector3(-side, 1f, 1f);
 
         SetIcons(canStart ? introKeys : null);
@@ -182,7 +184,7 @@ public class StageInfoCard : MonoBehaviour
         textWidth = Mathf.Max(textWidth, _iconCount * IconRow);
         float width = Mathf.Min(Mathf.Clamp(textWidth + PaddingX * 2f, MinWidth, MaxWidth), _room);
         float height = PaddingTop + TitleHeight + DetailHeight + (_iconCount > 0 ? IconRow : 0f) +
-                       (canStart ? ButtonGap + ButtonHeight : 0f) + PaddingBottom;
+                       (canStart ? ButtonGap + ButtonHeight - ButtonSink : 0f) + PaddingBottom + _background.Depth;
         _rect.sizeDelta = new Vector2(width, height);
     }
 
@@ -231,55 +233,81 @@ public class StageInfoCard : MonoBehaviour
         StartRequested?.Invoke(StageIndex);
     }
 
-    private void Build(RectTransform rect, TMP_FontAsset font, UITheme theme)
+    private void Build(RectTransform rect, TMP_FontAsset font)
     {
         _rect = rect;
         _group = rect.gameObject.AddComponent<CanvasGroup>();
+        UIPalette palette = GameAssets.UIPalette;
+        UIRoleColors paper = palette.Get(UIRole.Paper);
 
-        // 그리는 순서: 그림자 → 꼬리 → 바탕 → 글자 → 버튼. 꼬리 밑변은 바탕에 가려진다.
-        Image shadow = MapUi.NewImage("Shadow", rect, null, ShadowColor);
-        Fill(shadow.rectTransform, new Vector2(0f, -ShadowOffset));
+        // 그리는 순서: 바탕 → 꼬리 → 글자 → 버튼. 꼬리 밑변은 카드 윤곽을 덮어 카드와 이어진다.
+        // 바탕은 눌림을 받아 카드 아래 노드나 지도 빈 곳이 눌리지 않게 막는다.
+        _background = MapUi.New<JellyBoxGraphic>("Background", rect);
+        _background.Role = UIRole.Paper;
+        Fill(_background.rectTransform, Vector2.zero);
 
         _tail = MapUi.NewRect("Tail", rect);
         _tail.pivot = new Vector2(0.5f, 0.5f);
-        _tail.sizeDelta = new Vector2(TailLength, TailWidth);
-        TriangleGraphic tail = _tail.gameObject.AddComponent<TriangleGraphic>();
-        tail.color = CardColor;
-        tail.raycastTarget = false;
+        _tail.sizeDelta = Vector2.zero;
+        BuildTail(_tail, paper);
 
-        // 바탕은 눌림을 받아 카드 아래 노드나 지도 빈 곳이 눌리지 않게 막는다.
-        Image background = MapUi.NewImage("Background", rect, null, CardColor, true);
-        Fill(background.rectTransform, Vector2.zero);
-        if (theme != null)
-        {
-            UIThemeStyle.SetSliced(background, theme.BarDark, Color.white, CardPixelsPerUnit);
-            UIThemeStyle.SetSliced(shadow, theme.BarDark, ShadowColor, CardPixelsPerUnit);
-        }
-
-        _title = NewText("Title", rect, font, TitleSize, Color.white);
+        _title = NewText("Title", rect, font, TitleSize, paper.Text);
         TopRow(_title.rectTransform, PaddingTop, TitleHeight);
-        _detail = NewText("Detail", rect, font, DetailSize, DetailColor);
+        _detail = NewText("Detail", rect, font, DetailSize, Color.Lerp(paper.Text, paper.Fill, DetailFade));
         TopRow(_detail.rectTransform, PaddingTop + TitleHeight, DetailHeight);
         _font = font;
         _icons = MapUi.NewRect("Icons", rect);
         TopRow(_icons, PaddingTop + TitleHeight + DetailHeight, IconRow);
 
-        RectTransform buttonRect = MapUi.NewRect("StartButton", rect);
+        // 시작: 주 행동 색 슬라임. 바닥 가운데 pivot이라 그림자가 판에 붙은 채 출렁인다.
+        SlimeView slime = SlimeUi.Create(rect, "StartButton", UIRole.Primary, new Vector2(ButtonWidth, ButtonHeight), SlimeEyeStyle.Open);
+        RectTransform buttonRect = slime.Root;
         buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0.5f, 0f);
         buttonRect.pivot = new Vector2(0.5f, 0f);
-        buttonRect.anchoredPosition = new Vector2(0f, PaddingBottom);
-        buttonRect.sizeDelta = new Vector2(ButtonWidth, ButtonHeight);
-        Image buttonImage = buttonRect.gameObject.AddComponent<Image>();
-        buttonImage.color = ButtonFallbackColor;
-        if (theme != null) UIThemeStyle.SetSliced(buttonImage, theme.ButtonGreen, Color.white, ButtonPixelsPerUnit);
-        _startButton = buttonRect.gameObject.AddComponent<Button>();
-        _startButton.targetGraphic = buttonImage;
-        _startButton.onClick.AddListener(OnStartClicked);
+        buttonRect.anchoredPosition = new Vector2(0f, _background.Depth + PaddingBottom - ButtonSink);
+        SlimeUi.PlaceEyes(slime.Body, slime.Eyes, ButtonEyeDrop);
 
-        TMP_Text label = NewText("Label", buttonRect, font, ButtonTextSize, Color.white);
+        // 글자 칸: 몸 바닥 음영 위부터 눈 바로 아래까지
+        Rect body = slime.Body.BodyRect;
+        Rect box = buttonRect.rect;
+        float eyeBottom = body.yMax - body.height * ButtonEyeDrop - slime.Eyes.EyeSize * 0.5f;
+        TMP_Text label = NewText("Label", slime.Content, font, UiText.Body, palette.Get(UIRole.Primary).Text);
         label.text = "시작";
-        // 버튼 그림 아래쪽 두께만큼 글자를 살짝 올린다.
-        Fill(label.rectTransform, new Vector2(0f, 3f));
+        RectTransform labelRect = label.rectTransform;
+        labelRect.anchorMin = Vector2.zero;
+        labelRect.anchorMax = new Vector2(1f, 0f);
+        labelRect.pivot = new Vector2(0.5f, 0f);
+        labelRect.offsetMin = new Vector2(16f, body.yMin + body.height * 0.07f - box.yMin);
+        labelRect.offsetMax = new Vector2(-16f, eyeBottom - 2f - box.yMin);
+
+        _startButton = buttonRect.gameObject.AddComponent<Button>();
+        _startButton.onClick.AddListener(OnStartClicked);
+        JellyStyle.MakeButton(_startButton);
+    }
+
+    // 꼬리 묶음의 원점은 카드 가장자리이고 +x가 노드 쪽이다. 윤곽 삼각형과 바탕 삼각형의 비스듬한 변이 나란하도록
+    // 바탕 삼각형 끝을 윤곽 두께 / sin(반꼭지각)만큼 물린다.
+    private static void BuildTail(RectTransform tail, UIRoleColors colors)
+    {
+        float outerLength = TailLength + TailOverlap;
+        float slope = TailWidth * 0.5f / outerLength;
+        float halfAngle = Mathf.Atan(slope);
+        float innerLength = TailLength - TailOutline / Mathf.Sin(halfAngle) + TailFillOverlap;
+
+        TailPiece(tail, "Edge", colors.Edge, -TailOverlap, outerLength, TailWidth);
+        TailPiece(tail, "Fill", colors.Fill, -TailFillOverlap, innerLength, innerLength * slope * 2f);
+    }
+
+    private static void TailPiece(RectTransform tail, string name, Color color, float start, float length, float width)
+    {
+        TriangleGraphic piece = MapUi.New<TriangleGraphic>(name, tail);
+        piece.color = color;
+        piece.raycastTarget = false;
+        RectTransform rect = piece.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0f, 0.5f);
+        rect.anchoredPosition = new Vector2(start, 0f);
+        rect.sizeDelta = new Vector2(length, width);
     }
 
     private void TopRow(RectTransform rect, float top, float height)

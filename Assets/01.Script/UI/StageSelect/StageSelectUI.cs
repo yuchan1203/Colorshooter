@@ -11,6 +11,8 @@ public class StageSelectUI : MonoBehaviour
     [SerializeField] private Button _backButton;
     [SerializeField] private TMP_Text _title;
 
+    private const float TitlePadding = 40f;
+
     private void Start()
     {
         ApplyTheme();
@@ -21,16 +23,22 @@ public class StageSelectUI : MonoBehaviour
         MenuMusic.Play();
     }
 
+    // 제목은 메뉴 색 판 위 흰 글자, 메인으로 버튼은 돌아가기 색 판(GameDesign 7.3).
+    // 메인으로 버튼의 판은 씬에 저장되어 있고, 제목 판은 글자 폭에 맞춰 여기서 만든다.
     private void ApplyTheme()
     {
-        UITheme theme = UIThemeStyle.Theme;
-        if (theme == null) return;
-        UIThemeStyle.SetMenuBackground();
-        UIThemeStyle.StyleButton(_backButton, theme.ButtonOrange);
+        JellyStyle.SetMenuBackground(Camera.main);
+        if (_backButton != null)
+        {
+            TMP_Text label = _backButton.GetComponentInChildren<TMP_Text>(true);
+            JellyStyle.Label(label, UIRole.Back);
+            JellyStyle.MakeButton(_backButton, label != null ? label.rectTransform : null);
+        }
         if (_title != null)
         {
-            _title.color = Color.white;
-            UIThemeStyle.AddBacking(_title, theme.PillPurple, Color.white, 1f, new Vector4(30f, 0f, 30f, 0f));
+            RectTransform rect = _title.rectTransform;
+            rect.sizeDelta = new Vector2(_title.GetPreferredValues(_title.text).x + TitlePadding * 2f, rect.sizeDelta.y);
+            JellyStyle.Backing(_title, UIRole.Menu, new Vector4(TitlePadding, 0f, TitlePadding, 0f));
         }
     }
 }

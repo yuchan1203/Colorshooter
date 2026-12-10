@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 벡터로 그리는 단색 아이콘. 결과 화면 버튼(다음, 다시, 스테이지 선택), 스테이지 지도의 잠긴 노드(자물쇠),
+// 벡터로 그리는 단색 아이콘. 결과 화면 버튼(다음, 다시, 스테이지 선택),
 // 게임 화면 HUD(하트, 일시정지, 아이템 효과 칩), 메인 화면 메뉴(톱니바퀴, 통계 막대, 방패, 체크)와 골드(동전)에 쓴다.
 // 좌표는 RectTransform 짧은 변을 1로 본 단위 좌표(-0.5 ~ 0.5)로 설계했다.
 [RequireComponent(typeof(CanvasRenderer))]

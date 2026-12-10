@@ -65,7 +65,7 @@
 | 5 | 아이콘·스타일 도우미·부품 견본 | 완료 |
 | 6 | 메인 화면 | 완료 |
 | 7 | 팝업 | 완료 |
-| 8 | 스테이지 지도 | 대기 |
+| 8 | 스테이지 지도 | 완료 |
 | 9 | 게임 화면 | 대기 |
 | 10 | 프롤로그 | 대기 |
 | 11 | 300Mind 삭제와 문서 정리 | 대기 |
@@ -311,7 +311,9 @@
 ### Task 8: 스테이지 지도
 
 **Files:**
-- Modify: `Assets/00.Scene/StageSelectScene.unity`(빌더: 메인으로 버튼), `UI/StageSelect/StageSelectUI.cs`, `StageMapNode.cs`, `StageInfoCard.cs`, `StageMapView.cs`, `MapPulse.cs`(필요하면)
+- Modify: `Assets/00.Scene/StageSelectScene.unity`(빌더: 메인으로 버튼), `UI/StageSelect/StageSelectUI.cs`, `StageMapNode.cs`, `StageInfoCard.cs`, `StageMapView.cs`, (더함) `UI/Graphic/SlimeGraphic.cs`(`CrownMatchesBody`), `UI/Graphic/IconGraphic.cs`(주석)
+- Delete: `UI/StageSelect/MapPulse.cs`(빛 고리를 없애 쓰는 곳이 없다. `IconGraphic.Shape.Lock`은 enum 규칙대로 남긴다)
+- Builder: `scratchpad/builders/StageSelectJelly.cs`
 
 **Interfaces:**
 - Consumes: `SlimeUi`, `JellyStyle`, `JellyPress`, `UIPalette.LockedFill/LockedEdge/EmptyFill/EmptyEdge`
@@ -324,12 +326,24 @@
   - 별은 자리 그대로 두고 얻은 별은 Reward 바탕·윤곽, 못 얻은 별은 빈 칸 색
 - `StageInfoCard`: 카드 판·꼬리는 Paper, 글자는 Paper 글자색, 시작 버튼은 슬라임(Primary, 눈 Open, 글자 `시작`). 작은 공식 그림은 그대로.
 - 제목은 `JellyStyle.Backing(title, Menu)`, 메인으로 버튼은 Back 판(빌더로 `Image` → `JellyBoxGraphic`).
+- 구현 메모(계획과 달라진 것·더한 것):
+  - 잠긴 보스의 왕관은 회색(몸과 같은 잠긴 색)으로 정했다. `SlimeGraphic.CrownMatchesBody`(직렬화 `_crownMatchesBody`)를 켜면 왕관을 보상 색 대신 몸 색으로 그린다.
+  - 통통 뛰기는 갈 수 있는 곳 전부가 아니라 **지금 도전할 곳(focus) 하나만** 한다(예전 빛 고리와 같은 조건). 개발자 전체 해금에서 열린 곳이 모두 뛰지 않게 했다. 빛 고리(`_glow`, `MapPulse`)는 뛰기로 대신해 지웠다.
+  - 노드 루트는 바닥 가운데 pivot이다(`Position`은 그대로 노드 가운데, 흔들기는 루트의 제자리 기준). 루트의 투명 누름 이미지를 지우고 슬라임 몸(내접 타원)이 눌림을 받는다. `Button` + `JellyStyle.MakeButton`으로 누르면 들어가고 떼면 노드 전체가 출렁인다.
+  - 별은 슬라임 `Content`에 얹었다. 땅에 두니 뛰어오른 머리가 별을 덮었다. 보스는 왕관 위로 별을 노드 크기의 0.24만큼 더 올린다. 못 얻은 별은 빈 칸 색(불투명)이다.
+  - 번호는 제목 64(보스 76·일반 66에서), 눈은 몸 위에서 높이의 0.28. 준비 중(에셋 없음)도 잠긴 곳과 같은 회색 잠든 슬라임에 번호를 보인다.
+  - 정보 카드는 Paper 작은 판(두께 14)이고 흐린 그림자는 지웠다. 꼬리는 윤곽색 삼각형 위에 바탕색 삼각형을 겹치고 둘 다 카드 쪽으로 묻어, 바탕 삼각형이 카드 윤곽을 덮어 한 판으로 이어진다. 꼬리는 두께를 뺀 몸 가운데에 있고 카드를 두께의 절반만큼 내려 노드 가운데를 가리킨다. 글자 크기: 이름 44, 안내 30 → 32(글 판 글자색을 바탕 쪽으로 35% 섞은 색). 시작은 190×104 슬라임(눈 0.18, 글자 44).
+  - 제목은 80 → 64(팝업 리본 제목과 같다)이고, 판 폭을 글자 폭 + 좌우 40에 맞춘다. 메인으로 글자 40 → 44(돌아가기 글자색), 판 두께만큼 글자 칸을 올렸다.
+  - Task 11에서 5.2에 옮길 사실: 잠긴 곳은 자물쇠 대신 감은 눈 회색 슬라임(번호는 그대로 보임), 도전할 곳은 빛 고리 대신 통통 뛴다, 못 얻은 별은 빈 칸 색, 얻은 별은 보상 색. 7.3에는 잠긴 보스 왕관이 회색이라는 것을 적는다.
 
-- [ ] **Step 1: 빌더 실행(메인으로 버튼)·저장**
-- [ ] **Step 2: 노드·정보 카드·제목 코드 바꾸기**
-- [ ] **Step 3: `script_recompile` → 콘솔 → `test_run`**
-- [ ] **Step 4: 플레이 확인**(PlayerPrefs 백업) — 지금 저장(24/25 클리어)으로 맨 위와 맨 아래 캡처. 잠긴 노드를 보려고 `ColorShooter.ClearedStages`를 3으로 바꿔 아래쪽 캡처(백업에서 되돌린다). 노드를 눌러 정보 카드와 시작 버튼 캡처. 복원.
-- [ ] **Step 5: 커밋** — `design: 스테이지 지도 노드를 슬라임으로, 지도 UI를 젤리 톤으로 바꿈`
+- [x] **Step 1: 빌더 실행(메인으로 버튼)·저장**
+- [x] **Step 2: 노드·정보 카드·제목 코드 바꾸기**
+- [x] **Step 3: `script_recompile` → 콘솔 → `test_run`** — 92개 모두 PASS, 콘솔 에러·경고 0.
+- [x] **Step 4: 플레이 확인**(PlayerPrefs 백업) — 지금 저장은 6번까지 클리어라 저장을 바꾸지 않고 깬 곳(1~6, 보스 5), 도전할 곳(7), 잠긴 곳(8~25, 잠긴 보스 10·15·20·25)을 모두 봤다. 맨 위·맨 아래·1536×2048 캡처.
+  - 7번 슬라임을 `pointerDown`하면 `Pressed` 1·`IsHeld`, `pointerUp`하면 0으로 돌아온다. 슬라임 가운데의 `RaycastAll` 첫 대상이 `Slime`이다. 잠긴 9번 클릭으로 여는 조건 카드가 열리고 다시 누르면 닫힌다.
+  - 복원: 바뀐 것은 Unity 세션 카운터뿐이었다(게임 저장은 그대로). 백업을 다시 들여와 바이트 단위로 같은 것을 확인했다.
+  - 미확인: 메인으로 버튼 누름·씬 이동(메인 화면 진입이 저장을 바꿀 수 있어 누르지 않았다), 1080×2400.
+- [x] **Step 5: 커밋** — `feat: 잠긴 보스 왕관을 몸 색으로 그릴 수 있게 함`(공용 부품), `design: 스테이지 지도 노드를 슬라임으로, 지도 UI를 젤리 톤으로 바꿈`
 
 ### Task 9: 게임 화면
 

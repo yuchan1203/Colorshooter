@@ -46,7 +46,7 @@ Assets/
 │  │  ├─ Common/     UI 테마(UITheme, UIThemeStyle, TextBacking), 코드로 UI 만들기(MapUi, MapArt), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue)
 │  │  ├─ Graphic/    벡터 그래픽(*Graphic, VectorShapes)
 │  │  ├─ MainScene/  메인 화면(MainSceneUI, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay)
-│  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, MapPulse, StarTwinkle)
+│  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, StarTwinkle)
 │  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, ControlStrip·FireButton, 결과 팝업(StageResultPanel)
 │  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·목표 목록 팝업, ResetConfirmButton

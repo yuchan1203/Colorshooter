@@ -49,7 +49,6 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     private StageInfoCard _card;
     private StageMapNode _shaking;
     private bool _pendingFocus;
-    private UITheme _theme;
 
     private int StageCount => CampaignProgress.TotalStages;
 
@@ -109,7 +108,6 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         ClearMap();
         if (!isActiveAndEnabled) return;
 
-        _theme = UIThemeStyle.Theme;
         _layout = new StageMapLayout(StageCount, _nodeSpacing, _curveAmplitude, _bottomMargin, _topMargin, _nodeSize);
 
         BuildScroll();
@@ -119,7 +117,7 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         for (int i = 0; i < StageCount; i++) _nodes.Add(StageMapNode.Create(_content, _layout, i, IsBossStage(i), _font, OnNodeClicked));
 
         // 노드보다 나중에 만들어 노드 위에 그린다.
-        _card = StageInfoCard.Create(_content, _font, _theme);
+        _card = StageInfoCard.Create(_content, _font);
         _card.StartRequested += StartStage;
 
         Refresh();
