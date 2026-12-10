@@ -41,7 +41,7 @@
 - 배치·버튼 동작·연출 순서와 시간·소리는 바꾸지 않는다(겉모습만).
 - enum(`UIRole`, `IconGraphic.Shape` 등)은 새 값을 맨 뒤에만 더한다. 직렬화 필드 이름을 바꾸면 `[FormerlySerializedAs]`.
 - 에셋은 직접 참조로 `GameAssets`에 연결한다(`Resources.Load`는 막별 배경만).
-- 씬 수정은 스크래치(`C:\Users\hwang\AppData\Local\Temp\claude\s\911627398409\scratchpad\builders\`)의 일회용 빌더를 `script_run`으로 실행해 저장한다. `Assets/`에 빌더를 두지 않는다.
+- 씬 수정은 세션 스크래치 디렉터리의 `builders\`에 둔 일회용 빌더를 `script_run`으로 실행해 저장한다(스크래치 경로는 세션마다 다르다). `Assets/`에 빌더를 두지 않는다.
 - 저장을 바꿀 수 있는 플레이 시험(메인 화면 진입, 도형 터뜨리기, 판 정산, 초기화, 프롤로그 완료) 전에는 `ColorShooter.*` PlayerPrefs를 백업(`reg export HKCU\Software\Unity\UnityEditor\DefaultCompany\colorshooter`)하고 끝나면 복원한 뒤 `EditorUtility.RequestScriptReload()`.
 - 캡처는 `capture_game_view` 1080×2280. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 본다.
 - Task마다 끝나면 커밋(`type: 한국어 설명` + 본문 1줄 이상 + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`), 이 문서의 진행 표를 갱신한다.
@@ -58,7 +58,7 @@
 ## 진행 표
 | Task | 내용 | 상태 |
 |---|---|---|
-| 1 | `UIPalette`와 `GameAssets` 연결 | 대기 |
+| 1 | `UIPalette`와 `GameAssets` 연결 | 완료 |
 | 2 | 톤 윤곽 판 `JellyBoxGraphic` | 대기 |
 | 3 | 슬라임 `SlimeGraphic`·`SlimeEyes`·`SlimeIdle` | 대기 |
 | 4 | 움직임 `JellyMotion`·`JellyPress` | 대기 |
@@ -87,16 +87,16 @@
   - `GameAssets.UIPalette`(에셋이 없으면 `ScriptableObject.CreateInstance<UIPalette>()` 한 번 만들어 둔 기본값)
 - 필드 초깃값이 곧 7.3 값이다(에셋이 없어도 같은 색).
 
-- [ ] **Step 1: 실패하는 테스트 작성** — `UIPaletteTests`
+- [x] **Step 1: 실패하는 테스트 작성** — `UIPaletteTests`
   - `기본값은_7_3_색_역할과_같다`: `CreateInstance<UIPalette>()`의 `Get(UIRole.Primary)`가 `#5FE08A/#24A052/#0E4F28`, 나머지 6역할과 `RowFill/RowEdge/EmptyFill/EmptyEdge/LockedFill/LockedEdge/BackgroundTop/BackgroundBottom/Eye`가 Global Constraints 값과 같다(`ColorUtility.ToHtmlStringRGB`로 비교).
   - `크기_시작값은_7_3과_같다`: `Outline 10, DepthSmall 14, DepthLarge 20, RadiusSmall 44, RadiusLarge 72`.
   - `ToneEdge는_색상을_지키고_어둡게_한다`: `ToneEdge(#FF4D5E)`의 H가 원래 H와 0.01 이내, V가 원래 V×0.65와 0.01 이내.
   - `GameAssets에_팔레트_에셋이_연결되어_있다`: `AssetDatabase.GetAssetPath(GameAssets.UIPalette)`가 `Assets/03.Data/UIPalette.asset`.
-- [ ] **Step 2: 실패 확인** — `test_run`(Assembly, `ColorShooter.Tests.EditMode`). 기대: 컴파일 오류 또는 4개 실패.
-- [ ] **Step 3: `UIRole`·`UIPalette` 구현, `GameAssets`에 `[SerializeField] private UIPalette _uiPalette;`와 `UIPalette` 속성 추가**
-- [ ] **Step 4: 빌더로 `03.Data/UIPalette.asset` 만들고 `Resources/GameAssets`에 연결** — `AssetDatabase.CreateAsset` → `SerializedObject(gameAssets).FindProperty("_uiPalette")` 지정 → 저장. `AssetDatabase.Refresh()` 뒤 타입 로드 확인.
-- [ ] **Step 5: 통과 확인** — 같은 `test_run`, 모두 PASS(기존 테스트 포함).
-- [ ] **Step 6: 커밋** — `feat: UI 색 역할 팔레트를 GameAssets에 연결`
+- [x] **Step 2: 실패 확인** — `test_run`(Assembly, `ColorShooter.Tests.EditMode`). 기대: 컴파일 오류 또는 4개 실패.
+- [x] **Step 3: `UIRole`·`UIPalette` 구현, `GameAssets`에 `[SerializeField] private UIPalette _uiPalette;`와 `UIPalette` 속성 추가**
+- [x] **Step 4: 빌더로 `03.Data/UIPalette.asset` 만들고 `Resources/GameAssets`에 연결** — `AssetDatabase.CreateAsset` → `SerializedObject(gameAssets).FindProperty("_uiPalette")` 지정 → 저장. `AssetDatabase.Refresh()` 뒤 타입 로드 확인.
+- [x] **Step 5: 통과 확인** — 같은 `test_run`, 모두 PASS(기존 테스트 포함).
+- [x] **Step 6: 커밋** — `feat: UI 색 역할 팔레트를 GameAssets에 연결`
 
 ### Task 2: 톤 윤곽 판 `JellyBoxGraphic`
 
@@ -383,6 +383,7 @@
     - 8.7 저장 표의 캠페인 진행에 프롤로그 본 표시를 더한다.
     - 변경 이력 v0.9의 「진행 중」을 뗀다.
     - 구현 중 바꾼 수치를 반영한다.
+    - 7.3에 슬라임 눈 색 `#1E1B3A`를 적는다(지금은 이 계획서와 `UIPalette` 초깃값에만 있다).
   - CLAUDE.md:
     - 씬 흐름에 `PrologueScene`(처음 한 번)을 넣는다.
     - 코드 지도에 `Prologue/`, `UI/Common`의 `UIPalette`·`UIRole`·`JellyStyle`·`JellyMotion`·`JellyPress`·`SlimeIdle`·`SlimeUi`, `UI/Graphic`의 `JellyBoxGraphic`·`SlimeGraphic`·`SlimeEyes`·`BackdropGraphic`·`JellyShapes`, `03.Data/UIPalette`를 넣는다.
