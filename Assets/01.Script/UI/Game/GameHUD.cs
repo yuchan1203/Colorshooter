@@ -15,16 +15,12 @@ public class GameHUD : MonoBehaviour
 
     private const float Margin = 24f;
     private const float CardGap = 14f;
-    private const float StageCardWidth = 380f;
-    private const float StageCardHeight = 140f;
     private const float PauseButtonSize = 116f;
     private const float RightCardWidth = 300f;
     private const float HealthCardHeight = 100f;
     private const float ScoreCardHeight = 76f;
     private const float CardAlpha = 0.72f;
     private const float ToastTop = 420f;
-
-    private static readonly Color LabelColor = new Color(0.62f, 0.85f, 1f);
 
     [SerializeField] private HealthComponent _playerHealth;
     [SerializeField] private PlayerEffects _playerEffects;
@@ -164,44 +160,17 @@ public class GameHUD : MonoBehaviour
         return rect;
     }
 
-    private TMP_Text NewText(Transform parent, string name, float size, Color color, TextAlignmentOptions alignment)
-    {
-        TMP_Text text = UIThemeStyle.CreateText(parent, name, string.Empty, _font, size, color,
-            Vector2.zero, Vector2.zero, Vector2.zero);
-        text.alignment = alignment;
-        text.fontStyle = FontStyles.Bold;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        return text;
-    }
-
-    // 카드 위 끝에서 top만큼 내려온 높이 height 띠에 좌우 여백을 두고 놓는다. 피벗은 튀는 연출의 중심이다.
-    private static void Inset(TMP_Text text, float left, float top, float right, float height, float pivotX = 0.5f)
-    {
-        RectTransform rect = text.rectTransform;
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(1f, 1f);
-        rect.pivot = new Vector2(pivotX, 0.5f);
-        rect.offsetMin = new Vector2(left, -top - height);
-        rect.offsetMax = new Vector2(-right, -top);
-    }
-
     private RectTransform BuildStageCard()
     {
-        RectTransform card = NewCard("StageCard", true, Margin, Margin, new Vector2(StageCardWidth, StageCardHeight));
-        _stageLabel = NewText(card, "StageLabel", 30f, LabelColor, TextAlignmentOptions.Left);
-        Inset(_stageLabel, 30f, 18f, 24f, 40f);
-        _stageName = NewText(card, "StageName", 52f, Color.white, TextAlignmentOptions.Left);
-        Inset(_stageName, 30f, 58f, 24f, 66f);
-        _stageName.enableAutoSizing = true;
-        _stageName.fontSizeMin = 32f;
-        _stageName.fontSizeMax = 52f;
+        RectTransform card = NewCard("StageCard", true, Margin, Margin, new Vector2(HudUi.StageCardWidth, HudUi.StageCardHeight));
+        HudUi.BuildStageCardText(card, _font, out _stageLabel, out _stageName);
         return card;
     }
 
     private RectTransform BuildPauseButton()
     {
-        float x = Margin + StageCardWidth + CardGap;
-        float top = Margin + (StageCardHeight - PauseButtonSize) * 0.5f;
+        float x = Margin + HudUi.StageCardWidth + CardGap;
+        float top = Margin + (HudUi.StageCardHeight - PauseButtonSize) * 0.5f;
         RectTransform rect = NewCard("PauseButton", true, x, top, new Vector2(PauseButtonSize, PauseButtonSize));
         rect.GetComponent<Image>().raycastTarget = true;
         _pauseButton = rect.gameObject.AddComponent<Button>();
@@ -228,12 +197,12 @@ public class GameHUD : MonoBehaviour
         float top = Margin + HealthCardHeight + CardGap * 0.75f;
         RectTransform card = NewCard("ScoreCard", false, Margin, top, new Vector2(RightCardWidth, ScoreCardHeight));
 
-        TMP_Text label = NewText(card, "ScoreLabel", 26f, LabelColor, TextAlignmentOptions.Left);
+        TMP_Text label = HudUi.NewText(card, "ScoreLabel", _font, 26f, HudUi.LabelColor, TextAlignmentOptions.Left);
         label.text = "SCORE";
-        Inset(label, 24f, 0f, 24f, ScoreCardHeight);
+        HudUi.Inset(label, 24f, 0f, 24f, ScoreCardHeight);
 
-        TMP_Text value = NewText(card, "ScoreValue", 44f, Color.white, TextAlignmentOptions.Right);
-        Inset(value, 110f, 0f, 24f, ScoreCardHeight, 1f);
+        TMP_Text value = HudUi.NewText(card, "ScoreValue", _font, 44f, Color.white, TextAlignmentOptions.Right);
+        HudUi.Inset(value, 110f, 0f, 24f, ScoreCardHeight, 1f);
 
         _score = card.gameObject.AddComponent<HudScore>();
         _score.Bind(value);
@@ -258,13 +227,13 @@ public class GameHUD : MonoBehaviour
         Image buttonImage = MapUi.NewImage("DevClearButton", _devCard, null, Color.white, raycast: true);
         buttonImage.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
         DevClearButton = buttonImage.gameObject.AddComponent<Button>();
-        TMP_Text buttonLabel = NewText(buttonImage.rectTransform, "Label", 32f, Color.white, TextAlignmentOptions.Center);
+        TMP_Text buttonLabel = HudUi.NewText(buttonImage.rectTransform, "Label", _font, 32f, Color.white, TextAlignmentOptions.Center);
         MapUi.Stretch(buttonLabel.rectTransform);
         buttonLabel.text = "[DEV] 클리어";
         UIThemeStyle.StyleButton(DevClearButton, theme != null ? theme.ButtonNavy : null);
         DevClearButton.gameObject.SetActive(false);
 
-        _devPaceText = NewText(_devCard, "DevPaceText", 26f, Color.white, TextAlignmentOptions.Center);
+        _devPaceText = HudUi.NewText(_devCard, "DevPaceText", _font, 26f, Color.white, TextAlignmentOptions.Center);
         _devPaceText.textWrappingMode = TextWrappingModes.Normal;
         _devPaceText.gameObject.SetActive(false);
 
@@ -276,7 +245,7 @@ public class GameHUD : MonoBehaviour
     {
         RectTransform root = MapUi.NewRect("EffectChips", _safeArea);
         root.anchorMin = root.anchorMax = root.pivot = new Vector2(0f, 1f);
-        root.anchoredPosition = new Vector2(Margin, -(Margin + StageCardHeight + CardGap));
+        root.anchoredPosition = new Vector2(Margin, -(Margin + HudUi.StageCardHeight + CardGap));
         HudEffectChips chips = root.gameObject.AddComponent<HudEffectChips>();
         chips.Build(_playerEffects, _font);
         return root;

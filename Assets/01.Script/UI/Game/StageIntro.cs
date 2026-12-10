@@ -25,9 +25,7 @@ public class StageIntro : MonoBehaviour
     private const float PopTime = 0.38f;
     private const float GoTime = 0.45f;
 
-    // 카드는 HUD 스테이지 카드와 같은 판·글자 배치를 CardScale배로 키운 것이다.
-    private const float CardWidth = 380f;
-    private const float CardHeight = 140f;
+    // 카드는 HUD 스테이지 카드와 같은 판·글자 배치(HudUi)를 CardScale배로 키운 것이다.
     private const float CardScale = 2f;
     private const float CardY = 330f;
     private const float NewY = -60f;
@@ -36,7 +34,6 @@ public class StageIntro : MonoBehaviour
     private const float SubCardScale = 0.85f;
     private const float CardGap = 24f;
 
-    private static readonly Color LabelColor = new Color(0.62f, 0.85f, 1f);
     private static readonly Color GoColor = new Color(1f, 0.88f, 0.3f);
 
     private TMP_FontAsset _font;
@@ -84,15 +81,9 @@ public class StageIntro : MonoBehaviour
         card.type = Image.Type.Sliced;
         card.pixelsPerUnitMultiplier = 2f;
         _card = card.rectTransform;
-        MapUi.Place(_card, new Vector2(0.5f, 0.5f), new Vector2(0f, CardY), new Vector2(CardWidth, CardHeight));
+        MapUi.Place(_card, new Vector2(0.5f, 0.5f), new Vector2(0f, CardY), new Vector2(HudUi.StageCardWidth, HudUi.StageCardHeight));
         _cardGroup = card.gameObject.AddComponent<CanvasGroup>();
-        _label = NewText(_card, "StageLabel", 30f, LabelColor, TextAlignmentOptions.Left);
-        Inset(_label, 30f, 18f, 24f, 40f);
-        _name = NewText(_card, "StageName", 52f, Color.white, TextAlignmentOptions.Left);
-        Inset(_name, 30f, 58f, 24f, 66f);
-        _name.enableAutoSizing = true;
-        _name.fontSizeMin = 32f;
-        _name.fontSizeMax = 52f;
+        HudUi.BuildStageCardText(_card, _font, out _label, out _name);
 
         _new = MapUi.NewRect("New", _root);
         MapUi.Place(_new, new Vector2(0.5f, 0.5f), new Vector2(0f, NewY), new Vector2(900f, 340f));
@@ -104,28 +95,9 @@ public class StageIntro : MonoBehaviour
         Hide();
     }
 
-    private TMP_Text NewText(Transform parent, string name, float size, Color color, TextAlignmentOptions alignment)
-    {
-        TMP_Text text = UIThemeStyle.CreateText(parent, name, string.Empty, _font, size, color, Vector2.zero, Vector2.zero, Vector2.zero);
-        text.alignment = alignment;
-        text.fontStyle = FontStyles.Bold;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        return text;
-    }
-
-    private static void Inset(TMP_Text text, float left, float top, float right, float height)
-    {
-        RectTransform rect = text.rectTransform;
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(1f, 1f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.offsetMin = new Vector2(left, -top - height);
-        rect.offsetMax = new Vector2(-right, -top);
-    }
-
     private TMP_Text NewWord(string name, string content, float size, Color color)
     {
-        TMP_Text text = NewText(_root, name, size, color, TextAlignmentOptions.Center);
+        TMP_Text text = HudUi.NewText(_root, name, _font, size, color, TextAlignmentOptions.Center);
         text.text = content;
         text.characterSpacing = 4f;
         text.outlineWidth = 0.22f;
@@ -144,7 +116,7 @@ public class StageIntro : MonoBehaviour
         Image pill = MapUi.NewImage("Pill", _new, theme != null ? theme.PillPurple : null, Color.white);
         pill.type = Image.Type.Sliced;
         MapUi.Place(pill, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(180f, 74f));
-        TMP_Text pillText = NewText(pill.rectTransform, "Text", 40f, Color.white, TextAlignmentOptions.Center);
+        TMP_Text pillText = HudUi.NewText(pill.rectTransform, "Text", _font, 40f, Color.white, TextAlignmentOptions.Center);
         MapUi.Stretch(pillText.rectTransform);
         pillText.text = "NEW";
 
