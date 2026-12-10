@@ -50,7 +50,8 @@ Assets/
 │  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, ControlStrip·FireButton, 결과 팝업(StageResultPanel)
 │  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·목표 목록 팝업, ResetConfirmButton
-│  └─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 엑셀 읽기(XlsxReader)·파일 도구(SheetFiles)
+│  ├─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 엑셀 읽기(XlsxReader)·파일 도구(SheetFiles)
+│  └─ Tests/EditMode/ EditMode 테스트(색 규칙, 한 판 조건식, 시트 검증·생성 파일 일치, 에셋 무결성)
 ├─ 02.Prefab/        적, 탄, 아이템
 ├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
 ├─ 04.Image/         Enemies/ Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
@@ -60,6 +61,7 @@ Assets/
 - `ThirdParty/`(Vefects, TextMesh Pro 등)는 외부 에셋이다. 수정하지 않는다.
 
 ## 코드 규칙
+- 어셈블리는 셋이다. `01.Script`는 `ColorShooter`, `01.Script/Editor`는 `ColorShooter.Editor`, `01.Script/Tests/EditMode`는 `ColorShooter.Tests.EditMode`(asmdef). 게임 코드가 새 패키지를 쓰면 `ColorShooter.asmdef`의 references에 더한다. 테스트는 public 멤버만 쓴다.
 - 클래스는 네임스페이스 없이 파일 하나에 하나. private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`.
 - 주석은 한국어로, "왜"가 필요한 곳에만 짧게 단다.
 - 직렬화 필드 이름을 바꿀 때는 `[FormerlySerializedAs]`로 씬 연결을 보존한다.
@@ -75,7 +77,7 @@ Assets/
 - 에디터가 열려 있으면 unity-editor MCP 도구를 쓴다. MCP 도구가 없으면 `unity` CLI의 같은 명령(`unity command script run|eval|recompile`, `capture game_view`, `editor.playmode start|stop`, `console get`)을 `--project-path`와 함께 쓴다.
 - 에셋 이름 변경·이동은 반드시 에디터(AssetDatabase)로 해서 `.meta` GUID를 유지한다. 셸에서 `mv` 하지 않는다.
 - 씬 구성은 일회용 빌더 스크립트를 `script_run`으로 실행해 만들고 저장한다. 빌더 파일은 `Assets/` 밖(스크래치)에 둔다.
-- 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다. 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
+- 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → EditMode 테스트(`test_run`, filter-type `Assembly`, filter `ColorShooter.Tests.EditMode`) → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다. 에셋 이동·이름 변경, 엑셀 변환 뒤에도 테스트를 돌린다. 테스트는 엑셀·에셋을 메모리에서만 고쳐 보고 저장 데이터(`PlayerPrefs`)는 쓰지 않는다. 저장을 건드리는 정산·목표 판정은 아직 테스트하지 않는다. 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
 - `capture_game_view`의 크기가 Game 뷰 해상도와 다르면 그림이 늘어난다. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 보거나 수치(카메라 크기, 게임 영역 픽셀)로 확인한다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
 - 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기, GameScene에 적을 세워 보는 그림 확인도 플레이어가 맞아 쓰러지면 게임오버 정산이 된다) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 `MetaProfile` 등의 정적 캐시가 남으므로, 복원한 뒤 `EditorUtility.RequestScriptReload()`로 도메인을 다시 불러와야 다음 플레이에서 테스트 값이 다시 저장되지 않는다.
