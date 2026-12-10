@@ -35,7 +35,7 @@
 Assets/
 ├─ 00.Scene/         MainScene, StageSelectScene, GameScene
 ├─ 01.Script/
-│  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice + 부품), 소리(JuiceAudio, UiAudio, MenuMusic, GameMusic), 콤보, 체력
+│  ├─ Main/          전역 에셋 루트(GameAssets), 색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice + 부품), 소리(JuiceAudio, UiAudio, MenuMusic, GameMusic, 클립 목록 SoundSet), 콤보, 체력
 │  ├─ Player/        이동(PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(EnemyArtSet, EnemyLook, EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
@@ -46,10 +46,10 @@ Assets/
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·목표 목록 팝업, ResetConfirmButton
 │  └─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*, XlsxReader)
 ├─ 02.Prefab/        적, 탄, 아이템
-├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN)
+├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
 ├─ 04.Image/         Enemies/ Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
-├─ 05.Sound/         Resources/Sfx (효과음), Resources/Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
-└─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, GoalTable.json (Goals.xlsx에서 생성)
+├─ 05.Sound/         Sfx (효과음), Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
+└─ Resources/        GameAssets (전역 에셋 루트, 이것 하나만 둔다)
 ```
 - `ThirdParty/`(Vefects, TextMesh Pro 등)는 외부 에셋이다. 수정하지 않는다.
 
@@ -61,6 +61,7 @@ Assets/
 - 발사 입력은 `FireInput`으로 읽는다(키보드 J/K/L + 조작 띠 버튼). 키보드를 직접 읽지 않는다. 화면 버튼의 새로 누름은 읽을 때까지 남는 표시라 한 프레임에 한 곳(`PlayerAttack`)에서만 `ConsumeNewPress`를 부른다.
 - 카메라는 `PlayfieldCamera`가 게임 영역(y −5~5)이 조작 띠 위에 맞도록 크기·높이를 맞춘다. 게임 수치는 카메라가 아니라 게임 영역(`PlayfieldCamera.FieldTop/FieldBottom`)을 기준으로 잡는다. 카메라를 옮기는 연출은 `CameraShake`처럼 상대적으로 더하고 뺀다.
 - 시간은 세 가지로 나눠 쓴다(GameDesign 5.5). 적의 이동·타이머는 `Enemy.Dt`(= `Time.deltaTime × GameClock.EnemyScale`)로, 적 탄·레이저도 `GameClock.EnemyScale`을 곱한다. 웨이브·룰 반전처럼 스테이지 진행에 속하는 대기는 `StageClock.Wait`로 기다린다. 플레이어·아이템 지속 시간·연출은 실제 시간을 쓴다. 감속 아이템은 `GameClock.SlowScale`, 진행 속도 보정은 `GameClock.PaceScale`만 바꾼다.
+- 에셋은 문자열 경로(`Resources.Load`)가 아니라 직접 참조로 연결한다. 전역 에셋(테마, 설정, 그림·소리 목록, 목표 표)은 `Resources/GameAssets` 하나에 연결하고 `GameAssets.UITheme`처럼 꺼낸다. 새 전역 에셋도 여기에 필드를 더해 연결한다. 예외는 막별 배경(`04.Image/Resources/Backgrounds`)뿐이다. 다섯 막 그림을 한꺼번에 메모리에 올리지 않으려고 막마다 불러온다.
 - 플레이어는 `FindAnyObjectByType<Player>()`로 찾는다. `FirePoint`에도 `Player` 태그가 붙어 있어 `FindWithTag("Player")`는 이것을 돌려줄 수 있다.
 - 저장은 `PlayerPrefs`(키 접두사 `ColorShooter.`)다. 구조와 마이그레이션은 `meta-goals.md`.
 

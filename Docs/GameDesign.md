@@ -521,7 +521,7 @@ MainScene ─ 스테이지 선택 ─▶ StageSelectScene ─ 스테이지 선�
 
 - 골드는 **한 가지 재화**다. 정수형이고 음수가 되지 않는다.
 - 들어오는 곳: 게임 플레이, 스테이지 클리어, 퀘스트, 업적. 쓰는 곳은 이후 상점 등으로 따로 기획한다.
-- 보상 수치는 `Resources/GoldRewardConfig.asset`에서 조정한다.
+- 보상 수치는 `03.Data/GoldRewardConfig.asset`에서 조정한다.
 
 지급 표 (초기값, 밸런스 조정 대상):
 

@@ -2,7 +2,7 @@
 paths:
   - "Assets/01.Script/UI/**"
   - "Assets/00.Scene/**"
-  - "Assets/Resources/UITheme.asset"
+  - "Assets/03.Data/UITheme.asset"
   - "Assets/01.Script/Meta/GameSettings.cs"
 ---
 
