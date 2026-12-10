@@ -111,6 +111,9 @@ public class PlayerLook : MonoBehaviour
 
     public Transform Muzzle => _muzzleAnchor;
 
+    // 프롤로그처럼 입력 없이 그림만 쓸 때: 값이 있으면 누른 색(FireInput.Held) 대신 이 색으로 물감 통을 켠다.
+    public ColorType? TankOverride { get; set; }
+
     private void Awake()
     {
         _playerColor = GetComponent<PlayerColor>();
@@ -215,11 +218,13 @@ public class PlayerLook : MonoBehaviour
         return layer;
     }
 
-    private void HandleFired(ColorType color)
+    private void HandleFired(ColorType color) => PlayFireKick(color);
+
+    // 발사 반동과 포구 섬광. 게임에서는 PlayerAttack.Fired가 부르고, 프롤로그는 직접 부른다.
+    public void PlayFireKick(ColorType color)
     {
         _recoilAge = 0f;
-        Color c = color.ToColor();
-        _flashLayer.Base = c;
+        _flashLayer.Base = color.ToColor();
     }
 
     private void HandleDamaged(int amount) => _hurtAge = 0f;
@@ -318,7 +323,7 @@ public class PlayerLook : MonoBehaviour
     // 누른 색의 통이 켜지고 대포 띠와 포구가 섞인 색으로 빛난다. 손을 떼면 마지막으로 쏜 색이 은은하게 남는다.
     private void UpdateColors()
     {
-        ColorType held = _attack != null && _attack.enabled ? FireInput.Held : ColorType.None;
+        ColorType held = TankOverride ?? (_attack != null && _attack.enabled ? FireInput.Held : ColorType.None);
         for (int i = 0; i < 3; i++)
         {
             bool on = held.Has(TankColors[i]);
@@ -327,7 +332,8 @@ public class PlayerLook : MonoBehaviour
         }
 
         bool dim = held == ColorType.None;
-        ColorType shown = dim ? _playerColor.CurrentColor : held;
+        ColorType lastFired = _playerColor != null ? _playerColor.CurrentColor : ColorType.None;
+        ColorType shown = dim ? lastFired : held;
         if (shown == ColorType.None)
         {
             _bandLayer.Base = BandOff;

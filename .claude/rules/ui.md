@@ -12,7 +12,7 @@ paths:
 - UI 스타일은 오브젝트 이름이 아니라 각 씬 UI 스크립트가 `UIThemeStyle`로 입힌다. 스프라이트는 `UITheme`(300Mind UI Kit)에서 가져온다.
 - 버튼 기본 클릭음은 `UiAudio.AddClick(버튼)`으로 붙이고, 자기 소리가 있는 버튼(팝업 열기·닫기, 받기)에는 붙이지 않는다. 화면을 넘기며 다음 화면이 바로 소리를 내는 버튼(정보 카드의 시작 → 게임 인트로)은 짧은 클릭음만 내서 두 소리가 겹치지 않게 한다.
 - 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`, `SettingsPopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘 뒤 `ScrollMoreHint.Attach`로 아래에 더 있음 표시를 붙인다.
-- 환경설정 항목은 `SettingsPopup.CreateItems`의 정의 한 줄(`Header`·`Volume`·`Switch`)로 추가하고, 값은 `GameSettings`에 키를 더해 저장한다. 켜기/끄기는 `ToggleSwitch`(그림은 `SwitchGraphic`)로 만든다. 스크롤 목록 안의 슬라이더는 `ScrollAwareSlider`를 쓴다(기본 `Slider`는 세로 끌기를 가로채 그 위에서 목록이 스크롤되지 않는다).
+- 환경설정 항목은 `SettingsPopup.CreateItems`의 정의 한 줄(`Header`·`Volume`·`Switch`, 버튼 하나짜리 줄은 `ActionRow`)로 추가하고, 값은 `GameSettings`에 키를 더해 저장한다. 켜기/끄기는 `ToggleSwitch`(그림은 `SwitchGraphic`)로 만든다. 스크롤 목록 안의 슬라이더는 `ScrollAwareSlider`를 쓴다(기본 `Slider`는 세로 끌기를 가로채 그 위에서 목록이 스크롤되지 않는다).
 
 ## 게임 화면 캔버스
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 상단 HUD `TopHud` 150, 인트로 안내·일시정지 `Overlay` 180, 결과 팝업 200, 목표 알림 210) 준다.

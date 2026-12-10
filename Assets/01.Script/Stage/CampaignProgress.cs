@@ -6,12 +6,14 @@ public static class CampaignProgress
     public const string MainSceneName = "MainScene";
     public const string StageSelectSceneName = "StageSelectScene";
     public const string GameSceneName = "GameScene";
+    public const string PrologueSceneName = "PrologueScene";
 
     private const string ClearedKey = "ColorShooter.ClearedStages";
     private const string DevUnlockKey = "ColorShooter.DevUnlockAll";
     private const string BestScoreKeyFormat = "ColorShooter.BestScore.{0}";
     private const string StarsKeyFormat = "ColorShooter.Stars.{0}";
     private const string SaveVersionKey = "ColorShooter.SaveVersion";
+    private const string PrologueSeenKey = "ColorShooter.PrologueSeen";
 
     // 저장 버전. 스테이지 번호 체계가 바뀌면 올리고, 낮은 버전의 저장은 한 번 초기화한다.
     // 1 → 2: 스테이지 10개 → 20개로 재구성(전부 초기화)
@@ -32,6 +34,13 @@ public static class CampaignProgress
 
     // 0부터 시작, 씬 간 전달용
     public static int SelectedStageIndex { get; set; }
+
+    // 프롤로그(GameDesign 8.9)를 끝까지 보거나 건너뛰었다. 진행 초기화 때 함께 지워 다시 보게 한다.
+    public static bool PrologueSeen
+    {
+        get => PlayerPrefs.GetInt(PrologueSeenKey, 0) == 1;
+        set => PlayerPrefs.SetInt(PrologueSeenKey, value ? 1 : 0);
+    }
 
     public static int ClearedCount => PlayerPrefs.GetInt(ClearedKey, 0);
 
@@ -104,10 +113,11 @@ public static class CampaignProgress
         MetaProfile.ResetAll();
     }
 
-    // 스테이지 진행(클리어 수, 최고 점수, 별)만 지운다.
+    // 스테이지 진행(클리어 수, 최고 점수, 별)과 프롤로그 본 표시를 지운다.
     public static void ResetCampaign()
     {
         PlayerPrefs.DeleteKey(ClearedKey);
+        PlayerPrefs.DeleteKey(PrologueSeenKey);
         for (int i = 0; i < TotalStages; i++)
         {
             PlayerPrefs.DeleteKey(string.Format(BestScoreKeyFormat, i));

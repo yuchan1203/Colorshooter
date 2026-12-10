@@ -30,6 +30,9 @@ public class MainSceneIntro : MonoBehaviour
 
     private static bool _playedOnce;
 
+    // 앱을 켠 뒤 메인 화면 등장 연출이 한 번이라도 나왔는가(다음부터는 짧은 버전). 프롤로그를 띄울 때를 정하는 데 쓴다.
+    public static bool HasPlayedOnce => _playedOnce;
+
     private TMP_Text _title;
     private TMP_Text _subtitle;
     private readonly List<RectTransform> _buttons = new List<RectTransform>();

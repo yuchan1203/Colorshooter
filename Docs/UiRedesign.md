@@ -42,7 +42,7 @@
 - enum(`UIRole`, `IconGraphic.Shape` 등)은 새 값을 맨 뒤에만 더한다. 직렬화 필드 이름을 바꾸면 `[FormerlySerializedAs]`.
 - 에셋은 직접 참조로 `GameAssets`에 연결한다(`Resources.Load`는 막별 배경만).
 - 씬 수정은 세션 스크래치 디렉터리의 `builders\`에 둔 일회용 빌더를 `script_run`으로 실행해 저장한다(스크래치 경로는 세션마다 다르다). `Assets/`에 빌더를 두지 않는다.
-- 저장을 바꿀 수 있는 플레이 시험(메인 화면 진입, 도형 터뜨리기, 판 정산, 초기화, 프롤로그 완료) 전에는 `ColorShooter.*` PlayerPrefs를 백업(`reg export HKCU\Software\Unity\UnityEditor\DefaultCompany\colorshooter`)하고 끝나면 복원한 뒤 `EditorUtility.RequestScriptReload()`.
+- 저장을 바꿀 수 있는 플레이 시험(메인 화면 진입, 도형 터뜨리기, 판 정산, 초기화, 프롤로그 완료) 전에는 `ColorShooter.*` PlayerPrefs를 백업하고 끝나면 복원한 뒤 `EditorUtility.RequestScriptReload()`. 백업·복원은 CLAUDE.md의 방법(유니티 안에서 레지스트리 읽기 → PlayerPrefs API로 되돌리기)으로 한다. `reg export/import`는 데스크톱 앱의 HKCU 사본만 건드려 실제 저장에 닿지 않는다(Task 10에서 발견, Task 8·9의 복원은 실제로는 되지 않았고 Task 10 끝에 Task 8 시작 때 값으로 되돌렸다).
 - 캡처는 `capture_game_view` 1080×2280. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 본다.
 - Task마다 끝나면 커밋(`type: 한국어 설명` + 본문 1줄 이상 + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`), 이 문서의 진행 표를 갱신한다.
 
@@ -67,7 +67,7 @@
 | 7 | 팝업 | 완료 |
 | 8 | 스테이지 지도 | 완료 |
 | 9 | 게임 화면 | 완료 |
-| 10 | 프롤로그 | 대기 |
+| 10 | 프롤로그 | 완료 |
 | 11 | 300Mind 삭제와 문서 정리 | 대기 |
 
 ---
@@ -386,7 +386,7 @@
   - 일시정지 중 계속하기 `pointerDown`·`pointerUp` 뒤 매 프레임 기록: (1.117, 0.865) → (0.941, 1.079) → (1.030, 0.980) → (1, 1), `timeScale` 0(Review Focus 1 확인).
   - 결과: `[DEV] 클리어`(개발자 모드를 잠시 켬)로 클리어 팝업, 방어막이 깨져 쓰러진 판으로 게임오버 팝업을 캡처했다. 1536×2048에서 HUD·결과도 봤다.
   - 발사 버튼: R·G 두 손가락 → `Yellow`, R 손가락이 B로 미끄러짐 → `Cyan`, 하나씩 뗌 → `Green` → `None`(예전과 같다). 배율은 계속 1이다.
-  - 복원: 레지스트리 키를 지우고 백업을 들여와 바이트 단위로 같은 것을 확인한 뒤 도메인을 다시 불러왔다.
+  - 복원: 레지스트리 키를 지우고 백업을 들여와 바이트 단위로 같은 것을 확인한 뒤 도메인을 다시 불러왔다. → 바로잡음: `reg.exe`가 앱의 HKCU 사본을 봐서 실제 저장은 되돌아가지 않았다. Task 10 끝에 유니티 안에서 되돌렸다.
   - 미확인: 1080×2400, GameScene에서 실제로 뜨는 목표 알림, 결과 팝업이 없을 때만 쓰는 가운데 글자 판, 캠페인 클리어 화면.
 - [x] **Step 5: 커밋** — `feat: 팝업 막 색과 게임 색 바탕 글자 도우미 추가`(공용 부품), `design: 게임 화면 HUD·인트로·조작 띠·일시정지·결과를 젤리 톤으로 바꿈`
 
@@ -423,22 +423,30 @@
   - 소리는 `SoundSet`의 기존 효과음(슬라임 등장, 발사, 처치)을 쓴다.
 - 환경설정: `진행` 묶음의 초기화 위에 `프롤로그 다시 보기` 줄(새 `ItemKind.Action`, 오른쪽에 Menu 판 버튼 `보기`). `ItemKind`에는 맨 뒤에 더한다.
 
-- [ ] **Step 1: 실패하는 테스트 작성** — `PrologueTests`
-  - `프롤로그_문장은_8_9와_같다`: `Lines`가 8.9 표의 네 문장과 글자 그대로 같다.
-  - `장면_시간의_합은_15초에서_20초_사이다`: `SceneDurations` 합이 [15, 20].
-  - `프롤로그_씬이_빌드_설정_맨_뒤에_있다`: `EditorBuildSettings.scenes`의 마지막 경로가 `Assets/00.Scene/PrologueScene.unity`, 앞 세 씬 순서는 그대로.
-- [ ] **Step 2: 실패 확인** — `test_run`.
-- [ ] **Step 3: `CampaignProgress`·`MainSceneIntro`·`PlayerLook` 바꾸기, `Prologue` 스크립트 구현**
-- [ ] **Step 4: 빌더로 `PrologueScene` 만들기** — GameScene과 같은 카메라 설정(직교, `PlayfieldCamera`), Global Light 2D, 주인공(PlayerLook 스프라이트 복사), 캔버스(글·건너뛰기), `PrologueDirector`. 빌드 설정 맨 뒤에 추가.
-- [ ] **Step 5: 통과 확인** — `test_run`, 콘솔 에러 0.
-- [ ] **Step 6: 플레이 확인**(PlayerPrefs 백업)
-  - `ColorShooter.PrologueSeen`을 지우고 도메인을 다시 불러온 뒤 MainScene부터 플레이
-  - 장면마다 캡처, 끝난 뒤 메인 화면에서 긴 등장 연출이 나오는지 확인
-  - 다시 들어오면 프롤로그가 안 나오는지 확인
-  - `Skip()`을 같은 프레임에 두 번 불러 씬이 한 번만 바뀌고 본 표시가 남는지 확인(Review Focus 4)
-  - 환경설정 다시 보기 확인
-  - 복원
-- [ ] **Step 7: 커밋** — `feat: 세계관 프롤로그 장면과 다시 보기 추가`
+- 구현 메모(계획과 달라진 것·더한 것):
+  - 카메라는 GameScene 카메라를 그대로 복사했고 `PlayfieldCamera`는 붙이지 않았다. 조작 띠가 없어 게임 영역(y −5~5)이 화면 높이 전체라 크기 5, 높이 0 그대로가 맞다. 조명(Global Light 2D)·EventSystem도 GameScene 것을 복사했다.
+  - 캔버스는 Screen Space - Overlay(배율은 GameScene과 같다). 맨 뒤 `TapArea`(투명 버튼)가 화면 누름, `SafeArea` 아래 `SkipButton`(어두운 판 220×84, 작은 글)과 `Caption`(어두운 판 큰 것 960×190, 알파 0.9, 본문 44)이다. 글이 한 줄에 안 들어가면 가운데에 가장 가까운 띄어쓰기에서 줄을 바꾼다(한글이 낱자 단위로 끊기지 않게). 장면이 바뀌면 글이 0.15초에 사라지고 0.25초에 나타난다.
+  - 시간표: 장면 2는 슬라임이 0.3초부터 0.12초 간격으로 1.1초 동안 내려오고(살짝 튕김), 1.2~3.6초에 배경 색이 빠지며 몸 색이 진해진다. 장면 3은 `RunIn(1.2)` 뒤 1.6·2.0·2.4초에 물감 통. 장면 4는 0.5초에 발사, 0.3초 비행, 맞으면 터짐(0.25초)과 물들임 원(0.8초에 반지름 2.5). 장면 모습은 장면 시간으로 정해 누름으로 넘겨도 앞 장면이 끝난 모습에서 이어진다.
+  - 주인공 자리는 y −2(글 판에 가리지 않게), 슬라임은 앞줄 G·R·B(y 0.8~1.1), 뒷줄 Y·M·C(y 2.8~3.1), 좌우 ±1.6.
+  - 소리·연출: 슬라임 등장은 `SfxId.NewElement`(새 적 안내 소리), 발사는 `Juice.Fire`, 처치는 `Juice.EnemyKilled(콤보 1)`(파티클·작은 흔들림·짧은 히트스톱 포함).
+  - `Replay()`는 씬만 연다. 끝나면 늘 메인 화면으로 가므로 다시 보기 표시는 따로 두지 않았다.
+  - 메인 화면이 프롤로그로 넘길 때는 씬이 바뀌기 전 한 프레임 캔버스를 끄고 카메라 컬링을 비워 메인 화면이 비치지 않게 한다. `MenuMusic`의 메뉴 씬에 `PrologueScene`을 더해 곡이 끊기지 않는다.
+  - `PrologueSeen`은 `ResetCampaign`에서 지우므로 진행 초기화(8.6)와 저장 버전 마이그레이션(2 → 3)에서도 지워진다.
+  - Task 11에서 GameDesign 8.9 상태를 구현됨으로 바꾸고, 위 시간표 중 기획에 남길 것(장면 길이 4·5·5·4초, 물들임 반지름)을 옮긴다.
+
+- [x] **Step 1: 실패하는 테스트 작성** — `PrologueTests`(문장은 GameDesign.md 8.9 표를 읽어 비교한다)
+- [x] **Step 2: 실패 확인** — 빌드 설정 테스트만 실패(95개 중 1개).
+- [x] **Step 3: `CampaignProgress`·`MainSceneIntro`·`PlayerLook` 바꾸기, `Prologue` 스크립트 구현**
+- [x] **Step 4: 빌더로 `PrologueScene` 만들기** — `scratchpad/builders/PrologueSceneBuilder.cs`. 빌드 설정 맨 뒤에 추가.
+- [x] **Step 5: 통과 확인** — 95개 모두 PASS, 콘솔 에러·경고 0.
+- [x] **Step 6: 플레이 확인**
+  - MainScene부터 플레이: 본 표시가 없으면 프롤로그로 넘어가고, 네 장면(5막 → 흑백 1막, 슬라임 떼, 주인공·물감 통, 발사·터짐·물들임)을 캡처했다. 끝나면 메인 화면에서 긴 등장 연출이 나오고 메뉴 곡이 이어진다.
+  - 다시 들어오면 프롤로그가 나오지 않는다. 환경설정 `프롤로그 다시 보기` → 프롤로그 → 메인 화면.
+  - 같은 프레임에 `Skip()` 두 번(+ `Next()`): 첫 번째만 true, 씬 불러오기 한 번, 본 표시 남음(Review Focus 4).
+  - 1536×2048에서도 글 판·건너뛰기·배치가 맞다.
+  - 저장: 실제 저장을 Task 8 시작 때 값으로 되돌리고 다시 읽어 같음을 확인했다(본 표시는 없음 → 다음 플레이에서 프롤로그가 한 번 나온다).
+  - 미확인: 1080×2400, 실제 기기에서 안전 영역(노치) 아래 건너뛰기 자리.
+- [x] **Step 7: 커밋** — `feat: 세계관 프롤로그 장면과 다시 보기 추가`
 
 ### Task 11: 300Mind 삭제와 문서 정리
 

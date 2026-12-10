@@ -53,8 +53,22 @@ public class MainSceneUI : MonoBehaviour
     private TMP_Text _gameSubtitle;
     private Coroutine _tint;
 
+    // 앱을 켜고 메인 화면에 처음 들어올 때 프롤로그를 아직 안 봤으면 먼저 보여 준다(GameDesign 8.9).
+    // 등장 연출을 시작하지 않으므로 프롤로그 뒤 메인 화면에서 긴 등장 연출이 나온다. 씬이 바뀌기 전 한 프레임은 화면을 비워 둔다.
+    private bool OpenPrologueIfNeeded()
+    {
+        if (CampaignProgress.PrologueSeen || MainSceneIntro.HasPlayedOnce) return false;
+
+        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) canvas.enabled = false;
+        foreach (Camera camera in FindObjectsByType<Camera>(FindObjectsSortMode.None)) camera.cullingMask = 0;
+        SceneManager.LoadScene(CampaignProgress.PrologueSceneName);
+        return true;
+    }
+
     private void Start()
     {
+        if (OpenPrologueIfNeeded()) return;
+
         // 서브 메뉴 버튼은 팝업 열기 소리만 내므로 클릭음을 붙이지 않는다.
         UiAudio.AddClick(_stageSelectButton);
         if (_stageSelectButton != null) _stageSelectButton.onClick.AddListener(OnStageSelectClicked);

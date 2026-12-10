@@ -29,6 +29,8 @@ public class SettingsPopup : PopupBase
     private const float HandleSize = 60f;
     private const float SliderCenterY = -20f;   // 줄 가운데 기준. 손잡이 두께가 줄 판 아래 가장자리에 걸리지 않을 만큼 올린다
     private const float ResetButtonHeight = 130f;
+    private const float ActionButtonWidth = 150f;
+    private const float ActionButtonHeight = 72f;
     private const float VersionHeight = 70f;
 
     private const float NoteFade = 0.35f;   // 설명·버전 글자: 글 판 글자색을 바탕 쪽으로 섞는 정도
@@ -43,7 +45,8 @@ public class SettingsPopup : PopupBase
         Volume,
         Switch,
         Reset,
-        Version
+        Version,
+        Action
     }
 
     private sealed class Item
@@ -58,6 +61,8 @@ public class SettingsPopup : PopupBase
         public Action<float> SetVolume;
         public Func<bool> GetOn;
         public Action<bool> SetOn;
+        public string ButtonLabel;    // 동작 줄: 오른쪽 버튼 글자
+        public Action OnPressed;
 
         public RectTransform Rect;
         public float Height;
@@ -96,6 +101,7 @@ public class SettingsPopup : PopupBase
             "게임 화면에 [DEV] 속도·지표 표시", indent: true, visible: DevOn),
 
         Header("진행"),
+        ActionRow("프롤로그 다시 보기", "보기", PrologueDirector.Replay),
         new Item { Kind = ItemKind.Reset },
         new Item { Kind = ItemKind.Version },
     };
@@ -109,6 +115,9 @@ public class SettingsPopup : PopupBase
     private static Item Switch(string label, Func<bool> get, Action<bool> set, string note = null, bool indent = false,
         Func<bool> visible = null) =>
         new Item { Kind = ItemKind.Switch, Label = label, GetOn = get, SetOn = set, Note = note, Indent = indent, Visible = visible };
+
+    private static Item ActionRow(string label, string buttonLabel, Action onPressed) =>
+        new Item { Kind = ItemKind.Action, Label = label, ButtonLabel = buttonLabel, OnPressed = onPressed };
 
     private static bool DevAvailable() => GameSettings.IsDevModeAvailable;
     private static bool DevOn() => GameSettings.DevMode;
@@ -164,6 +173,7 @@ public class SettingsPopup : PopupBase
                 case ItemKind.Switch: BuildSwitch(item); break;
                 case ItemKind.Reset: BuildReset(item); break;
                 case ItemKind.Version: BuildVersion(item); break;
+                case ItemKind.Action: BuildAction(item); break;
             }
         }
 
@@ -266,6 +276,29 @@ public class SettingsPopup : PopupBase
         toggle.Graphic = graphic;
         toggle.ValueChanged += on => OnSwitchChanged(item, on);
         item.Switch = toggle;
+    }
+
+    // 이름과 오른쪽 메뉴 색 버튼 한 줄(프롤로그 다시 보기). 버튼만 누를 수 있다.
+    private void BuildAction(Item item)
+    {
+        RectTransform row = CreateRow(item, "Action_" + item.Label, SwitchRowHeight, true);
+        RowText(row, "Label", item.Label, UiText.Body, _labelColor, TextAlignmentOptions.Left, 0f, 56f, ActionButtonWidth + 24f);
+
+        JellyBoxGraphic box = JellyStyle.Box(row, "Button", UIRole.Menu);
+        RectTransform rect = box.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
+        rect.pivot = new Vector2(1f, 0.5f);
+        rect.sizeDelta = new Vector2(ActionButtonWidth, ActionButtonHeight + box.Depth);
+        rect.anchoredPosition = new Vector2(-RowPadding, RowLift(row) - box.Depth * 0.5f);
+
+        TMP_Text label = JellyStyle.CreateText(rect, "Label", item.ButtonLabel, _font, UiText.Small, Color.white,
+            new Vector2(0.5f, 0.5f), new Vector2(0f, box.Depth * 0.5f), new Vector2(ActionButtonWidth, ActionButtonHeight));
+        JellyStyle.Label(label, UIRole.Menu);
+
+        Button button = box.gameObject.AddComponent<Button>();
+        JellyStyle.MakeButton(button, label.rectTransform);
+        UiAudio.AddClick(button);
+        button.onClick.AddListener(() => item.OnPressed?.Invoke());
     }
 
     private void BuildReset(Item item)

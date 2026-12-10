@@ -65,7 +65,8 @@ public class MenuMusic : MonoBehaviour
     }
 
     private static bool IsMenuScene(string sceneName) =>
-        sceneName == CampaignProgress.MainSceneName || sceneName == CampaignProgress.StageSelectSceneName;
+        sceneName == CampaignProgress.MainSceneName || sceneName == CampaignProgress.StageSelectSceneName ||
+        sceneName == CampaignProgress.PrologueSceneName;
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {

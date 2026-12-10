@@ -27,19 +27,20 @@
 - 여러 단계로 나뉘는 큰 작업은 `Docs/`에 임시 작업 계획서를 두고 단계를 끝낼 때마다 갱신한다. 계획서에는 기획 내용을 쓰지 않고 GameDesign 절 번호로 참조만 한다. 작업이 끝나면 남은 확정 사항을 GameDesign(기획)과 CLAUDE·규칙 파일(코드·작업 방식)로 옮기고, 계획서를 지운 뒤 README·CLAUDE의 링크를 정리한다.
 
 ## 씬 흐름
-`MainScene` → `StageSelectScene` → `GameScene` (Build Settings 순서도 같다).
+`MainScene` → `StageSelectScene` → `GameScene` (Build Settings 순서도 같다). `PrologueScene`(GameDesign 8.9)은 빌드 설정 맨 뒤에 있고, 앱을 켜고 메인 화면에 처음 들어올 때 아직 안 봤으면 `MainSceneUI`가 먼저 연다(환경설정에서 다시 보기).
 씬 이름은 문자열을 직접 쓰지 말고 `CampaignProgress.MainSceneName` 등 상수를 쓴다.
 
 ## 코드 지도
 ```
 Assets/
-├─ 00.Scene/         MainScene, StageSelectScene, GameScene
+├─ 00.Scene/         MainScene, StageSelectScene, GameScene, PrologueScene
 ├─ 01.Script/
 │  ├─ Main/          전역 에셋 루트(GameAssets), 색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice + 부품), 소리(JuiceAudio, UiAudio, MenuMusic, GameMusic, 클립 목록 SoundSet), 콤보, 체력
 │  ├─ Player/        이동(PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(EnemyArtSet, EnemyLook, EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류, 드롭, 획득·동작(ItemPickup), 그림(ItemArtSet), 획득 연출(ItemFlyer)
+│  ├─ Prologue/      프롤로그 장면(PrologueDirector), 5막→1막 배경(PrologueBackground), 그림만 있는 슬라임(PrologueSlime)
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 점수(StageScore), 끝 연출(StageEnding), 일시정지·단축키(StagePause), 씬 이동(StageNavigation), DEV 창(StageDevTools), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장(MetaProfile), 설정(GameSettings)
 │  ├─ UI/
@@ -80,6 +81,7 @@ Assets/
 - 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → EditMode 테스트(`test_run`, filter-type `Assembly`, filter `ColorShooter.Tests.EditMode`) → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다. 에셋 이동·이름 변경, 엑셀 변환 뒤에도 테스트를 돌린다. 테스트는 엑셀·에셋을 메모리에서만 고쳐 보고 저장 데이터(`PlayerPrefs`)는 쓰지 않는다. 저장을 건드리는 정산·목표 판정은 아직 테스트하지 않는다. 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
 - `capture_game_view`의 크기가 Game 뷰 해상도와 다르면 그림이 늘어난다. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 보거나 수치(카메라 크기, 게임 영역 픽셀)로 확인한다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
+- PlayerPrefs 백업·복원은 유니티 안에서 한다. 데스크톱 앱이 띄운 `reg.exe`는 HKCU의 사본을 보므로 `reg export/import`로는 에디터가 쓰는 실제 저장을 읽지도 되돌리지도 못한다. 백업은 `script run`으로 `Microsoft.Win32.Registry`에서 `Software\Unity\UnityEditor\DefaultCompany\colorshooter`의 `ColorShooter.*` 값을 읽어 파일로 남기고, 복원은 플레이 모드가 아닐 때 지금 있는 `ColorShooter.*` 키를 `PlayerPrefs.DeleteKey`로 지운 뒤 백업 값을 `SetInt`(dword)·`SetFloat`(8바이트 double)·`SetString`(UTF-8, 끝의 0 뺌)으로 넣고 `PlayerPrefs.Save()`한다. 키 이름 끝의 `_h숫자`는 유니티가 붙이는 해시라 떼고 넣는다. 복원 뒤 레지스트리를 다시 읽어 백업과 비교한다.
 - 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기, GameScene에 적을 세워 보는 그림 확인도 플레이어가 맞아 쓰러지면 게임오버 정산이 된다) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 `MetaProfile` 등의 정적 캐시가 남으므로, 복원한 뒤 `EditorUtility.RequestScriptReload()`로 도메인을 다시 불러와야 다음 플레이에서 테스트 값이 다시 저장되지 않는다.
 
 ## Git
