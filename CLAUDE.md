@@ -42,13 +42,19 @@ Assets/
 │  ├─ Item/          아이템 종류, 드롭, 획득·동작(ItemPickup), 그림(ItemArtSet), 획득 연출(ItemFlyer)
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장(MetaProfile), 설정(GameSettings)
-│  ├─ UI/            게임 HUD(GameHUD + Hud*, PausePanel, StageIntro, ControlStrip·FireButton), 안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide), 결과 팝업, 목표 알림, 벡터 그래픽(*Graphic, VectorShapes), 스테이지 지도(StageMap*, StageInfoCard, MapUi, MapArt), 메인 화면(MainSceneUI, MainSceneIntro, MainSceneAmbient), ToggleSwitch, 스크롤 도구, UI 테마
+│  ├─ UI/
+│  │  ├─ Common/     UI 테마(UITheme, UIThemeStyle, TextBacking), 코드로 UI 만들기(MapUi, MapArt), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue)
+│  │  ├─ Graphic/    벡터 그래픽(*Graphic, VectorShapes)
+│  │  ├─ MainScene/  메인 화면(MainSceneUI, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay)
+│  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, MapPulse, StarTwinkle)
+│  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, ControlStrip·FireButton, 결과 팝업(StageResultPanel)
+│  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·목표 목록 팝업, ResetConfirmButton
 │  └─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*, XlsxReader)
 ├─ 02.Prefab/        적, 탄, 아이템
 ├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
 ├─ 04.Image/         Enemies/ Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
-├─ 05.Sound/         Sfx (효과음), Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
+├─ 05.Sound/         Sfx/ (효과음, Combat·Enemy·Item·Stage·UI·MainScene 묶음), Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
 └─ Resources/        GameAssets (전역 에셋 루트, 이것 하나만 둔다)
 ```
 - `ThirdParty/`(Vefects, TextMesh Pro 등)는 외부 에셋이다. 수정하지 않는다.
