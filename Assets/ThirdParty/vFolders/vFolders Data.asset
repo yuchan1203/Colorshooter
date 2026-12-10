@@ -16,13 +16,48 @@ MonoBehaviour:
     keys:
     - 109e9bdd0fcc649c5bc59085c35bdc83
     - db97b7af359408b4aa7a1da872370d3b
+    - d2be9789c7bcbc742940787d074000f9
+    - 5002d945dd6405644a3d9bee99d17e00
+    - 0c46f4d56314534429e20551fd1fe6c8
+    - 9c0c2072509d4a3893fd32a5549b25fb
+    - 0220aab0833d04faeb927d84ca6cc40c
+    - d4ea8afdf1de121408a63d1f4416fba5
+    - bff299f001fab5a488e9f4a7f8daa689
     values:
     - iconNameOrGuid: 
       colorIndex: 8
       isIconRecursive: 0
       isColorRecursive: 0
-    - iconNameOrGuid: 
+    - iconNameOrGuid: cs Script Icon
       colorIndex: 4
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: AudioClip Icon
+      colorIndex: 3
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 1
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: RawImage Icon
+      colorIndex: 6
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 10
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 10
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 6
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
   bookmarks:
