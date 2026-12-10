@@ -5,6 +5,13 @@ using UnityEngine.UI;
 // 메시로 직접 그리는 UI 도형(별, 아이콘, 메인 화면 배경 도형)이 함께 쓰는 삼각형·띠 도구.
 public static class VectorShapes
 {
+    // 계단 현상을 줄이는 가장자리 흐림 폭. 화면에서 약 1.3px이라 캔버스 배율이 작으면 캔버스 단위로는 넓어진다.
+    public static float FeatherWidth(Canvas canvas)
+    {
+        float scale = canvas != null ? canvas.scaleFactor : 1f;
+        return Mathf.Clamp(1.3f / Mathf.Max(0.01f, scale), 0.75f, 3f);
+    }
+
     public static void AddPolygonFan(VertexHelper vh, Vector2 center, IList<Vector2> outline, Color32 color)
     {
         AddPolygonFan(vh, center, outline, color, color);
@@ -60,10 +67,13 @@ public static class VectorShapes
     }
 
     // 모서리가 둥근 직사각형. 오른쪽 위 모서리부터 반시계 방향으로 모서리마다 cornerSegments칸씩 나눈다.
-    public static List<Vector2> RoundedRectOutline(Rect rect, float radius, int cornerSegments)
+    // 반지름은 짧은 변의 절반까지라 크게 주면 알약·원이 된다. 점 수는 늘 (cornerSegments + 1) × 4라
+    // 분할이 같으면 크기가 달라도 AddRing으로 이을 수 있다. into를 주면 그 목록을 비우고 다시 채운다.
+    public static List<Vector2> RoundedRectOutline(Rect rect, float radius, int cornerSegments, List<Vector2> into = null)
     {
         radius = Mathf.Min(radius, rect.width * 0.5f, rect.height * 0.5f);
-        List<Vector2> outline = new List<Vector2>((cornerSegments + 1) * 4);
+        List<Vector2> outline = into ?? new List<Vector2>((cornerSegments + 1) * 4);
+        outline.Clear();
         for (int corner = 0; corner < 4; corner++)
         {
             Vector2 c = new Vector2(corner == 0 || corner == 3 ? rect.xMax - radius : rect.xMin + radius,
