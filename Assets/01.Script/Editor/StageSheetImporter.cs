@@ -8,7 +8,7 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 
-// Docs/Stages.xlsx(스테이지 데이터의 원본)를 검증해 스테이지 에셋(04.Data/Stages/StageNN)과 Docs/Stages.md를 만든다.
+// Docs/Stages.xlsx(스테이지 데이터의 원본)를 검증해 스테이지 에셋(03.Data/Stages/StageNN)과 Docs/Stages.md를 만든다.
 // 엑셀에서 저장한 뒤 에디터로 돌아올 때, 플레이를 시작할 때, 스크립트를 다시 불러올 때 해시를 비교해 바뀌었으면 변환한다.
 // 오류가 있으면 아무것도 쓰지 않고 시트·행 번호와 함께 콘솔에 알린다. 에셋은 지우지 않고 제자리에서 고쳐 GUID를 지킨다.
 [InitializeOnLoad]
@@ -16,9 +16,9 @@ public static class StageSheetImporter
 {
     public const string SourcePath = "Docs/Stages.xlsx";
     public const string MarkdownPath = "Docs/Stages.md";
-    public const string StageDir = "Assets/04.Data/Stages";
-    public const string CampaignPath = "Assets/04.Data/CampaignConfig.asset";
-    public const string PrefabDir = "Assets/03.Prefabs";
+    public const string StageDir = "Assets/03.Data/Stages";
+    public const string CampaignPath = "Assets/03.Data/CampaignConfig.asset";
+    public const string PrefabDir = "Assets/02.Prefab";
 
     private static string _failedHash;
 
