@@ -1,0 +1,100 @@
+using System;
+using UnityEngine;
+
+// 색 역할 하나의 바탕·윤곽(아래 두께도 이 색)·글자.
+[Serializable]
+public struct UIRoleColors
+{
+    public Color Fill;
+    public Color Edge;
+    public Color Text;
+
+    public UIRoleColors(Color fill, Color edge, Color text)
+    {
+        Fill = fill;
+        Edge = edge;
+        Text = text;
+    }
+}
+
+// UI 색 역할과 크기 시작값(GameDesign 7.3). UI 색은 코드에 상수로 쓰지 않고 GameAssets.UIPalette에서 꺼낸다.
+// 필드 초깃값이 곧 7.3 값이라 에셋 연결이 빠져도 같은 색으로 그린다. 값을 바꾸면 초깃값·에셋·7.3 표를 함께 고친다.
+[CreateAssetMenu(menuName = "ColorShooter/UI Palette", fileName = "UIPalette")]
+public class UIPalette : ScriptableObject
+{
+    [Header("색 역할 (바탕 · 윤곽 · 글자)")]
+    [SerializeField] private UIRoleColors _primary = new UIRoleColors(Rgb(0x5FE08A), Rgb(0x24A052), Rgb(0x0E4F28));
+    [SerializeField] private UIRoleColors _menu = new UIRoleColors(Rgb(0x9B7BFF), Rgb(0x5636C4), Color.white);
+    [SerializeField] private UIRoleColors _back = new UIRoleColors(Rgb(0xFFA94D), Rgb(0xC96A10), Rgb(0x5A2C00));
+    [SerializeField] private UIRoleColors _reward = new UIRoleColors(Rgb(0xFFD24D), Rgb(0xD08A00), Rgb(0x6A3D00));
+    [SerializeField] private UIRoleColors _danger = new UIRoleColors(Rgb(0xFF6B7A), Rgb(0xC43A4A), Color.white);
+    [SerializeField] private UIRoleColors _paper = new UIRoleColors(Rgb(0xFFF4E3), Rgb(0xDCAE74), Rgb(0x5A3A1A));
+    [SerializeField] private UIRoleColors _dark = new UIRoleColors(Rgb(0x2C2656), Rgb(0x463D80), Color.white);
+
+    [Header("글 판 안의 목록 줄")]
+    [SerializeField] private Color _rowFill = Color.white;
+    [SerializeField] private Color _rowEdge = Rgb(0xEED6B4);
+
+    [Header("빈 칸 (얻지 못한 별, 잃은 하트)")]
+    [SerializeField] private Color _emptyFill = Rgb(0x3B3566);
+    [SerializeField] private Color _emptyEdge = Rgb(0x2A2450);
+
+    [Header("잠긴 지도 노드")]
+    [SerializeField] private Color _lockedFill = Rgb(0xB9B4CC);
+    [SerializeField] private Color _lockedEdge = Rgb(0x7C7795);
+
+    [Header("메인 화면·팝업 뒤 배경 (가운데 위 → 바깥)")]
+    [SerializeField] private Color _backgroundTop = Rgb(0x2A2455);
+    [SerializeField] private Color _backgroundBottom = Rgb(0x15122B);
+
+    [Header("슬라임 눈")]
+    [SerializeField] private Color _eye = Rgb(0x1E1B3A);
+
+    [Header("크기 (1080×1920 기준 px)")]
+    [SerializeField] private float _outline = 10f;
+    [SerializeField] private float _depthSmall = 14f;
+    [SerializeField] private float _depthLarge = 20f;
+    [SerializeField] private float _radiusSmall = 44f;
+    [SerializeField] private float _radiusLarge = 72f;
+
+    public Color RowFill => _rowFill;
+    public Color RowEdge => _rowEdge;
+    public Color EmptyFill => _emptyFill;
+    public Color EmptyEdge => _emptyEdge;
+    public Color LockedFill => _lockedFill;
+    public Color LockedEdge => _lockedEdge;
+    public Color BackgroundTop => _backgroundTop;
+    public Color BackgroundBottom => _backgroundBottom;
+    public Color Eye => _eye;
+
+    public float Outline => _outline;
+    public float DepthSmall => _depthSmall;
+    public float DepthLarge => _depthLarge;
+    public float RadiusSmall => _radiusSmall;
+    public float RadiusLarge => _radiusLarge;
+
+    public UIRoleColors Get(UIRole role) => role switch
+    {
+        UIRole.Primary => _primary,
+        UIRole.Menu => _menu,
+        UIRole.Back => _back,
+        UIRole.Reward => _reward,
+        UIRole.Danger => _danger,
+        UIRole.Paper => _paper,
+        UIRole.Dark => _dark,
+        _ => throw new ArgumentOutOfRangeException(nameof(role), role, null)
+    };
+
+    // 게임 색처럼 표에 없는 바탕의 윤곽. 색상은 그대로 두고 어둡게, 채도는 조금 올려 같은 색의 짙은 톤으로 만든다.
+    public static Color ToneEdge(Color fill)
+    {
+        Color.RGBToHSV(fill, out float hue, out float saturation, out float value);
+        Color edge = Color.HSVToRGB(hue, Mathf.Min(1f, saturation * 1.1f), value * 0.65f);
+        edge.a = fill.a;
+        return edge;
+    }
+
+    // 필드 초깃값에서 부르므로 유니티 API 없이 계산한다.
+    private static Color Rgb(int hex) =>
+        new Color32((byte)((hex >> 16) & 0xFF), (byte)((hex >> 8) & 0xFF), (byte)(hex & 0xFF), 255);
+}

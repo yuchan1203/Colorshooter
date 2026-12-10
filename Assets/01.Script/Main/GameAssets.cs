@@ -8,6 +8,7 @@ public class GameAssets : ScriptableObject
     public const string ResourceName = "GameAssets";
 
     [SerializeField] private UITheme _uiTheme;
+    [SerializeField] private UIPalette _uiPalette;
     [SerializeField] private EnemyArtSet _enemyArt;
     [SerializeField] private ItemArtSet _itemArt;
     [SerializeField] private IntroCards _introCards;
@@ -18,6 +19,7 @@ public class GameAssets : ScriptableObject
     [SerializeField] private TextAsset _goalTable;
 
     private static GameAssets _instance;
+    private static UIPalette _defaultPalette;
 
     // 도메인 리로드가 꺼져 있어 플레이를 다시 시작할 때 캐시를 지운다.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -33,6 +35,22 @@ public class GameAssets : ScriptableObject
     }
 
     public static UITheme UITheme => Instance != null ? Instance._uiTheme : null;
+
+    // 연결이 빠져도 UI가 7.3 기본색으로 그려지도록, 없으면 초깃값 팔레트를 한 번 만들어 쓴다.
+    public static UIPalette UIPalette
+    {
+        get
+        {
+            if (Instance != null && Instance._uiPalette != null) return Instance._uiPalette;
+            if (_defaultPalette == null)
+            {
+                _defaultPalette = CreateInstance<UIPalette>();
+                _defaultPalette.hideFlags = HideFlags.HideAndDontSave;
+            }
+            return _defaultPalette;
+        }
+    }
+
     public static EnemyArtSet EnemyArt => Instance != null ? Instance._enemyArt : null;
     public static ItemArtSet ItemArt => Instance != null ? Instance._itemArt : null;
     public static IntroCards IntroCards => Instance != null ? Instance._introCards : null;
