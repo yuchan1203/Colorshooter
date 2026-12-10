@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using UnityEditor;
 using UnityEngine;
 
@@ -19,6 +16,7 @@ public static class StageSheetImporter
     public const string StageDir = "Assets/03.Data/Stages";
     public const string CampaignPath = "Assets/03.Data/CampaignConfig.asset";
     public const string PrefabDir = "Assets/02.Prefab";
+    private const string LogTag = "Stages";
 
     private static string _failedHash;
 
@@ -52,7 +50,7 @@ public static class StageSheetImporter
     {
         if (!ReadSource(force, out byte[] bytes)) return false;
 
-        string hash = Hash(bytes);
+        string hash = SheetFiles.Hash(bytes);
         CampaignConfig campaign = AssetDatabase.LoadAssetAtPath<CampaignConfig>(CampaignPath);
         if (campaign == null)
         {
@@ -74,7 +72,7 @@ public static class StageSheetImporter
 
         _failedHash = null;
         WriteAssets(campaign, stages, hash);
-        WriteText(MarkdownPath, StageSheetMarkdown.Build(stages, estimates));
+        SheetFiles.WriteText(MarkdownPath, StageSheetMarkdown.Build(stages, estimates));
         Debug.Log($"[Stages] {SourcePath} 반영: 스테이지 {stages.Count}개" + (warnings.Count > 0 ? $", 경고 {warnings.Count}개\n- " + string.Join("\n- ", warnings) : ""));
         return true;
     }
@@ -100,30 +98,7 @@ public static class StageSheetImporter
         return stages;
     }
 
-    public static bool ReadSource(bool force, out byte[] bytes)
-    {
-        bytes = null;
-        string full = FullPath(SourcePath);
-        if (!File.Exists(full))
-        {
-            if (force) Debug.LogError($"[Stages] {SourcePath}이 없습니다.");
-            return false;
-        }
-        try
-        {
-            using FileStream stream = new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            using MemoryStream copy = new MemoryStream();
-            stream.CopyTo(copy);
-            bytes = copy.ToArray();
-            return true;
-        }
-        catch (IOException e)
-        {
-            // 엑셀이 저장하는 도중일 수 있다. 다음에 에디터로 돌아올 때 다시 시도한다.
-            Debug.LogWarning($"[Stages] {SourcePath}을 읽지 못했습니다: {e.Message}");
-            return false;
-        }
-    }
+    public static bool ReadSource(bool force, out byte[] bytes) => SheetFiles.ReadSource(SourcePath, LogTag, force, out bytes);
 
     // 스테이지 n은 StageNN.asset 한 곳에 둔다. 처음에는 캠페인 슬롯의 옛 에셋 이름을 바꿔 GUID를 이어 간다.
     private static void WriteAssets(CampaignConfig campaign, List<StageSheet.Stage> stages, string hash)
@@ -223,20 +198,5 @@ public static class StageSheetImporter
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/{name}.prefab");
         if (prefab == null) Debug.LogError($"[Stages] 프리팹 {PrefabDir}/{name}.prefab이 없습니다.");
         return prefab;
-    }
-
-    private static string Hash(byte[] bytes)
-    {
-        using SHA256 sha = SHA256.Create();
-        return string.Concat(sha.ComputeHash(bytes).Select(b => b.ToString("x2", CultureInfo.InvariantCulture)));
-    }
-
-    private static string FullPath(string projectPath) => Path.GetFullPath(Path.Combine(Application.dataPath, "..", projectPath));
-
-    private static void WriteText(string projectPath, string text)
-    {
-        string full = FullPath(projectPath);
-        if (File.Exists(full) && File.ReadAllText(full, Encoding.UTF8) == text) return;
-        File.WriteAllText(full, text, new UTF8Encoding(false));
     }
 }
