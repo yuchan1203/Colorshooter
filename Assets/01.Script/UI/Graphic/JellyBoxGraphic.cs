@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 톤 윤곽 판(GameDesign 7.3). 바탕색의 짙은 톤으로 윤곽을 두르고 아래로 같은 톤의 두께를 준 둥근 사각이다(크게 주면 알약·원).
+// 어두운 판만 두께를 윤곽보다 짙은 색(UIPalette.DepthColor)으로 그린다.
 // 색은 UIPalette의 역할 색이나 SetColors로 정한 색이고, Graphic.color는 전체에 곱한다(반투명 판은 알파만 낮춘다).
 // 눌리면(Pressed, JellyPress가 정한다) 몸이 두께를 덮으며 내려간다. 면을 겹치지 않고 그려 반투명해도 고르게 비친다.
 [RequireComponent(typeof(CanvasRenderer))]
@@ -30,6 +31,7 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
 
     private readonly List<Vector2> _fill = new List<Vector2>();
     private readonly List<Vector2> _fillSoft = new List<Vector2>();
+    private readonly List<Vector2> _body = new List<Vector2>();
     private readonly List<Vector2> _outer = new List<Vector2>();
     private readonly List<Vector2> _outerSoft = new List<Vector2>();
     private readonly List<Vector2> _shine = new List<Vector2>();
@@ -123,19 +125,23 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         UIPalette palette = GameAssets.UIPalette;
         Color fill;
         Color edge;
+        Color depthColor;
         if (_useCustom)
         {
             fill = _customFill;
             edge = _customEdge;
+            depthColor = _customEdge;
         }
         else
         {
             UIRoleColors colors = palette.Get(_role);
             fill = colors.Fill;
             edge = colors.Edge;
+            depthColor = palette.DepthColor(_role);
         }
         fill *= color;
         edge *= color;
+        depthColor *= color;
 
         Rect body = BodyRect(rect, PressDepth, _pressed);
         float shortSide = Mathf.Min(body.width, body.height);
@@ -146,20 +152,39 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         int segments = Mathf.Clamp(Mathf.CeilToInt(Mathf.Sqrt(radius + feather) * 1.2f), 4, 16);
 
         // 바탕은 몸에서 윤곽 두께만큼 줄인 자리, 겉은 몸 위쪽과 바닥에 남은 두께를 합친 자리(안 눌리면 rect 전체)다.
-        // 네 외곽선은 모서리 중심이 같고 분할이 같아 점끼리 이어진다.
+        // 다섯 외곽선은 모서리 중심이 같고(겉은 아래 모서리만 두께만큼 내려감) 분할이 같아 점끼리 이어진다.
         Rect inner = Grow(body, -outline);
         float innerRadius = Mathf.Max(0f, radius - outline);
         Rect silhouette = Rect.MinMaxRect(body.xMin, rect.yMin, body.xMax, body.yMax);
         VectorShapes.RoundedRectOutline(inner, innerRadius, segments, _fill);
         VectorShapes.RoundedRectOutline(Grow(inner, soft), innerRadius + soft, segments, _fillSoft);
+        VectorShapes.RoundedRectOutline(body, radius, segments, _body);
         VectorShapes.RoundedRectOutline(silhouette, radius, segments, _outer);
         VectorShapes.RoundedRectOutline(Grow(silhouette, feather), radius + feather, segments, _outerSoft);
 
-        // 안에서 밖으로: 바탕 → 바탕과 윤곽 사이 흐림 → 윤곽과 두께 → 바깥 흐림
+        // 안에서 밖으로: 바탕 → 바탕과 윤곽 사이 흐림 → 윤곽 → 두께(몸 아래로 드러난 띠) → 바깥 흐림
         VectorShapes.AddPolygonFan(vh, inner.center, _fill, fill);
         VectorShapes.AddRing(vh, _fill, _fillSoft, fill, edge);
-        VectorShapes.AddRing(vh, _fillSoft, _outer, edge, edge);
-        VectorShapes.AddRing(vh, _outer, _outerSoft, edge, WithAlpha(edge, 0f));
+        VectorShapes.AddRing(vh, _fillSoft, _body, edge, edge);
+        VectorShapes.AddRing(vh, _body, _outer, depthColor, depthColor);
+
+        // 바깥 흐림은 아래 모서리(두께가 드러난 곳)만 두께 색에서, 나머지는 윤곽색에서 투명으로 간다.
+        bool showsDepth = body.yMin - rect.yMin > 0.01f;
+        float depthBelow = silhouette.yMin + radius + 0.01f;
+        int start = vh.currentVertCount;
+        for (int i = 0; i < _outer.Count; i++)
+        {
+            Color c = showsDepth && _outer[i].y <= depthBelow ? depthColor : edge;
+            vh.AddVert(_outer[i], c, Vector2.zero);
+            vh.AddVert(_outerSoft[i], WithAlpha(c, 0f), Vector2.zero);
+        }
+        for (int i = 0; i < _outer.Count; i++)
+        {
+            int v = start + i * 2;
+            int next = start + (i + 1) % _outer.Count * 2;
+            vh.AddTriangle(v, next, next + 1);
+            vh.AddTriangle(v, next + 1, v + 1);
+        }
 
         if (_highlight) AddHighlight(vh, inner, innerRadius, Mathf.Min(shortSide, HighlightMaxSide), feather);
     }

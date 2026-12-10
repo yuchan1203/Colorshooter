@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 색 역할 하나의 바탕·윤곽(아래 두께도 이 색)·글자.
+// 색 역할 하나의 바탕·윤곽(아래 두께도 이 색, 어두운 판만 UIPalette.DepthColor)·글자.
 [Serializable]
 public struct UIRoleColors
 {
@@ -30,6 +30,9 @@ public class UIPalette : ScriptableObject
     [SerializeField] private UIRoleColors _danger = new UIRoleColors(Rgb(0xFF6B7A), Rgb(0xC43A4A), Color.white);
     [SerializeField] private UIRoleColors _paper = new UIRoleColors(Rgb(0xFFF4E3), Rgb(0xDCAE74), Rgb(0x5A3A1A));
     [SerializeField] private UIRoleColors _dark = new UIRoleColors(Rgb(0x2C2656), Rgb(0x463D80), Color.white);
+
+    [Header("어두운 판의 아래 두께 (윤곽이 바탕보다 밝아 두께만 따로 짙게)")]
+    [SerializeField] private Color _darkDepth = Rgb(0x0D0B1D);
 
     [Header("글 판 안의 목록 줄")]
     [SerializeField] private Color _rowFill = Color.white;
@@ -84,6 +87,9 @@ public class UIPalette : ScriptableObject
         UIRole.Dark => _dark,
         _ => throw new ArgumentOutOfRangeException(nameof(role), role, null)
     };
+
+    // 판 아래 두께 띠의 색. 다른 역할은 윤곽과 같고, 어두운 판만 바탕보다 짙은 색을 따로 쓴다.
+    public Color DepthColor(UIRole role) => role == UIRole.Dark ? _darkDepth : Get(role).Edge;
 
     // 게임 색처럼 표에 없는 바탕의 윤곽. 색상은 그대로 두고 어둡게, 채도는 조금 올려 같은 색의 짙은 톤으로 만든다.
     public static Color ToneEdge(Color fill)

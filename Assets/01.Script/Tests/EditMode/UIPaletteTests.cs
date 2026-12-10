@@ -50,6 +50,20 @@ public class UIPaletteTests
     }
 
     [Test]
+    public void 두께_색은_어두운_판만_따로_짙다()
+    {
+        AssertColor("0D0B1D", _palette.DepthColor(UIRole.Dark), "어두운 판 두께");
+        foreach (UIRole role in new[] { UIRole.Primary, UIRole.Menu, UIRole.Back, UIRole.Reward, UIRole.Danger, UIRole.Paper })
+            Assert.AreEqual(_palette.Get(role).Edge, _palette.DepthColor(role), $"{role} 두께는 윤곽과 같다");
+    }
+
+    [Test]
+    public void 연결된_팔레트_에셋도_어두운_판_두께가_7_3과_같다()
+    {
+        AssertColor("0D0B1D", GameAssets.UIPalette.DepthColor(UIRole.Dark), "에셋의 어두운 판 두께");
+    }
+
+    [Test]
     public void 크기_시작값은_7_3과_같다()
     {
         Assert.AreEqual(10f, _palette.Outline, "윤곽");
