@@ -1,59 +1,398 @@
-# UI 개편 (젤리 톤) — 임시 작업 계획서
+# UI 개편 (젤리 톤) Implementation Plan
 
-> 임시 문서다. 기획 내용(색 값, 모양, 슬라임을 쓰는 자리, 움직임, 프롤로그 장면)은 GameDesign **1.1·7.3·8.9**에만 있고, 여기에는 만드는 방법과 순서만 둔다. 다 끝나면 남은 확정 사항을 GameDesign과 CLAUDE.md·`.claude/rules/ui.md`로 옮기고 이 문서를 지운다.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-## 목표
-- 모든 UI를 GameDesign 7.3 규칙 하나로 다시 그린다(겉모습만, 배치·동작·연출 시간·소리는 그대로).
-- 프롤로그(8.9)를 만든다.
-- 마지막에 300Mind 킷과 `UITheme`을 지운다.
+> 임시 문서다. 기획 내용(색 값, 모양, 슬라임을 쓰는 자리, 움직임, 프롤로그 장면)은 GameDesign **1.1·7.3·8.9**에만 있고, 여기에는 만드는 방법과 순서만 둔다. 다 끝나면(Task 11) 남은 확정 사항을 GameDesign과 CLAUDE.md·`.claude/rules/ui.md`로 옮기고 이 문서를 지운다.
 
-## 만드는 방식: 코드로 그리는 벡터 (2026-12-10 결정)
+**Goal:** 모든 UI를 GameDesign 7.3 「젤리 톤」 하나로 다시 그리고, 프롤로그(8.9)를 만들고, 300Mind 킷과 `UITheme`을 지운다.
 
-고른 이유와 뺀 후보:
-- **A. 코드 벡터 (고름)**: 판·버튼·슬라임을 `MaskableGraphic` 메시로 그린다. 별·아이콘·메인 화면 도형이 이미 이 방식(`UI/Graphic`의 `IconGraphic`, `StarGraphic`, `ShapeGraphic`, `VectorShapes`)이라 새 도구가 없다. 색·두께·모서리를 값으로 바꿀 수 있고, 넓은 슬라임 버튼도 눈이 찌그러지지 않으며, 텍스처가 없다.
-- B. SVG를 9-slice 스프라이트로: 지금 구조(`UITheme` + `SetSliced`)는 그대로 두지만, 윤곽 색이 바탕과 달라 색 역할마다 스프라이트가 따로 필요하고, 넓은 슬라임은 늘이면 일그러지고, 두께·모서리를 바꿀 때마다 다시 그려야 한다.
-- C. 둘을 섞기: 두 방식을 같이 관리해야 해서 규칙 하나를 지키기 어렵다.
+**Architecture:** 판·버튼은 톤 윤곽을 메시로 그리는 `JellyBoxGraphic`, 슬라임 모양은 `SlimeGraphic`(+ 눈 `SlimeEyes`)으로 그린다. 색 역할 7벌은 `UIPalette` 에셋 하나에 두고 `GameAssets`에서 꺼낸다. 누름·팝업 움직임 곡선은 `JellyMotion` 한 곳에 둔다. 씬에 저장된 UI는 일회용 빌더 스크립트(`script_run`)로 컴포넌트를 바꿔 저장하고, 코드로 만드는 UI는 만드는 코드에서 새 부품을 쓴다.
 
-## 새로 만들 것 (이름은 시작안, 구현하며 바꿀 수 있다)
-| 부품 | 위치 | 하는 일 |
-|---|---|---|
-| `UIPalette` (ScriptableObject) | `01.Script/UI/Common`, 에셋 `03.Data/UIPalette.asset` | 7.3 색 역할 7벌(바탕·윤곽·글자), 빈 칸 색, 배경 두 색, 윤곽·두께·모서리 시작값. `GameAssets`에 필드를 더해 연결(`GameAssets.UIPalette`) |
-| `JellyBoxGraphic` | `01.Script/UI/Graphic` | 톤 윤곽 판·버튼. 둥근 사각/알약/원, 윤곽 띠, 아래 두께, 왼쪽 위 반사광. 가장자리는 `ShapeGraphic`처럼 1px 남짓 흐려 계단을 줄인다. 눌림 정도(0~1)를 받아 두께만큼 내려 그린다 |
-| `SlimeGraphic` | `01.Script/UI/Graphic` | 슬라임 몸(아래가 평평한 둥근 몸, 톤 윤곽, 아래 음영, 반사광). 가로로 늘려도 모양을 유지한다. 눈은 크기가 고정된 자식(`SlimeEyes`: 뜬 눈·웃는 눈·감은 눈, 깜빡임)으로 붙인다. 왕관 장식 선택 |
-| `JellyPress` | `01.Script/UI/Common` | 버튼에 붙여 누름(눌림 정도)과 놓았을 때 출렁임(7.3 수치)을 실제 시간으로 준다. `Selectable`이 꺼져 있으면 반응하지 않는다 |
-| `SlimeIdle` | `01.Script/UI/Common` | 슬라임 버튼·노드의 숨쉬기와 깜빡임 시간. 여러 개가 한꺼번에 깜빡이지 않게 시작을 흩뜨린다 |
-| `IconGraphic` 새 모양 | 기존 파일 | 톱니바퀴, 통계 막대(R/G/B), 트로피, 동전 등 킷 그림을 대신할 아이콘. enum 맨 뒤에만 더한다 |
-| 스타일 도우미 | `UIThemeStyle`을 대신할 정적 클래스 | 역할 이름으로 판·버튼·글자를 입히는 함수(`Box(image, 역할)`, `Label(text, 역할)` 등). 기존 호출부가 같은 자리에서 바꿔 쓰게 한다 |
+**Tech Stack:** Unity 6000.3.22f1, uGUI(`MaskableGraphic` 메시), TextMesh Pro(BMJUA_ttf SDF 2), Input System, EditMode 테스트(NUnit), unity-editor MCP.
 
-## 순서 (단계마다 커밋하고 이 표를 갱신한다)
-| 단계 | 내용 | 상태 |
-|---|---|---|
-| 1 | 공용 부품: `UIPalette`·`JellyBoxGraphic`·`SlimeGraphic`·`JellyPress`·`SlimeIdle`·아이콘·스타일 도우미. 빈 시험 씬이 아니라 스크래치 빌더로 MainScene에 잠깐 붙여 캡처로 확인 | 대기 |
-| 2 | 메인 화면: 골드 칩, 로고, 메뉴 슬라임 4개와 알림 방울, 스테이지 선택 슬라임 버튼, 배경 도형을 색 슬라임으로(`MainSceneAmbient`·`AmbientShape`·`AmbientBurst`), 메뉴 배경색. `MainSceneIntro`의 등장 연출이 새 부품에도 그대로 걸리는지 확인 | 대기 |
-| 3 | 팝업: `PopupBase` 열기·닫기 움직임, 판·제목 리본·장식 슬라임·닫기, 환경설정(줄, 슬라이더, `SwitchGraphic`, `ResetConfirmButton`), 통계, 퀘스트·업적 목록(받기 슬라임 버튼), 목표 알림(`GoalToastQueue`) | 대기 |
-| 4 | 스테이지 지도: 제목 리본, 노드를 슬라임으로(`StageMapNode`, 상태별 눈·왕관·통통 튐), 정보 카드와 시작 슬라임 버튼, 메인으로 버튼. 풍경(`StageMapScenery`)은 그대로 | 대기 |
-| 5 | 게임 화면: HUD(스테이지 카드·일시정지·하트·점수·효과 칩·DEV 창), 인트로 카드·READY/GO·NEW 띠, 그림 공식 카드(`IntroCardView`), 첫 만남 표시, 조작 안내, 웨이브 안내 문구·알림, 일시정지 팝업, 결과 팝업, 조작 띠(`ControlStrip`·`FireButton`). 슬라임 모양 없음 | 대기 |
-| 6 | 프롤로그(8.9): 처음 실행·진행 초기화 뒤 한 번, 건너뛰기, 환경설정 다시 보기 | 대기 |
-| 7 | 정리: 300Mind 참조가 0인지 GUID로 확인 → `ThirdParty/300Mind`, `UITheme.cs`·`UITheme.asset`, `GameAssets._uiTheme` 삭제. GameDesign 7장의 300Mind 줄 삭제, 변경 이력 v0.9 마무리, CLAUDE.md 코드 지도와 `ui.md` 갱신, 이 문서 삭제 | 대기 |
+**Spec:** `Docs/GameDesign.md` 1.1(세계관), 7.3(UI 디자인 규칙), 8.9(프롤로그). 코드 규칙은 `CLAUDE.md`, `.claude/rules/ui.md`.
+
+## 만드는 방식 결정 (2026-12-10)
+- **코드로 그리는 벡터 (고름)**: 별·아이콘·메인 화면 도형이 이미 이 방식(`UI/Graphic`)이라 새 도구가 없다. 색·두께·모서리를 값으로 바꾸고, 넓은 슬라임도 눈이 찌그러지지 않고, 텍스처가 없다.
+- 뺀 후보: SVG를 9-slice 스프라이트로(역할마다 스프라이트가 따로 필요, 넓은 슬라임이 일그러짐, 두께를 바꿀 때마다 다시 그림). 둘을 섞기(규칙 하나를 지키기 어려움).
+
+## 설계 점검에서 정한 것 (2026-12-10)
+- 프롤로그는 앱을 켜고 메인 화면에 처음 들어올 때(`MainSceneIntro`가 긴 연출을 고르는 때) 본 표시가 없으면 띄운다. 기존 플레이어도 한 번 본다(마이그레이션 없음). 다음에 저장 버전을 올려 캠페인이 초기화되면 다시 보게 되는 것은 받아들인다.
+- 프롤로그는 MainScene 겹이 아니라 **별도 씬 `PrologueScene`**으로 만든다(원래 시작안을 바꿈). 이유: 게임 그림(`SpriteRenderer`, `PlayerLook`, 배경 타일)을 GameScene처럼 월드 카메라로 그려야 해서, MainScene의 UI 캔버스 위 겹으로는 그림을 UI용으로 다시 만들어야 한다. 빌드 설정에는 맨 뒤(4번째)에 더해 기존 세 씬의 순서는 그대로 둔다.
+- R/G/B 발사 버튼은 들어가기만 하고 출렁이지 않는다(7.3).
+- 지도 잠긴 노드는 자물쇠 아이콘을 없애고 감은 눈 회색 슬라임으로 대신한다.
+- 업적 메뉴 아이콘은 지금처럼 방패(`IconGraphic.Shape.Shield`), 퀘스트는 체크(`Check`)를 쓴다. 새 아이콘은 톱니바퀴·통계 막대·동전 셋뿐이다.
+- 글꼴 `BMJUA_ttf SDF 2`는 `ThirdParty/TextMesh Pro/Fonts`에 있어 300Mind를 지워도 남는다.
 
 ## 지금 300Mind를 쓰는 곳 (2026-12-10 조사)
 - `UITheme` 경유: `UIThemeStyle`, `GoalToastQueue`, `ScrollMoreHint`(색만), `ControlStrip`, `GameHUD`, `HudEffectChips`, `PausePanel`, `StageIntro`, `FirstEncounter`, `IntroCardView`, `MainSceneUI`, `GoalListPopup`, `ResetConfirmButton`, `SettingsPopup`, `StatsPopup`, `StageInfoCard`, `StageMapView`, `StageSelectUI`.
-- 씬에 직접 연결된 킷 스프라이트: MainScene 28곳(메뉴 아이콘, 동전, 버튼 등), GameScene 7곳. 단계 2·5에서 바꾸고 단계 7에서 0인지 다시 센다(`ThirdParty/300Mind` 아래 모든 `.meta`의 guid를 씬·프리팹·에셋에서 검색).
+- 씬에 직접 연결된 킷 스프라이트를 가진 오브젝트:
+  - MainScene: `GoldDisplay`, `CoinIcon`, 메뉴 버튼의 `Circle`·`Icon`, `Badge`, `SettingsPopup`·`QuestPopup`·`AchievementPopup`의 `Panel`·`Title_Backing`·`CloseButton`, `ClaimAllButton`, `SettingsPopup._sliderHandle`
+  - GameScene(결과 팝업): `Panel`, `TitleRibbon`, `HomeButton`, `RetryButton`, `NextButton`, `GoldRow`, `Coin`
+- `PopupBase.OpenScale`·`CloseScale`를 쓰는 곳: `PopupBase`, `PausePanel`, `StageIntro`, `StageResultPanel`, `FirstEncounter`, `IntroCardView`, `MainSceneIntro`.
 
-## 확인 방법
-- 단계마다: `script_recompile` → 콘솔 에러 → EditMode 테스트 → 플레이 모드 `capture_game_view`(1080×2280)로 해당 화면 확인. 연출은 `ui.md`의 단계별 캡처 요령대로 멈춰서 본다.
-- 메인 화면 진입·도형 터뜨리기·프롤로그 완료 표시는 저장을 바꾸므로 시험 전에 `ColorShooter.*` PlayerPrefs를 백업하고 끝나면 복원한 뒤 도메인을 다시 불러온다(CLAUDE.md).
-- 단계 7 뒤: 세 씬과 모든 팝업을 다시 캡처해 킷 그림이 남지 않았는지 본다.
+## Global Constraints
+- 색 값은 GameDesign 7.3 표 그대로다(주 행동 `#5FE08A/#24A052/#0E4F28`, 메뉴·보조 `#9B7BFF/#5636C4/흰색`, 돌아가기 `#FFA94D/#C96A10/#5A2C00`, 보상·골드 `#FFD24D/#D08A00/#6A3D00`, 위험·알림 `#FF6B7A/#C43A4A/흰색`, 글 판 `#FFF4E3/#DCAE74/#5A3A1A`, 목록 줄 `#FFFFFF/#EED6B4`, 어두운 판 `#2C2656/#463D80/흰색`, 빈 칸 `#3B3566/#2A2450`, 잠긴 노드 `#B9B4CC/#7C7795`, 배경 `#2A2455`→`#15122B`, 눈 `#1E1B3A`). 코드에 색 상수를 새로 쓰지 않고 `UIPalette`에서 꺼낸다.
+- 크기 시작값(1080×1920): 윤곽 10, 두께 작은 것 14·큰 것 20, 모서리 작은 것 44·큰 것 72. 글자 크기 큰 제목 96·제목 64·본문 44·작은 글 32.
+- 글자색: 밝은 바탕은 역할의 글자색(짙은 톤), 짙은 바탕은 흰색 + 윤곽색 그림자(TMP Underlay 또는 아래로 4px 겹친 글자).
+- 슬라임 모양은 7.3 목록의 자리에만. 게임 중(HUD·조작 띠·인트로·안내 카드·첫 만남 표시)에는 쓰지 않는다. 결과 팝업의 다음 버튼은 예외로 슬라임이다.
+- 모든 UI 움직임은 `Time.unscaledDeltaTime`으로 돈다.
+- 손대는 화면의 글자 크기는 `UiText` 네 단계(96·64·44·32) 중 가장 가까운 값으로 맞춘다. 글자가 판을 넘치면 판을 키우지 말고 그 자리를 캡처해 사용자에게 보인다.
+- 배치·버튼 동작·연출 순서와 시간·소리는 바꾸지 않는다(겉모습만).
+- enum(`UIRole`, `IconGraphic.Shape` 등)은 새 값을 맨 뒤에만 더한다. 직렬화 필드 이름을 바꾸면 `[FormerlySerializedAs]`.
+- 에셋은 직접 참조로 `GameAssets`에 연결한다(`Resources.Load`는 막별 배경만).
+- 씬 수정은 스크래치(`C:\Users\hwang\AppData\Local\Temp\claude\s\911627398409\scratchpad\builders\`)의 일회용 빌더를 `script_run`으로 실행해 저장한다. `Assets/`에 빌더를 두지 않는다.
+- 저장을 바꿀 수 있는 플레이 시험(메인 화면 진입, 도형 터뜨리기, 판 정산, 초기화, 프롤로그 완료) 전에는 `ColorShooter.*` PlayerPrefs를 백업(`reg export HKCU\Software\Unity\UnityEditor\DefaultCompany\colorshooter`)하고 끝나면 복원한 뒤 `EditorUtility.RequestScriptReload()`.
+- 캡처는 `capture_game_view` 1080×2280. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 본다.
+- Task마다 끝나면 커밋(`type: 한국어 설명` + 본문 1줄 이상 + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`), 이 문서의 진행 표를 갱신한다.
 
-## 구현하며 정할 것
-- 각 부품의 정확한 메시 분할 수, 반사광 크기, 그림자 대신 쓰는 두께의 그리기 방식.
-- 로고 글자(`COLOR SHOOTER`)에 톤 윤곽을 둘지(지금 색은 유지).
-- 프롤로그를 MainScene 위의 겹(오버레이)으로 만들지, 별도 씬으로 만들지. 시작안은 MainScene 겹(빌드 순서·씬 흐름 상수를 바꾸지 않아도 된다).
-- 프롤로그를 봤다는 표시의 저장 키. 진행 초기화 때 지워져야 하므로 캠페인 진행 묶음(8.7)에 둔다.
+## Review Focus
+1. **일시정지·게임오버(`Time.timeScale` 0)** 중에 누른 버튼과 열린 팝업이 끝까지 움직여야 한다 → Task 9에서 일시정지 중 버튼을 눌러 0.2초 뒤 배율이 1이 아님을 확인.
+2. **누른 채 손가락을 버튼 밖으로 끌거나, 비활성 버튼을 누를 때** 눌린 채로 굳거나 움직이면 안 된다 → Task 4 테스트.
+3. **팝업을 여는 도중 바로 닫을 때**(Esc 연타, 배경 연타) 크기가 1로 돌아오고 숨겨져야 한다 → Task 7에서 열고 0.05초 뒤 닫아 확인.
+4. **프롤로그 건너뛰기를 여러 번 빠르게 누르거나 장면 넘김과 겹칠 때** 씬을 두 번 불러오거나 본 표시를 못 남기면 안 된다 → Task 10에서 같은 프레임에 두 번 눌러 확인.
+5. **다른 화면비(넓은 태블릿 1536×2048, 긴 폰 1080×2400)**에서 넓은 슬라임 버튼·판 모서리가 일그러지거나 겹치면 안 된다 → Task 6·9에서 두 화면비로 캡처.
 
-## 설계 점검에서 정한 것 (2026-12-10, 내 판단)
-- 프롤로그를 띄우는 곳: MainScene에 들어올 때, 앱을 켜고 처음 들어온 경우(`MainSceneIntro`가 긴 연출을 고르는 조건)에만 본 표시를 확인한다. 초기화 직후에 바로 띄우지 않는다(8.9).
-- 기존 플레이어도 한 번 본다. 그래서 본 표시를 위한 저장 버전 올림·마이그레이션은 하지 않는다. 다음에 저장 버전을 올려 캠페인이 초기화되면 다시 한 번 보게 되는데, 받아들인다.
-- `JellyPress`는 R/G/B 발사 버튼(`FireButton`)에서 출렁임을 끈다(들어가기만, 7.3).
-- 지도 노드 색과 번호·별 자리, 통계 아이콘을 흰 무늬로 그리는 것은 7.3에 적었다.
-- 글꼴 `BMJUA_ttf SDF 2`는 `ThirdParty/TextMesh Pro/Fonts`에 있어 단계 7에서 300Mind를 지워도 남는다.
+---
+
+## 진행 표
+| Task | 내용 | 상태 |
+|---|---|---|
+| 1 | `UIPalette`와 `GameAssets` 연결 | 대기 |
+| 2 | 톤 윤곽 판 `JellyBoxGraphic` | 대기 |
+| 3 | 슬라임 `SlimeGraphic`·`SlimeEyes`·`SlimeIdle` | 대기 |
+| 4 | 움직임 `JellyMotion`·`JellyPress` | 대기 |
+| 5 | 아이콘·스타일 도우미·부품 견본 | 대기 |
+| 6 | 메인 화면 | 대기 |
+| 7 | 팝업 | 대기 |
+| 8 | 스테이지 지도 | 대기 |
+| 9 | 게임 화면 | 대기 |
+| 10 | 프롤로그 | 대기 |
+| 11 | 300Mind 삭제와 문서 정리 | 대기 |
+
+---
+
+### Task 1: `UIPalette`와 `GameAssets` 연결
+
+**Files:**
+- Create: `Assets/01.Script/UI/Common/UIRole.cs`, `Assets/01.Script/UI/Common/UIPalette.cs`, `Assets/03.Data/UIPalette.asset`
+- Modify: `Assets/01.Script/Main/GameAssets.cs`, `Assets/Resources/GameAssets.asset`(연결)
+- Test: `Assets/01.Script/Tests/EditMode/UIPaletteTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `public enum UIRole { Primary, Menu, Back, Reward, Danger, Paper, Dark }` (주석: 컴포넌트에 숫자로 저장되므로 맨 뒤에만 추가)
+  - `[Serializable] public struct UIRoleColors { public Color Fill; public Color Edge; public Color Text; }`
+  - `UIPalette : ScriptableObject` — `UIRoleColors Get(UIRole role)`, 속성 `RowFill, RowEdge, EmptyFill, EmptyEdge, LockedFill, LockedEdge, BackgroundTop, BackgroundBottom, Eye`(Color), `Outline, DepthSmall, DepthLarge, RadiusSmall, RadiusLarge`(float), `static Color ToneEdge(Color fill)`(게임 색처럼 표에 없는 색의 윤곽: HSV 명도 ×0.65, 채도 ×1.1 상한 1, 색상 그대로)
+  - `GameAssets.UIPalette`(에셋이 없으면 `ScriptableObject.CreateInstance<UIPalette>()` 한 번 만들어 둔 기본값)
+- 필드 초깃값이 곧 7.3 값이다(에셋이 없어도 같은 색).
+
+- [ ] **Step 1: 실패하는 테스트 작성** — `UIPaletteTests`
+  - `기본값은_7_3_색_역할과_같다`: `CreateInstance<UIPalette>()`의 `Get(UIRole.Primary)`가 `#5FE08A/#24A052/#0E4F28`, 나머지 6역할과 `RowFill/RowEdge/EmptyFill/EmptyEdge/LockedFill/LockedEdge/BackgroundTop/BackgroundBottom/Eye`가 Global Constraints 값과 같다(`ColorUtility.ToHtmlStringRGB`로 비교).
+  - `크기_시작값은_7_3과_같다`: `Outline 10, DepthSmall 14, DepthLarge 20, RadiusSmall 44, RadiusLarge 72`.
+  - `ToneEdge는_색상을_지키고_어둡게_한다`: `ToneEdge(#FF4D5E)`의 H가 원래 H와 0.01 이내, V가 원래 V×0.65와 0.01 이내.
+  - `GameAssets에_팔레트_에셋이_연결되어_있다`: `AssetDatabase.GetAssetPath(GameAssets.UIPalette)`가 `Assets/03.Data/UIPalette.asset`.
+- [ ] **Step 2: 실패 확인** — `test_run`(Assembly, `ColorShooter.Tests.EditMode`). 기대: 컴파일 오류 또는 4개 실패.
+- [ ] **Step 3: `UIRole`·`UIPalette` 구현, `GameAssets`에 `[SerializeField] private UIPalette _uiPalette;`와 `UIPalette` 속성 추가**
+- [ ] **Step 4: 빌더로 `03.Data/UIPalette.asset` 만들고 `Resources/GameAssets`에 연결** — `AssetDatabase.CreateAsset` → `SerializedObject(gameAssets).FindProperty("_uiPalette")` 지정 → 저장. `AssetDatabase.Refresh()` 뒤 타입 로드 확인.
+- [ ] **Step 5: 통과 확인** — 같은 `test_run`, 모두 PASS(기존 테스트 포함).
+- [ ] **Step 6: 커밋** — `feat: UI 색 역할 팔레트를 GameAssets에 연결`
+
+### Task 2: 톤 윤곽 판 `JellyBoxGraphic`
+
+**Files:**
+- Create: `Assets/01.Script/UI/Graphic/JellyShapes.cs`, `Assets/01.Script/UI/Graphic/JellyBoxGraphic.cs`
+- Test: `Assets/01.Script/Tests/EditMode/JellyShapeTests.cs`
+
+**Interfaces:**
+- Consumes: `UIPalette`, `UIRole`, `VectorShapes.AddPolygonFan/AddRing`
+- Produces:
+  - `static List<Vector2> JellyShapes.RoundedRect(Rect rect, float radius, int cornerSegments)` — 반지름은 `min(w,h)/2`로 자르고(알약·원), 점 수는 늘 `4 × (cornerSegments + 1)`, 반시계 방향, 첫 점은 오른쪽 위 모서리 호의 시작. 같은 인자 수면 안쪽·바깥쪽 외곽선 점 수가 같아 `AddRing`에 쓸 수 있다.
+  - `static Rect JellyBoxGraphic.BodyRect(Rect rect, float depth, float pressed)` — 두께를 뺀 몸 자리. `pressed`(0~1)만큼 아래로 내려간다(높이는 그대로).
+  - `JellyBoxGraphic : MaskableGraphic` — 필드 `_role(UIRole)`, `_large(bool)`, `_useCustom(bool)`, `_customFill/_customEdge(Color)`, `_highlight(bool, 기본 켬)`, `_radius(float, 0이면 팔레트 값)`. 속성 `Role`, `Pressed`(0~1, 바꾸면 `SetVerticesDirty`), `Depth`(팔레트의 작은/큰 두께), `void SetColors(Color fill, Color edge)`(게임 색·목록 줄·빈 칸용). `Graphic.color`는 전체에 곱하는 색(반투명 HUD판은 알파만 낮춘다).
+  - 그리는 순서: 두께(윤곽색 둥근 사각, 몸 자리를 `Depth`만큼 내린 것) → 윤곽(윤곽색, 몸 자리) → 바탕(윤곽 두께만큼 줄인 몸 자리) → 왼쪽 위 반사광(흰색 알파 0.7 타원, 짧은 변의 약 0.18 × 0.09) → 바깥 1px 남짓 흐림(`ShapeGraphic.FeatherWidth`와 같은 방식).
+
+- [ ] **Step 1: 실패하는 테스트 작성** — `JellyShapeTests`
+  - `둥근_사각_점_수는_모서리_분할로_정해진다`: `RoundedRect(new Rect(0,0,200,100), 30, 6).Count == 28`.
+  - `둥근_사각은_사각_안에_있다`: 모든 점이 rect 안(오차 0.001).
+  - `반지름이_크면_알약이_된다`: `RoundedRect(new Rect(0,0,200,100), 999, 6)`의 가장 왼쪽 점 x == 0, 위 끝 점 y == 100, 오른쪽 끝 x == 200.
+  - `눌리지_않으면_몸이_두께만큼_위에_있다`: `BodyRect(new Rect(0,0,100,60), 14, 0)` == `Rect(0,14,100,46)`.
+  - `다_눌리면_몸이_바닥까지_내려간다`: `BodyRect(..., 14, 1)` == `Rect(0,0,100,46)`.
+- [ ] **Step 2: 실패 확인** — `test_run`. 기대: 컴파일 오류.
+- [ ] **Step 3: `JellyShapes.RoundedRect`, `JellyBoxGraphic` 구현**
+- [ ] **Step 4: 통과 확인** — `test_run` 모두 PASS.
+- [ ] **Step 5: 눈으로 확인** — 스크래치 빌더로 MainScene을 저장하지 않은 채 플레이 모드에서 캔버스에 역할 7개 × (작은/큰, 알약, 원) 견본을 만들고 `capture_game_view`. 가장자리 계단, 반사광 자리, 두께 색을 본다. 씬은 저장하지 않는다.
+- [ ] **Step 6: 커밋** — `feat: 톤 윤곽 판을 메시로 그리는 JellyBoxGraphic 추가`
+
+### Task 3: 슬라임 `SlimeGraphic`·`SlimeEyes`·`SlimeIdle`
+
+**Files:**
+- Create: `Assets/01.Script/UI/Graphic/SlimeGraphic.cs`, `Assets/01.Script/UI/Graphic/SlimeEyes.cs`, `Assets/01.Script/UI/Common/SlimeIdle.cs`, `Assets/01.Script/UI/Common/SlimeUi.cs`
+- Modify: `Assets/01.Script/UI/Graphic/JellyShapes.cs`
+- Test: `Assets/01.Script/Tests/EditMode/JellyShapeTests.cs`
+
+**Interfaces:**
+- Consumes: `UIPalette`, `UIRole`, `JellyShapes`
+- Produces:
+  - `static List<Vector2> JellyShapes.SlimeOutline(Rect rect, int segments)` — 아래가 평평한 둥근 몸(시안의 경로: 위는 반원에 가깝고 아래 모서리는 둥글게 말림). 좌우 대칭, 가장 낮은 y는 `rect.yMin`, 모든 점이 rect 안. 가로로 늘리면 점이 가로로만 늘어난다.
+  - `SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter` — 필드 `_role`, `_useCustom`, `_customFill/_customEdge`, `_crown(bool)`, `_shadow(bool, 기본 켬: 아래 납작한 그림자 알파 0.35)`. 속성 `Role`, `Pressed`(0~1: 가로 1.06 × 세로 0.9까지 납작해짐), `Squash`(Vector2, 숨쉬기용 바닥 기준 배율), `BodyRadius`(짧은 변/2 × 0.9), `void SetColors(Color fill, Color edge)`. 몸 아래쪽에 윤곽색 알파 0.45 음영 띠, 왼쪽 위 반사광. 누름 판정은 rect에 내접한 타원(도형보다 넉넉하게 rect 전체 타원).
+  - `public enum SlimeEyeStyle { Open, Happy, Closed }`; `SlimeEyes : MaskableGraphic` — 필드 `_style`, `_eyeSize(float px, 눈 하나의 지름)`, `_gap(float px, 눈 사이)`. 속성 `Style`, `Blink`(0~1, 1이면 감은 선). 색은 `UIPalette.Eye`.
+  - `SlimeIdle : MonoBehaviour` — 속성 `bool Bounce { get; set; }`(직렬화 필드 `_bounce`). `static Vector2 BreathScale(float t)`(주기 2.4초, 가로·세로가 반대로 최대 3%, 곱이 1에 가깝다), `static float HopHeight(float t)`(주기 1.1초, 0~1). 깜빡임 간격 2.5~4.5초 무작위, 한 번 0.12초. 감은 눈(`Closed`)이면 깜빡이지 않고 숨쉬기 주기를 1.5배로 늘린다. `Bounce`면 높이를 `rect 높이 × 0.1 × HopHeight`만큼 올린다.
+  - `sealed class SlimeView { RectTransform Root; SlimeGraphic Body; SlimeEyes Eyes; SlimeIdle Idle; }`, `static SlimeView SlimeUi.Create(Transform parent, string name, UIRole role, Vector2 size, SlimeEyeStyle eyes)` — 눈 크기는 몸 높이의 0.11(최대 40px), 눈 사이는 눈 크기 × 1.6, 눈 자리는 몸 위에서 높이의 0.32 아래. 넓은 버튼도 눈 크기는 높이로만 정한다. `MapUi.New`로 만든다.
+
+- [ ] **Step 1: 실패하는 테스트 작성** (`JellyShapeTests`에 더함)
+  - `슬라임은_바닥이_평평하고_좌우_대칭이다`: `SlimeOutline(new Rect(0,0,200,180), 48)`의 최소 y == 0, 최소 y를 가진 점이 2개 이상, 각 점 (x,y)에 대해 (200−x, y)와 0.5 이내인 점이 있다.
+  - `슬라임은_사각_안에_있다`.
+  - `숨쉬기는_3퍼센트_안에서_움직인다`: t를 0~2.4 사이 0.05 간격으로 볼 때 `BreathScale`의 x·y가 [0.97, 1.03] 안, `BreathScale(0)` == (1,1).
+  - `통통_튐은_0과_1_사이다`: `HopHeight(0) == 0`, 최댓값 ≤ 1, `HopHeight(1.1)` ≈ 0.
+- [ ] **Step 2: 실패 확인** — `test_run`.
+- [ ] **Step 3: 구현**
+- [ ] **Step 4: 통과 확인** — `test_run`.
+- [ ] **Step 5: 눈으로 확인** — Task 2 견본에 슬라임(역할별, 눈 세 가지, 왕관, 가로로 4배 늘린 것)을 더해 캡처. 늘린 슬라임의 눈이 둥근지, 가운데인지 본다(시안에서 눈이 치우친 실수가 있었다).
+- [ ] **Step 6: 커밋** — `feat: 슬라임 모양 UI 부품(몸·눈·숨쉬기) 추가`
+
+### Task 4: 움직임 `JellyMotion`·`JellyPress`
+
+**Files:**
+- Create: `Assets/01.Script/UI/Common/JellyMotion.cs`, `Assets/01.Script/UI/Common/JellyPress.cs`, `Assets/01.Script/UI/Common/IJellyPressable.cs`
+- Modify: `JellyBoxGraphic`, `SlimeGraphic`(인터페이스 구현), `PopupBase`·`PausePanel`·`StageIntro`·`StageResultPanel`·`FirstEncounter`·`IntroCardView`·`MainSceneIntro`(`PopupBase.OpenScale/CloseScale` → `JellyMotion`)
+- Test: `Assets/01.Script/Tests/EditMode/JellyMotionTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `static class JellyMotion` — 상수 `ReleaseDuration 0.35f`, `OpenDuration 0.4f`, `CloseDuration 0.2f`. `Vector2 Release(float p)`(키: 0→(1,1), 0.3→(1.13,0.85), 0.55→(0.94,1.08), 0.8→(1.03,0.98), 1→(1,1), 키 사이는 smoothstep), `Vector2 Open(float p)`(0→(0.2,0.1), 0.45→(1.08,0.92), 0.7→(0.97,1.04), 1→(1,1)), `Vector2 Close(float p)`(0→(1,1), 1→(0.6,0.2), 가속), `float CloseAlpha(float p)`(앞 30%는 1, 뒤로 0까지). p는 0~1로 자른다.
+  - `interface IJellyPressable { float Pressed { set; } }` — `JellyBoxGraphic`, `SlimeGraphic`이 구현.
+  - `JellyPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler` — 필드 `_squish(bool, 기본 켬)`, `_content(RectTransform, 선택: 눌릴 때 두께만큼 함께 내려갈 글자·아이콘 묶음)`. 같은 오브젝트의 `IJellyPressable`의 `Pressed`를 누르는 동안 0.06초에 1로, 떼면 0.06초에 0으로. 손가락을 떼면(눌린 채 밖으로 나간 경우 포함) `_squish`면 `transform.localScale`을 `Release`로 0.35초. `Selectable`이 있고 `interactable`이 꺼져 있으면 아무것도 하지 않는다. 꺼질 때(`OnDisable`) 눌림과 배율을 원래대로. 모두 실제 시간.
+  - `public bool IsHeld { get; }` — 지금 눌려 있는지.
+  - `static JellyPress JellyPress.Attach(Component target, bool squish = true, RectTransform content = null)`.
+- `PopupBase.OpenScale/CloseScale`은 지우고 쓰던 곳을 `JellyMotion.Open/Close`로 바꾼다. `PopupBase`의 열기·닫기 시간도 `OpenDuration/CloseDuration`으로 바꾼다. 다른 곳(인트로 카드 등)의 시간은 그대로 두고 곡선만 바꾼다.
+
+- [ ] **Step 1: 실패하는 테스트 작성** — `JellyMotionTests`
+  - `놓음_출렁임은_1에서_시작해_1로_끝난다`, `놓음_출렁임의_키_값은_7_3과_같다`(p=0.3 → (1.13,0.85), 0.55 → (0.94,1.08), 0.8 → (1.03,0.98), 오차 0.001).
+  - `팝업_열기의_키_값은_7_3과_같다`(0, 0.45, 0.7, 1).
+  - `팝업_닫기는_납작하게_작아진다`: `Close(1)` == (0.6,0.2), `CloseAlpha(0.2) == 1`, `CloseAlpha(1) == 0`.
+  - `범위_밖_p는_자른다`: `Release(-1) == Release(0)`, `Open(2) == (1,1)`.
+  - `밖으로_끌어도_눌림이_풀린다`: 빈 GameObject에 `Image` 없이 시험용 `IJellyPressable` 구현(테스트 파일 안 private 클래스)과 `JellyPress`를 붙이고 `OnPointerDown` → `OnPointerExit` 호출 뒤 `JellyPress.IsHeld == false`(`public bool IsHeld` 속성을 Produces에 포함).
+  - `비활성_버튼은_눌리지_않는다`: `Button.interactable = false`인 오브젝트에 `OnPointerDown` 후 `IsHeld == false`. (`PointerEventData`는 `new PointerEventData(null)`로 만든다)
+- [ ] **Step 2: 실패 확인** — `test_run`.
+- [ ] **Step 3: 구현하고 `OpenScale/CloseScale` 호출부 7곳을 바꾼다**
+- [ ] **Step 4: 통과 확인** — `test_run`, `script_recompile` 뒤 콘솔 에러 0.
+- [ ] **Step 5: 눈으로 확인** — 견본 버튼을 `ExecuteEvents`로 누르고 떼며 0.1초 간격 캡처 3장.
+- [ ] **Step 6: 커밋** — `feat: 누름 출렁임과 젤리 팝업 곡선을 JellyMotion으로 통일`
+
+### Task 5: 아이콘·스타일 도우미·부품 견본
+
+**Files:**
+- Modify: `Assets/01.Script/UI/Graphic/IconGraphic.cs`
+- Create: `Assets/01.Script/UI/Common/JellyStyle.cs`, `Assets/01.Script/UI/Graphic/BackdropGraphic.cs`
+- Test: 견본 캡처(눈으로)
+
+**Interfaces:**
+- Produces:
+  - `IconGraphic.Shape`에 맨 뒤로 `Gear, Bars, Coin` 추가(통계 막대는 흰 무늬 세 개, 높이 9·14·18 / 24 비율, 동전은 원 + 안쪽 원 테).
+  - `static class UiText { const float Display = 96f, Title = 64f, Body = 44f, Small = 32f; }` (`JellyStyle.cs` 안)
+  - `static class JellyStyle`:
+    - `JellyBoxGraphic Box(Transform parent, string name, UIRole role, bool large = false)`
+    - `JellyBoxGraphic Backing(TMP_Text text, UIRole role, Vector4 margin)` — `UIThemeStyle.AddBacking`처럼 글자 바로 뒤 같은 자리에 판을 만들고 `TextBacking`으로 묶는다
+    - `void Label(TMP_Text text, UIRole role)` — 역할 글자색, 흰 글자면 윤곽색 Underlay(오프셋 0,−0.4, 부드러움 0)
+    - `TMP_Text CreateText(...)` — `UIThemeStyle.CreateText`를 옮김(인자 같음)
+    - `void SetMenuBackground(Camera camera)` — 카메라 단색을 `BackgroundBottom`으로
+  - `BackdropGraphic : MaskableGraphic` — 가운데 위(0.5, 0.95)에서 바깥으로 `BackgroundTop`→`BackgroundBottom` 방사형 그라데이션, raycast 끔.
+- 이 Task부터 새 코드는 `UIThemeStyle` 대신 `JellyStyle`을 쓴다. `UIThemeStyle`은 Task 11에서 지운다.
+
+- [ ] **Step 1: 아이콘 3개, `JellyStyle`, `BackdropGraphic` 구현**
+- [ ] **Step 2: `script_recompile`, 콘솔 에러 0, `test_run` PASS**
+- [ ] **Step 3: 부품 견본 캡처** — 스크래치 빌더로 플레이 중 MainScene 위에 `BackdropGraphic` 전체 화면, 역할 7개 버튼(글자 포함, `JellyStyle.Label`), 아이콘 전부(흰색, 메뉴 슬라임 배에 얹은 것), 슬라임 버튼(주 행동, 글자 `#0E4F28`)을 늘어놓고 1080×2280 캡처. 사용자에게 보이고 수치(윤곽·두께·모서리·반사광)를 고칠지 묻는다. 고친 값은 `UIPalette` 초깃값과 7.3 표에 함께 반영한다.
+- [ ] **Step 4: 커밋** — `feat: 메뉴 아이콘과 젤리 스타일 도우미 추가`
+
+### Task 6: 메인 화면
+
+**Files:**
+- Modify: `Assets/00.Scene/MainScene.unity`(빌더), `UI/MainScene/MainSceneUI.cs`, `UI/MainScene/AmbientShape.cs`, `UI/MainScene/MainSceneAmbient.cs`, `UI/MainScene/AmbientBurst.cs`, `UI/MainScene/GoldDisplay.cs`(필요하면)
+- Builder: `scratchpad/builders/MainSceneJelly.cs`
+
+**Interfaces:**
+- Consumes: `JellyStyle`, `SlimeUi`, `JellyPress`, `BackdropGraphic`, `IconGraphic.Shape.Gear/Bars/Shield/Check/Coin`, `UIPalette.ToneEdge`
+- `AmbientShape`: `[RequireComponent(typeof(ShapeGraphic))]` → `SlimeGraphic`. `Spawn`은 색을 `SetColors(색, UIPalette.ToneEdge(색))`로 넣고 눈(`SlimeEyes`, 자식)을 붙인다. `IsDiamond`는 지우고 `AmbientBurst.Burst`에는 원 조각만 넘긴다. `BodyRadius`·`VisualRadius`는 `SlimeGraphic.BodyRadius`(VisualRadius = BodyRadius × 1.1). 숨쉬기는 지금 코드(`BreathAmount`)를 그대로 쓰고 `SlimeIdle`은 붙이지 않되 깜빡임만 `SlimeEyes.Blink`로 2.5~4.5초마다.
+
+- [ ] **Step 1: 빌더 작성·실행** — 씬 오브젝트를 바꾸고 저장:
+  - 맨 뒤에 `Backdrop`(`BackdropGraphic`, 전체 화면) 추가
+  - `GoldDisplay`의 `Image` → `JellyBoxGraphic`(Reward, 알약), `CoinIcon` → `IconGraphic.Coin`(보상 윤곽색)
+  - 메뉴 버튼 4개의 `Circle`·`Icon` → 버튼 루트에 `SlimeGraphic`(Menu) + `SlimeEyes` + 흰 `IconGraphic`(배 자리), `JellyPress`
+  - `Badge` 2개 → 작은 `SlimeGraphic`(Danger, 44px, 눈 Open)
+  - 스테이지 선택 버튼 `Image` → `SlimeGraphic`(Primary) + 눈, 글자는 `JellyStyle.Label(Primary)`
+  - 같은 GameObject에 `Image`와 새 Graphic을 함께 둘 수 없으므로 `DestroyImmediate(image)` 뒤 `AddComponent`, 버튼의 `targetGraphic`을 새 Graphic으로.
+- [ ] **Step 2: `MainSceneUI.ApplyTheme`을 `JellyStyle`로 바꾼다** — 로고 색은 그대로, 부제 색은 `Menu` 바탕(`#9B7BFF`)을 흰색 쪽으로 40% 섞은 색.
+- [ ] **Step 3: `AmbientShape`·`MainSceneAmbient`·`AmbientBurst`를 슬라임으로**
+- [ ] **Step 4: `script_recompile` → 콘솔 → `test_run`**
+- [ ] **Step 5: 플레이 확인**(PlayerPrefs 백업) — 등장 연출이 끝난 뒤 1080×2280 캡처, 1536×2048·1080×2400 캡처. 슬라임 하나를 `ExecuteEvents.pointerDownHandler`로 터뜨려 조각·소리가 나는지 콘솔과 캡처로 확인. 메뉴 버튼을 눌러 팝업이 열리는지(`ExecuteEvents.pointerClickHandler`). 복원·도메인 다시 불러오기.
+- [ ] **Step 6: 커밋** — `design: 메인 화면을 젤리 톤과 슬라임 메뉴로 바꿈`
+
+### Task 7: 팝업
+
+**Files:**
+- Modify: `Assets/00.Scene/MainScene.unity`(빌더), `UI/Popup/PopupBase.cs`, `SettingsPopup.cs`, `StatsPopup.cs`, `GoalListPopup.cs`, `ResetConfirmButton.cs`, `UI/Common/ScrollMoreHint.cs`, `UI/Common/GoalToastQueue.cs`, `UI/Graphic/SwitchGraphic.cs`
+- Builder: `scratchpad/builders/PopupJelly.cs`
+
+**Interfaces:**
+- Consumes: `JellyStyle`, `SlimeUi`, `JellyMotion`, `UIPalette.RowFill/RowEdge/EmptyFill/EmptyEdge`
+- 색 바꾸기:
+  - 판은 Paper(큰 것), 목록 줄은 `SetColors(RowFill, RowEdge)`, 줄 글자는 Paper 글자색.
+  - 묶음 제목(통계·환경설정)은 `Menu` 윤곽색 `#5636C4`, 숫자 값은 Paper 글자색.
+  - 슬라이더는 홈 Dark, 채움 Primary, 손잡이 `JellyBoxGraphic` 원(Menu). `_sliderHandle` 스프라이트 필드는 지운다.
+  - `SwitchGraphic`은 켜짐 Primary, 꺼짐 Dark, 손잡이 흰색 + 톤 윤곽.
+  - 초기화 버튼은 Danger, 안내 말풍선은 Dark, 줄어드는 막대는 Danger 윤곽색.
+  - `ScrollMoreHint`의 흐림 색은 Paper 바탕.
+  - 목표 알림은 Dark 알약에 흰 글자.
+- `GoalListPopup` 받기 버튼: `Achieved`이면 슬라임(Primary, 눈 Open, 글자 `받기`), `InProgress`·`Claimed`이면 `JellyBoxGraphic` `SetColors(EmptyFill, EmptyEdge)`에 흰 글자(지금 문구 그대로). 줄 바탕의 받기 가능 강조색(`RowClaimableColor`)은 지우고 버튼 모양으로만 구분한다. 모두 받기는 Primary 판.
+- 빌더: 세 팝업의 `Panel` → Paper(큰 것), `Title_Backing` → Menu, `CloseButton` → Menu 원 + 흰 `Cross` 아이콘, `ClaimAllButton` → Primary. 제목 리본 오른쪽 위에 장식 슬라임(Menu, 72px, 눈 Happy, `SlimeIdle`, raycast 끔). `Dim` 색은 `#080614` 알파 0.6.
+
+- [ ] **Step 1: `PopupBase` 열기·닫기를 `JellyMotion`으로(Task 4에서 곡선만 바꿨다면 시간도 확인)**
+- [ ] **Step 2: 빌더 실행·저장**
+- [ ] **Step 3: 팝업 코드 색·부품 바꾸기**
+- [ ] **Step 4: `script_recompile` → 콘솔 → `test_run`**
+- [ ] **Step 5: 플레이 확인**(PlayerPrefs 백업) — 환경설정·통계·퀘스트·업적을 차례로 열어 캡처(목록 끝까지 스크롤한 것도). 열고 0.05초 뒤 닫아 0.3초 뒤 `_panel.localScale == 1`, 팝업 비활성인지 확인(Review Focus 3). 초기화 버튼 한 번 눌러 안내 말풍선 캡처(두 번 누르지 않는다). 받기 가능한 목표가 없으면 `GoalTracker` 상태를 백업 상태에서만 바꿔 본다. 복원.
+- [ ] **Step 6: 커밋** — `design: 메인 화면 팝업을 젤리 톤으로 바꿈`
+
+### Task 8: 스테이지 지도
+
+**Files:**
+- Modify: `Assets/00.Scene/StageSelectScene.unity`(빌더: 메인으로 버튼), `UI/StageSelect/StageSelectUI.cs`, `StageMapNode.cs`, `StageInfoCard.cs`, `StageMapView.cs`, `MapPulse.cs`(필요하면)
+
+**Interfaces:**
+- Consumes: `SlimeUi`, `JellyStyle`, `JellyPress`, `UIPalette.LockedFill/LockedEdge/EmptyFill/EmptyEdge`
+- `StageMapNode`: `_fill`·`_glow` 이미지와 `_lock` 아이콘 → `SlimeView` 하나. `Apply(ready, unlocked, cleared, stars, focus)`의 상태별 모습:
+  - 깬 곳: Primary, 눈 Happy
+  - 갈 수 있는 곳: Reward, 눈 Open, `SlimeIdle.Bounce = true`
+  - 잠긴 곳: `SetColors(LockedFill, LockedEdge)`, 눈 Closed
+  - 보스: 왕관 켬, 열렸으면 Danger, 잠겼으면 잠긴 색
+  - 번호 글자는 그 상태 역할의 글자색(잠긴 곳은 `LockedEdge`), 몸 가운데보다 높이의 0.12 아래
+  - 별은 자리 그대로 두고 얻은 별은 Reward 바탕·윤곽, 못 얻은 별은 빈 칸 색
+- `StageInfoCard`: 카드 판·꼬리는 Paper, 글자는 Paper 글자색, 시작 버튼은 슬라임(Primary, 눈 Open, 글자 `시작`). 작은 공식 그림은 그대로.
+- 제목은 `JellyStyle.Backing(title, Menu)`, 메인으로 버튼은 Back 판(빌더로 `Image` → `JellyBoxGraphic`).
+
+- [ ] **Step 1: 빌더 실행(메인으로 버튼)·저장**
+- [ ] **Step 2: 노드·정보 카드·제목 코드 바꾸기**
+- [ ] **Step 3: `script_recompile` → 콘솔 → `test_run`**
+- [ ] **Step 4: 플레이 확인**(PlayerPrefs 백업) — 지금 저장(24/25 클리어)으로 맨 위와 맨 아래 캡처. 잠긴 노드를 보려고 `ColorShooter.ClearedStages`를 3으로 바꿔 아래쪽 캡처(백업에서 되돌린다). 노드를 눌러 정보 카드와 시작 버튼 캡처. 복원.
+- [ ] **Step 5: 커밋** — `design: 스테이지 지도 노드를 슬라임으로, 지도 UI를 젤리 톤으로 바꿈`
+
+### Task 9: 게임 화면
+
+**Files:**
+- Modify: `Assets/00.Scene/GameScene.unity`(빌더: 결과 팝업), `UI/Game/GameHUD.cs`, `HudUi.cs`, `HudHealth.cs`, `HudScore.cs`, `HudEffectChips.cs`, `StageIntro.cs`, `PausePanel.cs`, `StageResultPanel.cs`, `ControlStrip.cs`, `FireButton.cs`, `UI/Guide/IntroCardView.cs`, `UI/Guide/FirstEncounter.cs`
+- Builder: `scratchpad/builders/ResultJelly.cs`
+
+**Interfaces:**
+- Consumes: `JellyStyle`, `JellyPress`(발사 버튼은 `squish: false`), `SlimeUi`(결과 다음 버튼만), `UIPalette.ToneEdge`
+- 게임 중 UI에는 슬라임을 쓰지 않는다. 바꾸기:
+  - HUD 카드·점수·DEV 창은 Dark 판(알파 0.85). `HudOcclusion`은 그대로 둔다(`CanvasGroup` 알파라 새 판에도 걸린다).
+  - 일시정지 버튼은 Dark 판 + 흰 `Pause` 아이콘 + `JellyPress`.
+  - 하트는 같은 모양 두 겹(뒤 겹 Danger 윤곽색 1.18배, 앞 겹 Danger 바탕). 잃은 하트는 빈 칸 색 두 겹.
+  - `SCORE` 글자는 `Menu` 바탕색, 숫자는 흰색.
+  - 효과 칩은 Dark 원, 남은 시간 고리는 그대로.
+  - 인트로 `STAGE n` 카드는 HUD 카드와 같은 Dark 판(`HudUi` 한 곳). `NEW` 띠와 첫 만남 `NEW 이름` 띠는 Menu 알약.
+  - 그림 공식 카드 판은 Dark(알파 0.9), 버튼 칸의 R/G/B 원은 게임 색 + `ToneEdge`.
+  - 가운데 큰 글자 뒤 판·웨이브 안내 판은 Dark, 아이템 알림 알약은 Menu.
+  - 조작 띠 바탕은 Dark 바탕에 위쪽 경계선 Dark 윤곽색. R/G/B 버튼은 `JellyBoxGraphic` 원(게임 색 + `ToneEdge`, 지금의 빛번짐 구슬은 지움), 글자는 흰색 + 윤곽색 Underlay. J/K/L 키 표시는 작은 Dark 판.
+  - 일시정지 팝업: 판 Paper, 리본 Menu, 계속하기 Primary, 다시 도전 Menu, 스테이지 선택 Back. 단축키 안내는 Paper 글자색 작은 글.
+  - 결과 팝업(빌더 + `StageResultPanel`): `Panel` → Paper(큰 것), `TitleRibbon` → Menu, `HomeButton`·`RetryButton` → Menu 원 + 흰 `Home`·`Retry` 아이콘, `NextButton` → 슬라임(Primary, 눈 Open) + `ArrowRight` 아이콘(`#0E4F28`), `GoldRow` → Reward 알약, `Coin` → `IconGraphic.Coin`. 별은 Reward/빈 칸 색, 글자는 Paper 글자색. 리본 제목 글자는 흰색.
+
+- [ ] **Step 1: 빌더 실행(결과 팝업)·저장**
+- [ ] **Step 2: HUD·인트로·카드·조작 띠·일시정지·결과 코드 바꾸기**
+- [ ] **Step 3: `script_recompile` → 콘솔 → `test_run`**
+- [ ] **Step 4: 플레이 확인**(PlayerPrefs 백업)
+  - 10번 스테이지 긴 인트로를 `ui.md` 요령으로 단계별 캡처: 카드, NEW 띠, `READY`
+  - 플레이 중 HUD 캡처. 적이 카드 뒤를 지날 때 카드 알파가 내려가는지 확인
+  - 일시정지(`Time.timeScale` 0) 상태에서 계속하기 버튼에 `pointerDown`·`pointerUp`을 보내고 0.1초 뒤 `localScale`이 (1,1)이 아닌지 확인(Review Focus 1)
+  - `[DEV] 클리어`로 결과 팝업 캡처
+  - 발사 버튼 꾹 누름·두 손가락(ui.md 요령)으로 `FireInput.Held`가 그대로인지 확인
+  - 1536×2048에서 HUD·결과 캡처
+  - 복원
+- [ ] **Step 5: 커밋** — `design: 게임 화면 HUD·인트로·조작 띠·일시정지·결과를 젤리 톤으로 바꿈`
+
+### Task 10: 프롤로그
+
+**Files:**
+- Create: `Assets/00.Scene/PrologueScene.unity`(빌더), `Assets/01.Script/Prologue/PrologueDirector.cs`, `Assets/01.Script/Prologue/PrologueBackground.cs`, `Assets/01.Script/Prologue/PrologueSlime.cs`
+- Modify: `Stage/CampaignProgress.cs`, `UI/MainScene/MainSceneUI.cs`, `UI/MainScene/MainSceneIntro.cs`, `UI/Popup/SettingsPopup.cs`, `Player/PlayerLook.cs`, Build Settings(맨 뒤에 `PrologueScene`)
+- Test: `Assets/01.Script/Tests/EditMode/PrologueTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `CampaignProgress.PrologueSceneName = "PrologueScene"`, `static bool PrologueSeen { get; set; }`(키 `ColorShooter.PrologueSeen`, `ResetCampaign`에서 지움)
+  - `MainSceneIntro.HasPlayedOnce`(정적 `_playedOnce` 읽기)
+  - `PrologueDirector`:
+    - `static void Replay()` — 다시 보기 표시를 켜고 씬을 연다
+    - `static IReadOnlyList<string> Lines` — 8.9의 네 문장 그대로
+    - `static float[] SceneDurations = { 4f, 5f, 5f, 4f }`
+    - `bool Skip()` — 이미 끝내는 중이면 false. 본 표시를 남기고 메인으로 한 번만 넘어간다
+  - `PlayerLook`:
+    - `public ColorType? TankOverride { get; set; }` — 값이 있으면 `FireInput.Held` 대신 이 색으로 물감 통을 켠다
+    - `public void PlayFireKick(ColorType color)` — `PlayerAttack.Fired`가 하던 반동·섬광을 직접 부른다
+    - `PlayerColor`·`PlayerAttack`·`HealthComponent`·`PlayerMovement`가 없어도 예외가 없어야 한다(없는 곳은 null 검사)
+- 흐름:
+  - `MainSceneUI.Start` 맨 앞에서 `!CampaignProgress.PrologueSeen && !MainSceneIntro.HasPlayedOnce`이면 `PrologueScene`을 열고 나머지를 하지 않는다.
+  - 프롤로그가 끝나거나 건너뛰면 `PrologueSeen = true`, `PlayerPrefs.Save()`, `MainScene`을 연다. 메인 화면에서는 긴 등장 연출이 나온다.
+  - 다시 보기도 끝나면 `MainScene`으로 돌아간다.
+  - 프롤로그 `Start`에서 `MenuMusic.Play()`를 부른다(이미 재생 중이면 이어진다).
+- 장면(8.9):
+  - `PrologueBackground`: 막 5와 막 1의 Far·Road·Near 그림(`Resources/Backgrounds`, 예외 허용 경로)을 겹쳐 정속(`StageBackground`와 같은 속도 0.13·0.87·1.64)으로 흘린다. 장면 2에서 막 5 겹의 알파를 1→0으로 바꿔 흑백이 되게 한다. 장면 4에서 빨간 물들임 원이 터진 자리에서 퍼져 반지름 2.5유닛, 알파 0.35로 남는다.
+  - `PrologueSlime`: `EnemyArtSet`의 `Normal` 줄 몸통(색 곱)·무늬·깜빡임 스프라이트로 그린 슬라임. `Enemy` 컴포넌트는 쓰지 않는다. 장면 2에서 위에서 6마리(R·G·B·Y·M·C)가 내려오며 몸 색 알파가 0.5→1로 진해진다. 장면 4에서 빨간 하나가 맞으면 0.25초에 흰색 투명으로 바뀌고 1.3배로 부풀며 사라진다.
+  - 주인공: GameScene `Player`의 `PlayerLook` 스프라이트를 빌더로 복사한 오브젝트. 장면 3에서 `RunIn(1.2f)` 뒤 `TankOverride`를 R → R+G → R+G+B로 0.4초 간격. 장면 4에서 `TankOverride = Red`, `PlayFireKick(Red)`, 내 탄 스프라이트(플레이어 탄 프리팹의 스프라이트, 빨강)를 슬라임까지 0.3초에 날린다.
+  - 글은 화면 아래 Dark 판(본문 44), 오른쪽 위 `건너뛰기`는 Dark 판 작은 글 버튼(`JellyPress`). 화면 아무 데나 누르면 다음 장면.
+  - 소리는 `SoundSet`의 기존 효과음(슬라임 등장, 발사, 처치)을 쓴다.
+- 환경설정: `진행` 묶음의 초기화 위에 `프롤로그 다시 보기` 줄(새 `ItemKind.Action`, 오른쪽에 Menu 판 버튼 `보기`). `ItemKind`에는 맨 뒤에 더한다.
+
+- [ ] **Step 1: 실패하는 테스트 작성** — `PrologueTests`
+  - `프롤로그_문장은_8_9와_같다`: `Lines`가 8.9 표의 네 문장과 글자 그대로 같다.
+  - `장면_시간의_합은_15초에서_20초_사이다`: `SceneDurations` 합이 [15, 20].
+  - `프롤로그_씬이_빌드_설정_맨_뒤에_있다`: `EditorBuildSettings.scenes`의 마지막 경로가 `Assets/00.Scene/PrologueScene.unity`, 앞 세 씬 순서는 그대로.
+- [ ] **Step 2: 실패 확인** — `test_run`.
+- [ ] **Step 3: `CampaignProgress`·`MainSceneIntro`·`PlayerLook` 바꾸기, `Prologue` 스크립트 구현**
+- [ ] **Step 4: 빌더로 `PrologueScene` 만들기** — GameScene과 같은 카메라 설정(직교, `PlayfieldCamera`), Global Light 2D, 주인공(PlayerLook 스프라이트 복사), 캔버스(글·건너뛰기), `PrologueDirector`. 빌드 설정 맨 뒤에 추가.
+- [ ] **Step 5: 통과 확인** — `test_run`, 콘솔 에러 0.
+- [ ] **Step 6: 플레이 확인**(PlayerPrefs 백업)
+  - `ColorShooter.PrologueSeen`을 지우고 도메인을 다시 불러온 뒤 MainScene부터 플레이
+  - 장면마다 캡처, 끝난 뒤 메인 화면에서 긴 등장 연출이 나오는지 확인
+  - 다시 들어오면 프롤로그가 안 나오는지 확인
+  - `Skip()`을 같은 프레임에 두 번 불러 씬이 한 번만 바뀌고 본 표시가 남는지 확인(Review Focus 4)
+  - 환경설정 다시 보기 확인
+  - 복원
+- [ ] **Step 7: 커밋** — `feat: 세계관 프롤로그 장면과 다시 보기 추가`
+
+### Task 11: 300Mind 삭제와 문서 정리
+
+**Files:**
+- Delete: `Assets/ThirdParty/300Mind/`, `Assets/01.Script/UI/Common/UITheme.cs`, `Assets/03.Data/UITheme.asset`, `Assets/01.Script/UI/Common/UIThemeStyle.cs`, 이 문서
+- Modify: `Main/GameAssets.cs`(`_uiTheme`·`UITheme` 삭제), `Docs/GameDesign.md`, `CLAUDE.md`, `.claude/rules/ui.md`, `.claude/rules/art.md`(필요하면), `README.md`(문서 목록에 이 문서 링크가 있으면)
+
+- [ ] **Step 1: 남은 참조 확인** — `ThirdParty/300Mind` 아래 모든 `.meta`의 guid를 `Assets/`의 `.unity/.prefab/.asset`에서 검색해 0건, `grep -rn "UITheme\b\|UIThemeStyle" Assets/01.Script` 0건(주석 포함).
+- [ ] **Step 2: 삭제** — 에디터(`AssetDatabase.DeleteAsset`)로 폴더와 파일을 지우고 `GameAssets` 필드를 지운다.
+- [ ] **Step 3: `script_recompile` → 콘솔 → `test_run`** — `씬과_에셋이_가리키는_GUID는_모두_프로젝트에_있다` 포함 모두 PASS.
+- [ ] **Step 4: 전체 다시 캡처**(PlayerPrefs 백업)
+  - 프롤로그, 메인, 팝업 넷, 지도, 게임 인트로·HUD·일시정지·결과를 캡처
+  - 킷 그림이나 분홍(없는 스프라이트)이 남지 않았는지 본다
+  - 복원
+- [ ] **Step 5: 문서 정리**
+  - GameDesign:
+    - 7장의 300Mind 줄을 지운다.
+    - 7.3·8.9 상태를 「구현됨」으로 바꾼다.
+    - 8.1 메뉴 버튼 설명(원형 아이콘 → 슬라임)과 8.8 도형 설명(구슬·보석 → 색 슬라임)을 고친다.
+    - 8.6 표에 `프롤로그 다시 보기`를 더한다.
+    - 8.7 저장 표의 캠페인 진행에 프롤로그 본 표시를 더한다.
+    - 변경 이력 v0.9의 「진행 중」을 뗀다.
+    - 구현 중 바꾼 수치를 반영한다.
+  - CLAUDE.md:
+    - 씬 흐름에 `PrologueScene`(처음 한 번)을 넣는다.
+    - 코드 지도에 `Prologue/`, `UI/Common`의 `UIPalette`·`UIRole`·`JellyStyle`·`JellyMotion`·`JellyPress`·`SlimeIdle`·`SlimeUi`, `UI/Graphic`의 `JellyBoxGraphic`·`SlimeGraphic`·`SlimeEyes`·`BackdropGraphic`·`JellyShapes`, `03.Data/UIPalette`를 넣는다.
+    - ThirdParty 설명에서 300Mind를 뺀다.
+  - `ui.md` 「스타일·구성」:
+    - UI는 `JellyStyle`·`UIPalette`로 입힌다.
+    - 슬라임 모양은 `SlimeUi.Create`로 만들고 7.3 자리에만 쓴다.
+    - 버튼에는 `JellyPress.Attach`를 붙인다.
+    - 씬 오브젝트의 `Image`를 바꿀 때는 `DestroyImmediate` 뒤 `AddComponent`로 바꾸고 `targetGraphic`을 다시 연결한다.
+  - 이 문서를 지우고 README·CLAUDE.md의 링크를 정리한다.
+- [ ] **Step 6: 커밋 두 개**
+  - `chore: 300Mind UI 킷과 UITheme 삭제` (에셋·코드)
+  - `docs: UI 개편 완료를 기획서와 지침에 반영하고 임시 계획서 삭제`
