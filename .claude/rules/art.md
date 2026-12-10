@@ -23,7 +23,7 @@ paths:
 - 종류별 장식은 줄의 `Parts`(이름·자리·정렬 순서)에 둔다. `AutoAttach`인 것(포신·줄무늬·고리·뿔)은 `EnemyLook`이 바로 붙여 `Look.Part(이름)`으로 찾고, 상태에 따라 만드는 것(보스 고리 `Ring1~3`·별빛 `Spark`, 분열 반쪽, 점선 `Dash`)은 적 클래스가 `Look.NewPart(이름)`로 만든다. 상태가 필요한 동작(포신 조준, 줄무늬 번쩍임, 껍질 고리 수)은 해당 적 클래스가 맡고, 모양 변형은 `Enemy.ShapeScale`·`Pulse`로 크기에 더한다.
 
 ## SVG 가져오기
-- 그림 원본은 `04.Image/Enemies`의 SVG다. 에디터 내장 SVG 가져오기(패키지 없음)로 텍스처 스프라이트로 가져온다: `svgType` 1(TexturedSprite), `useSVGPixelsPerUnit` 켬, `svgPixelsPerUnit` 94(viewBox 94 = 1유닛), 뷰포트 유지, `textureSize`는 1유닛 256px 기준으로 큰 적(엘리트·보스)은 화면 크기만큼 키운다(그림자 128), `sampleCount` 4.
+- 그림 원본은 `04.Image/Enemies`의 SVG다. 적 종류마다 하위 폴더(`Normal`, `Boss` 등, 파일 이름 `Enemy_{종류}_{부품}`)에 두고, 종류가 없는 그림(대시, 그림자)은 `Common`에 둔다. 에디터 내장 SVG 가져오기(패키지 없음)로 텍스처 스프라이트로 가져온다: `svgType` 1(TexturedSprite), `useSVGPixelsPerUnit` 켬, `svgPixelsPerUnit` 94(viewBox 94 = 1유닛), 뷰포트 유지, `textureSize`는 1유닛 256px 기준으로 큰 적(엘리트·보스)은 화면 크기만큼 키운다(그림자 128), `sampleCount` 4.
 - viewBox는 원점(몸통 중심) 대칭으로 그려 피벗이 몸통 중심에 온다.
 - 속성 이름은 `m_SvgType`·`m_SvgPixelsPerUnit`·`m_UseSVGPixelsPerUnit`·`m_TextureSize`처럼 `m_`로 시작한다. 설정은 `SVGImporter` 속성으로 바꾸면 저장되지 않으므로 `SerializedObject`로 고친 뒤 다시 가져온다. 메시로 가져오면 MSAA가 꺼져 있어 가장자리가 계단진다.
 - 탄 그림(`04.Image/Bullets`)은 프리팹 스프라이트로 넣었고, 판정 원 지름이 1유닛이 되게 ppu를 잡았다(내 탄 25, 적 탄 35).
