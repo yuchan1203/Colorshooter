@@ -68,6 +68,14 @@ public static class JellyStyle
         else ClearUnderlay(text);
     }
 
+    // 표에 없는 바탕(게임 색 R/G/B 버튼) 위의 글자: 흰색에 그 바탕의 윤곽색 밑그림자를 깐다.
+    public static void LabelOn(TMP_Text text, Color edge)
+    {
+        if (text == null) return;
+        text.color = Color.white;
+        SetUnderlay(text, edge);
+    }
+
     // 젤리 버튼: 색 바꿈(transition)은 끄고 눌림은 JellyPress로만 보인다. 판·슬라임 그림은 버튼과 같은 오브젝트에 둔다.
     // 꺼진 모습이 필요하면 부르는 쪽이 색으로 정한다(예: 받을 수 없는 받기 버튼은 빈 칸 색).
     public static JellyPress MakeButton(Button button, RectTransform content = null, bool squish = true)

@@ -53,6 +53,9 @@ public class UIPalette : ScriptableObject
     [Header("슬라임 눈")]
     [SerializeField] private Color _eye = Rgb(0x1E1B3A);
 
+    [Header("팝업 뒤를 가리는 막 (메인 화면 팝업과 같은 색)")]
+    [SerializeField] private Color _dim = new Color(8f / 255f, 6f / 255f, 20f / 255f, 0.6f);
+
     [Header("크기 (1080×1920 기준 px)")]
     [SerializeField] private float _outline = 10f;
     [SerializeField] private float _depthSmall = 14f;
@@ -69,6 +72,7 @@ public class UIPalette : ScriptableObject
     public Color BackgroundTop => _backgroundTop;
     public Color BackgroundBottom => _backgroundBottom;
     public Color Eye => _eye;
+    public Color Dim => _dim;
 
     public float Outline => _outline;
     public float DepthSmall => _depthSmall;
