@@ -28,6 +28,8 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
     [SerializeField] private bool _highlight = true;
     [Tooltip("모서리 반지름. 0이면 팔레트 값이고, 짧은 변의 절반보다 크면 알약·원이 된다")]
     [SerializeField, Min(0f)] private float _radius;
+    [Tooltip("두께 없이 납작하게 그린다(슬라이더·진행도 막대의 홈과 채움)")]
+    [SerializeField] private bool _flat;
 
     private readonly List<Vector2> _fill = new List<Vector2>();
     private readonly List<Vector2> _fillSoft = new List<Vector2>();
@@ -81,6 +83,16 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         }
     }
 
+    public bool Flat
+    {
+        get => _flat;
+        set
+        {
+            _flat = value;
+            SetVerticesDirty();
+        }
+    }
+
     // 0 = 그대로, 1 = 두께만큼 다 눌림
     public float Pressed
     {
@@ -94,7 +106,7 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         }
     }
 
-    public float Depth => _large ? GameAssets.UIPalette.DepthLarge : GameAssets.UIPalette.DepthSmall;
+    public float Depth => _flat ? 0f : _large ? GameAssets.UIPalette.DepthLarge : GameAssets.UIPalette.DepthSmall;
 
     // 그리는 두께이자 다 눌렸을 때 몸이 내려가는 거리. 아주 낮은 판에서도 몸이 남도록 높이의 절반까지만 쓴다.
     public float PressDepth => Mathf.Min(Depth, rectTransform.rect.height * 0.5f);
@@ -146,7 +158,8 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         Rect body = BodyRect(rect, PressDepth, _pressed);
         float shortSide = Mathf.Min(body.width, body.height);
         float radius = Mathf.Min(_radius > 0f ? _radius : _large ? palette.RadiusLarge : palette.RadiusSmall, shortSide * 0.5f);
-        float outline = Mathf.Min(palette.Outline, shortSide * 0.5f);
+        // 가는 막대는 윤곽이 바탕을 덮지 않게 짧은 변의 4분의 1까지만 쓴다.
+        float outline = Mathf.Min(palette.Outline, shortSide * 0.25f);
         float feather = VectorShapes.FeatherWidth(canvas);
         float soft = Mathf.Min(feather, outline * 0.5f);
         int segments = Mathf.Clamp(Mathf.CeilToInt(Mathf.Sqrt(radius + feather) * 1.2f), 4, 16);
