@@ -63,7 +63,7 @@
 | 3 | 슬라임 `SlimeGraphic`·`SlimeEyes`·`SlimeIdle` | 완료 |
 | 4 | 움직임 `JellyMotion`·`JellyPress` | 완료 |
 | 5 | 아이콘·스타일 도우미·부품 견본 | 완료 |
-| 6 | 메인 화면 | 대기 |
+| 6 | 메인 화면 | 완료 |
 | 7 | 팝업 | 대기 |
 | 8 | 스테이지 지도 | 대기 |
 | 9 | 게임 화면 | 대기 |
@@ -230,25 +230,41 @@
 ### Task 6: 메인 화면
 
 **Files:**
-- Modify: `Assets/00.Scene/MainScene.unity`(빌더), `UI/MainScene/MainSceneUI.cs`, `UI/MainScene/AmbientShape.cs`, `UI/MainScene/MainSceneAmbient.cs`, `UI/MainScene/AmbientBurst.cs`, `UI/MainScene/GoldDisplay.cs`(필요하면)
+- Modify: `Assets/00.Scene/MainScene.unity`(빌더), `UI/MainScene/MainSceneUI.cs`, `UI/MainScene/AmbientShape.cs`, `UI/MainScene/MainSceneAmbient.cs`, `UI/MainScene/AmbientBurst.cs`, (더함) `UI/Common/JellyPress.cs`, `UI/Common/SlimeUi.cs`. `GoldDisplay.cs`는 고치지 않았다(칩 튐은 루트 배율이라 그대로 맞는다).
 - Builder: `scratchpad/builders/MainSceneJelly.cs`
 
 **Interfaces:**
 - Consumes: `JellyStyle`, `SlimeUi`, `JellyPress`, `BackdropGraphic`, `IconGraphic.Shape.Gear/Bars/Shield/Check/Coin`, `UIPalette.ToneEdge`
 - `AmbientShape`: `[RequireComponent(typeof(ShapeGraphic))]` → `SlimeGraphic`. `Spawn`은 색을 `SetColors(색, UIPalette.ToneEdge(색))`로 넣고 눈(`SlimeEyes`, 자식)을 붙인다. `IsDiamond`는 지우고 `AmbientBurst.Burst`에는 원 조각만 넘긴다. `BodyRadius`·`VisualRadius`는 `SlimeGraphic.BodyRadius`(VisualRadius = BodyRadius × 1.1). 숨쉬기는 지금 코드(`BreathAmount`)를 그대로 쓰고 `SlimeIdle`은 붙이지 않되 깜빡임만 `SlimeEyes.Blink`로 2.5~4.5초마다.
+- (더함) `JellyPress`는 판·슬라임을 자기 오브젝트에서 먼저 찾고, 없으면 자식에서 찾는다(`GetComponentInChildren<IJellyPressable>`).
+- (더함) `SlimeUi.PlaceEyes(SlimeGraphic body, SlimeEyes eyes, float drop = 0.32f)` — `drop`은 몸 위 끝에서 눈 가운데까지 / 몸 높이.
+- 구현 메모(계획과 달라진 것·더한 것):
+  - 메뉴 버튼 루트(150×180)에는 이름표가 함께 있어, 슬라임을 루트에 두면 이름표와 겹친다. 그래서 `Circle`을 `Slime`(140×136, Menu)으로 바꿔 자식으로 두고 루트의 `Button`·`JellyPress`가 자식 슬라임을 누른다(`targetGraphic`도 `Slime`). 눈·흰 아이콘(몸 높이의 0.40, 몸 바닥에서 높이의 0.34)·알림 방울은 `Slime/Content` 아래다.
+  - 알림 방울은 위험 색 슬라임 44px로, 메뉴 슬라임 rect 오른쪽 위 모서리에서 (−10, −8)에 둔다. 메뉴 슬라임과 함께 눌리도록 `Content` 아래에 두었다. 켜고 끄기는 그대로 `MainSceneUI`가 한다.
+  - 씬의 슬라임 7개(메뉴 4, 방울 2, 스테이지 선택)에 `SlimeIdle`을 붙였다. 에디터에서는 `Awake`가 돌지 않아 빌더가 몸·눈을 직렬화 필드로 직접 연결한다.
+  - 스테이지 선택 버튼은 기존 rect(760×220) 그대로다. 두 줄 글자를 얹으려고 눈을 몸 위에서 높이의 0.18에 두고, 글자 칸은 몸 아래 음영 위부터 눈 바로 아래까지다. 첫 줄은 제목 64, 둘째 줄은 `<size=32>`(작은 글, 전에는 55%).
+  - 글자 크기를 네 단계로 맞췄다: 메뉴 이름 34 → 32, 골드 48 → 44, 부제 38 → 44. 로고(130)는 그림으로 보고 그대로 둔다(Task 11에서 7.3 글자 절에 예외로 적는다). 메뉴 이름은 흰 글자라 `JellyStyle.Label(Menu)`로 메뉴 윤곽색 밑그림자를 깐다.
+  - 골드 칩은 `JellyBoxGraphic`(Reward, 알약)이고 동전 64px(보상 윤곽색), 숫자는 보상 글자색 44다. 동전과 숫자는 두께를 뺀 몸 가운데에 둔다.
+  - 배경 슬라임 크기는 128~184다(몸 반지름이 예전 구슬·보석과 같은 57.6~82.8). 예전 알파 0.9를 그대로 쓰니 겹칠 때 뒤 슬라임의 눈·윤곽이 비쳐(리니어 색 공간이라 10%도 눈에 띄게 섞인다) 불투명으로 바꿨다. 깜빡임 한 번은 0.12초다. 터짐 조각은 둥근 방울만 남기고 마름모 조각과 회전 값을 지웠다.
+  - Task 11에서 8.8에 옮길 사실: 떠다니는 것은 눈 달린 불투명한 색 슬라임이고 몇 초마다 깜빡인다, 빛번짐과 마름모 기울기는 없다(화면 밖 판정은 그림자까지), 조각은 둥근 방울이다. 8.1에는 메뉴 버튼이 메뉴 색 슬라임에 흰 아이콘(통계 막대도 흰색)이고 빨간 점이 작은 빨간 슬라임이라는 것을 적는다.
 
-- [ ] **Step 1: 빌더 작성·실행** — 씬 오브젝트를 바꾸고 저장:
+- [x] **Step 1: 빌더 작성·실행** — 씬 오브젝트를 바꾸고 저장:
   - 맨 뒤에 `Backdrop`(`BackdropGraphic`, 전체 화면) 추가
   - `GoldDisplay`의 `Image` → `JellyBoxGraphic`(Reward, 알약), `CoinIcon` → `IconGraphic.Coin`(보상 윤곽색)
   - 메뉴 버튼 4개의 `Circle`·`Icon` → 버튼 루트에 `SlimeGraphic`(Menu) + `SlimeEyes` + 흰 `IconGraphic`(배 자리), `JellyPress`. 눈·아이콘은 루트를 가득 채운 `Content` 아래에 두고 `SlimeGraphic.Content`에 연결한다(Task 3 메모)
   - `Badge` 2개 → 작은 `SlimeGraphic`(Danger, 44px, 눈 Open)
   - 스테이지 선택 버튼 `Image` → `SlimeGraphic`(Primary) + 눈, 글자는 `JellyStyle.Label(Primary)`. 눈·글자는 `Content` 아래
   - 같은 GameObject에 `Image`와 새 Graphic을 함께 둘 수 없으므로 `DestroyImmediate(image)` 뒤 `AddComponent`, 버튼의 `targetGraphic`을 새 Graphic으로.
-- [ ] **Step 2: `MainSceneUI.ApplyTheme`을 `JellyStyle`로 바꾼다** — 로고 색은 그대로, 부제 색은 `Menu` 바탕(`#9B7BFF`)을 흰색 쪽으로 40% 섞은 색.
-- [ ] **Step 3: `AmbientShape`·`MainSceneAmbient`·`AmbientBurst`를 슬라임으로**
-- [ ] **Step 4: `script_recompile` → 콘솔 → `test_run`**
-- [ ] **Step 5: 플레이 확인**(PlayerPrefs 백업) — 등장 연출이 끝난 뒤 1080×2280 캡처, 1536×2048·1080×2400 캡처. 슬라임 하나를 `ExecuteEvents.pointerDownHandler`로 터뜨려 조각·소리가 나는지 콘솔과 캡처로 확인. 메뉴 버튼을 눌러 팝업이 열리는지(`ExecuteEvents.pointerClickHandler`). 복원·도메인 다시 불러오기.
-- [ ] **Step 6: 커밋** — `design: 메인 화면을 젤리 톤과 슬라임 메뉴로 바꿈`
+- [x] **Step 2: `MainSceneUI.ApplyTheme`을 `JellyStyle`로 바꾼다** — 로고 색은 그대로, 부제 색은 `Menu` 바탕(`#9B7BFF`)을 흰색 쪽으로 40% 섞은 색.
+- [x] **Step 3: `AmbientShape`·`MainSceneAmbient`·`AmbientBurst`를 슬라임으로**
+- [x] **Step 4: `script_recompile` → 콘솔 → `test_run`** — 92개 모두 PASS, 콘솔 에러 0.
+- [x] **Step 5: 플레이 확인**(PlayerPrefs 백업) — 등장 연출이 끝난 뒤 1080×2280 캡처, 1536×2048·1080×2400 캡처. 슬라임 하나를 `ExecuteEvents.pointerDownHandler`로 터뜨려 조각·소리가 나는지 콘솔과 캡처로 확인. 메뉴 버튼을 눌러 팝업이 열리는지(`ExecuteEvents.pointerClickHandler`). 복원·도메인 다시 불러오기.
+  - 세 화면비 모두 골드 칩·메뉴 열·로고·스테이지 선택이 겹치거나 잘리지 않았다(Game 뷰 해상도는 `PlayModeWindow.SetCustomRenderingResolution`으로 바꿨다가 1080×2280으로 되돌렸다).
+  - 메뉴 버튼을 누르는 동안 자식 슬라임이 다 눌리고(`Pressed` 1), 떼면 출렁인 뒤 배율 1로 돌아온다. 알림 방울도 메뉴 슬라임과 함께 눌린다.
+  - 터뜨리면 둥근 조각·고리·섬광이 퍼지고 `sfx_shape_pop`이 울린다. 통계 메뉴 슬라임 클릭으로 통계 팝업이 열린다(팝업 모양은 Task 7).
+  - 터뜨리기로 `ColorShooter.Profile`(터뜨린 수 52 → 53)이 바뀌어 백업으로 복원했고, 도메인을 다시 불러온 뒤 52를 확인했다.
+  - 사용자 확인 대기: 스테이지 선택 슬라임은 기존 rect를 그대로 써서 시안(196×72)보다 납작하다(약 3.5:1, 시안 약 2.7:1).
+- [x] **Step 6: 커밋** — `feat: 누름 출렁임이 자식 슬라임을 찾고 슬라임 눈 높이를 정할 수 있게 함`(공용 부품), `design: 메인 화면을 젤리 톤과 슬라임 메뉴로 바꿈`
 
 ### Task 7: 팝업
 
