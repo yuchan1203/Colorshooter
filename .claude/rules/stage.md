@@ -2,6 +2,7 @@
 paths:
   - "Assets/01.Script/Stage/**"
   - "Assets/01.Script/Editor/StageSheet*.cs"
+  - "Assets/01.Script/Editor/SheetFiles.cs"
   - "Assets/03.Data/**"
   - "Docs/Stages.*"
   - "Assets/01.Script/UI/Game/StageIntro.cs"
@@ -25,7 +26,8 @@ paths:
 
 ## 진행 흐름
 - 스테이지 인트로(GameDesign 7)는 `GameHUD`가 `Overlay` 캔버스에 만드는 `StageIntro`가 게임 시간으로 진행하고, `StageManager.RunStage`가 `GameHUD.Intro.GoReached`를 기다린 뒤 플레이를 시작한다(그때까지 `PlayerAttack`을 끈다). 짧은 인트로 여부는 `StageManager`의 정적 `_lastStartedStage`로 정한다.
-- 끝 전환은 `CompleteStage`·`HandlePlayerDied`가 정산한 뒤 플레이어 동작을 시작하고 코루틴으로 결과 팝업을 늦게 띄운다.
+- 끝 전환은 `StageManager`의 `CompleteStage`·`HandlePlayerDied`가 판 상태를 바꾸고 정산하면, `StageEnding`이 피니시 연출과 플레이어 동작(달려 나가기·쓰러지기)을 시작하고 코루틴으로 결과 팝업을 늦게 띄운다.
+- `StageManager`는 흐름(인트로 → 플레이 → 정산)과 판 상태만 맡는다. 점수·피격 기록은 `StageScore`, 끝 연출은 `StageEnding`, 일시정지와 키보드 단축키는 `StagePause`, 씬 이동은 `StageNavigation`, DEV 창은 `StageDevTools`에 더한다.
 - 웨이브 밖의 스테이지 장치(지금은 레이저 레인)는 `StageMechanics`에 모은다. 적 탄 상쇄는 장치가 아니라 언제나 켜진 규칙이다(`Bullet`). 새 장치는 이 클래스의 `Begin`·`Stop`·`Clear`·`Dispose`만 고치고 `StageManager`는 건드리지 않는다.
 
 ## 안내 카드

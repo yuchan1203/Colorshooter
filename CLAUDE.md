@@ -40,7 +40,7 @@ Assets/
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(EnemyArtSet, EnemyLook, EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류, 드롭, 획득·동작(ItemPickup), 그림(ItemArtSet), 획득 연출(ItemFlyer)
-│  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress)
+│  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 점수(StageScore), 끝 연출(StageEnding), 일시정지·단축키(StagePause), 씬 이동(StageNavigation), DEV 창(StageDevTools), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장(MetaProfile), 설정(GameSettings)
 │  ├─ UI/
 │  │  ├─ Common/     UI 테마(UITheme, UIThemeStyle, TextBacking), 코드로 UI 만들기(MapUi, MapArt), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue)
@@ -50,7 +50,7 @@ Assets/
 │  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, ControlStrip·FireButton, 결과 팝업(StageResultPanel)
 │  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·목표 목록 팝업, ResetConfirmButton
-│  └─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*, XlsxReader)
+│  └─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 엑셀 읽기(XlsxReader)·파일 도구(SheetFiles)
 ├─ 02.Prefab/        적, 탄, 아이템
 ├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
 ├─ 04.Image/         Enemies/ Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)

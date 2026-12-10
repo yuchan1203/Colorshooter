@@ -16,6 +16,7 @@ paths:
 
 ## 게임 화면 캔버스
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 상단 HUD `TopHud` 150, 인트로 안내·일시정지 `Overlay` 180, 결과 팝업 200, 목표 알림 210) 준다.
+- HUD 스테이지 카드와 인트로 카드는 크기·글자 배치를 `HudUi` 한 곳에서 정한다(인트로 카드가 HUD 카드 자리로 날아가 그대로 HUD 카드가 되므로 둘이 같아야 한다).
 - 상단 HUD는 `GameHUD`가 실행 때 코드로 만들어 씬에 없다(`MapUi`로 만들어 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. `Canvas/TopHud/SafeArea/StageCard`처럼 경로로 찾는다).
 
 ## 스테이지 지도
