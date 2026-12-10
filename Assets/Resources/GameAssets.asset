@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ef12afc01a06b742abb0ae747c7d2da, type: 3}
   m_Name: GameAssets
   m_EditorClassIdentifier: Assembly-CSharp::GameAssets
-  _uiTheme: {fileID: 11400000, guid: 3849f1763cdb42eca1e4eef209c31ec6, type: 2}
   _uiPalette: {fileID: 11400000, guid: 4062bc121fc14fd4a90af392bbb52c00, type: 2}
   _enemyArt: {fileID: 11400000, guid: be46d6376ac52e6459d466cbb07c38bf, type: 2}
   _itemArt: {fileID: 11400000, guid: 6fb1a8c6e04d267478b2be5388f57574, type: 2}

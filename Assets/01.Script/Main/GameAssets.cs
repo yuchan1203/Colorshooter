@@ -7,7 +7,6 @@ public class GameAssets : ScriptableObject
 {
     public const string ResourceName = "GameAssets";
 
-    [SerializeField] private UITheme _uiTheme;
     [SerializeField] private UIPalette _uiPalette;
     [SerializeField] private EnemyArtSet _enemyArt;
     [SerializeField] private ItemArtSet _itemArt;
@@ -33,8 +32,6 @@ public class GameAssets : ScriptableObject
             return _instance;
         }
     }
-
-    public static UITheme UITheme => Instance != null ? Instance._uiTheme : null;
 
     // 연결이 빠져도 UI가 7.3 기본색으로 그려지도록, 없으면 초깃값 팔레트를 한 번 만들어 쓴다.
     public static UIPalette UIPalette

@@ -13,7 +13,6 @@ public static class UiText
 }
 
 // 젤리 톤(GameDesign 7.3) UI를 코드로 만들 때 쓰는 도우미: 톤 윤곽 판, 글자 뒤 판, 역할 글자색, 젤리 버튼, 메뉴 배경색.
-// 300Mind 킷을 입히던 UIThemeStyle을 대신한다.
 public static class JellyStyle
 {
     private const float UnderlayOffsetY = -0.4f;
