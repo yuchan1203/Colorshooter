@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 게임 화면 HUD. 상단 HUD(스테이지 카드, 일시정지 버튼, 하트, 점수, DEV 창, 효과 칩, 토스트)는 적 스프라이트 위에 보이도록
-// 정렬 순서가 높은 별도 Canvas(TopHud, 150)에 코드로 만들고, 기기 안전 영역 안에 둔다. 카드 판은 반투명이고,
+// 정렬 순서가 높은 별도 Canvas(TopHud, 150)에 코드로 만들고, 기기 안전 영역 안에 둔다. 카드 판은 반투명한 어두운 판이고,
 // 적·적 탄이 카드 뒤에 있으면 그 카드가 더 흐려진다(HudOcclusion).
 // 화면 아래에는 R/G/B 조작 띠(ControlStrip)를 두고, 카메라는 게임 영역이 띠 위에 맞도록 PlayfieldCamera가 맞춘다.
 // 스테이지 인트로(StageIntro)와 일시정지 팝업은 그 위 Canvas(Overlay, 180)에 둔다. 결과 팝업(200)과 목표 알림(210)은 씬에 따로 있다.
@@ -19,8 +19,10 @@ public class GameHUD : MonoBehaviour
     private const float RightCardWidth = 300f;
     private const float HealthCardHeight = 100f;
     private const float ScoreCardHeight = 76f;
-    private const float CardAlpha = 0.72f;
     private const float ToastTop = 420f;
+    private const float PillRadius = 1000f;
+    private const float HintMaxWidth = 900f;
+    private static readonly Vector4 HintMargin = new Vector4(30f, 12f, 30f, 12f);   // 모서리 반지름을 짧은 변의 절반으로 잘라 알약이 된다
 
     [SerializeField] private HealthComponent _playerHealth;
     [SerializeField] private PlayerEffects _playerEffects;
@@ -40,6 +42,7 @@ public class GameHUD : MonoBehaviour
     private PausePanel _pausePanel;
     private StageIntro _intro;
     private RectTransform _stageCard;
+    private JellyBoxGraphic _hintBacking;
     private float _toastTimer;
 
     public event Action PauseRequested;
@@ -81,8 +84,8 @@ public class GameHUD : MonoBehaviour
         if (_centerText != null)
         {
             _centerText.transform.SetParent(overlay, false);
-            UIThemeStyle.AddBacking(_centerText, UIThemeStyle.Theme != null ? UIThemeStyle.Theme.PanelLarge : null,
-                new Color(1f, 1f, 1f, 0.97f), 1f, new Vector4(60f, 60f, 60f, 60f));
+            _centerText.fontSize = UiText.Title;
+            JellyStyle.Backing(_centerText, UIRole.Dark, new Vector4(60f, 60f, 60f, 60f)).Large = true;
         }
         _intro = MapUi.New<StageIntro>("StageIntro", overlay);
         _intro.Build(_font, _stageCard);
@@ -115,11 +118,10 @@ public class GameHUD : MonoBehaviour
         rect.SetParent(_safeArea, false);
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0f);
         rect.anchoredPosition = new Vector2(0f, ControlStrip.Height + 18f);
-        UITheme theme = UIThemeStyle.Theme;
-        if (theme != null)
-        {
-            UIThemeStyle.AddBacking(_hintText, theme.BarDark, new Color(1f, 1f, 1f, 0.85f), 1.5f, new Vector4(30f, 12f, 30f, 12f));
-        }
+        _hintText.fontSize = UiText.Small;
+        _hintText.alignment = TextAlignmentOptions.Center;
+        _hintBacking = JellyStyle.Backing(_hintText, UIRole.Dark, HintMargin);
+        _hintBacking.color = new Color(1f, 1f, 1f, HudUi.CardAlpha);
         return strip;
     }
 
@@ -145,14 +147,10 @@ public class GameHUD : MonoBehaviour
         return rect;
     }
 
-    // 왼쪽(left) 또는 오른쪽 위 모서리에서 아래로 top만큼 내려온 자리에 반투명 카드 판을 만든다.
+    // 왼쪽(left) 또는 오른쪽 위 모서리에서 아래로 top만큼 내려온 자리에 반투명 어두운 카드 판을 만든다.
     private RectTransform NewCard(string name, bool left, float x, float top, Vector2 size)
     {
-        Image image = MapUi.NewImage(name, _safeArea, UIThemeStyle.Theme != null ? UIThemeStyle.Theme.Chip : null,
-            new Color(1f, 1f, 1f, CardAlpha));
-        image.type = Image.Type.Sliced;
-        image.pixelsPerUnitMultiplier = 2f;
-        RectTransform rect = image.rectTransform;
+        RectTransform rect = HudUi.Card(_safeArea, name).rectTransform;
         Vector2 corner = new Vector2(left ? 0f : 1f, 1f);
         rect.anchorMin = rect.anchorMax = rect.pivot = corner;
         rect.anchoredPosition = new Vector2(left ? x : -x, -top);
@@ -172,14 +170,17 @@ public class GameHUD : MonoBehaviour
         float x = Margin + HudUi.StageCardWidth + CardGap;
         float top = Margin + (HudUi.StageCardHeight - PauseButtonSize) * 0.5f;
         RectTransform rect = NewCard("PauseButton", true, x, top, new Vector2(PauseButtonSize, PauseButtonSize));
-        rect.GetComponent<Image>().raycastTarget = true;
+        JellyBoxGraphic box = rect.GetComponent<JellyBoxGraphic>();
+        box.raycastTarget = true;
         _pauseButton = rect.gameObject.AddComponent<Button>();
         _pauseButton.onClick.AddListener(() => PauseRequested?.Invoke());
 
+        // 아이콘은 두께를 뺀 몸 가운데에 두고, 눌리면 몸과 함께 내려간다.
         IconGraphic icon = MapUi.New<IconGraphic>("Icon", rect);
         icon.IconShape = IconGraphic.Shape.Pause;
         icon.raycastTarget = false;
-        MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(56f, 56f));
+        MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, box.Depth * 0.5f), new Vector2(56f, 56f));
+        JellyStyle.MakeButton(_pauseButton, icon.rectTransform);
         return rect;
     }
 
@@ -188,7 +189,7 @@ public class GameHUD : MonoBehaviour
         RectTransform card = NewCard("HealthCard", false, Margin, Margin, new Vector2(RightCardWidth, HealthCardHeight));
         HudHealth health = card.gameObject.AddComponent<HudHealth>();
         health.MinWidth = RightCardWidth;
-        health.Build(_playerHealth, card);
+        health.Build(_playerHealth, card, card.GetComponent<JellyBoxGraphic>().Depth);
         return card;
     }
 
@@ -196,13 +197,16 @@ public class GameHUD : MonoBehaviour
     {
         float top = Margin + HealthCardHeight + CardGap * 0.75f;
         RectTransform card = NewCard("ScoreCard", false, Margin, top, new Vector2(RightCardWidth, ScoreCardHeight));
+        JellyBoxGraphic box = card.GetComponent<JellyBoxGraphic>();
+        box.Highlight = false; // 반사광이 왼쪽 머리글(SCORE)을 덮는다
+        float body = ScoreCardHeight - box.Depth;
 
-        TMP_Text label = HudUi.NewText(card, "ScoreLabel", _font, 26f, HudUi.LabelColor, TextAlignmentOptions.Left);
+        TMP_Text label = HudUi.NewText(card, "ScoreLabel", _font, UiText.Small, HudUi.LabelColor, TextAlignmentOptions.Left);
         label.text = "SCORE";
-        HudUi.Inset(label, 24f, 0f, 24f, ScoreCardHeight);
+        HudUi.Inset(label, 24f, 0f, 24f, body);
 
-        TMP_Text value = HudUi.NewText(card, "ScoreValue", _font, 44f, Color.white, TextAlignmentOptions.Right);
-        HudUi.Inset(value, 110f, 0f, 24f, ScoreCardHeight, 1f);
+        TMP_Text value = HudUi.NewWhiteText(card, "ScoreValue", _font, UiText.Body, TextAlignmentOptions.Right);
+        HudUi.Inset(value, 110f, 0f, 24f, body, 1f);
 
         _score = card.gameObject.AddComponent<HudScore>();
         _score.Bind(value);
@@ -214,8 +218,9 @@ public class GameHUD : MonoBehaviour
     {
         float top = Margin + HealthCardHeight + ScoreCardHeight + CardGap * 1.5f;
         _devCard = NewCard("DevCard", false, Margin, top, new Vector2(RightCardWidth + 40f, 0f));
+        int depth = Mathf.RoundToInt(_devCard.GetComponent<JellyBoxGraphic>().Depth);
         VerticalLayoutGroup layout = _devCard.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(18, 18, 16, 16);
+        layout.padding = new RectOffset(18, 18, 16, 16 + depth);
         layout.spacing = 8f;
         layout.childControlWidth = true;
         layout.childControlHeight = true;
@@ -223,17 +228,18 @@ public class GameHUD : MonoBehaviour
         ContentSizeFitter fitter = _devCard.gameObject.AddComponent<ContentSizeFitter>();
         fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        UITheme theme = UIThemeStyle.Theme;
-        Image buttonImage = MapUi.NewImage("DevClearButton", _devCard, null, Color.white, raycast: true);
-        buttonImage.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
-        DevClearButton = buttonImage.gameObject.AddComponent<Button>();
-        TMP_Text buttonLabel = HudUi.NewText(buttonImage.rectTransform, "Label", _font, 32f, Color.white, TextAlignmentOptions.Center);
+        JellyBoxGraphic buttonBox = JellyStyle.Box(_devCard, "DevClearButton", UIRole.Menu);
+        buttonBox.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
+        DevClearButton = buttonBox.gameObject.AddComponent<Button>();
+        TMP_Text buttonLabel = HudUi.NewText(buttonBox.rectTransform, "Label", _font, UiText.Small, Color.white, TextAlignmentOptions.Center);
         MapUi.Stretch(buttonLabel.rectTransform);
+        buttonLabel.rectTransform.offsetMin = new Vector2(0f, buttonBox.Depth);
         buttonLabel.text = "[DEV] 클리어";
-        UIThemeStyle.StyleButton(DevClearButton, theme != null ? theme.ButtonNavy : null);
+        JellyStyle.Label(buttonLabel, UIRole.Menu);
+        JellyStyle.MakeButton(DevClearButton, buttonLabel.rectTransform);
         DevClearButton.gameObject.SetActive(false);
 
-        _devPaceText = HudUi.NewText(_devCard, "DevPaceText", _font, 26f, Color.white, TextAlignmentOptions.Center);
+        _devPaceText = HudUi.NewWhiteText(_devCard, "DevPaceText", _font, UiText.Small, TextAlignmentOptions.Center);
         _devPaceText.textWrappingMode = TextWrappingModes.Normal;
         _devPaceText.gameObject.SetActive(false);
 
@@ -264,8 +270,8 @@ public class GameHUD : MonoBehaviour
         rect.anchoredPosition = new Vector2(0f, -ToastTop);
         rect.sizeDelta = new Vector2(900f, 96f);
         _toastText.alignment = TextAlignmentOptions.Center;
-        UITheme theme = UIThemeStyle.Theme;
-        if (theme != null) UIThemeStyle.AddBacking(_toastText, theme.PillPurple, Color.white, 1.5f, new Vector4(30f, 0f, 30f, 0f));
+        _toastText.fontSize = UiText.Small;
+        JellyStyle.Backing(_toastText, UIRole.Menu, new Vector4(30f, 0f, 30f, 0f)).Radius = PillRadius;
     }
 
     private void OnEnable()
@@ -350,9 +356,19 @@ public class GameHUD : MonoBehaviour
         if (_stageName != null) _stageName.text = stageName;
     }
 
+    // 안내 판은 글자에 맞춰 줄어든다(폭은 HintMaxWidth까지, 넘치면 줄을 바꾼다).
     public void SetHint(string text)
     {
-        if (_hintText != null) _hintText.text = text;
+        if (_hintText == null) return;
+        _hintText.text = text;
+        if (string.IsNullOrEmpty(text) || _hintBacking == null) return;
+
+        float sideMargin = HintMargin.x + HintMargin.z;
+        float width = Mathf.Min(HintMaxWidth, _hintText.GetPreferredValues(text).x + sideMargin);
+        float height = _hintText.GetPreferredValues(text, width - sideMargin, 0f).y + HintMargin.y + HintMargin.w + _hintBacking.Depth;
+        Vector2 size = new Vector2(width, height);
+        _hintText.rectTransform.sizeDelta = size;
+        _hintBacking.rectTransform.sizeDelta = size;
     }
 
     public void ShowCenter(string text)

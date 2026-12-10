@@ -117,14 +117,9 @@ public class FirstEncounter : MonoBehaviour
         tag.Ring.color = new Color(1f, 0.95f, 0.55f);
         MapUi.Place(tag.Ring.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170f, 170f));
 
-        UITheme theme = UIThemeStyle.Theme;
-        UnityEngine.UI.Image pill = MapUi.NewImage("Pill", root, theme != null ? theme.PillPurple : null, Color.white);
-        pill.type = UnityEngine.UI.Image.Type.Sliced;
-        MapUi.Place(pill, new Vector2(0.5f, 0.5f), new Vector2(0f, -125f), new Vector2(Mathf.Max(200f, 46f * (name.Length + 4)), 66f));
-        TMP_Text text = UIThemeStyle.CreateText(pill.rectTransform, "Text", "NEW " + name, _font, 36f, Color.white,
-            new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), pill.rectTransform.sizeDelta);
-        text.fontStyle = FontStyles.Bold;
-        text.alignment = TextAlignmentOptions.Center;
+        RectTransform pill = StageIntro.NewPill(root, "Pill", "NEW " + name, _font, UiText.Small,
+            new Vector2(Mathf.Max(200f, 46f * (name.Length + 4)), 66f));
+        pill.anchoredPosition = new Vector2(0f, -125f);
 
         _tags.Add(tag);
         Place(tag);

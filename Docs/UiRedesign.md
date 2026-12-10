@@ -66,7 +66,7 @@
 | 6 | 메인 화면 | 완료 |
 | 7 | 팝업 | 완료 |
 | 8 | 스테이지 지도 | 완료 |
-| 9 | 게임 화면 | 대기 |
+| 9 | 게임 화면 | 완료 |
 | 10 | 프롤로그 | 대기 |
 | 11 | 300Mind 삭제와 문서 정리 | 대기 |
 
@@ -348,7 +348,7 @@
 ### Task 9: 게임 화면
 
 **Files:**
-- Modify: `Assets/00.Scene/GameScene.unity`(빌더: 결과 팝업), `UI/Game/GameHUD.cs`, `HudUi.cs`, `HudHealth.cs`, `HudScore.cs`, `HudEffectChips.cs`, `StageIntro.cs`, `PausePanel.cs`, `StageResultPanel.cs`, `ControlStrip.cs`, `FireButton.cs`, `UI/Guide/IntroCardView.cs`, `UI/Guide/FirstEncounter.cs`
+- Modify: `Assets/00.Scene/GameScene.unity`(빌더: 결과 팝업), `UI/Game/GameHUD.cs`, `HudUi.cs`, `HudHealth.cs`, `HudEffectChips.cs`, `StageIntro.cs`, `PausePanel.cs`, `StageResultPanel.cs`, `ControlStrip.cs`, `UI/Guide/IntroCardView.cs`, `UI/Guide/FirstEncounter.cs`, (더함) `UI/Common/UIPalette.cs`(`Dim`), `UI/Common/JellyStyle.cs`(`LabelOn`). `HudScore.cs`·`FireButton.cs`는 고치지 않았다(입력 처리 그대로).
 - Builder: `scratchpad/builders/ResultJelly.cs`
 
 **Interfaces:**
@@ -366,18 +366,29 @@
   - 일시정지 팝업: 판 Paper, 리본 Menu, 계속하기 Primary, 다시 도전 Menu, 스테이지 선택 Back. 단축키 안내는 Paper 글자색 작은 글.
   - 결과 팝업(빌더 + `StageResultPanel`): `Panel` → Paper(큰 것), `TitleRibbon` → Menu, `HomeButton`·`RetryButton` → Menu 원 + 흰 `Home`·`Retry` 아이콘, `NextButton` → 슬라임(Primary, 눈 Open) + `ArrowRight` 아이콘(`#0E4F28`), `GoldRow` → Reward 알약, `Coin` → `IconGraphic.Coin`. 별은 Reward/빈 칸 색, 글자는 Paper 글자색. 리본 제목 글자는 흰색.
 
-- [ ] **Step 1: 빌더 실행(결과 팝업)·저장**
-- [ ] **Step 2: HUD·인트로·카드·조작 띠·일시정지·결과 코드 바꾸기**
-- [ ] **Step 3: `script_recompile` → 콘솔 → `test_run`**
-- [ ] **Step 4: 플레이 확인**(PlayerPrefs 백업)
-  - 10번 스테이지 긴 인트로를 `ui.md` 요령으로 단계별 캡처: 카드, NEW 띠, `READY`
-  - 플레이 중 HUD 캡처. 적이 카드 뒤를 지날 때 카드 알파가 내려가는지 확인
-  - 일시정지(`Time.timeScale` 0) 상태에서 계속하기 버튼에 `pointerDown`·`pointerUp`을 보내고 0.1초 뒤 `localScale`이 (1,1)이 아닌지 확인(Review Focus 1)
-  - `[DEV] 클리어`로 결과 팝업 캡처
-  - 발사 버튼 꾹 누름·두 손가락(ui.md 요령)으로 `FireInput.Held`가 그대로인지 확인
-  - 1536×2048에서 HUD·결과 캡처
-  - 복원
-- [ ] **Step 5: 커밋** — `design: 게임 화면 HUD·인트로·조작 띠·일시정지·결과를 젤리 톤으로 바꿈`
+- 구현 메모(계획과 달라진 것·더한 것):
+  - `UIPalette.Dim`(`#080614` 알파 0.6, 메인 화면 팝업 막과 같은 색)을 더해 일시정지·결과 팝업 막에 쓴다. `JellyStyle.LabelOn(text, edge)`은 표에 없는 바탕(게임 색 버튼) 위 흰 글자에 그 윤곽색 밑그림자를 깐다.
+  - HUD 판은 `HudUi.Card`(어두운 판, 알파 `HudUi.CardAlpha` 0.85) 한 곳에서 만든다. 인트로 STAGE 카드도 같은 알파라 HUD 카드로 바뀔 때 튀지 않는다(예전 0.92 → 0.72). 스테이지 카드·점수 카드는 왼쪽 위 반사광이 머리글(STAGE·SCORE)을 덮어 반사광을 껐다.
+  - 글자 크기: STAGE 30 → 32, 스테이지 이름 52 → 44(32까지 줄임), SCORE 26 → 32, 점수 44, DEV 버튼 32·속도 26 → 32, 칩 배지 26 → 32(외곽선 대신 밑그림자), 안내 34 → 32, 아이템 알림 36 → 32, 가운데 글자 80 → 64, NEW 40 → 44, 첫 만남 이름표 36 → 32, 공식 카드 이름 40 → 44(× 카드 배율), R/G/B 76 → 64, J/K/L 34 → 32, 일시정지 제목 86 → 96·버튼 54 → 64, 결과 제목 116 → 96·부제 48 → 44·점수 84 → 96·최고 52 → 44·골드 72 → 64. `READY`(150)·`GO!`(190)는 로고처럼 연출 글자로 보고 그대로 두었다(Task 11에서 7.3 글자 절에 예외로 적는다).
+  - 안내 판(웨이브 힌트)은 예전처럼 글자 rect(900×160)를 그대로 덮으면 한 줄 글에 빈 판이 커서, `SetHint`가 글자에 맞춰 폭(900까지)·높이를 줄인다. 가운데 맞춤이다.
+  - 하트·방패는 같은 모양 두 겹(뒤 1.18배 윤곽색)이다. 방패는 표에 없는 하늘색 그대로 두고 윤곽은 `ToneEdge`다. 효과 칩은 어두운 판 원(두께 포함, 원 가운데가 칩 자리)이고 고리는 원 윤곽 안쪽(72)으로 줄였다.
+  - R/G/B 버튼은 큰 두께(20) 원이고, 두께까지 합친 높이를 예전 원 크기(250)에 맞춰 키캡과 겹치지 않게 했다(원 지름 230). 누름은 `JellyPress`가 아니라 `ControlStrip`이 `FireInput.Held`로 `Pressed`를 정한다(키보드 J/K/L로 눌러도 들어가야 해서). 몸·글자·키캡이 두께만큼 들어가고 출렁이지 않는다. 누를 때의 흰 고리·색 밝아짐·0.9배 축소는 지웠다. 섞인 색 구슬도 게임 색 + `ToneEdge` 원이다.
+  - 인트로·일시정지 공식 카드의 R/G/B 원은 작아서 두께 없이(`Flat`) 그린다.
+  - 결과 팝업: 별 자리(바깥 `StarGraphic`)는 빈 칸 색으로 늘 보이고, 안의 `Fill`(보상 색)이 얻은 만큼 튀어나온다(`_stars`를 `Fill`로 다시 연결). 집·다시는 186×200(몸 지름 186) 메뉴 원, 다음은 220×210 슬라임(바닥 가운데 pivot, 눈 0.26, 화살표 84 `#0E4F28`)이다. "최고 기록!"은 돌아가기 윤곽색(주황, 예전 강조색과 비슷), 게임오버 제목도 흰색이다(예전 연분홍).
+  - Task 11에서 7장·8.2에 옮길 사실: R/G/B 버튼은 눌리면 들어가기만 하고 흰 고리가 없다, 결과 팝업은 얻지 못한 별도 빈 칸 색으로 자리를 보인다.
+
+- [x] **Step 1: 빌더 실행(결과 팝업)·저장** — `scratchpad/builders/ResultJelly.cs`
+- [x] **Step 2: HUD·인트로·카드·조작 띠·일시정지·결과 코드 바꾸기**
+- [x] **Step 3: `script_recompile` → 콘솔 → `test_run`** — 92개 모두 PASS, 콘솔 에러·경고 0.
+- [x] **Step 4: 플레이 확인**(PlayerPrefs 백업)
+  - 10번 스테이지 긴 인트로를 단계별 캡처: 카드, NEW 띠와 공식 카드(보스 2), `READY`. 공식 카드는 `IntroCardView._time`을 정해야 칸이 보인다(멈춘 시간에서는 `Update`가 0으로 되돌린다).
+  - 플레이 중 HUD: 적이 지나는 동안 스테이지 카드가 흐려진다. 하트 하나 잃음·방패·아이템 알림·안내 판, 와일드 칩(×2) 배지를 봤다.
+  - 일시정지 중 계속하기 `pointerDown`·`pointerUp` 뒤 매 프레임 기록: (1.117, 0.865) → (0.941, 1.079) → (1.030, 0.980) → (1, 1), `timeScale` 0(Review Focus 1 확인).
+  - 결과: `[DEV] 클리어`(개발자 모드를 잠시 켬)로 클리어 팝업, 방어막이 깨져 쓰러진 판으로 게임오버 팝업을 캡처했다. 1536×2048에서 HUD·결과도 봤다.
+  - 발사 버튼: R·G 두 손가락 → `Yellow`, R 손가락이 B로 미끄러짐 → `Cyan`, 하나씩 뗌 → `Green` → `None`(예전과 같다). 배율은 계속 1이다.
+  - 복원: 레지스트리 키를 지우고 백업을 들여와 바이트 단위로 같은 것을 확인한 뒤 도메인을 다시 불러왔다.
+  - 미확인: 1080×2400, GameScene에서 실제로 뜨는 목표 알림, 결과 팝업이 없을 때만 쓰는 가운데 글자 판, 캠페인 클리어 화면.
+- [x] **Step 5: 커밋** — `feat: 팝업 막 색과 게임 색 바탕 글자 도우미 추가`(공용 부품), `design: 게임 화면 HUD·인트로·조작 띠·일시정지·결과를 젤리 톤으로 바꿈`
 
 ### Task 10: 프롤로그
 

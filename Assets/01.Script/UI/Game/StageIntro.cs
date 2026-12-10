@@ -76,10 +76,7 @@ public class StageIntro : MonoBehaviour
         _root = (RectTransform)transform;
         MapUi.Stretch(_root);
 
-        UITheme theme = UIThemeStyle.Theme;
-        Image card = MapUi.NewImage("Card", _root, theme != null ? theme.Chip : null, new Color(1f, 1f, 1f, 0.92f));
-        card.type = Image.Type.Sliced;
-        card.pixelsPerUnitMultiplier = 2f;
+        JellyBoxGraphic card = HudUi.Card(_root, "Card");
         _card = card.rectTransform;
         MapUi.Place(_card, new Vector2(0.5f, 0.5f), new Vector2(0f, CardY), new Vector2(HudUi.StageCardWidth, HudUi.StageCardHeight));
         _cardGroup = card.gameObject.AddComponent<CanvasGroup>();
@@ -112,13 +109,8 @@ public class StageIntro : MonoBehaviour
         for (int i = _new.childCount - 1; i >= 0; i--) Destroy(_new.GetChild(i).gameObject);
         if (keys == null || keys.Count == 0) return;
 
-        UITheme theme = UIThemeStyle.Theme;
-        Image pill = MapUi.NewImage("Pill", _new, theme != null ? theme.PillPurple : null, Color.white);
-        pill.type = Image.Type.Sliced;
-        MapUi.Place(pill, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(180f, 74f));
-        TMP_Text pillText = HudUi.NewText(pill.rectTransform, "Text", _font, 40f, Color.white, TextAlignmentOptions.Center);
-        MapUi.Stretch(pillText.rectTransform);
-        pillText.text = "NEW";
+        RectTransform pill = NewPill(_new, "Pill", "NEW", _font, UiText.Body, new Vector2(180f, 74f));
+        pill.anchoredPosition = new Vector2(0f, 150f);
 
         float y = 100f;
         for (int i = 0; i < keys.Count; i++)
@@ -132,6 +124,27 @@ public class StageIntro : MonoBehaviour
             rect.anchoredPosition = new Vector2(0f, y);
             y -= rect.sizeDelta.y + CardGap;
         }
+    }
+
+    // 메뉴 색 알약에 흰 글자(NEW 띠, 첫 만남 이름표). 몸 가운데가 rect 가운데에 오도록 두께만큼 세로로 늘린다.
+    public static RectTransform NewPill(Transform parent, string name, string content, TMP_FontAsset font, float fontSize, Vector2 bodySize)
+    {
+        JellyBoxGraphic pill = JellyStyle.Box(parent, name, UIRole.Menu);
+        pill.gameObject.hideFlags = HideFlags.DontSaveInEditor;
+        pill.raycastTarget = false;
+        pill.Radius = bodySize.y;
+        float depth = pill.Depth;
+        RectTransform rect = pill.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, (bodySize.y * 0.5f + depth) / (bodySize.y + depth));
+        rect.sizeDelta = new Vector2(bodySize.x, bodySize.y + depth);
+
+        TMP_Text text = HudUi.NewText(rect, "Text", font, fontSize, Color.white, TextAlignmentOptions.Center);
+        MapUi.Stretch(text.rectTransform);
+        text.rectTransform.offsetMin = new Vector2(0f, depth);
+        text.text = content;
+        JellyStyle.Label(text, UIRole.Menu);
+        return rect;
     }
 
     public void Begin(int number, string stageName, IReadOnlyList<string> cardKeys, bool shortIntro)

@@ -4,7 +4,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 스테이지 결과 팝업(클리어, 캠페인 클리어, 게임오버). 게임오버 때는 timeScale이 0이므로 모든 연출은 unscaled 시간으로 돈다.
+// 스테이지 결과 팝업(클리어, 캠페인 클리어, 게임오버). 글 판에 메뉴 색 리본, 집·다시는 메뉴 색 원, 다음은 슬라임(GameDesign 7.3).
+// 판·버튼 그림은 씬에 저장되어 있고, 글자색·밑그림자·누름 출렁임은 여기서 입힌다. 게임오버 때는 timeScale이 0이므로 모든 연출은 unscaled 시간으로 돈다.
 // 소리는 클리어 징글(Juice) 위에 별 → 골드 → 최고 기록 순서로 겹치지 않게 낸다. 목표 알림은 이 연출이 끝난 뒤(IsPlayingSequence) 뜬다.
 public class StageResultPanel : MonoBehaviour
 {
@@ -17,11 +18,9 @@ public class StageResultPanel : MonoBehaviour
     // 1·2·3번째 별마다 음을 올린다(도·미·솔).
     private static readonly float[] StarPitches = { 1f, 1.26f, 1.5f };
 
-    private static readonly Color ClearTitleColor = Color.white;
-    private static readonly Color GameOverTitleColor = new Color(1f, 0.82f, 0.82f);
-    // 패널 바탕이 밝은 하늘색이라 정보 글자는 어두운 색을 쓴다.
-    private static readonly Color BestColor = new Color(0.95f, 0.42f, 0.05f);
-    private static readonly Color NormalInfoColor = new Color(0.1f, 0.22f, 0.45f);
+    // 정보 글자는 글 판 글자색, "최고 기록!"은 돌아가기 윤곽색(주황)으로 강조한다.
+    private static Color InfoColor => GameAssets.UIPalette.Get(UIRole.Paper).Text;
+    private static Color BestColor => GameAssets.UIPalette.Get(UIRole.Back).Edge;
 
     // 게임오버는 별 줄이 없으므로 패널을 줄이고, 위쪽 묶음은 내리고 아래쪽 묶음은 올린다.
     private const float GameOverShrink = 380f;
@@ -58,6 +57,13 @@ public class StageResultPanel : MonoBehaviour
     // 씬에서는 꺼진 상태로 두고, 처음 켜질 때(Show*) 한 번 연결한다.
     private void Awake()
     {
+        JellyStyle.Label(_title, UIRole.Menu);
+        _subtitle.color = InfoColor;
+        _score.color = InfoColor;
+        MakeButton(_homeButton);
+        MakeButton(_retryButton);
+        MakeButton(_nextButton);
+
         UiAudio.AddClick(_nextButton);
         UiAudio.AddClick(_retryButton);
         UiAudio.AddClick(_homeButton);
@@ -66,17 +72,25 @@ public class StageResultPanel : MonoBehaviour
         if (_homeButton != null) _homeButton.onClick.AddListener(() => HomeRequested?.Invoke());
     }
 
+    // 판 버튼은 아이콘(Icon)이 눌린 몸과 함께 내려간다. 슬라임 버튼은 SlimeGraphic이 자기 Content를 옮긴다.
+    private static void MakeButton(Button button)
+    {
+        if (button == null) return;
+        bool slime = button.GetComponent<SlimeGraphic>() != null;
+        JellyStyle.MakeButton(button, slime ? null : button.transform.Find("Icon") as RectTransform);
+    }
+
     public void ShowClear(string title, string subtitle, int stars, int score, bool isNewBest, int bestScore,
         int gold, bool hasNext)
     {
-        Prepare(title, subtitle, ClearTitleColor);
+        Prepare(title, subtitle);
         ApplyLayout(compact: false);
 
         _starRow.SetActive(true);
         _score.text = $"점수 {score:N0}";
         _best.gameObject.SetActive(true);
         _best.text = isNewBest ? "최고 기록!" : $"최고 {bestScore:N0}";
-        _best.color = isNewBest ? BestColor : NormalInfoColor;
+        _best.color = isNewBest ? BestColor : InfoColor;
         // 최고 기록은 별·골드 뒤에 소리와 함께 튀어나온다.
         _best.rectTransform.localScale = isNewBest ? Vector3.zero : Vector3.one;
 
@@ -89,7 +103,7 @@ public class StageResultPanel : MonoBehaviour
 
     public void ShowGameOver(string subtitle, int score, int gold)
     {
-        Prepare("GAME OVER", subtitle, GameOverTitleColor);
+        Prepare("GAME OVER", subtitle);
         ApplyLayout(compact: true);
 
         _starRow.SetActive(false);
@@ -103,17 +117,17 @@ public class StageResultPanel : MonoBehaviour
         _routine = StartCoroutine(Play(0, gold, false));
     }
 
-    private void Prepare(string title, string subtitle, Color titleColor)
+    private void Prepare(string title, string subtitle)
     {
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
         if (_routine != null) StopCoroutine(_routine);
 
         _title.text = title;
-        _title.color = titleColor;
         _subtitle.text = subtitle;
         _subtitle.gameObject.SetActive(!string.IsNullOrEmpty(subtitle));
 
+        // 얻은 별(보상 색)만 하나씩 튀어나오고, 그 뒤의 빈 칸 색 별 자리는 늘 보인다.
         foreach (RectTransform star in _stars) star.localScale = Vector3.zero;
         _goldText.text = "+0";
     }

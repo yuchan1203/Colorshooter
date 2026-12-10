@@ -19,7 +19,7 @@ public class IntroCardView : MonoBehaviour
 
     private static readonly Color Ink = new Color32(0x15, 0x1c, 0x30, 0xff);
     // 짙은 판에 흰 그림·글을 올린다(게임 화면 위에서도 읽히게).
-    private static readonly Color PanelColor = new Color(0.08f, 0.1f, 0.18f, 0.86f);
+    private const float PanelAlpha = 0.9f;
 
     private static readonly Dictionary<string, EnemyKind> EnemyNames = new Dictionary<string, EnemyKind>
     {
@@ -64,16 +64,17 @@ public class IntroCardView : MonoBehaviour
         float height = cell + 96f * scale;
         root.sizeDelta = new Vector2(Width, height);
 
-        UITheme theme = UIThemeStyle.Theme;
-        Image panel = MapUi.NewImage("Panel", root, theme != null ? theme.Chip : null, PanelColor);
-        panel.type = Image.Type.Sliced;
-        panel.pixelsPerUnitMultiplier = 2f;
+        // 판 아래 두께만큼 카드를 늘리고 칸은 그 위(몸 안)에 둔다.
+        JellyBoxGraphic panel = HudUi.Card(root, "Panel", PanelAlpha);
+        float depth = panel.Depth;
+        root.sizeDelta = new Vector2(Width, height + depth);
         MapUi.Stretch(panel.rectTransform);
 
-        TMP_Text name = UIThemeStyle.CreateText(root, "Name", entry.Name, _font, 40f * scale, Color.white,
+        TMP_Text name = JellyStyle.CreateText(root, "Name", entry.Name, _font, UiText.Body * scale, Color.white,
             new Vector2(0.5f, 1f), new Vector2(0f, -30f * scale), new Vector2(Width - 40f, 50f * scale));
         name.fontStyle = FontStyles.Bold;
         name.alignment = TextAlignmentOptions.Center;
+        JellyStyle.Label(name, UIRole.Dark);
 
         foreach (string scene in scenes)
         {
@@ -83,7 +84,7 @@ public class IntroCardView : MonoBehaviour
             {
                 RectTransform rect = MapUi.NewRect("Cell", root);
                 float x = (i - (tokens.Length - 1) * 0.5f) * cell;
-                MapUi.Place(rect, new Vector2(0.5f, 0f), new Vector2(x, cell * 0.5f + 18f * scale), new Vector2(cell, cell));
+                MapUi.Place(rect, new Vector2(0.5f, 0f), new Vector2(x, cell * 0.5f + 18f * scale + depth), new Vector2(cell, cell));
                 BuildToken(rect, tokens[i], cell, _font);
                 cells.Add(rect);
             }
@@ -236,12 +237,19 @@ public class IntroCardView : MonoBehaviour
         {
             ColorType color = letters[i] switch { 'G' => ColorType.Green, 'B' => ColorType.Blue, _ => ColorType.Red };
             float x = (i - (count - 1) * 0.5f) * button * 0.92f;
-            Image disc = MapUi.NewImage("Button", cell, MapArt.Circle, color.ToColor());
+            // 조작 띠 버튼과 같은 게임 색 + 짙은 톤 윤곽 원. 작은 그림이라 두께 없이 그린다.
+            Color fill = color.ToColor();
+            Color edge = UIPalette.ToneEdge(fill);
+            JellyBoxGraphic disc = MapUi.New<JellyBoxGraphic>("Button", cell);
+            disc.Flat = true;
+            disc.SetColors(fill, edge);
+            disc.raycastTarget = false;
             MapUi.Place(disc, new Vector2(0.5f, 0.5f), new Vector2(x, 0f), Vector2.one * button);
-            TMP_Text text = UIThemeStyle.CreateText(disc.rectTransform, "Letter", letters[i].ToString(), font, button * 0.5f, Color.white,
+            TMP_Text text = JellyStyle.CreateText(disc.rectTransform, "Letter", letters[i].ToString(), font, button * 0.5f, Color.white,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * button);
             text.fontStyle = FontStyles.Bold;
             text.alignment = TextAlignmentOptions.Center;
+            JellyStyle.LabelOn(text, edge);
         }
     }
 
@@ -305,7 +313,7 @@ public class IntroCardView : MonoBehaviour
 
     private static void Word(RectTransform cell, string text, float size, TMP_FontAsset font, float fontSize)
     {
-        TMP_Text label = UIThemeStyle.CreateText(cell, "Word", text, font, fontSize, Color.white,
+        TMP_Text label = JellyStyle.CreateText(cell, "Word", text, font, fontSize, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 1.6f, size));
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;

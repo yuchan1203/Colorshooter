@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// 게임 화면 HUD의 체력 하트. 잃은 하트는 어두운 빈 하트로 남는다. 맞으면 하트가 깨지듯 흔들리고, 회복하면 차오른다.
+// 게임 화면 HUD의 체력 하트. 하트·방패는 같은 모양 두 겹(뒤 겹은 윤곽색으로 조금 크게)으로 톤 윤곽을 낸다(GameDesign 7.3).
+// 잃은 하트는 빈 칸 색 하트로 남는다. 맞으면 하트가 깨지듯 흔들리고, 회복하면 차오른다.
 // 방어막이 있으면 하트 앞(왼쪽)에 방패가 붙고, 카드는 오른쪽 끝을 기준으로 왼쪽으로 넓어진다.
 // 히트스톱·일시정지와 무관하게 보이도록 연출은 실제 시간으로 돈다.
 public class HudHealth : MonoBehaviour
@@ -10,15 +11,30 @@ public class HudHealth : MonoBehaviour
     private const float Padding = 22f;
     private const float BreakDuration = 0.45f;
     private const float FillDuration = 0.35f;
+    private const float EdgeScale = 1.18f;   // 뒤 겹(윤곽) 크기 / 앞 겹
 
-    public static readonly Color FullColor = new Color(1f, 0.38f, 0.46f);
-    private static readonly Color EmptyColor = new Color(0.22f, 0.28f, 0.48f, 0.95f);
     private static readonly Color ShieldColor = new Color(0.72f, 0.9f, 1f);
+
+    // 하트·방패 하나: 앞 겹(바탕색)과 그 뒤에 조금 크게 깐 뒤 겹(윤곽색). 연출은 Root의 배율·회전을 바꾼다.
+    private sealed class Icon
+    {
+        public RectTransform Root;
+        public IconGraphic Edge;
+        public IconGraphic Fill;
+
+        public void SetColors(Color fill, Color edge)
+        {
+            Fill.color = fill;
+            Edge.color = edge;
+        }
+    }
 
     private HealthComponent _health;
     private RectTransform _card;
-    private IconGraphic[] _hearts;
-    private IconGraphic _shield;
+    private float _depth;
+    private Color _fullFill, _fullEdge, _emptyFill, _emptyEdge;
+    private Icon[] _hearts;
+    private Icon _shield;
     private float[] _animTime;
     private bool[] _breaking;
     private float _shieldAnim;
@@ -27,13 +43,21 @@ public class HudHealth : MonoBehaviour
 
     public float MinWidth { get; set; }
 
-    public void Build(HealthComponent health, RectTransform card)
+    // depth: 카드 판 아래 두께. 하트는 두께를 뺀 몸 가운데에 둔다.
+    public void Build(HealthComponent health, RectTransform card, float depth)
     {
         _health = health;
         _card = card;
+        _depth = depth;
+        UIPalette palette = GameAssets.UIPalette;
+        UIRoleColors danger = palette.Get(UIRole.Danger);
+        _fullFill = danger.Fill;
+        _fullEdge = danger.Edge;
+        _emptyFill = palette.EmptyFill;
+        _emptyEdge = palette.EmptyEdge;
         int max = health != null ? health.MaxHealth : 3;
 
-        _hearts = new IconGraphic[max];
+        _hearts = new Icon[max];
         _animTime = new float[max];
         _breaking = new bool[max];
         for (int i = 0; i < max; i++)
@@ -43,22 +67,28 @@ public class HudHealth : MonoBehaviour
         }
 
         _shield = NewIcon("Shield", IconGraphic.Shape.Shield);
-        _shield.color = ShieldColor;
-        _shield.gameObject.SetActive(false);
+        _shield.SetColors(ShieldColor, UIPalette.ToneEdge(ShieldColor));
+        _shield.Root.gameObject.SetActive(false);
         _shieldAnim = -1f;
 
         Refresh(true);
     }
 
-    private IconGraphic NewIcon(string name, IconGraphic.Shape shape)
+    private Icon NewIcon(string name, IconGraphic.Shape shape)
     {
-        IconGraphic icon = MapUi.New<IconGraphic>(name, _card);
-        icon.IconShape = shape;
-        icon.raycastTarget = false;
-        RectTransform rect = icon.rectTransform;
+        RectTransform rect = MapUi.NewRect(name, _card);
         rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = new Vector2(HeartSize, HeartSize);
+        return new Icon { Root = rect, Edge = Layer(rect, "Edge", shape, EdgeScale), Fill = Layer(rect, "Fill", shape, 1f) };
+    }
+
+    private static IconGraphic Layer(RectTransform parent, string name, IconGraphic.Shape shape, float scale)
+    {
+        IconGraphic icon = MapUi.New<IconGraphic>(name, parent);
+        icon.IconShape = shape;
+        icon.raycastTarget = false;
+        MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * HeartSize * scale);
         return icon;
     }
 
@@ -69,12 +99,12 @@ public class HudHealth : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             float x = -Padding - HeartSize * 0.5f - (count - 1 - i) * (HeartSize + Gap);
-            _hearts[i].rectTransform.anchoredPosition = new Vector2(x, 0f);
+            _hearts[i].Root.anchoredPosition = new Vector2(x, _depth * 0.5f);
         }
 
         float heartsWidth = count * HeartSize + (count - 1) * Gap;
-        bool shield = _shield.gameObject.activeSelf;
-        _shield.rectTransform.anchoredPosition = new Vector2(-Padding - heartsWidth - Gap - HeartSize * 0.5f, 0f);
+        bool shield = _shield.Root.gameObject.activeSelf;
+        _shield.Root.anchoredPosition = new Vector2(-Padding - heartsWidth - Gap - HeartSize * 0.5f, _depth * 0.5f);
 
         float width = Padding * 2f + heartsWidth + (shield ? Gap + HeartSize : 0f);
         _card.sizeDelta = new Vector2(Mathf.Max(MinWidth, width), _card.sizeDelta.y);
@@ -99,7 +129,7 @@ public class HudHealth : MonoBehaviour
                 bool wasFull = i < _shownHealth;
                 if (!force && wasFull && !full) StartAnim(i, true);
                 else if (!force && !wasFull && full) StartAnim(i, false);
-                else if (_animTime[i] < 0f) _hearts[i].color = full ? FullColor : EmptyColor;
+                else if (_animTime[i] < 0f) SetFull(i, full ? 1f : 0f);
             }
             _shownHealth = current;
         }
@@ -109,12 +139,12 @@ public class HudHealth : MonoBehaviour
             _shownShield = shield;
             if (shield)
             {
-                _shield.gameObject.SetActive(true);
+                _shield.Root.gameObject.SetActive(true);
                 _shieldAnim = force ? -1f : 0f;
             }
             else
             {
-                _shield.gameObject.SetActive(false);
+                _shield.Root.gameObject.SetActive(false);
                 _shieldAnim = -1f;
             }
             Layout();
@@ -134,24 +164,24 @@ public class HudHealth : MonoBehaviour
             if (_animTime[i] < 0f) continue;
 
             _animTime[i] += dt;
-            RectTransform rect = _hearts[i].rectTransform;
+            RectTransform rect = _hearts[i].Root;
             if (_breaking[i])
             {
-                // 하얗게 번쩍이며 부풀었다가 좌우로 떨리고, 어두운 빈 하트로 식는다.
+                // 하얗게 번쩍이며 부풀었다가 좌우로 떨리고, 빈 칸 색 하트로 식는다.
                 float p = Mathf.Clamp01(_animTime[i] / BreakDuration);
                 float decay = 1f - p;
                 rect.localScale = Vector3.one * (1f + 0.35f * decay * decay);
                 rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(p * Mathf.PI * 6f) * 16f * decay);
-                Color flash = p < 0.15f ? Color.white : Color.Lerp(FullColor, EmptyColor, (p - 0.15f) / 0.85f);
-                _hearts[i].color = flash;
-                if (p >= 1f) Finish(i, EmptyColor);
+                if (p < 0.15f) _hearts[i].SetColors(Color.white, _fullEdge);
+                else SetFull(i, 1f - (p - 0.15f) / 0.85f);
+                if (p >= 1f) Finish(i, 0f);
             }
             else
             {
                 float p = Mathf.Clamp01(_animTime[i] / FillDuration);
                 rect.localScale = Vector3.one * StageResultPanel.StarPopScale(p);
-                _hearts[i].color = FullColor;
-                if (p >= 1f) Finish(i, FullColor);
+                SetFull(i, 1f);
+                if (p >= 1f) Finish(i, 1f);
             }
         }
 
@@ -159,21 +189,27 @@ public class HudHealth : MonoBehaviour
         {
             _shieldAnim += dt;
             float p = Mathf.Clamp01(_shieldAnim / FillDuration);
-            _shield.rectTransform.localScale = Vector3.one * StageResultPanel.StarPopScale(p);
+            _shield.Root.localScale = Vector3.one * StageResultPanel.StarPopScale(p);
             if (p >= 1f)
             {
-                _shield.rectTransform.localScale = Vector3.one;
+                _shield.Root.localScale = Vector3.one;
                 _shieldAnim = -1f;
             }
         }
     }
 
-    private void Finish(int index, Color color)
+    // full: 1 = 찬 하트(위험 색), 0 = 빈 하트(빈 칸 색). 사이는 두 색을 섞는다.
+    private void SetFull(int index, float full)
+    {
+        _hearts[index].SetColors(Color.Lerp(_emptyFill, _fullFill, full), Color.Lerp(_emptyEdge, _fullEdge, full));
+    }
+
+    private void Finish(int index, float full)
     {
         _animTime[index] = -1f;
-        RectTransform rect = _hearts[index].rectTransform;
+        RectTransform rect = _hearts[index].Root;
         rect.localScale = Vector3.one;
         rect.localRotation = Quaternion.identity;
-        _hearts[index].color = color;
+        SetFull(index, full);
     }
 }

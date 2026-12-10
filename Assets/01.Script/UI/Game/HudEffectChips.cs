@@ -12,7 +12,6 @@ public class HudEffectChips : MonoBehaviour
     private const float PopDuration = 0.3f;
     private const float BlinkTime = 1.5f;
 
-    private static readonly Color ChipColor = new Color(1f, 1f, 1f, 0.78f);
     private static readonly Color IconColor = new Color(0.95f, 0.97f, 1f);
     private static readonly Color RingColor = new Color(0.72f, 0.9f, 1f);
     private static readonly Color BossColor = new Color(1f, 0.85f, 0.45f);
@@ -46,44 +45,43 @@ public class HudEffectChips : MonoBehaviour
     {
         _effects = effects;
         _root = (RectTransform)transform;
-        Sprite sprite = UIThemeStyle.Theme != null ? UIThemeStyle.Theme.Chip : null;
 
-        _chips[(int)Kind.Boss] = NewChip("Boss", IconGraphic.Shape.Crown, sprite, font, BossColor);
-        _chips[(int)Kind.SafeZone] = NewChip("SafeZone", IconGraphic.Shape.SafeZone, sprite, font, RingColor);
-        _chips[(int)Kind.Spread] = NewChip("Spread", IconGraphic.Shape.Spread, sprite, font, RingColor);
-        _chips[(int)Kind.Slow] = NewChip("Slow", IconGraphic.Shape.Slow, sprite, font, RingColor);
-        _chips[(int)Kind.Wild] = NewChip("Wild", IconGraphic.Shape.Wild, sprite, font, RingColor);
+        _chips[(int)Kind.Boss] = NewChip("Boss", IconGraphic.Shape.Crown, font, BossColor);
+        _chips[(int)Kind.SafeZone] = NewChip("SafeZone", IconGraphic.Shape.SafeZone, font, RingColor);
+        _chips[(int)Kind.Spread] = NewChip("Spread", IconGraphic.Shape.Spread, font, RingColor);
+        _chips[(int)Kind.Slow] = NewChip("Slow", IconGraphic.Shape.Slow, font, RingColor);
+        _chips[(int)Kind.Wild] = NewChip("Wild", IconGraphic.Shape.Wild, font, RingColor);
         Layout();
     }
 
-    private Chip NewChip(string name, IconGraphic.Shape shape, Sprite sprite, TMP_FontAsset font, Color ringColor)
+    // 칩은 어두운 판 원(아래 두께 포함)이다. 자리(anchoredPosition)는 두께를 뺀 원 가운데라 pivot을 그만큼 올린다.
+    private Chip NewChip(string name, IconGraphic.Shape shape, TMP_FontAsset font, Color ringColor)
     {
-        Image back = MapUi.NewImage(name, _root, sprite, ChipColor);
-        back.type = Image.Type.Sliced;
-        back.pixelsPerUnitMultiplier = 2f;
+        JellyBoxGraphic back = HudUi.Card(_root, name);
+        float depth = back.Depth;
         RectTransform rect = back.rectTransform;
         rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(ChipSize, ChipSize);
+        rect.sizeDelta = new Vector2(ChipSize, ChipSize + depth);
+        rect.pivot = new Vector2(0.5f, (ChipSize * 0.5f + depth) / (ChipSize + depth));
+        Vector2 center = new Vector2(0f, depth * 0.5f);
 
         RingGraphic ring = MapUi.New<RingGraphic>("Ring", rect);
         ring.raycastTarget = false;
         ring.color = ringColor;
         ring.Thickness = 7f;
-        MapUi.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(ChipSize - 12f, ChipSize - 12f));
+        MapUi.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), center, new Vector2(ChipSize - 20f, ChipSize - 20f));
 
         IconGraphic icon = MapUi.New<IconGraphic>("Icon", rect);
         icon.IconShape = shape;
         icon.color = shape == IconGraphic.Shape.Crown ? BossColor : IconColor;
         icon.raycastTarget = false;
-        MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 48f));
+        MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), center, new Vector2(44f, 44f));
 
-        TMP_Text badge = UIThemeStyle.CreateText(rect, "Badge", string.Empty, font, 26f, Color.white,
-            new Vector2(1f, 0f), new Vector2(-6f, 12f), new Vector2(80f, 34f));
+        TMP_Text badge = JellyStyle.CreateText(rect, "Badge", string.Empty, font, UiText.Small, Color.white,
+            new Vector2(1f, 0f), new Vector2(-6f, depth + 8f), new Vector2(80f, 34f));
         badge.fontStyle = FontStyles.Bold;
         badge.alignment = TextAlignmentOptions.BottomRight;
-        badge.outlineWidth = 0.25f;
-        badge.outlineColor = new Color32(10, 16, 40, 255);
+        JellyStyle.Label(badge, UIRole.Dark);
         badge.rectTransform.pivot = new Vector2(1f, 0f);
 
         rect.gameObject.SetActive(false);
@@ -164,8 +162,9 @@ public class HudEffectChips : MonoBehaviour
         _activeCount = index;
         int columns = Mathf.Min(index, PerRow);
         int rows = (index + PerRow - 1) / PerRow;
+        float depth = rows > 0 ? GameAssets.UIPalette.DepthSmall : 0f;
         _root.sizeDelta = new Vector2(columns * ChipSize + Mathf.Max(0, columns - 1) * Gap,
-            rows * ChipSize + Mathf.Max(0, rows - 1) * Gap);
+            rows * ChipSize + Mathf.Max(0, rows - 1) * Gap + depth);
     }
 
     private void Animate(float dt)
