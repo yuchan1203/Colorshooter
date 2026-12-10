@@ -1,9 +1,9 @@
 ---
 paths:
-  - "Assets/02.Scripts/UI/**"
-  - "Assets/01.Scenes/**"
+  - "Assets/01.Script/UI/**"
+  - "Assets/00.Scene/**"
   - "Assets/Resources/UITheme.asset"
-  - "Assets/02.Scripts/Meta/GameSettings.cs"
+  - "Assets/01.Script/Meta/GameSettings.cs"
 ---
 
 # UI

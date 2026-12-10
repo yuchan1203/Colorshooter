@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 적 종류별 그림 목록(Resources/EnemyArtSet). EnemyLook이 적의 종류(Enemy.Kind)로 찾아 붙인다.
 // 그림은 프리팹에 넣지 않으므로 빌더가 프리팹을 다시 만들어도 그대로다. 새 종류의 그림은 여기에 한 줄을 더한다.
-// 그림 원본은 Assets/04.Images/Enemies의 SVG다(텍스처 스프라이트로 가져온다, 1유닛 기준).
+// 그림 원본은 Assets/04.Image/Enemies의 SVG다(텍스처 스프라이트로 가져온다, 1유닛 기준).
 [CreateAssetMenu(fileName = "EnemyArtSet", menuName = "ColorShooter/Enemy Art Set")]
 public class EnemyArtSet : ScriptableObject
 {

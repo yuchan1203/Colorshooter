@@ -26,7 +26,7 @@
 ## 실행
 
 1. Unity Hub에서 이 폴더를 엽니다. 에디터 버전은 **Unity 6000.3.22f1**입니다.
-2. `Assets/01.Scenes/MainScene`을 열고 Play를 누릅니다.
+2. `Assets/00.Scene/MainScene`을 열고 Play를 누릅니다.
 
 처음 클론했다면 커밋 메시지 검사 훅을 한 번 설치하세요.
 

@@ -33,8 +33,8 @@
 ## 코드 지도
 ```
 Assets/
-├─ 01.Scenes/        MainScene, StageSelectScene, GameScene
-├─ 02.Scripts/
+├─ 00.Scene/         MainScene, StageSelectScene, GameScene
+├─ 01.Script/
 │  ├─ Main/          색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice + 부품), 소리(JuiceAudio, UiAudio, MenuMusic, GameMusic), 콤보, 체력
 │  ├─ Player/        이동(PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(EnemyArtSet, EnemyLook, EnemyDebris)
@@ -45,13 +45,13 @@ Assets/
 │  ├─ UI/            게임 HUD(GameHUD + Hud*, PausePanel, StageIntro, ControlStrip·FireButton), 안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide), 결과 팝업, 목표 알림, 벡터 그래픽(*Graphic, VectorShapes), 스테이지 지도(StageMap*, StageInfoCard, MapUi, MapArt), 메인 화면(MainSceneUI, MainSceneIntro, MainSceneAmbient), ToggleSwitch, 스크롤 도구, UI 테마
 │  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·목표 목록 팝업, ResetConfirmButton
 │  └─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*, XlsxReader)
-├─ 03.Prefabs/       적, 탄, 아이템
-├─ 04.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN)
-├─ 04.Images/        Enemies/ Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
-├─ 06.Sounds/        Resources/Sfx (효과음), Resources/Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
+├─ 02.Prefab/        적, 탄, 아이템
+├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN)
+├─ 04.Image/         Enemies/ Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
+├─ 05.Sound/         Resources/Sfx (효과음), Resources/Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
 └─ Resources/        UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, GoalTable.json (Goals.xlsx에서 생성)
 ```
-- `ThirdParty/`, `Vefects/`, `TextMesh Pro/`는 외부 에셋이다. 수정하지 않는다.
+- `ThirdParty/`(Vefects, TextMesh Pro 등)는 외부 에셋이다. 수정하지 않는다.
 
 ## 코드 규칙
 - 클래스는 네임스페이스 없이 파일 하나에 하나. private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`.

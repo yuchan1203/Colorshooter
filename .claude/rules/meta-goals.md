@@ -1,13 +1,13 @@
 ---
 paths:
-  - "Assets/02.Scripts/Meta/**"
-  - "Assets/02.Scripts/Editor/GoalSheet*.cs"
-  - "Assets/02.Scripts/Editor/XlsxReader.cs"
-  - "Assets/02.Scripts/UI/Popup/GoalListPopup.cs"
-  - "Assets/02.Scripts/UI/MainSceneAmbient.cs"
-  - "Assets/02.Scripts/UI/MainSceneUI.cs"
-  - "Assets/02.Scripts/Stage/StageManager.cs"
-  - "Assets/02.Scripts/Stage/CampaignProgress.cs"
+  - "Assets/01.Script/Meta/**"
+  - "Assets/01.Script/Editor/GoalSheet*.cs"
+  - "Assets/01.Script/Editor/XlsxReader.cs"
+  - "Assets/01.Script/UI/Popup/GoalListPopup.cs"
+  - "Assets/01.Script/UI/MainSceneAmbient.cs"
+  - "Assets/01.Script/UI/MainSceneUI.cs"
+  - "Assets/01.Script/Stage/StageManager.cs"
+  - "Assets/01.Script/Stage/CampaignProgress.cs"
   - "Assets/Resources/GoalTable.json"
   - "Docs/Goals.*"
 ---

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 아이템 그림 목록(GameDesign 6.2). Resources/ItemArtSet에 종류마다 한 줄. 그림 원본은 04.Images/Items의 SVG다.
+// 아이템 그림 목록(GameDesign 6.2). Resources/ItemArtSet에 종류마다 한 줄. 그림 원본은 04.Image/Items의 SVG다.
 [CreateAssetMenu(menuName = "ColorShooter/Item Art Set", fileName = "ItemArtSet")]
 public class ItemArtSet : ScriptableObject
 {

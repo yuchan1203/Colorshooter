@@ -30,7 +30,7 @@ public class PlayerLook : MonoBehaviour
     private static readonly float[] HurtShift = { 0f, -2f, -4f, 3f, 0f, 0f, 0f };
     private static readonly float[] HurtBright = { 1f, 3f, 2.2f, 1f, 2.2f, 1f, 1f };
 
-    [Header("부품 그림 (04.Images/Player)")]
+    [Header("부품 그림 (04.Image/Player)")]
     [SerializeField] private Sprite _shadow;
     [SerializeField] private Sprite _leg;
     [SerializeField] private Sprite _torso;

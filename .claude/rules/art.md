@@ -1,12 +1,12 @@
 ---
 paths:
-  - "Assets/04.Images/**"
-  - "Assets/03.Prefabs/**"
-  - "Assets/02.Scripts/Enemy/**"
-  - "Assets/02.Scripts/Player/**"
-  - "Assets/02.Scripts/Item/**"
-  - "Assets/02.Scripts/Bullet/**"
-  - "Assets/02.Scripts/Stage/StageBackground.cs"
+  - "Assets/04.Image/**"
+  - "Assets/02.Prefab/**"
+  - "Assets/01.Script/Enemy/**"
+  - "Assets/01.Script/Player/**"
+  - "Assets/01.Script/Item/**"
+  - "Assets/01.Script/Bullet/**"
+  - "Assets/01.Script/Stage/StageBackground.cs"
   - "Assets/Resources/EnemyArtSet.asset"
   - "Assets/Resources/ItemArtSet.asset"
 ---
@@ -23,23 +23,23 @@ paths:
 - 종류별 장식은 줄의 `Parts`(이름·자리·정렬 순서)에 둔다. `AutoAttach`인 것(포신·줄무늬·고리·뿔)은 `EnemyLook`이 바로 붙여 `Look.Part(이름)`으로 찾고, 상태에 따라 만드는 것(보스 고리 `Ring1~3`·별빛 `Spark`, 분열 반쪽, 점선 `Dash`)은 적 클래스가 `Look.NewPart(이름)`로 만든다. 상태가 필요한 동작(포신 조준, 줄무늬 번쩍임, 껍질 고리 수)은 해당 적 클래스가 맡고, 모양 변형은 `Enemy.ShapeScale`·`Pulse`로 크기에 더한다.
 
 ## SVG 가져오기
-- 그림 원본은 `04.Images/Enemies`의 SVG다. 에디터 내장 SVG 가져오기(패키지 없음)로 텍스처 스프라이트로 가져온다: `svgType` 1(TexturedSprite), `useSVGPixelsPerUnit` 켬, `svgPixelsPerUnit` 94(viewBox 94 = 1유닛), 뷰포트 유지, `textureSize`는 1유닛 256px 기준으로 큰 적(엘리트·보스)은 화면 크기만큼 키운다(그림자 128), `sampleCount` 4.
+- 그림 원본은 `04.Image/Enemies`의 SVG다. 에디터 내장 SVG 가져오기(패키지 없음)로 텍스처 스프라이트로 가져온다: `svgType` 1(TexturedSprite), `useSVGPixelsPerUnit` 켬, `svgPixelsPerUnit` 94(viewBox 94 = 1유닛), 뷰포트 유지, `textureSize`는 1유닛 256px 기준으로 큰 적(엘리트·보스)은 화면 크기만큼 키운다(그림자 128), `sampleCount` 4.
 - viewBox는 원점(몸통 중심) 대칭으로 그려 피벗이 몸통 중심에 온다.
 - 속성 이름은 `m_SvgType`·`m_SvgPixelsPerUnit`·`m_UseSVGPixelsPerUnit`·`m_TextureSize`처럼 `m_`로 시작한다. 설정은 `SVGImporter` 속성으로 바꾸면 저장되지 않으므로 `SerializedObject`로 고친 뒤 다시 가져온다. 메시로 가져오면 MSAA가 꺼져 있어 가장자리가 계단진다.
-- 탄 그림(`04.Images/Bullets`)은 프리팹 스프라이트로 넣었고, 판정 원 지름이 1유닛이 되게 ppu를 잡았다(내 탄 25, 적 탄 35).
+- 탄 그림(`04.Image/Bullets`)은 프리팹 스프라이트로 넣었고, 판정 원 지름이 1유닛이 되게 ppu를 잡았다(내 탄 25, 적 탄 35).
 
 ## 플레이어 그림 (GameDesign 7.2)
-- `04.Images/Player`의 부품 SVG(다리·몸통·물감 통·목도리·머리·포신·띠·포구·빛·방울 등)다. 부품마다 viewBox를 피벗(다리는 엉덩이, 목도리는 어깨, 포구는 위 끝) 대칭으로 그렸다.
+- `04.Image/Player`의 부품 SVG(다리·몸통·물감 통·목도리·머리·포신·띠·포구·빛·방울 등)다. 부품마다 viewBox를 피벗(다리는 엉덩이, 목도리는 어깨, 포구는 위 끝) 대칭으로 그렸다.
 - GameScene `Player`의 `PlayerLook`이 이 스프라이트들을 받아 `Awake`에서 `Figure/Upper/Gun/Muzzle` 계층을 만들고(부품 자리는 `PlayerLook` 코드가 원본, 94 = 1유닛), 달리기·기울기·반동·피격·방어막·아이템별 대포를 실제 시간으로 움직인다.
 - 인트로·끝 전환의 달려 들어오기(`RunIn`, 끝날 때까지 `PlayerMovement`를 끈다)·달려 나가기(`RunOut`)·쓰러지기(`Fall`, 시간이 멈춘 뒤라 실제 시간)도 `PlayerLook`이 하고, `StageManager`가 부른다.
 - 색이 바뀌는 부분(통, 띠, 포구 빛, 섬광)은 흰 그림에 색을 곱한다. 피격 번쩍임은 `SpriteRenderer.color`를 1보다 크게 줘서 밝힌다. `PlayerColor`는 마지막으로 쏜 색만 들고 그림은 칠하지 않는다. `FirePoint`는 실행 때 포구 아래로 옮겨진다.
 
 ## 배경 (GameDesign 7.2)
 - GameScene `Background`의 `StageBackground`가 `Resources/Backgrounds/Act{막}_{Far|Road|Near|Fast}`를 불러 정렬 레이어 `Background`(Default 아래)에 타일로 깔고 실제 시간으로 흘린다. 흐름 속도는 `StageManager.State`와 `Enemy.All`의 보스로 정하므로 `StageManager`는 배경을 모른다.
-- 큰 텍스처라 메모리를 줄이려고 SVG 원본(`04.Images/BackgroundSource~`, 1080×1950, 195px = 1유닛)을 PNG로 구워 압축한다. 원본을 고치면 크롬 헤드리스(`--headless=new --window-size=1080,1950 --default-background-color=00000000 --screenshot`)로 다시 굽는다.
+- 큰 텍스처라 메모리를 줄이려고 SVG 원본(`04.Image/BackgroundSource~`, 1080×1950, 195px = 1유닛)을 PNG로 구워 압축한다. 원본을 고치면 크롬 헤드리스(`--headless=new --window-size=1080,1950 --default-background-color=00000000 --screenshot`)로 다시 굽는다.
 - 위아래(길 외에는 좌우도)로 이어지는 타일이라 원본은 모든 내용을 한 장 크기만큼 옮긴 복사본과 함께 그리고, 줄 맞춘 무늬의 간격은 1950의 약수로 둔다. 가져오기는 스프라이트, ppu 195, 밉맵 없음, Clamp, FullRect다.
 - `Sprite-Unlit-Default` 재질로 그린다(`StageBackground._material`). 씬의 Global Light 2D는 `Default` 레이어만 비춰서, 새 정렬 레이어에 조명 재질(`Sprite-Lit-Default`)로 그리면 검게 나온다. 정렬 레이어를 추가한 직후의 에디터에서는 조명이 새 레이어를 비추는 것처럼 보일 수 있으니 확인은 에디터를 다시 불러온 뒤 메인 화면부터 들어가서 한다.
 
 ## 아이템 그림 (GameDesign 6.2)
-- `04.Images/Items`의 SVG(종류마다 몸통과 아이콘을 한 장에, 그림자 한 장)다. 가져오기 설정은 적 그림과 같다. `Resources/ItemArtSet`에 종류마다 한 줄 두고 `ItemPickup.Init`이 바꿔 끼운다.
+- `04.Image/Items`의 SVG(종류마다 몸통과 아이콘을 한 장에, 그림자 한 장)다. 가져오기 설정은 적 그림과 같다. `Resources/ItemArtSet`에 종류마다 한 줄 두고 `ItemPickup.Init`이 바꿔 끼운다.
 - `Item` 프리팹은 루트가 땅의 자리(판정은 몸통 높이로 올림)이고 `Shadow`는 루트에, `Body`는 높이만큼 띄워 그린다. 정렬 순서는 몸통 −1·그림자 −2로 적(0)보다 아래다. 흐름 속도는 `StageBackground.Speed` × 길 속도다.
