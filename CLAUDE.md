@@ -44,8 +44,8 @@ Assets/
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 점수(StageScore), 끝 연출(StageEnding), 일시정지·단축키(StagePause), 씬 이동(StageNavigation), DEV 창(StageDevTools), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장(MetaProfile), 설정(GameSettings)
 │  ├─ UI/
-│  │  ├─ Common/     UI 테마(UITheme, UIThemeStyle, TextBacking), 코드로 UI 만들기(MapUi, MapArt), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue)
-│  │  ├─ Graphic/    벡터 그래픽(*Graphic, VectorShapes)
+│  │  ├─ Common/     젤리 톤 스타일(색 역할 UIPalette·UIRole, 도우미 JellyStyle·UiText, 글자 뒤 판 TextBacking), 움직임(JellyMotion, 버튼 누름 JellyPress, 슬라임 출렁임 SlimeIdle, 슬라임 만들기 SlimeUi), 코드로 UI 만들기(MapUi, MapArt), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue)
+│  │  ├─ Graphic/    벡터 그래픽(톤 윤곽 판 JellyBoxGraphic, 슬라임 SlimeGraphic·SlimeEyes, 배경 BackdropGraphic, 아이콘 IconGraphic, 그 밖의 *Graphic, 공용 도형 VectorShapes·JellyShapes)
 │  │  ├─ MainScene/  메인 화면(MainSceneUI, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay)
 │  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, StarTwinkle)
 │  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, ControlStrip·FireButton, 결과 팝업(StageResultPanel)
@@ -54,12 +54,12 @@ Assets/
 │  ├─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 엑셀 읽기(XlsxReader)·파일 도구(SheetFiles)
 │  └─ Tests/EditMode/ EditMode 테스트(색 규칙, 한 판 조건식, 시트 검증·생성 파일 일치, 에셋 무결성)
 ├─ 02.Prefab/        적, 탄, 아이템
-├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UITheme, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
+├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
 ├─ 04.Image/         Enemies/ (적 종류별 하위 폴더 + Common) Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
 ├─ 05.Sound/         Sfx/ (효과음, Combat·Enemy·Item·Stage·UI·MainScene 묶음), Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
 └─ Resources/        GameAssets (전역 에셋 루트, 이것 하나만 둔다)
 ```
-- `ThirdParty/`(Vefects, TextMesh Pro 등)는 외부 에셋이다. 수정하지 않는다.
+- `ThirdParty/`(Vefects, TextMesh Pro, Joystick Pack, vFolders)는 외부 에셋이다. 수정하지 않는다. UI 글꼴 `BMJUA_ttf SDF 2`도 `ThirdParty/TextMesh Pro/Fonts`에 있다.
 
 ## 코드 규칙
 - 어셈블리는 셋이다. `01.Script`는 `ColorShooter`, `01.Script/Editor`는 `ColorShooter.Editor`, `01.Script/Tests/EditMode`는 `ColorShooter.Tests.EditMode`(asmdef). 게임 코드가 새 패키지를 쓰면 `ColorShooter.asmdef`의 references에 더한다. 테스트는 public 멤버만 쓴다.
@@ -70,7 +70,7 @@ Assets/
 - 발사 입력은 `FireInput`으로 읽는다(키보드 J/K/L + 조작 띠 버튼). 키보드를 직접 읽지 않는다. 화면 버튼의 새로 누름은 읽을 때까지 남는 표시라 한 프레임에 한 곳(`PlayerAttack`)에서만 `ConsumeNewPress`를 부른다.
 - 카메라는 `PlayfieldCamera`가 게임 영역(y −5~5)이 조작 띠 위에 맞도록 크기·높이를 맞춘다. 게임 수치는 카메라가 아니라 게임 영역(`PlayfieldCamera.FieldTop/FieldBottom`)을 기준으로 잡는다. 카메라를 옮기는 연출은 `CameraShake`처럼 상대적으로 더하고 뺀다.
 - 시간은 세 가지로 나눠 쓴다(GameDesign 5.5). 적의 이동·타이머는 `Enemy.Dt`(= `Time.deltaTime × GameClock.EnemyScale`)로, 적 탄·레이저도 `GameClock.EnemyScale`을 곱한다. 웨이브·룰 반전처럼 스테이지 진행에 속하는 대기는 `StageClock.Wait`로 기다린다. 플레이어·아이템 지속 시간·연출은 실제 시간을 쓴다. 감속 아이템은 `GameClock.SlowScale`, 진행 속도 보정은 `GameClock.PaceScale`만 바꾼다.
-- 에셋은 문자열 경로(`Resources.Load`)가 아니라 직접 참조로 연결한다. 전역 에셋(테마, 설정, 그림·소리 목록, 목표 표)은 `Resources/GameAssets` 하나에 연결하고 `GameAssets.UITheme`처럼 꺼낸다. 새 전역 에셋도 여기에 필드를 더해 연결한다. 예외는 막별 배경(`04.Image/Resources/Backgrounds`)뿐이다. 다섯 막 그림을 한꺼번에 메모리에 올리지 않으려고 막마다 불러온다.
+- 에셋은 문자열 경로(`Resources.Load`)가 아니라 직접 참조로 연결한다. 전역 에셋(UI 색, 설정, 그림·소리 목록, 목표 표)은 `Resources/GameAssets` 하나에 연결하고 `GameAssets.UIPalette`처럼 꺼낸다. 새 전역 에셋도 여기에 필드를 더해 연결한다. 예외는 막별 배경(`04.Image/Resources/Backgrounds`)뿐이다. 다섯 막 그림을 한꺼번에 메모리에 올리지 않으려고 막마다 불러온다.
 - 플레이어는 `FindAnyObjectByType<Player>()`로 찾는다. `FirePoint`에도 `Player` 태그가 붙어 있어 `FindWithTag("Player")`는 이것을 돌려줄 수 있다.
 - 저장은 `PlayerPrefs`(키 접두사 `ColorShooter.`)다. 구조와 마이그레이션은 `meta-goals.md`.
 
