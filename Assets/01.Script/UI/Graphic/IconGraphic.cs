@@ -1,12 +1,21 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 // 벡터로 그리는 단색 아이콘. 결과 화면 버튼(다음, 다시, 스테이지 선택), 스테이지 지도의 잠긴 노드(자물쇠),
-// 게임 화면 HUD(하트, 일시정지, 아이템 효과 칩)에 쓴다.
+// 게임 화면 HUD(하트, 일시정지, 아이템 효과 칩), 메인 화면 메뉴(톱니바퀴, 통계 막대, 방패, 체크)와 골드(동전)에 쓴다.
 // 좌표는 RectTransform 짧은 변을 1로 본 단위 좌표(-0.5 ~ 0.5)로 설계했다.
 [RequireComponent(typeof(CanvasRenderer))]
 public class IconGraphic : MaskableGraphic
 {
+    // 톱니바퀴(시안의 24칸 격자 기준): 톱니 8개, 몸 반지름 7.6, 톱니 끝 11, 톱니 폭 5.2, 가운데 구멍 3.2
+    private const int GearTeeth = 8;
+    private const float GearBody = 7.6f / 24f;
+    private const float GearTip = 11f / 24f;
+    private const float GearHalfWidth = 2.6f / 24f;
+    private const float GearCorner = 1.4f / 24f;
+    private const float GearHole = 3.2f / 24f;
+
     // 씬에 숫자로 저장되므로 새 모양은 맨 뒤에만 추가한다.
     public enum Shape
     {
@@ -24,7 +33,10 @@ public class IconGraphic : MaskableGraphic
         Crown,
         Play,
         Check,      // 안내 카드의 맞음
-        Cross       // 안내 카드의 틀림
+        Cross,      // 안내 카드의 틀림
+        Gear,       // 환경설정 메뉴
+        Bars,       // 통계 메뉴
+        Coin        // 골드
     }
 
     [SerializeField] private Shape _shape = Shape.ArrowRight;
@@ -198,7 +210,80 @@ public class IconGraphic : MaskableGraphic
             case Shape.Play:
                 VectorShapes.AddTriangle(vh, P(-0.22f, 0.34f), P(0.34f, 0f), P(-0.22f, -0.34f), col);
                 break;
+
+            case Shape.Gear:
+                AddGear(vh, c, size, col);
+                break;
+
+            case Shape.Bars:
+            {
+                // 아래가 맞춰진 막대 셋. 높이는 24칸 중 9·14·18(시안).
+                float bottom = -0.375f;
+                float[] lefts = { -0.375f, -0.104f, 0.167f };
+                float[] tops = { 0f, 0.208f, 0.375f };
+                for (int i = 0; i < 3; i++)
+                {
+                    Rect bar = Rect.MinMaxRect(c.x + lefts[i] * size, c.y + bottom * size, c.x + (lefts[i] + 0.208f) * size, c.y + tops[i] * size);
+                    VectorShapes.AddPolygonFan(vh, bar.center, VectorShapes.RoundedRectOutline(bar, 0.067f * size, 4), col);
+                }
+                break;
+            }
+
+            case Shape.Coin:
+            {
+                // 동전 테: 바깥 원과 안쪽 원 사이를 비워 테처럼 보이게 한다. 한 색이라 어느 바탕에서도 같은 모양이다.
+                VectorShapes.AddArc(vh, c, 0.385f * size, 0.07f * size, 0f, 360f, 40, col);
+                VectorShapes.AddPolygonFan(vh, c, VectorShapes.CircleOutline(c, 0.29f * size, 40), col);
+                break;
+            }
         }
+    }
+
+    // 톱니 8개를 몸과 한 외곽선으로 잇고 가운데를 뚫는다. 겹친 면이 없어 반투명해도 고르게 보인다.
+    private static void AddGear(VertexHelper vh, Vector2 center, float size, Color32 color)
+    {
+        List<Vector2> outer = new List<Vector2>(GearTeeth * 11);
+        float baseAlong = Mathf.Sqrt(GearBody * GearBody - GearHalfWidth * GearHalfWidth);
+        float baseSpread = Mathf.Asin(GearHalfWidth / GearBody);
+        for (int tooth = 0; tooth < GearTeeth; tooth++)
+        {
+            // 위에서 시작해 반시계 방향으로 돈다. side는 톱니 축의 왼쪽(반시계 쪽) 방향이다.
+            float axis = Mathf.PI * 0.5f + tooth * Mathf.PI * 2f / GearTeeth;
+            Vector2 dir = new Vector2(Mathf.Cos(axis), Mathf.Sin(axis));
+            Vector2 side = new Vector2(-dir.y, dir.x);
+
+            outer.Add(dir * baseAlong - side * GearHalfWidth);
+            Vector2 rightCorner = dir * (GearTip - GearCorner) - side * (GearHalfWidth - GearCorner);
+            Vector2 leftCorner = dir * (GearTip - GearCorner) + side * (GearHalfWidth - GearCorner);
+            for (int i = 0; i <= 2; i++)
+            {
+                float a = i * Mathf.PI * 0.25f;
+                outer.Add(rightCorner + (-side * Mathf.Cos(a) + dir * Mathf.Sin(a)) * GearCorner);
+            }
+            for (int i = 0; i <= 2; i++)
+            {
+                float a = i * Mathf.PI * 0.25f;
+                outer.Add(leftCorner + (dir * Mathf.Cos(a) + side * Mathf.Sin(a)) * GearCorner);
+            }
+            outer.Add(dir * baseAlong + side * GearHalfWidth);
+
+            // 다음 톱니까지는 몸의 원호
+            float from = axis + baseSpread;
+            float to = axis + Mathf.PI * 2f / GearTeeth - baseSpread;
+            for (int i = 1; i <= 3; i++)
+            {
+                float a = Mathf.Lerp(from, to, i / 4f);
+                outer.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * GearBody);
+            }
+        }
+
+        List<Vector2> inner = new List<Vector2>(outer.Count);
+        for (int i = 0; i < outer.Count; i++)
+        {
+            inner.Add(center + outer[i].normalized * (GearHole * size));
+            outer[i] = center + outer[i] * size;
+        }
+        VectorShapes.AddRing(vh, inner, outer, color, color);
     }
 
     private static void AddLine(VertexHelper vh, Vector2 from, Vector2 to, float thickness, Color32 color)

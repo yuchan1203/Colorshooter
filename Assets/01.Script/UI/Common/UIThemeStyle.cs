@@ -61,26 +61,10 @@ public static class UIThemeStyle
         obj.GetComponent<TextBacking>().Bind(text, image);
     }
 
+    // JellyStyle.CreateText로 옮겼다. 아직 바꾸지 않은 화면이 쓰는 동안만 남긴다.
     public static TMP_Text CreateText(Transform parent, string name, string content, TMP_FontAsset font, float size,
         Color color, Vector2 anchor, Vector2 position, Vector2 sizeDelta)
     {
-        GameObject obj = new GameObject(name, typeof(RectTransform));
-        RectTransform rect = (RectTransform)obj.transform;
-        rect.SetParent(parent, false);
-        rect.anchorMin = anchor;
-        rect.anchorMax = anchor;
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = sizeDelta;
-
-        TextMeshProUGUI text = obj.AddComponent<TextMeshProUGUI>();
-        text.font = font;
-        text.text = content;
-        text.fontSize = size;
-        text.color = color;
-        text.alignment = TextAlignmentOptions.Center;
-        text.raycastTarget = false;
-        text.richText = true;
-        return text;
+        return JellyStyle.CreateText(parent, name, content, font, size, color, anchor, position, sizeDelta);
     }
 }
