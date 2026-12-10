@@ -29,7 +29,7 @@
 - 씬에 직접 연결된 킷 스프라이트를 가진 오브젝트:
   - MainScene: `GoldDisplay`, `CoinIcon`, 메뉴 버튼의 `Circle`·`Icon`, `Badge`, `SettingsPopup`·`QuestPopup`·`AchievementPopup`의 `Panel`·`Title_Backing`·`CloseButton`, `ClaimAllButton`, `SettingsPopup._sliderHandle`
   - GameScene(결과 팝업): `Panel`, `TitleRibbon`, `HomeButton`, `RetryButton`, `NextButton`, `GoldRow`, `Coin`
-- `PopupBase.OpenScale`·`CloseScale`를 쓰는 곳: `PopupBase`, `PausePanel`, `StageIntro`, `StageResultPanel`, `FirstEncounter`, `IntroCardView`, `MainSceneIntro`.
+- `PopupBase.OpenScale`·`CloseScale`를 쓰던 곳(`PopupBase`, `PausePanel`, `StageIntro`, `StageResultPanel`, `FirstEncounter`, `IntroCardView`, `MainSceneIntro`)은 Task 4에서 `JellyMotion`으로 바꿨다.
 
 ## Global Constraints
 - 색 값은 GameDesign 7.3 표 그대로다(주 행동 `#5FE08A/#24A052/#0E4F28`, 메뉴·보조 `#9B7BFF/#5636C4/흰색`, 돌아가기 `#FFA94D/#C96A10/#5A2C00`, 보상·골드 `#FFD24D/#D08A00/#6A3D00`, 위험·알림 `#FF6B7A/#C43A4A/흰색`, 글 판 `#FFF4E3/#DCAE74/#5A3A1A`, 목록 줄 `#FFFFFF/#EED6B4`, 어두운 판 `#2C2656/#463D80/흰색`, 빈 칸 `#3B3566/#2A2450`, 잠긴 노드 `#B9B4CC/#7C7795`, 배경 `#2A2455`→`#15122B`, 눈 `#1E1B3A`). 코드에 색 상수를 새로 쓰지 않고 `UIPalette`에서 꺼낸다.
@@ -48,7 +48,7 @@
 
 ## Review Focus
 1. **일시정지·게임오버(`Time.timeScale` 0)** 중에 누른 버튼과 열린 팝업이 끝까지 움직여야 한다 → Task 9에서 일시정지 중 버튼을 눌러 0.2초 뒤 배율이 1이 아님을 확인.
-2. **누른 채 손가락을 버튼 밖으로 끌거나, 비활성 버튼을 누를 때** 눌린 채로 굳거나 움직이면 안 된다 → Task 4 테스트.
+2. **누른 채 손가락을 버튼 밖으로 끌거나, 비활성 버튼을 누를 때** 눌린 채로 굳거나 움직이면 안 된다 → Task 4 테스트(확인함).
 3. **팝업을 여는 도중 바로 닫을 때**(Esc 연타, 배경 연타) 크기가 1로 돌아오고 숨겨져야 한다 → Task 7에서 열고 0.05초 뒤 닫아 확인.
 4. **프롤로그 건너뛰기를 여러 번 빠르게 누르거나 장면 넘김과 겹칠 때** 씬을 두 번 불러오거나 본 표시를 못 남기면 안 된다 → Task 10에서 같은 프레임에 두 번 눌러 확인.
 5. **다른 화면비(넓은 태블릿 1536×2048, 긴 폰 1080×2400)**에서 넓은 슬라임 버튼·판 모서리가 일그러지거나 겹치면 안 된다 → Task 6·9에서 두 화면비로 캡처.
@@ -61,7 +61,7 @@
 | 1 | `UIPalette`와 `GameAssets` 연결 | 완료 |
 | 2 | 톤 윤곽 판 `JellyBoxGraphic` | 완료 |
 | 3 | 슬라임 `SlimeGraphic`·`SlimeEyes`·`SlimeIdle` | 완료 |
-| 4 | 움직임 `JellyMotion`·`JellyPress` | 대기 |
+| 4 | 움직임 `JellyMotion`·`JellyPress` | 완료 |
 | 5 | 아이콘·스타일 도우미·부품 견본 | 대기 |
 | 6 | 메인 화면 | 대기 |
 | 7 | 팝업 | 대기 |
@@ -161,30 +161,37 @@
 
 **Files:**
 - Create: `Assets/01.Script/UI/Common/JellyMotion.cs`, `Assets/01.Script/UI/Common/JellyPress.cs`, `Assets/01.Script/UI/Common/IJellyPressable.cs`
-- Modify: `JellyBoxGraphic`, `SlimeGraphic`(인터페이스 구현), `PopupBase`·`PausePanel`·`StageIntro`·`StageResultPanel`·`FirstEncounter`·`IntroCardView`·`MainSceneIntro`(`PopupBase.OpenScale/CloseScale` → `JellyMotion`)
+- Modify: `JellyBoxGraphic`, `SlimeGraphic`(인터페이스 구현), `PopupBase`·`PausePanel`·`StageIntro`·`StageResultPanel`·`FirstEncounter`·`IntroCardView`·`MainSceneIntro`(`PopupBase.OpenScale/CloseScale` → `JellyMotion`), `ColorShooter.Tests.EditMode.asmdef`(시험에서 `Button`·`PointerEventData`를 쓰려고 `UnityEngine.UI` 참조)
 - Test: `Assets/01.Script/Tests/EditMode/JellyMotionTests.cs`
 
 **Interfaces:**
 - Produces:
   - `static class JellyMotion` — 상수 `ReleaseDuration 0.35f`, `OpenDuration 0.4f`, `CloseDuration 0.2f`. `Vector2 Release(float p)`(키: 0→(1,1), 0.3→(1.13,0.85), 0.55→(0.94,1.08), 0.8→(1.03,0.98), 1→(1,1), 키 사이는 smoothstep), `Vector2 Open(float p)`(0→(0.2,0.1), 0.45→(1.08,0.92), 0.7→(0.97,1.04), 1→(1,1)), `Vector2 Close(float p)`(0→(1,1), 1→(0.6,0.2), 가속), `float CloseAlpha(float p)`(앞 30%는 1, 뒤로 0까지). p는 0~1로 자른다.
-  - `interface IJellyPressable { float Pressed { set; } }` — `JellyBoxGraphic`, `SlimeGraphic`이 구현.
+  - `interface IJellyPressable { float Pressed { set; } float PressDepth { get; } }` — `JellyBoxGraphic`, `SlimeGraphic`이 구현. `PressDepth`는 다 눌렸을 때 몸이 내려가는 거리로, `JellyPress`가 `_content`를 이만큼 함께 내린다(판은 그리는 두께, 슬라임은 `Content`를 스스로 옮기므로 0).
   - `JellyPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler` — 필드 `_squish(bool, 기본 켬)`, `_content(RectTransform, 선택: 눌릴 때 두께만큼 함께 내려갈 글자·아이콘 묶음. 슬라임은 `SlimeGraphic`이 자기 `Content`를 옮기므로 비워 둔다)`. 같은 오브젝트의 `IJellyPressable`의 `Pressed`를 누르는 동안 0.06초에 1로, 떼면 0.06초에 0으로. 손가락을 떼면(눌린 채 밖으로 나간 경우 포함) `_squish`면 `transform.localScale`을 `Release`로 0.35초. `Selectable`이 있고 `interactable`이 꺼져 있으면 아무것도 하지 않는다. 꺼질 때(`OnDisable`) 눌림과 배율을 원래대로. 모두 실제 시간.
   - `public bool IsHeld { get; }` — 지금 눌려 있는지.
   - `static JellyPress JellyPress.Attach(Component target, bool squish = true, RectTransform content = null)`.
 - `PopupBase.OpenScale/CloseScale`은 지우고 쓰던 곳을 `JellyMotion.Open/Close`로 바꾼다. `PopupBase`의 열기·닫기 시간도 `OpenDuration/CloseDuration`으로 바꾼다. 다른 곳(인트로 카드 등)의 시간은 그대로 두고 곡선만 바꾼다.
+- 구현 메모(계획에 더한 것):
+  - 일시정지·결과 팝업도 팝업이라 `PopupBase`와 같은 시간(`OpenDuration 0.4`, `CloseDuration 0.2`)을 쓴다(둘 다 0.38/0.18을 따로 들고 있었다). 결과 팝업의 첫 별은 열기가 끝난 뒤라 0.38초에서 0.4초로 늦어진다. 일시정지 팝업의 닫을 때 흐려짐도 `CloseAlpha`로 맞췄다.
+  - 출렁임은 RectTransform pivot을 기준으로 늘고 준다. 판 버튼은 가운데 pivot이면 되고, 슬라임 버튼·노드는 바닥 가운데(0.5, 0) pivot이어야 그림자가 땅에 붙은 채 출렁인다(Task 6~9).
+  - `JellyPress`는 붙을 때(`Awake`)의 배율을 제자리로 삼는다. 배율을 바꾸는 등장 연출(`MainSceneIntro`)보다 먼저 붙인다(Task 6).
+  - 손가락이 버튼의 자식(글자·아이콘) 위로 옮겨 간 것은 나간 것으로 보지 않는다. 처음 누른 손가락만 뗄 수 있고, 밖으로 나갔다가 다시 들어와도 다시 눌리지는 않는다.
+  - 견본 버튼은 `Button.transition`을 None으로 두었다(누름은 `JellyPress`가 보인다). 실제 버튼도 그렇게 할지는 Task 5 `JellyStyle`에서 정한다.
 
-- [ ] **Step 1: 실패하는 테스트 작성** — `JellyMotionTests`
+- [x] **Step 1: 실패하는 테스트 작성** — `JellyMotionTests`
   - `놓음_출렁임은_1에서_시작해_1로_끝난다`, `놓음_출렁임의_키_값은_7_3과_같다`(p=0.3 → (1.13,0.85), 0.55 → (0.94,1.08), 0.8 → (1.03,0.98), 오차 0.001).
   - `팝업_열기의_키_값은_7_3과_같다`(0, 0.45, 0.7, 1).
   - `팝업_닫기는_납작하게_작아진다`: `Close(1)` == (0.6,0.2), `CloseAlpha(0.2) == 1`, `CloseAlpha(1) == 0`.
   - `범위_밖_p는_자른다`: `Release(-1) == Release(0)`, `Open(2) == (1,1)`.
   - `밖으로_끌어도_눌림이_풀린다`: 빈 GameObject에 `Image` 없이 시험용 `IJellyPressable` 구현(테스트 파일 안 private 클래스)과 `JellyPress`를 붙이고 `OnPointerDown` → `OnPointerExit` 호출 뒤 `JellyPress.IsHeld == false`(`public bool IsHeld` 속성을 Produces에 포함).
   - `비활성_버튼은_눌리지_않는다`: `Button.interactable = false`인 오브젝트에 `OnPointerDown` 후 `IsHeld == false`. (`PointerEventData`는 `new PointerEventData(null)`로 만든다)
-- [ ] **Step 2: 실패 확인** — `test_run`.
-- [ ] **Step 3: 구현하고 `OpenScale/CloseScale` 호출부 7곳을 바꾼다**
-- [ ] **Step 4: 통과 확인** — `test_run`, `script_recompile` 뒤 콘솔 에러 0.
-- [ ] **Step 5: 눈으로 확인** — 견본 버튼을 `ExecuteEvents`로 누르고 떼며 0.1초 간격 캡처 3장.
-- [ ] **Step 6: 커밋** — `feat: 누름 출렁임과 젤리 팝업 곡선을 JellyMotion으로 통일`
+  - (더함) `손을_떼면_눌림이_풀린다`: `OnPointerDown` → `OnPointerUp` 뒤 `IsHeld == false`.
+- [x] **Step 2: 실패 확인** — `test_run`.
+- [x] **Step 3: 구현하고 `OpenScale/CloseScale` 호출부 7곳을 바꾼다**
+- [x] **Step 4: 통과 확인** — `test_run`, `script_recompile` 뒤 콘솔 에러 0.
+- [x] **Step 5: 눈으로 확인** — 견본 버튼을 `ExecuteEvents`로 누르고 떼며 0.1초 간격 캡처 3장.
+- [x] **Step 6: 커밋** — `feat: 누름 출렁임과 젤리 팝업 곡선을 JellyMotion으로 통일`
 
 ### Task 5: 아이콘·스타일 도우미·부품 견본
 
@@ -241,7 +248,7 @@
 - Builder: `scratchpad/builders/PopupJelly.cs`
 
 **Interfaces:**
-- Consumes: `JellyStyle`, `SlimeUi`, `JellyMotion`, `UIPalette.RowFill/RowEdge/EmptyFill/EmptyEdge`
+- Consumes: `JellyStyle`, `SlimeUi`, `JellyMotion`, `JellyPress`(닫기·받기·모두 받기 버튼, 7.3 "모든 버튼 공통"), `UIPalette.RowFill/RowEdge/EmptyFill/EmptyEdge`
 - 색 바꾸기:
   - 판은 Paper(큰 것), 목록 줄은 `SetColors(RowFill, RowEdge)`, 줄 글자는 Paper 글자색.
   - 묶음 제목(통계·환경설정)은 `Menu` 윤곽색 `#5636C4`, 숫자 값은 Paper 글자색.
@@ -253,7 +260,7 @@
 - `GoalListPopup` 받기 버튼: `Achieved`이면 슬라임(Primary, 눈 Open, 글자 `받기`), `InProgress`·`Claimed`이면 `JellyBoxGraphic` `SetColors(EmptyFill, EmptyEdge)`에 흰 글자(지금 문구 그대로). 줄 바탕의 받기 가능 강조색(`RowClaimableColor`)은 지우고 버튼 모양으로만 구분한다. 모두 받기는 Primary 판.
 - 빌더: 세 팝업의 `Panel` → Paper(큰 것), `Title_Backing` → Menu, `CloseButton` → Menu 원 + 흰 `Cross` 아이콘, `ClaimAllButton` → Primary. 제목 리본 오른쪽 위에 장식 슬라임(Menu, 72px, 눈 Happy, `SlimeIdle`, raycast 끔). `Dim` 색은 `#080614` 알파 0.6.
 
-- [ ] **Step 1: `PopupBase` 열기·닫기를 `JellyMotion`으로(Task 4에서 곡선만 바꿨다면 시간도 확인)**
+- [x] **Step 1: `PopupBase` 열기·닫기를 `JellyMotion`으로** — Task 4에서 곡선과 시간(0.4/0.2)을 함께 바꿨다. 열고 0.05초 뒤 닫는 경우(Review Focus 3)는 Step 5에서 본다.
 - [ ] **Step 2: 빌더 실행·저장**
 - [ ] **Step 3: 팝업 코드 색·부품 바꾸기**
 - [ ] **Step 4: `script_recompile` → 콘솔 → `test_run`**
