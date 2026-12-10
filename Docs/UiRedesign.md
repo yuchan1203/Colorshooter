@@ -62,7 +62,7 @@
 | 2 | 톤 윤곽 판 `JellyBoxGraphic` | 완료 |
 | 3 | 슬라임 `SlimeGraphic`·`SlimeEyes`·`SlimeIdle` | 완료 |
 | 4 | 움직임 `JellyMotion`·`JellyPress` | 완료 |
-| 5 | 아이콘·스타일 도우미·부품 견본 | 대기 |
+| 5 | 아이콘·스타일 도우미·부품 견본 | 진행 중(견본 수치·어두운 판 두께 색 확인 대기) |
 | 6 | 메인 화면 | 대기 |
 | 7 | 팝업 | 대기 |
 | 8 | 스테이지 지도 | 대기 |
@@ -177,7 +177,7 @@
   - 출렁임은 RectTransform pivot을 기준으로 늘고 준다. 판 버튼은 가운데 pivot이면 되고, 슬라임 버튼·노드는 바닥 가운데(0.5, 0) pivot이어야 그림자가 땅에 붙은 채 출렁인다(Task 6~9).
   - `JellyPress`는 붙을 때(`Awake`)의 배율을 제자리로 삼는다. 배율을 바꾸는 등장 연출(`MainSceneIntro`)보다 먼저 붙인다(Task 6).
   - 손가락이 버튼의 자식(글자·아이콘) 위로 옮겨 간 것은 나간 것으로 보지 않는다. 처음 누른 손가락만 뗄 수 있고, 밖으로 나갔다가 다시 들어와도 다시 눌리지는 않는다.
-  - 견본 버튼은 `Button.transition`을 None으로 두었다(누름은 `JellyPress`가 보인다). 실제 버튼도 그렇게 할지는 Task 5 `JellyStyle`에서 정한다.
+  - 견본 버튼은 `Button.transition`을 None으로 두었다(누름은 `JellyPress`가 보인다). 실제 버튼도 `JellyStyle.MakeButton`으로 None으로 둔다(Task 5에서 정함).
 
 - [x] **Step 1: 실패하는 테스트 작성** — `JellyMotionTests`
   - `놓음_출렁임은_1에서_시작해_1로_끝난다`, `놓음_출렁임의_키_값은_7_3과_같다`(p=0.3 → (1.13,0.85), 0.55 → (0.94,1.08), 0.8 → (1.03,0.98), 오차 0.001).
@@ -196,7 +196,7 @@
 ### Task 5: 아이콘·스타일 도우미·부품 견본
 
 **Files:**
-- Modify: `Assets/01.Script/UI/Graphic/IconGraphic.cs`
+- Modify: `Assets/01.Script/UI/Graphic/IconGraphic.cs`, `Assets/01.Script/UI/Common/TextBacking.cs`(`Bind`가 `Image` 대신 `Graphic`을 받아 `JellyBoxGraphic` 판도 숨긴다), `Assets/01.Script/UI/Common/UIThemeStyle.cs`(`CreateText`는 `JellyStyle.CreateText`로 넘긴다)
 - Create: `Assets/01.Script/UI/Common/JellyStyle.cs`, `Assets/01.Script/UI/Graphic/BackdropGraphic.cs`
 - Test: 견본 캡처(눈으로)
 
@@ -210,13 +210,21 @@
     - `void Label(TMP_Text text, UIRole role)` — 역할 글자색, 흰 글자면 윤곽색 Underlay(오프셋 0,−0.4, 부드러움 0)
     - `TMP_Text CreateText(...)` — `UIThemeStyle.CreateText`를 옮김(인자 같음)
     - `void SetMenuBackground(Camera camera)` — 카메라 단색을 `BackgroundBottom`으로
+    - (더함) `JellyPress MakeButton(Button button, RectTransform content = null, bool squish = true)` — `Button.transition`을 None으로 두고 같은 오브젝트의 그림을 `targetGraphic`으로 삼아 `JellyPress`를 붙인다. 누름은 `JellyPress`로만 보이고, 누를 수 없는 모습은 부르는 쪽이 색으로 정한다(Task 7 받기 버튼의 빈 칸 색처럼).
   - `BackdropGraphic : MaskableGraphic` — 가운데 위(0.5, 0.95)에서 바깥으로 `BackgroundTop`→`BackgroundBottom` 방사형 그라데이션, raycast 끔.
 - 이 Task부터 새 코드는 `UIThemeStyle` 대신 `JellyStyle`을 쓴다. `UIThemeStyle`은 Task 11에서 지운다.
+- 구현 메모(계획에 더한 것):
+  - `Backing`은 글자 아래 여백에 판 두께(`PressDepth`)를 더해 글자가 두께를 뺀 몸 가운데에 오게 하고, 글자색도 `Label`로 맞춘다.
+  - `Label`의 밑그림자는 (글꼴 기본 재질, 윤곽색)마다 재질 하나를 만들어 나눠 쓰고, 글자의 재질을 그것으로 바꾼다. 그래서 외곽선 등 다른 재질 효과를 쓰는 글자에는 쓰지 않는다. 짙은 글자 역할로 다시 부르면 이 도우미가 깐 밑그림자만 걷는다.
+  - `BackdropGraphic`을 처음에 메시 꼭짓점 색으로 그렸더니, 리니어 색 공간에서 꼭짓점 색이 8비트 리니어 값으로 잘려 어두운 그라데이션에 색이 섞인 계단 띠가 생겼다(바닥 `#15122B`가 `#16162A`로 보임). 그래서 64×128 sRGB 텍스처의 칸마다 색을 계산해 rect 하나에 늘여 그린다. 비율 좌표라 모든 배경이 텍스처 하나를 나눠 쓴다. 판·슬라임의 어두운 단색도 같은 이유로 한두 단계 어긋날 수 있다(단색이라 띠는 없다).
+  - 톱니바퀴 가운데 구멍과 동전의 테 안쪽 틈은 비워 둔다(투명). 시안은 구멍을 바탕색으로 칠했지만, 비워 두면 어느 바탕에서도 같은 모양이다.
 
-- [ ] **Step 1: 아이콘 3개, `JellyStyle`, `BackdropGraphic` 구현**
-- [ ] **Step 2: `script_recompile`, 콘솔 에러 0, `test_run` PASS**
+- [x] **Step 1: 아이콘 3개, `JellyStyle`, `BackdropGraphic` 구현**
+- [x] **Step 2: `script_recompile`, 콘솔 에러 0, `test_run` PASS** — 90개 모두 PASS, 콘솔 에러·경고 0.
 - [ ] **Step 3: 부품 견본 캡처** — 스크래치 빌더로 플레이 중 MainScene 위에 `BackdropGraphic` 전체 화면, 역할 7개 버튼(글자 포함, `JellyStyle.Label`), 아이콘 전부(흰색, 메뉴 슬라임 배에 얹은 것), 슬라임 버튼(주 행동, 글자 `#0E4F28`)을 늘어놓고 1080×2280 캡처. 사용자에게 보이고 수치(윤곽·두께·모서리·반사광)와 어두운 판의 두께 색(Task 2 메모)을 고칠지 묻는다. 고친 값은 `UIPalette` 초깃값과 7.3 표에 함께 반영한다.
-- [ ] **Step 4: 커밋** — `feat: 메뉴 아이콘과 젤리 스타일 도우미 추가`
+  - 캡처함: 골드 칩(동전), 글자 뒤 판, 역할 버튼, 어두운 판 세 안(A 지금 윤곽·두께 `#463D80`, B 윤곽·두께 모두 `#0D0B1D`, C 두께만 `#0D0B1D` = 시안), 슬라임 버튼(시작하기·받기·알림 방울), 아이콘 18개, 글자 크기 네 단계. 사용자 답을 기다린다.
+  - 플레이로 확인함: `Label`을 짙은 글자 역할로 다시 부르면 글꼴 기본 재질로 돌아오고 흰 글자 역할로 부르면 밑그림자(윤곽색, 오프셋 −0.4)가 다시 깔린다. 글자를 비우면 `Backing` 판이 숨고 되돌리면 보인다. `MakeButton` 버튼은 누르는 동안 글자 묶음이 두께(14)만큼 내려가고 떼면 제자리·배율 1로 돌아온다.
+- [x] **Step 4: 커밋** — `feat: 메뉴 아이콘과 젤리 스타일 도우미 추가`(수치나 어두운 판 두께 색을 고치면 따로 커밋한다)
 
 ### Task 6: 메인 화면
 
