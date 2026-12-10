@@ -63,73 +63,73 @@ public enum SfxId
     CampaignClear   // 캠페인 클리어
 }
 
-// 효과음 재생. 클립은 Resources/Sfx/<파일명>.wav에서 불러오며, 없으면 건너뛴다.
+// 효과음 재생. 클립은 SoundSet 에셋(GameAssets에서 참조)에 연결돼 있고, 없으면 건너뛴다. 볼륨은 아래 표에 둔다.
 public sealed class JuiceAudio
 {
     private const float BaseVolume = 0.8f;
 
-    private static readonly (SfxId Id, string File, float Volume)[] Table =
+    private static readonly (SfxId Id, float Volume)[] Table =
     {
-        (SfxId.Fire, "sfx_fire", 0.45f),
-        (SfxId.Hit, "sfx_hit", 0.7f),
-        (SfxId.Penalty, "sfx_penalty", 0.8f),
-        (SfxId.Deflect, "sfx_deflect", 0.6f),
-        (SfxId.Kill, "sfx_kill", 0.8f),
-        (SfxId.ShellBreak, "sfx_boss_shell_break", 1f),
-        (SfxId.BossKill, "sfx_boss_kill", 1f),
-        (SfxId.PlayerHit, "sfx_player_hit", 1f),
-        (SfxId.ShieldBreak, "sfx_shield_break", 0.9f),
-        (SfxId.ItemPickup, "sfx_item_pickup", 0.8f),
-        (SfxId.ItemHeal, "sfx_item_heal", 0.8f),
-        (SfxId.ItemBomb, "sfx_item_bomb", 1f),
-        (SfxId.GameOver, "sfx_game_over", 1f),
-        (SfxId.StageClear, "sfx_stage_clear", 1f),
-        (SfxId.Split, "sfx_split", 0.8f),
-        (SfxId.LaserWarn, "sfx_laser_warn", 0.7f),
-        (SfxId.LaserFire, "sfx_laser_fire", 1f),
-        (SfxId.DashWarn, "sfx_dash_warn", 0.7f),
-        (SfxId.MedicHeal, "sfx_medic_heal", 0.7f),
-        (SfxId.ShapePop, "sfx_shape_pop", 0.75f),
-        (SfxId.ShapeStreak, "sfx_shape_streak", 0.8f),
+        (SfxId.Fire, 0.45f),
+        (SfxId.Hit, 0.7f),
+        (SfxId.Penalty, 0.8f),
+        (SfxId.Deflect, 0.6f),
+        (SfxId.Kill, 0.8f),
+        (SfxId.ShellBreak, 1f),
+        (SfxId.BossKill, 1f),
+        (SfxId.PlayerHit, 1f),
+        (SfxId.ShieldBreak, 0.9f),
+        (SfxId.ItemPickup, 0.8f),
+        (SfxId.ItemHeal, 0.8f),
+        (SfxId.ItemBomb, 1f),
+        (SfxId.GameOver, 1f),
+        (SfxId.StageClear, 1f),
+        (SfxId.Split, 0.8f),
+        (SfxId.LaserWarn, 0.7f),
+        (SfxId.LaserFire, 1f),
+        (SfxId.DashWarn, 0.7f),
+        (SfxId.MedicHeal, 0.7f),
+        (SfxId.ShapePop, 0.75f),
+        (SfxId.ShapeStreak, 0.8f),
 
         // UI 소리 볼륨은 파일마다 음량(K-가중)을 재서 정했다. 자주 듣는 소리는 게임 효과음보다 작게, 축하 소리는 비슷하게 맞췄고
         // 목표 알림은 클리어 징글보다 작다. 짧은 클릭은 1이어도 가장 작게 들린다.
-        (SfxId.UiClick, "sfx_ui_click", 1f),
-        (SfxId.UiPopupOpen, "sfx_ui_popup_open", 0.65f),
-        (SfxId.UiPopupClose, "sfx_ui_popup_close", 0.45f),
-        (SfxId.UiLocked, "sfx_ui_locked", 0.75f),
-        (SfxId.UiToastQuest, "sfx_ui_toast_quest", 0.65f),
-        (SfxId.UiToastAchievement, "sfx_ui_toast_achievement", 0.6f),
-        (SfxId.UiClaim, "sfx_ui_claim", 0.7f),
-        (SfxId.UiClaimAll, "sfx_ui_claim_all", 1f),
-        (SfxId.UiCoinCount, "sfx_ui_coin_count", 0.95f),
-        (SfxId.UiStar, "sfx_ui_star", 0.55f),
-        (SfxId.UiNewBest, "sfx_ui_new_best", 0.8f),
-        (SfxId.UiWarn, "sfx_ui_warn", 0.7f),
-        (SfxId.UiReset, "sfx_ui_reset", 0.65f),
-        (SfxId.UiPause, "sfx_ui_pause", 0.55f),
-        (SfxId.UiResume, "sfx_ui_resume", 0.5f),
-        (SfxId.UiStageIntro, "sfx_ui_stage_intro", 0.9f),
+        (SfxId.UiClick, 1f),
+        (SfxId.UiPopupOpen, 0.65f),
+        (SfxId.UiPopupClose, 0.45f),
+        (SfxId.UiLocked, 0.75f),
+        (SfxId.UiToastQuest, 0.65f),
+        (SfxId.UiToastAchievement, 0.6f),
+        (SfxId.UiClaim, 0.7f),
+        (SfxId.UiClaimAll, 1f),
+        (SfxId.UiCoinCount, 0.95f),
+        (SfxId.UiStar, 0.55f),
+        (SfxId.UiNewBest, 0.8f),
+        (SfxId.UiWarn, 0.7f),
+        (SfxId.UiReset, 0.65f),
+        (SfxId.UiPause, 0.55f),
+        (SfxId.UiResume, 0.5f),
+        (SfxId.UiStageIntro, 0.9f),
 
-        (SfxId.ItemLand, "sfx_item_land", 0.36f),
-        (SfxId.NewElement, "sfx_new_element", 0.75f),
-        (SfxId.Finish, "sfx_finish", 1f),
-        (SfxId.Ready, "sfx_ready", 0.44f),
-        (SfxId.Go, "sfx_go", 1f),
-        (SfxId.ComboGoal, "sfx_combo_goal", 0.52f),
-        (SfxId.BulletCancel, "sfx_cancel", 0.66f),
-        (SfxId.RunOut, "sfx_run_out", 0.7f),
-        (SfxId.PickupAttack, "sfx_pickup_attack", 0.93f),
-        (SfxId.PickupGuard, "sfx_pickup_guard", 1f),
-        (SfxId.PickupSlow, "sfx_pickup_slow", 0.68f),
-        (SfxId.EffectTick, "sfx_effect_tick", 0.92f),
-        (SfxId.EffectEnd, "sfx_effect_end", 0.55f),
-        (SfxId.EnemyShot, "sfx_enemy_shot", 0.56f),
-        (SfxId.BossAppear, "sfx_boss_appear", 1f),
-        (SfxId.BossRegen, "sfx_boss_regen", 0.57f),
-        (SfxId.ChameleonShift, "sfx_chameleon", 0.32f),
-        (SfxId.DiveStart, "sfx_dive", 0.95f),
-        (SfxId.CampaignClear, "sfx_campaign_clear", 1f)
+        (SfxId.ItemLand, 0.36f),
+        (SfxId.NewElement, 0.75f),
+        (SfxId.Finish, 1f),
+        (SfxId.Ready, 0.44f),
+        (SfxId.Go, 1f),
+        (SfxId.ComboGoal, 0.52f),
+        (SfxId.BulletCancel, 0.66f),
+        (SfxId.RunOut, 0.7f),
+        (SfxId.PickupAttack, 0.93f),
+        (SfxId.PickupGuard, 1f),
+        (SfxId.PickupSlow, 0.68f),
+        (SfxId.EffectTick, 0.92f),
+        (SfxId.EffectEnd, 0.55f),
+        (SfxId.EnemyShot, 0.56f),
+        (SfxId.BossAppear, 1f),
+        (SfxId.BossRegen, 0.57f),
+        (SfxId.ChameleonShift, 0.32f),
+        (SfxId.DiveStart, 0.95f),
+        (SfxId.CampaignClear, 1f)
     };
 
     private readonly AudioSource[] _sources;
@@ -158,10 +158,11 @@ public sealed class JuiceAudio
         _lastPlay = new float[count];
         for (int i = 0; i < count; i++) _lastPlay[i] = -10f;
 
+        SoundSet sounds = GameAssets.Sounds;
         foreach (var entry in Table)
         {
             int index = (int)entry.Id;
-            _clips[index] = Resources.Load<AudioClip>("Sfx/" + entry.File);
+            _clips[index] = sounds != null ? sounds.Sfx(entry.Id) : null;
             _volumes[index] = entry.Volume;
         }
     }

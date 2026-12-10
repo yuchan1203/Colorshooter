@@ -22,7 +22,7 @@ public class GoldRewardConfig : ScriptableObject
     {
         get
         {
-            if (_instance == null) _instance = Resources.Load<GoldRewardConfig>("GoldRewardConfig");
+            if (_instance == null) _instance = GameAssets.GoldReward;
             if (_instance == null) _instance = CreateInstance<GoldRewardConfig>();
             return _instance;
         }

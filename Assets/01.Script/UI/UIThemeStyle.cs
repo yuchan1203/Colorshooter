@@ -7,16 +7,7 @@ public static class UIThemeStyle
 {
     private static readonly Color MenuBackground = new Color(0.04f, 0.06f, 0.15f);
 
-    private static UITheme _theme;
-
-    public static UITheme Theme
-    {
-        get
-        {
-            if (_theme == null) _theme = Resources.Load<UITheme>("UITheme");
-            return _theme;
-        }
-    }
+    public static UITheme Theme => GameAssets.UITheme;
 
     public static void SetMenuBackground()
     {

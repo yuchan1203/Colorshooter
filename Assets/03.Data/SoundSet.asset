@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f2c8c0333adb244dadebc41c60503e6, type: 3}
+  m_Name: SoundSet
+  m_EditorClassIdentifier: Assembly-CSharp::SoundSet
+  _sfx:
+  - Id: 0
+    Clip: {fileID: 8300000, guid: ad81752ff07e58b4d85d71caa25ce8b0, type: 3}
+  - Id: 1
+    Clip: {fileID: 8300000, guid: 17941f77fc2783f469817951555ed249, type: 3}
+  - Id: 2
+    Clip: {fileID: 8300000, guid: 579fe83991a50c9438e13374340bbffa, type: 3}
+  - Id: 3
+    Clip: {fileID: 8300000, guid: 3775328498c78ac4f8d4aed9274109ee, type: 3}
+  - Id: 4
+    Clip: {fileID: 8300000, guid: 15ed95b730f164f49999ff160464aecd, type: 3}
+  - Id: 5
+    Clip: {fileID: 8300000, guid: 0b2c787ba79db57429a7f05244ce8d4f, type: 3}
+  - Id: 6
+    Clip: {fileID: 8300000, guid: ea91b5c4905b5cc47867eecaf5bccdb2, type: 3}
+  - Id: 7
+    Clip: {fileID: 8300000, guid: 01cf5bb48472dd14fa5457cc9374e0e5, type: 3}
+  - Id: 8
+    Clip: {fileID: 8300000, guid: 8bf696ad9feb77b41ad92f2d21f1d0d7, type: 3}
+  - Id: 9
+    Clip: {fileID: 8300000, guid: d8151d7ccfae860409f3ad42fcc3b85d, type: 3}
+  - Id: 10
+    Clip: {fileID: 8300000, guid: fef3a86d7d8a09e48bfd465ae4162eaa, type: 3}
+  - Id: 11
+    Clip: {fileID: 8300000, guid: 97bdd51c608e8b142916b6c960d544bd, type: 3}
+  - Id: 12
+    Clip: {fileID: 8300000, guid: d4af41c85bff7414282f400ef4651c81, type: 3}
+  - Id: 13
+    Clip: {fileID: 8300000, guid: eefa8467db1cb8049aac864e3b0023e8, type: 3}
+  - Id: 14
+    Clip: {fileID: 8300000, guid: 20820c4d8ac9f0745b591ee20d21e5b6, type: 3}
+  - Id: 15
+    Clip: {fileID: 8300000, guid: 77909ec18d902a1408bf3bf2d59f1015, type: 3}
+  - Id: 16
+    Clip: {fileID: 8300000, guid: 38a80be65065f4247869bc169125c0ef, type: 3}
+  - Id: 17
+    Clip: {fileID: 8300000, guid: 089b5b18ca263984ea347eb66b2daf00, type: 3}
+  - Id: 18
+    Clip: {fileID: 8300000, guid: 900b69d2673180748b2094fc2929f2e3, type: 3}
+  - Id: 19
+    Clip: {fileID: 8300000, guid: 836d310c53aa0b346b14d19b4ed78b8b, type: 3}
+  - Id: 20
+    Clip: {fileID: 8300000, guid: 9f33acb963754ba4cb1915b69e3c97d3, type: 3}
+  - Id: 21
+    Clip: {fileID: 8300000, guid: 4f1e481434979c645bc53528a551f6df, type: 3}
+  - Id: 22
+    Clip: {fileID: 8300000, guid: f518887536d83e042ab7f5c8e557033e, type: 3}
+  - Id: 23
+    Clip: {fileID: 8300000, guid: fe5ca8efd2fe76f409380a0e84a9eb3d, type: 3}
+  - Id: 24
+    Clip: {fileID: 8300000, guid: 238d64b7575092f4e9856a358bcbd2be, type: 3}
+  - Id: 25
+    Clip: {fileID: 8300000, guid: e77c9a307abd31843ab06617b244d0f0, type: 3}
+  - Id: 26
+    Clip: {fileID: 8300000, guid: 954996b3b7593874c8ba536e344777fb, type: 3}
+  - Id: 27
+    Clip: {fileID: 8300000, guid: 92e2b8f5b275f28488a75bb3c0991e2e, type: 3}
+  - Id: 28
+    Clip: {fileID: 8300000, guid: bb790cd664b28df40a2598e0ad60278a, type: 3}
+  - Id: 29
+    Clip: {fileID: 8300000, guid: 6b5e3582e09cde146bb0b5e772a6cfb7, type: 3}
+  - Id: 30
+    Clip: {fileID: 8300000, guid: d602ab42dfb151943bca31e8022d155a, type: 3}
+  - Id: 31
+    Clip: {fileID: 8300000, guid: 2022ad07cd0327041ad5da737a09913f, type: 3}
+  - Id: 32
+    Clip: {fileID: 8300000, guid: 9d27d3faa305a6d448f4e687495d4857, type: 3}
+  - Id: 33
+    Clip: {fileID: 8300000, guid: 1d6270f8e465f884bb9dc9afcf6d6457, type: 3}
+  - Id: 34
+    Clip: {fileID: 8300000, guid: e65293e5c3c441c42876351ad69f4568, type: 3}
+  - Id: 35
+    Clip: {fileID: 8300000, guid: f5c4ac009871240419d222d39d460065, type: 3}
+  - Id: 36
+    Clip: {fileID: 8300000, guid: 3979374ffd17e6c408f8e00fe936bb69, type: 3}
+  - Id: 37
+    Clip: {fileID: 8300000, guid: 5630ea0efff5e38458c3029e3bdbb98c, type: 3}
+  - Id: 38
+    Clip: {fileID: 8300000, guid: 22ca8763fac89c549aa32aed66697824, type: 3}
+  - Id: 39
+    Clip: {fileID: 8300000, guid: 7e09faf15d1f8734a821d365f827628a, type: 3}
+  - Id: 40
+    Clip: {fileID: 8300000, guid: e573f6fb717d5064ba9cd4c1ad86d456, type: 3}
+  - Id: 41
+    Clip: {fileID: 8300000, guid: 16b26f65d7b140d44ba90ed4415e749b, type: 3}
+  - Id: 42
+    Clip: {fileID: 8300000, guid: 7049d978f5f9c844285ddcd29b2796c7, type: 3}
+  - Id: 43
+    Clip: {fileID: 8300000, guid: 1b50345abb0acb44e9ee8c0f90c51ef3, type: 3}
+  - Id: 44
+    Clip: {fileID: 8300000, guid: a350b7bdf18419d4496955f4136cae7c, type: 3}
+  - Id: 45
+    Clip: {fileID: 8300000, guid: f06aae6104318094daf9ec88f68cd8a7, type: 3}
+  - Id: 46
+    Clip: {fileID: 8300000, guid: 7261298f2246f5c48b74d4e2bd317f55, type: 3}
+  - Id: 47
+    Clip: {fileID: 8300000, guid: 43b6032d299a35443b076debfa23089f, type: 3}
+  - Id: 48
+    Clip: {fileID: 8300000, guid: 46a02b4e9bcb1b44cbf7cb086a901972, type: 3}
+  - Id: 49
+    Clip: {fileID: 8300000, guid: 232fff0ee39b07244a4328b4a929a4da, type: 3}
+  - Id: 50
+    Clip: {fileID: 8300000, guid: 4165b4eff1e94534f82effe0b97781c8, type: 3}
+  - Id: 51
+    Clip: {fileID: 8300000, guid: 97fb84905addd994f89468230d8c44bf, type: 3}
+  - Id: 52
+    Clip: {fileID: 8300000, guid: c27ba5aefdf3bf941a7a5d5301a86db8, type: 3}
+  - Id: 53
+    Clip: {fileID: 8300000, guid: f72aeef2531bd2a48ae4e93f435f025c, type: 3}
+  - Id: 54
+    Clip: {fileID: 8300000, guid: 358dd0653ece62d4cb0594513dbe75c4, type: 3}
+  - Id: 55
+    Clip: {fileID: 8300000, guid: c03edb8c062600943ab603198754b360, type: 3}
+  _menuBgm: {fileID: 8300000, guid: 8493292c081197b43aa47780c804e08c, type: 3}
+  _gameBgm:
+  - {fileID: 8300000, guid: f236f6fde4dd21f4993ae4cb2259f0cf, type: 3}
+  - {fileID: 8300000, guid: 58fbbe0ef0875c84eb551ad383934f96, type: 3}
+  - {fileID: 8300000, guid: 225df28247992cb4084d89c3040400a4, type: 3}
+  - {fileID: 8300000, guid: 0ce556a539bdb3e45af4e02a8f035e56, type: 3}

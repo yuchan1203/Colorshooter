@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 게임 화면 배경(GameDesign 7.2): 막마다 먼 땅·길·옆 장식·속도선 4겹이 서로 다른 속도로 아래로 흘러 앞으로 달리는 느낌을 준다.
-// 그림은 Resources/Backgrounds/Act{막}_{층}.png다. 한 장이 게임 영역 한 화면이고 위아래로 이어지는 타일이다.
+// 그림은 04.Image/Resources/Backgrounds/Act{막}_{층}.png다. 막마다 4장만 메모리에 올리려고 배경만 Resources로 불러온다. 한 장이 게임 영역 한 화면이고 위아래로 이어지는 타일이다.
 // 길은 가운데 한 줄만 두고, 나머지는 화면 폭만큼 옆으로도 잇는다(넓은 화면에서 옆이 비지 않게).
 // 꾸밈이라 실제 시간으로 흐른다. 감속 아이템·진행 속도 보정을 따르지 않고, 일시정지 때 멈춘다.
 public class StageBackground : MonoBehaviour

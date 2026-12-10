@@ -3,10 +3,9 @@ using UnityEngine.SceneManagement;
 
 // 메뉴 화면(메인, 스테이지 선택) 배경음악. 두 화면을 오가는 동안 끊기지 않도록 씬이 바뀌어도 남고,
 // 게임 화면이 열리면 소리를 줄이며 사라진다. 메뉴 씬의 UI 스크립트가 시작할 때 Play()를 부른다.
-// 클립은 Resources/Bgm/bgm_menu에서 불러오며, 없으면 소리 없이 넘어간다. 볼륨은 GameSettings.BgmVolume을 바로 따른다.
+// 클립은 SoundSet 에셋(GameAssets에서 참조)의 메뉴 곡이며, 없으면 소리 없이 넘어간다. 볼륨은 GameSettings.BgmVolume을 바로 따른다.
 public class MenuMusic : MonoBehaviour
 {
-    private const string ClipPath = "Bgm/bgm_menu";
     private const float BaseVolume = 0.5f;
     private const float FadeInDuration = 1.5f;
     private const float FadeOutDuration = 0.6f;
@@ -29,7 +28,7 @@ public class MenuMusic : MonoBehaviour
             return;
         }
 
-        AudioClip clip = Resources.Load<AudioClip>(ClipPath);
+        AudioClip clip = GameAssets.Sounds != null ? GameAssets.Sounds.MenuBgm : null;
         if (clip == null) return;
 
         GameObject obj = new GameObject("MenuMusic");

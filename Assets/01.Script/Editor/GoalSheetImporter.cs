@@ -7,14 +7,15 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 
-// Docs/Goals.xlsx(퀘스트·업적 목록의 원본)를 검증해 Resources/GoalTable.json과 Docs/Goals.md를 만든다.
+// Docs/Goals.xlsx(퀘스트·업적 목록의 원본)를 검증해 03.Data/GoalTable.json과 Docs/Goals.md를 만든다.
+// GoalTable.json은 GameAssets에서 참조하므로 같은 경로에 덮어써 GUID를 유지한다.
 // 엑셀에서 저장한 뒤 에디터로 돌아올 때, 플레이를 시작할 때, 스크립트를 다시 불러올 때 해시를 비교해 바뀌었으면 변환한다.
 // 오류가 있으면 아무것도 쓰지 않고 시트·행 번호와 함께 콘솔에 알린다(이전 목록이 그대로 남는다).
 [InitializeOnLoad]
 public static class GoalSheetImporter
 {
     public const string SourcePath = "Docs/Goals.xlsx";
-    public const string JsonPath = "Assets/Resources/" + GoalCatalog.ResourceName + ".json";
+    public const string JsonPath = "Assets/03.Data/GoalTable.json";
     public const string MarkdownPath = "Docs/Goals.md";
 
     private const string QuestSheet = "퀘스트";

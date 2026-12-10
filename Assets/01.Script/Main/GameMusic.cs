@@ -5,17 +5,12 @@ using UnityEngine.SceneManagement;
 // 메뉴 씬이 열리면 작아지며 사라진다. StageManager가 인트로를 시작할 때 Attach()를 부른다.
 // 막마다 일반 곡 두 곡을 번갈아 쓰고, 보스가 나오면 보스 곡으로 넘어간다(보스도 두 곡을 번갈아).
 // 곡마다 재생기를 따로 두어, 보스 곡이 도는 동안 멈춘 일반 곡은 다음 스테이지에서 이어서 튼다.
-// 클립은 Resources/Bgm에서 불러오며, 없으면 소리 없이 넘어간다. 볼륨은 GameSettings.BgmVolume을 바로 따른다.
+// 클립은 SoundSet 에셋(GameAssets에서 참조)의 게임 곡이며, 없으면 소리 없이 넘어간다. 볼륨은 GameSettings.BgmVolume을 바로 따른다.
 public class GameMusic : MonoBehaviour
 {
-    // 곡 이름과 기본 볼륨. 볼륨은 메뉴 곡(0.5)과 같은 음량으로 들리게 잰 값이다(가져오기 정규화 뒤 통합 음량).
-    private static readonly (string Clip, float Volume)[] Tracks =
-    {
-        ("Bgm/bgm_game_1", 0.46f),
-        ("Bgm/bgm_game_2", 0.425f),
-        ("Bgm/bgm_boss_1", 0.52f),
-        ("Bgm/bgm_boss_2", 0.427f),
-    };
+    // 곡마다 기본 볼륨(일반 1, 일반 2, 보스 1, 보스 2 순서로 SoundSet과 같다).
+    // 메뉴 곡(0.5)과 같은 음량으로 들리게 잰 값이다(가져오기 정규화 뒤 통합 음량).
+    private static readonly float[] Tracks = { 0.46f, 0.425f, 0.52f, 0.427f };
     private const int BossTrackOffset = 2;
     private const int StagesPerAct = 5;
 
@@ -170,7 +165,7 @@ public class GameMusic : MonoBehaviour
 
     private Track CreateTrack(int index)
     {
-        AudioClip clip = Resources.Load<AudioClip>(Tracks[index].Clip);
+        AudioClip clip = GameAssets.Sounds != null ? GameAssets.Sounds.GameBgm(index) : null;
         if (clip == null) return null;
 
         AudioSource source = gameObject.AddComponent<AudioSource>();
@@ -180,6 +175,6 @@ public class GameMusic : MonoBehaviour
         source.spatialBlend = 0f;
         source.priority = 0;   // 효과음이 몰려도 배경음악이 밀리지 않게 한다
         source.volume = 0f;
-        return new Track { Source = source, Volume = Tracks[index].Volume };
+        return new Track { Source = source, Volume = Tracks[index] };
     }
 }

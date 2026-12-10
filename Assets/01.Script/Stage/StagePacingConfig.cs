@@ -65,7 +65,7 @@ public class StagePacingConfig : ScriptableObject
     {
         get
         {
-            if (_instance == null) _instance = Resources.Load<StagePacingConfig>("StagePacingConfig");
+            if (_instance == null) _instance = GameAssets.StagePacing;
             if (_instance == null) _instance = CreateInstance<StagePacingConfig>();
             return _instance;
         }

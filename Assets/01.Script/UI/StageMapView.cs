@@ -109,7 +109,7 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         ClearMap();
         if (!isActiveAndEnabled) return;
 
-        _theme = Resources.Load<UITheme>("UITheme");
+        _theme = UIThemeStyle.Theme;
         _layout = new StageMapLayout(StageCount, _nodeSpacing, _curveAmplitude, _bottomMargin, _topMargin, _nodeSize);
 
         BuildScroll();

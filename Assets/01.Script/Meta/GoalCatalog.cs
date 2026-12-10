@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 퀘스트·업적 목록. 원본은 Docs/Goals.xlsx이고, 에디터 임포터(GoalSheetImporter)가 만든
-// Resources/GoalTable.json을 읽는다. 목록 순서가 팝업의 표시 순서다. Id는 저장 키이므로 바꾸거나 재사용하지 않는다.
+// 03.Data/GoalTable.json(GameAssets에서 참조)을 읽는다. 목록 순서가 팝업의 표시 순서다. Id는 저장 키이므로 바꾸거나 재사용하지 않는다.
 public static class GoalCatalog
 {
-    public const string ResourceName = "GoalTable";
-
     private static List<GoalDefinition> _all;
     private static List<GoalRetired> _retired;
 
@@ -106,10 +104,10 @@ public static class GoalCatalog
         _all = new List<GoalDefinition>();
         _retired = new List<GoalRetired>();
 
-        TextAsset asset = Resources.Load<TextAsset>(ResourceName);
+        TextAsset asset = GameAssets.GoalTable;
         if (asset == null)
         {
-            Debug.LogError($"[GoalCatalog] Resources/{ResourceName}.json이 없습니다. Docs/Goals.xlsx를 변환하세요.");
+            Debug.LogError("[GoalCatalog] GameAssets에 목표 표(GoalTable.json)가 연결돼 있지 않습니다. Docs/Goals.xlsx를 변환하세요.");
             return;
         }
 

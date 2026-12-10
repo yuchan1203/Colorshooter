@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ef12afc01a06b742abb0ae747c7d2da, type: 3}
+  m_Name: GameAssets
+  m_EditorClassIdentifier: Assembly-CSharp::GameAssets
+  _uiTheme: {fileID: 11400000, guid: 3849f1763cdb42eca1e4eef209c31ec6, type: 2}
+  _enemyArt: {fileID: 11400000, guid: be46d6376ac52e6459d466cbb07c38bf, type: 2}
+  _itemArt: {fileID: 11400000, guid: 6fb1a8c6e04d267478b2be5388f57574, type: 2}
+  _introCards: {fileID: 11400000, guid: d5ceb2ee4cbb53a4a983c7c9052a902b, type: 2}
+  _goldReward: {fileID: 11400000, guid: 10c2354d6f1142941bcfea9dfb7ece83, type: 2}
+  _stagePacing: {fileID: 11400000, guid: 8e065a429cbcf224786ab2ea38b73ad7, type: 2}
+  _sounds: {fileID: 11400000, guid: edb811fa613042849a2a2bf18dde3f29, type: 2}
+  _goalTable: {fileID: 4900000, guid: e423cfafec443f74f840ab2f8e1c76c8, type: 3}
