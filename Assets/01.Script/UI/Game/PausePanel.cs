@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 게임 화면 일시정지 팝업(계속, 다시 도전, 스테이지 선택). GameHUD가 코드로 만든다.
-// 일시정지 중에는 timeScale이 0이므로 연출은 실제 시간으로 돈다. 열고 닫는 소리는 StageManager가 일시정지·재개 소리로 낸다.
+// 일시정지 중에는 timeScale이 0이므로 연출은 실제 시간으로 돈다. 열고 닫는 소리는 StagePause가 일시정지·재개 소리로 낸다.
 public class PausePanel : MonoBehaviour
 {
     private const float OpenDuration = 0.38f;

@@ -44,7 +44,7 @@ public class GameHUD : MonoBehaviour
 
     public event Action PauseRequested;
 
-    // 개발자 모드의 즉시 클리어 버튼. 보이기·누름 연결은 StageManager가 한다.
+    // 개발자 모드의 즉시 클리어 버튼. 보이기·누름 연결은 StageDevTools가 한다.
     public Button DevClearButton { get; private set; }
     public PausePanel PausePanel => _pausePanel;
     public StageIntro Intro => _intro;
