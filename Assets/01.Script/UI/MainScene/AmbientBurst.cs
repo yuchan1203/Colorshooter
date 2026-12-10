@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 메인 화면 도형이 터질 때의 섬광·고리·조각을 메시 하나로 그린다. 입력은 받지 않는다.
+// 메인 화면 슬라임이 터질 때의 섬광·고리·둥근 조각을 메시 하나로 그린다. 입력은 받지 않는다.
 // 메인 화면 캔버스가 Screen Space - Camera라서 월드 파티클(Juice) 대신 UI 메시로 연출한다.
 // 부모(InteractiveArea)를 꽉 채우므로 좌표는 부모 기준 위치를 그대로 쓴다.
 [RequireComponent(typeof(CanvasRenderer))]
@@ -17,7 +17,6 @@ public class AmbientBurst : MaskableGraphic
     private enum Kind
     {
         Dot,
-        Diamond,
         Ring,
         Flash
     }
@@ -32,8 +31,6 @@ public class AmbientBurst : MaskableGraphic
         public float MaxLife;
         public float Size0;
         public float Size1;
-        public float Angle;
-        public float Spin;
         public Color Color;
     }
 
@@ -42,8 +39,8 @@ public class AmbientBurst : MaskableGraphic
 
     public bool IsPlaying => _particles.Count > 0;
 
-    // position에서 color 도형이 터진다. radius는 터진 도형의 몸통 반지름이고, 조각은 원래 도형과 같은 모양이다.
-    public void Burst(Vector2 position, Color color, bool diamond, float radius)
+    // position에서 color 슬라임이 터진다. radius는 터진 슬라임의 몸 반지름이고, 조각은 둥근 방울이다.
+    public void Burst(Vector2 position, Color color, float radius)
     {
         color.a = 1f;
         Spawn(Kind.Flash, position, Vector2.zero, 0f, 0.18f, radius * 0.8f, radius * 1.6f, new Color(1f, 1f, 1f, 0.55f));
@@ -55,8 +52,8 @@ public class AmbientBurst : MaskableGraphic
             Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             float size = radius * Random.Range(0.13f, 0.22f);
             Color tint = Color.Lerp(color, Color.white, Random.Range(0f, 0.3f));
-            Spawn(diamond ? Kind.Diamond : Kind.Dot, position + dir * (radius * 0.45f), dir * Random.Range(420f, 820f),
-                4.5f, Random.Range(0.45f, 0.7f), size, size * 0.2f, tint, Random.Range(0f, 360f), Random.Range(-540f, 540f));
+            Spawn(Kind.Dot, position + dir * (radius * 0.45f), dir * Random.Range(420f, 820f),
+                4.5f, Random.Range(0.45f, 0.7f), size, size * 0.2f, tint);
         }
 
         for (int i = 0; i < SparkCount; i++)
@@ -71,14 +68,14 @@ public class AmbientBurst : MaskableGraphic
     }
 
     private void Spawn(Kind kind, Vector2 position, Vector2 velocity, float drag, float life, float size0, float size1,
-        Color color, float angle = 0f, float spin = 0f)
+        Color color)
     {
         if (_particles.Count >= MaxParticles) return;
 
         _particles.Add(new Particle
         {
             Kind = kind, Position = position, Velocity = velocity, Drag = drag, Life = life, MaxLife = life,
-            Size0 = size0, Size1 = size1, Angle = angle, Spin = spin, Color = color
+            Size0 = size0, Size1 = size1, Color = color
         });
     }
 
@@ -100,7 +97,6 @@ public class AmbientBurst : MaskableGraphic
 
             p.Velocity *= Mathf.Max(0f, 1f - p.Drag * dt);
             p.Position += p.Velocity * dt;
-            p.Angle += p.Spin * dt;
             _particles[i] = p;
         }
 
@@ -124,11 +120,6 @@ public class AmbientBurst : MaskableGraphic
                 case Kind.Dot:
                     c.a *= 1f - t * t;
                     VectorShapes.AddPolygonFan(vh, p.Position, VectorShapes.CircleOutline(p.Position, size, DotSegments, _outline), c);
-                    break;
-
-                case Kind.Diamond:
-                    c.a *= 1f - t * t;
-                    VectorShapes.AddPolygonFan(vh, p.Position, VectorShapes.DiamondOutline(p.Position, size, p.Angle, _outline), c);
                     break;
 
                 case Kind.Ring:

@@ -18,6 +18,9 @@ public class MainSceneUI : MonoBehaviour
         new Color32(0x3B, 0x8C, 0xFF, 0xFF), new Color32(0xFF, 0xE2, 0x3B, 0xFF)
     };
 
+    private const float TitleSize = 130f;       // 로고는 글자 네 단계(UiText) 밖의 그림으로 본다
+    private const float SubtitleWhiten = 0.4f;  // 부제 색: 메뉴 바탕색을 흰색 쪽으로 섞는 비율
+
     private const float TintDuration = 1f;      // 물들었다가 돌아오기까지 전체 시간
     private const float TintInTime = 0.12f;
     private const float TintOutTime = 0.3f;
@@ -81,27 +84,31 @@ public class MainSceneUI : MonoBehaviour
             new Component[] { _settingsButton, _statsButton, _achievementButton, _questButton, _stageSelectButton });
     }
 
+    // 판·슬라임 모양은 씬에 저장돼 있다. 여기서는 실행 중에만 만들 수 있는 것(글자 밑그림자 재질, 로고)을 입힌다.
     private void ApplyTheme()
     {
-        UITheme theme = UIThemeStyle.Theme;
-        if (theme == null) return;
+        JellyStyle.SetMenuBackground(Camera.main);
 
-        UIThemeStyle.SetMenuBackground();
+        // 메뉴 이름은 배경 위 흰 글자라 메뉴 윤곽색 밑그림자를 깐다.
+        foreach (Button button in new[] { _settingsButton, _statsButton, _achievementButton, _questButton })
+        {
+            TMP_Text name = button != null ? button.GetComponentInChildren<TMP_Text>(true) : null;
+            if (name != null) JellyStyle.Label(name, UIRole.Menu);
+        }
+
         if (_stageSelectButton == null) return;
-
-        UIThemeStyle.StyleButton(_stageSelectButton, theme.ButtonGreen);
-
         TMP_Text label = _stageSelectButton.GetComponentInChildren<TMP_Text>(true);
         Transform root = _titleRoot != null ? _titleRoot : _stageSelectButton.transform.parent;
         if (label == null || root == null) return;
+        JellyStyle.Label(label, UIRole.Primary);
 
         // 오른쪽 위 메뉴 열과 겹치지 않도록 로고 폭을 가운데로 좁힌다.
         // 메뉴 열(오른쪽 약 180px)만큼 왼쪽으로 비켜서 남은 폭의 가운데에 둔다.
-        _gameTitle = UIThemeStyle.CreateText(root, "GameTitle", BuildTitle(Color.white, 0f), label.font, 130f, Color.white,
+        _gameTitle = JellyStyle.CreateText(root, "GameTitle", BuildTitle(Color.white, 0f), label.font, TitleSize, Color.white,
             new Vector2(0.5f, 1f), new Vector2(-70f, -380f), new Vector2(700f, 320f));
-        _gameSubtitle = UIThemeStyle.CreateText(root, "GameSubtitle", "색을 빼고 더해서 0으로 만들어라", label.font, 38f,
-            new Color(0.75f, 0.85f, 1f),
-            new Vector2(0.5f, 1f), new Vector2(-70f, -590f), new Vector2(700f, 80f));
+        Color subtitle = Color.Lerp(GameAssets.UIPalette.Get(UIRole.Menu).Fill, Color.white, SubtitleWhiten);
+        _gameSubtitle = JellyStyle.CreateText(root, "GameSubtitle", "색을 빼고 더해서 0으로 만들어라", label.font, UiText.Body,
+            subtitle, new Vector2(0.5f, 1f), new Vector2(-70f, -590f), new Vector2(700f, 80f));
     }
 
     private void RefreshStageSelectLabel()
@@ -111,9 +118,10 @@ public class MainSceneUI : MonoBehaviour
         TMP_Text label = _stageSelectButton.GetComponentInChildren<TMP_Text>(true);
         if (label == null) return;
 
+        // 버튼 글자 크기(제목)는 씬에 정해 두고, 둘째 줄만 작은 글 크기로 줄인다.
         int cleared = Mathf.Min(CampaignProgress.ClearedCount, CampaignProgress.TotalStages);
         label.richText = true;
-        label.text = $"스테이지 선택\n<size=55%>{cleared} / {CampaignProgress.TotalStages} 클리어</size>";
+        label.text = $"스테이지 선택\n<size={UiText.Small:0}>{cleared} / {CampaignProgress.TotalStages} 클리어</size>";
     }
 
     private void OnDestroy()

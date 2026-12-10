@@ -4,18 +4,17 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 // 메인 화면 인터랙티브 배경(GameDesign 8.8). 버튼 아래 레이어인 InteractiveArea에 붙는다.
-// 색 도형이 떠다니다가 누르면 터지고, 잠시 뒤 다른 자리에 새 도형이 나타난다.
+// 색 슬라임(AmbientShape)이 떠다니다가 누르면 터지고, 잠시 뒤 다른 자리에 새 슬라임이 나타난다.
 // 같은 색을 3번 연속 터뜨리면 StreakCompleted를 알린다(로고 물들이기는 MainSceneUI가 한다).
 // 터뜨린 수는 누적 통계(ShapesPopped)로 세어 메인 화면에서 바로 저장하고, 숨김 업적 A12를 판정한다.
 // InteractiveArea 자체에는 그래픽을 두지 않아 빈 곳은 터치를 받지 않는다.
 public class MainSceneAmbient : MonoBehaviour
 {
     private const int ShapeCount = 8;
-    private const float MinSize = 160f;              // 도형 RectTransform 한 변. 몸통 지름은 약 0.72배
-    private const float MaxSize = 230f;
+    private const float MinSize = 128f;              // 슬라임 RectTransform 한 변. 몸 너비는 0.9배(예전 구슬·보석의 몸통 지름 115~166과 같다)
+    private const float MaxSize = 184f;
     private const float MinSpeed = 24f;
     private const float MaxSpeed = 52f;
-    private const float ShapeAlpha = 0.9f;
     private const float IntroInterval = 0.12f;       // 처음 나타날 때 도형 사이 간격
     private const float RespawnDelayMin = 0.9f;
     private const float RespawnDelayMax = 1.6f;
@@ -50,6 +49,7 @@ public class MainSceneAmbient : MonoBehaviour
     public Vector2 HalfSize => _area.rect.size * 0.5f;
 
     // 메인 화면에서 쓰는 밝은 색. 로고 글자 색에 맞췄다.
+    // 배경 슬라임은 이 색 그대로 불투명하게 그린다. 반투명하면 겹친 뒤 슬라임의 눈·윤곽이 비친다.
     public static Color DisplayColor(ColorType color)
     {
         return color switch
@@ -101,7 +101,7 @@ public class MainSceneAmbient : MonoBehaviour
         if (shape == null || !shape.IsPoppable) return;
 
         shape.Pop();
-        if (_burst != null) _burst.Burst(shape.Position, DisplayColor(shape.ColorType), shape.IsDiamond, shape.BodyRadius);
+        if (_burst != null) _burst.Burst(shape.Position, DisplayColor(shape.ColorType), shape.BodyRadius);
         _audio?.Play(SfxId.ShapePop, NotePitch(shape.ColorType), 1f);
 
         CountPop();
@@ -114,7 +114,7 @@ public class MainSceneAmbient : MonoBehaviour
         ColorType next = _lastPopped != ColorType.None && Random.value < StreakColorBias ? _lastPopped : RandomColor();
         float size = Random.Range(MinSize, MaxSize);
         Vector2 position = FindSpawnPosition(size, shape.Position);
-        shape.Spawn(next, ShapeColor(next), position, size, RandomVelocity(), Random.Range(RespawnDelayMin, RespawnDelayMax));
+        shape.Spawn(next, DisplayColor(next), position, size, RandomVelocity(), Random.Range(RespawnDelayMin, RespawnDelayMax));
     }
 
     private void CreateShapes()
@@ -126,7 +126,7 @@ public class MainSceneAmbient : MonoBehaviour
 
         for (int i = 0; i < ShapeCount; i++)
         {
-            GameObject obj = new GameObject("AmbientShape", typeof(RectTransform), typeof(ShapeGraphic), typeof(AmbientShape));
+            GameObject obj = new GameObject("AmbientShape", typeof(RectTransform), typeof(SlimeGraphic), typeof(AmbientShape));
             RectTransform rect = (RectTransform)obj.transform;
             rect.SetParent(_area, false);
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
@@ -136,7 +136,7 @@ public class MainSceneAmbient : MonoBehaviour
             _shapes.Add(shape);
 
             float size = Random.Range(MinSize, MaxSize);
-            shape.Spawn(colors[i], ShapeColor(colors[i]), FindSpawnPosition(size, null), size, RandomVelocity(),
+            shape.Spawn(colors[i], DisplayColor(colors[i]), FindSpawnPosition(size, null), size, RandomVelocity(),
                 IntroInterval * (i + 1));
         }
     }
@@ -231,13 +231,6 @@ public class MainSceneAmbient : MonoBehaviour
             if (score >= size) break;
         }
         return best;
-    }
-
-    private static Color ShapeColor(ColorType color)
-    {
-        Color c = DisplayColor(color);
-        c.a = ShapeAlpha;
-        return c;
     }
 
     private static float NotePitch(ColorType color)
