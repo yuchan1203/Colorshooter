@@ -50,6 +50,8 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressab
     [SerializeField] private Color _customEdge = Color.gray;
     [Tooltip("보스 노드의 왕관. 몸 위로 rect 밖까지 나온다")]
     [SerializeField] private bool _crown;
+    [Tooltip("왕관을 보상 색 대신 몸과 같은 색으로 그린다(잠긴 보스 노드의 회색 왕관)")]
+    [SerializeField] private bool _crownMatchesBody;
     [Tooltip("발밑의 납작한 그림자")]
     [SerializeField] private bool _shadow = true;
     [Tooltip("몸을 따라 늘고 줄며 뛰는 자식 묶음(눈, 배의 아이콘·글자). 이 rect를 가득 채우게(앵커 0~1, 여백 0) 둔다")]
@@ -84,6 +86,16 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressab
         set
         {
             _crown = value;
+            SetVerticesDirty();
+        }
+    }
+
+    public bool CrownMatchesBody
+    {
+        get => _crownMatchesBody;
+        set
+        {
+            _crownMatchesBody = value;
             SetVerticesDirty();
         }
     }
@@ -225,6 +237,7 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressab
             fill = colors.Fill;
             edge = colors.Edge;
         }
+        UIRoleColors crown = _crownMatchesBody ? new UIRoleColors(fill, edge, edge) : palette.Get(UIRole.Reward);
         fill *= color;
         edge *= color;
 
@@ -258,7 +271,7 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressab
 
         AddShade(vh, WithAlpha(edge, edge.a * ShadeAlpha), height * ShadeHeight * scale.y, feather);
         AddShine(vh, inner, height, pivot, scale, feather);
-        if (_crown) AddCrown(vh, body, pivot, scale, palette.Get(UIRole.Reward), feather);
+        if (_crown) AddCrown(vh, body, pivot, scale, crown, feather);
     }
 
     // 발밑의 납작한 그림자. 뛰어오르면 땅에 남은 채 작고 옅어진다.
@@ -330,7 +343,7 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressab
         VectorShapes.AddRing(vh, _shape, _shapeSoft, shine, WithAlpha(shine, 0f));
     }
 
-    // 몸 위 가운데에 얹은 보상 색 왕관. 몸 높이로 크기를 정해 넓은 몸에서도 찌그러지지 않는다.
+    // 몸 위 가운데에 얹은 왕관(보상 색, 잠긴 보스는 몸과 같은 회색). 몸 높이로 크기를 정해 넓은 몸에서도 찌그러지지 않는다.
     private void AddCrown(VertexHelper vh, Rect body, Vector2 pivot, Vector2 scale, UIRoleColors colors, float feather)
     {
         float height = body.height;
