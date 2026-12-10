@@ -4,9 +4,9 @@ using UnityEngine.UI;
 
 // 톤 윤곽 판(GameDesign 7.3). 바탕색의 짙은 톤으로 윤곽을 두르고 아래로 같은 톤의 두께를 준 둥근 사각이다(크게 주면 알약·원).
 // 색은 UIPalette의 역할 색이나 SetColors로 정한 색이고, Graphic.color는 전체에 곱한다(반투명 판은 알파만 낮춘다).
-// 눌리면(Pressed) 몸이 두께를 덮으며 내려간다. 면을 겹치지 않고 그려 반투명해도 고르게 비친다.
+// 눌리면(Pressed, JellyPress가 정한다) 몸이 두께를 덮으며 내려간다. 면을 겹치지 않고 그려 반투명해도 고르게 비친다.
 [RequireComponent(typeof(CanvasRenderer))]
-public class JellyBoxGraphic : MaskableGraphic
+public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
 {
     // 반사광 타원의 너비·높이 / 몸의 짧은 변. 큰 판에서 너무 커지지 않게 짧은 변은 HighlightMaxSide까지만 본다.
     private const float HighlightWidth = 0.18f;
@@ -94,6 +94,9 @@ public class JellyBoxGraphic : MaskableGraphic
 
     public float Depth => _large ? GameAssets.UIPalette.DepthLarge : GameAssets.UIPalette.DepthSmall;
 
+    // 그리는 두께이자 다 눌렸을 때 몸이 내려가는 거리. 아주 낮은 판에서도 몸이 남도록 높이의 절반까지만 쓴다.
+    public float PressDepth => Mathf.Min(Depth, rectTransform.rect.height * 0.5f);
+
     // 표에 없는 색(게임 색, 목록 줄, 빈 칸)으로 그린다.
     public void SetColors(Color fill, Color edge)
     {
@@ -134,9 +137,7 @@ public class JellyBoxGraphic : MaskableGraphic
         fill *= color;
         edge *= color;
 
-        // 아주 낮은 판에서도 몸이 남도록 두께는 높이의 절반까지만 쓴다.
-        float depth = Mathf.Min(Depth, rect.height * 0.5f);
-        Rect body = BodyRect(rect, depth, _pressed);
+        Rect body = BodyRect(rect, PressDepth, _pressed);
         float shortSide = Mathf.Min(body.width, body.height);
         float radius = Mathf.Min(_radius > 0f ? _radius : _large ? palette.RadiusLarge : palette.RadiusSmall, shortSide * 0.5f);
         float outline = Mathf.Min(palette.Outline, shortSide * 0.5f);

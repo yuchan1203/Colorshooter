@@ -204,7 +204,7 @@ public class StageIntro : MonoBehaviour
         if (_time < fly)
         {
             float p = Mathf.Clamp01((_time - CardIn) / PopTime);
-            Vector2 pop = p < 1f ? PopupBase.OpenScale(p) : Vector2.one;
+            Vector2 pop = JellyMotion.Open(p);
             _card.localScale = new Vector3(pop.x * CardScale, pop.y * CardScale, 1f);
             _card.anchoredPosition = new Vector2(0f, CardY);
             _cardGroup.alpha = Mathf.Clamp01((_time - CardIn) / 0.12f);
@@ -297,7 +297,7 @@ public class StageIntro : MonoBehaviour
         }
 
         float p = Mathf.Clamp01((_time - NewIn) / PopTime);
-        Vector2 pop = p < 1f ? PopupBase.OpenScale(p) : Vector2.one;
+        Vector2 pop = JellyMotion.Open(p);
         _new.localScale = new Vector3(pop.x, pop.y, 1f);
         float fadeIn = Mathf.Clamp01((_time - NewIn) / 0.12f);
         float fadeOut = 1f - Mathf.Clamp01((_time - FlyStart) / 0.2f);
@@ -317,7 +317,7 @@ public class StageIntro : MonoBehaviour
         if (ready)
         {
             float p = Mathf.Clamp01((_time - ReadyAt) / PopTime);
-            Vector2 pop = p < 1f ? PopupBase.OpenScale(p) : Vector2.one;
+            Vector2 pop = JellyMotion.Open(p);
             _ready.rectTransform.localScale = new Vector3(pop.x, pop.y, 1f);
             _ready.alpha = Mathf.Clamp01((_time - ReadyAt) / 0.1f);
         }

@@ -127,7 +127,7 @@ public class IntroCardView : MonoBehaviour
                 cells[i].gameObject.SetActive(show && p > 0f);
                 if (show && p > 0f)
                 {
-                    Vector2 pop = p < 1f ? PopupBase.OpenScale(p) : Vector2.one;
+                    Vector2 pop = JellyMotion.Open(p);
                     cells[i].localScale = new Vector3(pop.x, pop.y, 1f);
                 }
             }

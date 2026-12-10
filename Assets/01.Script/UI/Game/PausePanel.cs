@@ -10,9 +10,6 @@ using UnityEngine.UI;
 // 일시정지 중에는 timeScale이 0이므로 연출은 실제 시간으로 돈다. 열고 닫는 소리는 StagePause가 일시정지·재개 소리로 낸다.
 public class PausePanel : MonoBehaviour
 {
-    private const float OpenDuration = 0.38f;
-    private const float CloseDuration = 0.18f;
-
     private static readonly Color DimColor = new Color(0.02f, 0.03f, 0.1f, 0.6f);
     private static readonly Color HintColor = new Color(0.1f, 0.22f, 0.45f);
 
@@ -141,9 +138,9 @@ public class PausePanel : MonoBehaviour
     private IEnumerator OpenRoutine()
     {
         _group.blocksRaycasts = true;
-        for (float t = 0f; t < OpenDuration; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < JellyMotion.OpenDuration; t += Time.unscaledDeltaTime)
         {
-            Vector2 s = PopupBase.OpenScale(t / OpenDuration);
+            Vector2 s = JellyMotion.Open(t / JellyMotion.OpenDuration);
             _panel.localScale = new Vector3(s.x, s.y, 1f);
             _group.alpha = Mathf.Clamp01(t / 0.12f);
             yield return null;
@@ -156,11 +153,12 @@ public class PausePanel : MonoBehaviour
     private IEnumerator CloseRoutine()
     {
         _group.blocksRaycasts = false;
-        for (float t = 0f; t < CloseDuration; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < JellyMotion.CloseDuration; t += Time.unscaledDeltaTime)
         {
-            float p = t / CloseDuration;
-            _panel.localScale = Vector3.one * PopupBase.CloseScale(p);
-            _group.alpha = 1f - p;
+            float p = t / JellyMotion.CloseDuration;
+            Vector2 s = JellyMotion.Close(p);
+            _panel.localScale = new Vector3(s.x, s.y, 1f);
+            _group.alpha = JellyMotion.CloseAlpha(p);
             yield return null;
         }
         _anim = null;

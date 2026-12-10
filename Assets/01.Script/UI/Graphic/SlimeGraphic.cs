@@ -5,9 +5,9 @@ using UnityEngine.UI;
 // 슬라임 모양 UI(GameDesign 7.3). "누르면 앞으로 나아가는 버튼"과 "살아 있는 것"(지도 노드, 알림 방울)에만 쓴다.
 // 아래가 평평한 둥근 몸에 바탕의 짙은 톤 윤곽, 바닥 쪽 음영 띠, 왼쪽 위 반사광, 발밑 그림자를 그리고 보스면 왕관을 씌운다.
 // 몸은 rect에 맞춰 늘어나므로 넓은 버튼은 몸만 옆으로 늘어나고, 반사광·왕관은 몸 높이로 크기를 정한다.
-// 숨쉬기(Squash)·누름(Pressed)·뛰기(Lift)는 메시로 몸을 바꾸고, Content(눈, 배의 아이콘·글자)도 같은 만큼 옮긴다.
+// 숨쉬기(Squash)·누름(Pressed, JellyPress가 정한다)·뛰기(Lift)는 메시로 몸을 바꾸고, Content(눈, 배의 아이콘·글자)도 같은 만큼 옮긴다.
 [RequireComponent(typeof(CanvasRenderer))]
-public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter
+public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressable
 {
     // rect 안의 몸 자리. 좌우는 짧은 변 기준 여백, 아래는 그림자 자리(그림자를 끄면 FloorSpace), 위는 숨쉬기로 늘어날 자리다.
     private const float SideMargin = 0.05f;
@@ -124,6 +124,9 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter
             Deformed();
         }
     }
+
+    // 눌린 몸은 Content를 스스로 옮기므로 JellyPress가 따로 내릴 것이 없다.
+    public float PressDepth => 0f;
 
     // 숨쉬기용 배율. 몸 바닥 가운데를 기준으로 늘고 준다.
     public Vector2 Squash

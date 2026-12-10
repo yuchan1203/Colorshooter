@@ -87,7 +87,7 @@ public class MainSceneIntro : MonoBehaviour
         for (int i = 0; i < _buttons.Count; i++)
         {
             float p = Mathf.Clamp01((_time - (_timing.ButtonStart + i * _timing.ButtonGap)) / 0.38f);
-            Vector2 scale = p < 1f ? PopupBase.OpenScale(p) : Vector2.one;
+            Vector2 scale = JellyMotion.Open(p);
             _buttons[i].localScale = new Vector3(scale.x, scale.y, 1f);
             _groups[i].alpha = Mathf.Clamp01(p / 0.3f);
             busy |= p < 1f;

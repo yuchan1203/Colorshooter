@@ -152,11 +152,10 @@ public class StageResultPanel : MonoBehaviour
         _group.alpha = 0f;
         _group.interactable = false;
         _group.blocksRaycasts = true;
-        const float openDuration = 0.38f;
-        for (float t = 0f; t < openDuration; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < JellyMotion.OpenDuration; t += Time.unscaledDeltaTime)
         {
-            float p = t / openDuration;
-            Vector2 s = PopupBase.OpenScale(p);
+            float p = t / JellyMotion.OpenDuration;
+            Vector2 s = JellyMotion.Open(p);
             _panel.localScale = new Vector3(s.x, s.y, 1f);
             _group.alpha = Mathf.Clamp01(t / 0.12f);
             yield return null;
@@ -166,7 +165,7 @@ public class StageResultPanel : MonoBehaviour
         _group.interactable = true;
 
         // 별: 하나씩 뿅
-        float wait = StarStartDelay - openDuration;
+        float wait = StarStartDelay - JellyMotion.OpenDuration;
         if (wait > 0f) yield return WaitUnscaled(wait);
         for (int i = 0; i < _stars.Length && i < stars; i++)
         {

@@ -141,7 +141,7 @@ public class FirstEncounter : MonoBehaviour
             tag.Root.anchoredPosition = local;
         }
         float t = tag.Age / ShowTime;
-        float pop = t < 0.15f ? PopupBase.OpenScale(t / 0.15f).x : 1f;
+        float pop = JellyMotion.Open(t / 0.15f).x;
         tag.Root.localScale = Vector3.one * pop;
         tag.Ring.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.8f, 1.25f, t);
         tag.Group.alpha = t < 0.75f ? 1f : 1f - (t - 0.75f) / 0.25f;
