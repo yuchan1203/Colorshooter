@@ -40,7 +40,8 @@ public static class SlimeUi
     }
 
     // 눈 크기는 몸 높이로만 정해 넓은 버튼에서도 둥글고, 몸 가로 가운데에 둔다.
-    public static void PlaceEyes(SlimeGraphic body, SlimeEyes eyes)
+    // drop은 몸 위 끝에서 눈 가운데까지 / 몸 높이다. 배에 글자를 두 줄 얹는 넓은 버튼은 눈을 더 위에 둔다.
+    public static void PlaceEyes(SlimeGraphic body, SlimeEyes eyes, float drop = EyeDrop)
     {
         Rect rect = body.rectTransform.rect;
         Rect bodyRect = body.BodyRect;
@@ -50,7 +51,7 @@ public static class SlimeUi
         eyes.EyeSize = size;
         eyes.Gap = size * GapRatio;
 
-        float y = bodyRect.yMax - bodyRect.height * EyeDrop;
+        float y = bodyRect.yMax - bodyRect.height * drop;
         Vector2 anchor = new Vector2((bodyRect.center.x - rect.xMin) / rect.width, (y - rect.yMin) / rect.height);
         RectTransform eyeRect = eyes.rectTransform;
         eyeRect.anchorMin = anchor;

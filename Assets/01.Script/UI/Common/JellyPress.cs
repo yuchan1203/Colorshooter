@@ -3,6 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // 누름 출렁임(GameDesign 7.3): 누르는 동안 판·슬라임(IJellyPressable)이 두께만큼 들어가고, 손을 떼면 가로로 퍼졌다 세로로 늘며 출렁인다.
+// 판·슬라임은 이 오브젝트에서 먼저 찾고, 없으면 자식에서 찾는다(이름표와 함께 묶인 메인 화면 메뉴 버튼은 슬라임이 자식이다).
 // 눌린 채 손가락이 밖으로 나가도 뗀 것으로 본다. 꺼진 버튼(Selectable)은 반응하지 않는다.
 // 일시정지 중에도 움직이도록 실제 시간으로 돌고, 꺼지면 눌림·배율·글자 자리를 원래대로 돌린다.
 [DisallowMultipleComponent]
@@ -46,7 +47,7 @@ public class JellyPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
         get
         {
             // 인터페이스로는 Unity의 null 비교가 되지 않아 지워진 그림을 따로 걸러 낸다.
-            if (_target == null || (_target is Object alive && alive == null)) _target = GetComponent<IJellyPressable>();
+            if (_target == null || (_target is Object alive && alive == null)) _target = GetComponentInChildren<IJellyPressable>();
             return _target;
         }
     }
