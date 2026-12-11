@@ -90,13 +90,14 @@ public static class GoalCatalog
         return true;
     }
 
-    // 모든 종류에 같은 목표를 넣는다. 보스는 한 판에 한 마리라 목표의 1/10로 둔다.
+    // 모든 종류에 같은 목표를 넣는다. 보스는 한 판에 한 마리라 목표의 1/10로 둔다. 폐기한 종류는 0(대상 아님)이다.
     // 종류 수는 실행할 때 정하므로 나중에 적 종류가 늘어도 새 종류에 목표가 붙는다.
     private static int[] KindTargets(int each)
     {
         int[] targets = new int[RunStats.EnemyKindCount];
         for (int i = 0; i < targets.Length; i++) targets[i] = each;
         targets[(int)EnemyKind.Boss] = Mathf.Max(1, each / 10);
+        foreach (EnemyKind retired in GameNames.RetiredEnemies) targets[(int)retired] = 0;
         return targets;
     }
 

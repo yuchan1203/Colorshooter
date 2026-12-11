@@ -43,7 +43,7 @@ public static class GoalTracker
         int target = goal.Condition switch
         {
             GoalConditionType.Run => 1,
-            GoalConditionType.KillsByKind => goal.KindTargets != null ? goal.KindTargets.Length : 1,
+            GoalConditionType.KillsByKind => Mathf.Max(1, KindProgress(goal.KindTargets, null).total),
             _ => Mathf.Max(1, goal.Target)
         };
         if (GetState(goal.Id) != GoalState.InProgress) return (target, target);
@@ -122,7 +122,7 @@ public static class GoalTracker
                 // 한 판 조건은 클리어한 판에서만 판정한다.
                 return run != null && run.Cleared && goal.RunCheck != null && goal.RunCheck(run);
             case GoalConditionType.KillsByKind:
-                return goal.KindTargets != null && CountKindsDone(goal) >= goal.KindTargets.Length;
+                return goal.KindTargets != null && CountKindsDone(goal) >= KindProgress(goal.KindTargets, null).total;
             default:
                 return false;
         }
@@ -155,12 +155,21 @@ public static class GoalTracker
 
         StatsData s = PlayerStats.Data;
         s.EnsureKillsByKind();
-        int done = 0;
-        for (int i = 0; i < goal.KindTargets.Length; i++)
+        return KindProgress(goal.KindTargets, s.KillsByKind).done;
+    }
+
+    // (목표를 넘긴 종류 수, 대상 종류 수). 목표가 0인 종류(폐기한 적)는 대상이 아니다. kills가 null이면 done은 0.
+    public static (int done, int total) KindProgress(int[] targets, int[] kills)
+    {
+        int done = 0, total = 0;
+        if (targets == null) return (0, 0);
+        for (int i = 0; i < targets.Length; i++)
         {
-            if (s.KillsByKind[i] >= goal.KindTargets[i]) done++;
+            if (targets[i] <= 0) continue;
+            total++;
+            if (kills != null && i < kills.Length && kills[i] >= targets[i]) done++;
         }
-        return done;
+        return (done, total);
     }
 
     private static GoalRecord FindRecord(string id)

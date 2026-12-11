@@ -19,6 +19,10 @@ public static class GameNames
         { "돌진", EnemyKind.Diver }, { "쌍둥이", EnemyKind.Twin }, { "보스", EnemyKind.Boss }
     };
 
+    // 폐기해 더 나오지 않는 적 종류. enum 값은 지우지 않고(데이터에 숫자로 저장된다) 여기 더하며, 이름 표와 목록 시트에서는 뺀다.
+    // 종류별 처치 목표(A11)의 대상에서 빠진다.
+    public static readonly HashSet<EnemyKind> RetiredEnemies = new HashSet<EnemyKind>();
+
     public static readonly string[] Elements =
     {
         Primary, "연사", Secondary, "혼합탄", Toggle, "안전 구역", "흰색 엘리트", "지그재그", Shooter, "방어막·하트",
