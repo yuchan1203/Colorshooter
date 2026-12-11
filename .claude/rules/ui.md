@@ -16,7 +16,7 @@ paths:
 - 씬 오브젝트의 `Image`를 젤리 그래픽으로 바꿀 때는 빌더에서 `DestroyImmediate`로 지운 뒤 `AddComponent`로 붙이고 `Button.targetGraphic`을 다시 연결한다(한 오브젝트에 `Graphic`은 하나뿐이다). 에디터에서 만든 `SlimeIdle`은 `Awake`가 돌지 않으므로 몸·눈을 직렬화 필드로 직접 연결한다.
 - 버튼 기본 클릭음은 `UiAudio.AddClick(버튼)`으로 붙이고, 자기 소리가 있는 버튼(팝업 열기·닫기, 받기)에는 붙이지 않는다. 화면을 넘기며 다음 화면이 바로 소리를 내는 버튼(정보 카드의 시작 → 게임 인트로)은 짧은 클릭음만 내서 두 소리가 겹치지 않게 한다.
 - 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`, `SettingsPopup`, `UpgradePopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘 뒤 `ScrollMoreHint.Attach`로 아래에 더 있음 표시를 붙인다.
-- UI 글꼴(`BMJUA_ttf SDF 2`)에 없는 글자(예: `→`)를 쓰면 TextMesh Pro가 ThirdParty의 폴백 글꼴 에셋(`LiberationSans SDF - Fallback`)에 글자를 더해 그 파일이 바뀐다. 이런 기호는 `IconGraphic`으로 그리고(업그레이드 팝업의 값 사이 화살표), ThirdParty 파일이 바뀌었으면 되돌린다.
+- UI 글꼴(`BMJUA_ttf SDF 2`)에 없는 글자(예: `→`)를 쓰면 TextMesh Pro가 ThirdParty의 폴백 글꼴 에셋(`LiberationSans SDF - Fallback`)에 글자를 더해 그 파일이 바뀐다. 이런 기호는 `IconGraphic`으로 그리고(업그레이드 팝업의 값 사이 화살표), ThirdParty 파일이 바뀌었으면 되돌린다. 데이터 문구(목표·스테이지·안내 카드·프롤로그·이름 표·업그레이드)의 글자는 `DataTextTests`가 아틀라스에 있는지 본다(알고 두는 예외는 그 테스트의 `KnownFallback`).
 - 환경설정 항목은 `SettingsPopup.CreateItems`의 정의 한 줄(`Header`·`Volume`·`Switch`, 버튼 하나짜리 줄은 `ActionRow`)로 추가하고, 값은 `GameSettings`에 키를 더해 저장한다. 켜기/끄기는 `ToggleSwitch`(그림은 `SwitchGraphic`)로 만든다. 스크롤 목록 안의 슬라이더는 `ScrollAwareSlider`를 쓴다(기본 `Slider`는 세로 끌기를 가로채 그 위에서 목록이 스크롤되지 않는다).
 
 ## 게임 화면 캔버스
