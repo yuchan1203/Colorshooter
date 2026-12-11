@@ -1,7 +1,8 @@
 using UnityEngine;
 
-// J=빨강, K=초록, L=파랑(화면의 R/G/B 버튼도 같다, FireInput). 꾹 누르면 연사, 여러 키를 함께 누르면 혼합탄
-// (J+K=노랑, J+L=자홍, K+L=청록, J+K+L=흰색)
+// J=빨강, K=초록, L=파랑(화면의 R/G/B 버튼도 같다, FireInput). 꾹 누르면 연사.
+// 여러 키를 함께 누르면 나중에 누른 색 하나를 쏜다(GameDesign 4장). 혼합탄을 켜면(GameRules.MixedShots)
+// 섞은 색을 쏜다(J+K=노랑, J+L=자홍, K+L=청록, J+K+L=흰색).
 public class PlayerAttack : MonoBehaviour
 {
     [SerializeField] private Transform _firePoint;
@@ -10,7 +11,7 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private float _fireCooldown = 0.15f;
     [SerializeField] private bool _allowHoldFire = true;
 
-    // 손가락으로 "동시에" 눌러도 몇 ms씩 어긋나므로, 이 시간 동안 다른 키를 기다렸다가 발사한다.
+    // 혼합탄일 때만: 손가락으로 "동시에" 눌러도 몇 ms씩 어긋나므로, 이 시간 동안 다른 키를 기다렸다가 발사한다.
     [SerializeField] private float _combineWindow = 0.04f;
 
     // 발사 1회(분광의 추가 탄은 세지 않는다). 색으로 혼합탄 여부를 판별한다.
@@ -26,7 +27,7 @@ public class PlayerAttack : MonoBehaviour
     {
         if (_cooldownTimer > 0f) _cooldownTimer -= Time.deltaTime;
 
-        ColorType held = FireInput.Held;
+        ColorType held = FireInput.Shot;
 
         if (_pendingTimer > 0f)
         {
@@ -40,7 +41,7 @@ public class PlayerAttack : MonoBehaviour
         if (_cooldownTimer > 0f) return;
 
         bool newPress = FireInput.ConsumeNewPress();
-        if (newPress && _combineWindow > 0f)
+        if (newPress && GameRules.MixedShots && _combineWindow > 0f)
         {
             _pendingMask = held;
             _pendingTimer = _combineWindow;

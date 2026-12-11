@@ -181,8 +181,8 @@ public class ControlStrip : MonoBehaviour
             }
         }
 
-        // 두 색 이상이면 섞인 색 구슬을 눌린 버튼들의 가운데 위에 띄운다.
-        bool mixed = count >= 2;
+        // 혼합탄을 쓸 때 두 색 이상이면 섞인 색 구슬을 눌린 버튼들의 가운데 위에 띄운다.
+        bool mixed = GameRules.MixedShots && count >= 2;
         if (mixed)
         {
             if (held != _mixShown)

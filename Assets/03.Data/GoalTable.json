@@ -1,5 +1,5 @@
 {
-    "SourceHash": "c4876a388a120f405b4bf8b1b17696694938586b4f6a567b91bdcdd7aa98934d",
+    "SourceHash": "e2382a9ca663148994c537e543cfad0f22b6a83502289ea5c230db3480c48549",
     "Goals": [
         {
             "Id": "Q01",
@@ -145,19 +145,6 @@
             "Detail": ""
         },
         {
-            "Id": "Q04",
-            "Kind": "Quest",
-            "Group": "혼합탄 발사",
-            "Title": "섞어 쏘기",
-            "Description": "혼합탄 20발 발사",
-            "Reward": 50,
-            "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "MixedShots",
-            "Target": 20,
-            "Detail": ""
-        },
-        {
             "Id": "Q06",
             "Kind": "Quest",
             "Group": "최고 콤보",
@@ -288,19 +275,6 @@
             "Detail": "최고콤보>=10"
         },
         {
-            "Id": "A05",
-            "Kind": "Achievement",
-            "Group": "",
-            "Title": "순수한 빛",
-            "Description": "혼합탄 없이 스테이지 19 이상 클리어",
-            "Reward": 400,
-            "Hidden": false,
-            "Condition": "Run",
-            "Stat": "",
-            "Target": 0,
-            "Detail": "스테이지>=19, 혼합탄==0, 발사>0"
-        },
-        {
             "Id": "A06",
             "Kind": "Achievement",
             "Group": "",
@@ -394,6 +368,14 @@
         },
         {
             "Id": "A02",
+            "To": ""
+        },
+        {
+            "Id": "Q04",
+            "To": ""
+        },
+        {
+            "Id": "A05",
             "To": ""
         }
     ]

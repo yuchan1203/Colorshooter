@@ -17,7 +17,6 @@ MonoBehaviour:
   HitMode: 0
   IntroElements:
   - "2\uCC28\uC0C9"
-  - "\uD63C\uD569\uD0C4"
   Waves:
   - Hint: 
     Kind: 0

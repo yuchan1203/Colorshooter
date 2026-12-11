@@ -54,7 +54,6 @@ public class StatsPopup : ListPopup
                     R("누적 처치", () => Stats().TotalKills.ToString("N0")),
                     R("최고 콤보", () => Stats().MaxCombo.ToString("N0")),
                     R("적 탄 상쇄", () => Stats().BulletsCancelled.ToString("N0")),
-                    R("혼합탄 발사", () => Stats().MixedShots.ToString("N0")),
                     R("아이템 획득", () => Stats().ItemsCollected.ToString("N0")),
                 }
             },

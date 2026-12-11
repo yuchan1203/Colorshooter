@@ -320,10 +320,10 @@ public class PlayerLook : MonoBehaviour
         }
     }
 
-    // 누른 색의 통이 켜지고 대포 띠와 포구가 섞인 색으로 빛난다. 손을 떼면 마지막으로 쏜 색이 은은하게 남는다.
+    // 쏠 색(FireInput.Shot)의 통이 켜지고 대포 띠와 포구가 그 색으로 빛난다. 손을 떼면 마지막으로 쏜 색이 은은하게 남는다.
     private void UpdateColors()
     {
-        ColorType held = TankOverride ?? (_attack != null && _attack.enabled ? FireInput.Held : ColorType.None);
+        ColorType held = TankOverride ?? (_attack != null && _attack.enabled ? FireInput.Shot : ColorType.None);
         for (int i = 0; i < 3; i++)
         {
             bool on = held.Has(TankColors[i]);
