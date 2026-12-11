@@ -36,25 +36,25 @@ Assets/
 ├─ 00.Scene/         MainScene, StageSelectScene, GameScene, PrologueScene
 ├─ 01.Script/
 │  ├─ Main/          전역 에셋 루트(GameAssets), 색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice + 부품), 소리(JuiceAudio, UiAudio, MenuMusic, GameMusic, 클립 목록 SoundSet), 콤보, 체력
-│  ├─ Player/        이동(PlayerMovement), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
+│  ├─ Player/        이동(PlayerMovement, 조이스틱 계산 VirtualStick), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(EnemyArtSet, EnemyLook, EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류, 드롭, 획득·동작(ItemPickup), 그림(ItemArtSet), 획득 연출(ItemFlyer)
 │  ├─ Prologue/      프롤로그 장면(PrologueDirector), 5막→1막 배경(PrologueBackground), 그림만 있는 슬라임(PrologueSlime)
-│  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 점수(StageScore), 끝 연출(StageEnding), 일시정지·단축키(StagePause), 씬 이동(StageNavigation), DEV 창(StageDevTools), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress)
-│  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장(MetaProfile), 설정(GameSettings)
+│  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 점수(StageScore), 끝 연출(StageEnding), 일시정지·단축키(StagePause), 씬 이동(StageNavigation), DEV 창(StageDevTools), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress), 업그레이드 효과 적용(StageUpgrades)
+│  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장(MetaProfile), 설정(GameSettings), 업그레이드(UpgradeShop, 정의 UpgradeConfig·UpgradeDefinition)
 │  ├─ UI/
 │  │  ├─ Common/     젤리 톤 스타일(색 역할 UIPalette·UIRole, 도우미 JellyStyle·UiText, 글자 뒤 판 TextBacking), 움직임(JellyMotion, 버튼 누름 JellyPress, 슬라임 출렁임 SlimeIdle, 슬라임 만들기 SlimeUi), 코드로 UI 만들기(MapUi, MapArt), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue)
 │  │  ├─ Graphic/    벡터 그래픽(톤 윤곽 판 JellyBoxGraphic, 슬라임 SlimeGraphic·SlimeEyes, 배경 BackdropGraphic, 아이콘 IconGraphic, 그 밖의 *Graphic, 공용 도형 VectorShapes·JellyShapes)
 │  │  ├─ MainScene/  메인 화면(MainSceneUI, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay)
 │  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, StarTwinkle)
-│  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, ControlStrip·FireButton, 결과 팝업(StageResultPanel)
+│  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, ControlStrip·FireButton, 결과 팝업(StageResultPanel), 조이스틱 그림(JoystickArt, 게임 중 표시 JoystickView)
 │  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)
-│  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·목표 목록 팝업, ResetConfirmButton
+│  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·목표 목록·업그레이드 팝업, ResetConfirmButton
 │  ├─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 엑셀 읽기(XlsxReader)·파일 도구(SheetFiles)
 │  └─ Tests/EditMode/ EditMode 테스트(색 규칙, 한 판 조건식, 시트 검증·생성 파일 일치, 에셋 무결성)
 ├─ 02.Prefab/        적, 탄, 아이템
-├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
+├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, UpgradeConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
 ├─ 04.Image/         Enemies/ (적 종류별 하위 폴더 + Common) Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
 ├─ 05.Sound/         Sfx/ (효과음, Combat·Enemy·Item·Stage·UI·MainScene 묶음), Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
 └─ Resources/        GameAssets (전역 에셋 루트, 이것 하나만 둔다)
@@ -81,7 +81,7 @@ Assets/
 - 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → EditMode 테스트(`test_run`, filter-type `Assembly`, filter `ColorShooter.Tests.EditMode`) → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다. 에셋 이동·이름 변경, 엑셀 변환 뒤에도 테스트를 돌린다. 테스트는 엑셀·에셋을 메모리에서만 고쳐 보고 저장 데이터(`PlayerPrefs`)는 쓰지 않는다. 저장을 건드리는 정산·목표 판정은 아직 테스트하지 않는다. 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
 - `capture_game_view`의 크기가 Game 뷰 해상도와 다르면 그림이 늘어난다. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 보거나 수치(카메라 크기, 게임 영역 픽셀)로 확인한다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
-- PlayerPrefs 백업·복원은 유니티 안에서 한다. 데스크톱 앱이 띄운 `reg.exe`는 HKCU의 사본을 보므로 `reg export/import`로는 에디터가 쓰는 실제 저장을 읽지도 되돌리지도 못한다. 백업은 `script run`으로 `Microsoft.Win32.Registry`에서 `Software\Unity\UnityEditor\DefaultCompany\colorshooter`의 `ColorShooter.*` 값을 읽어 파일로 남기고, 복원은 플레이 모드가 아닐 때 지금 있는 `ColorShooter.*` 키를 `PlayerPrefs.DeleteKey`로 지운 뒤 백업 값을 `SetInt`(dword)·`SetFloat`(8바이트 double)·`SetString`(UTF-8, 끝의 0 뺌)으로 넣고 `PlayerPrefs.Save()`한다. 키 이름 끝의 `_h숫자`는 유니티가 붙이는 해시라 떼고 넣는다. 복원 뒤 레지스트리를 다시 읽어 백업과 비교한다.
+- PlayerPrefs 백업·복원은 유니티 안에서 한다. 데스크톱 앱이 띄운 `reg.exe`는 HKCU의 사본을 보므로 `reg export/import`로는 에디터가 쓰는 실제 저장을 읽지도 되돌리지도 못한다. 백업은 `script run`으로 `Microsoft.Win32.Registry`에서 `Software\Unity\UnityEditor\DefaultCompany\colorshooter`의 `ColorShooter.*` 값을 읽어 파일로 남기고, 복원은 플레이 모드가 아닐 때 지금 있는 `ColorShooter.*` 키를 `PlayerPrefs.DeleteKey`로 지운 뒤 백업 값을 `SetInt`(dword)·`SetFloat`(8바이트 double)·`SetString`(UTF-8, 끝의 0 뺌)으로 넣고(float도 `GetValueKind`가 `DWord`로 보일 수 있다. int 범위를 넘는 값은 double 비트라 `SetFloat(BitConverter.Int64BitsToDouble(값))`로 넣는다) `PlayerPrefs.Save()`한다. 키 이름 끝의 `_h숫자`는 유니티가 붙이는 해시라 떼고 넣는다. 복원 뒤 레지스트리를 다시 읽어 백업과 비교한다.
 - 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기, GameScene에 적을 세워 보는 그림 확인도 플레이어가 맞아 쓰러지면 게임오버 정산이 된다) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 `MetaProfile` 등의 정적 캐시가 남으므로, 복원한 뒤 `EditorUtility.RequestScriptReload()`로 도메인을 다시 불러와야 다음 플레이에서 테스트 값이 다시 저장되지 않는다.
 
 ## Git

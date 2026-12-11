@@ -15,13 +15,14 @@ paths:
 - 버튼은 `JellyStyle.MakeButton`(= `transition` None + `JellyPress.Attach`)으로 누름을 붙인다. 슬라임 버튼·노드는 바닥 가운데(0.5, 0) pivot이어야 그림자가 땅에 붙은 채 출렁인다. 판에 두께가 있으면 글자·아이콘을 두께의 절반만큼 올려 몸 가운데에 둔다. 모든 UI 움직임은 실제 시간(`unscaledDeltaTime`)이고 곡선은 `JellyMotion`에 있다.
 - 씬 오브젝트의 `Image`를 젤리 그래픽으로 바꿀 때는 빌더에서 `DestroyImmediate`로 지운 뒤 `AddComponent`로 붙이고 `Button.targetGraphic`을 다시 연결한다(한 오브젝트에 `Graphic`은 하나뿐이다). 에디터에서 만든 `SlimeIdle`은 `Awake`가 돌지 않으므로 몸·눈을 직렬화 필드로 직접 연결한다.
 - 버튼 기본 클릭음은 `UiAudio.AddClick(버튼)`으로 붙이고, 자기 소리가 있는 버튼(팝업 열기·닫기, 받기)에는 붙이지 않는다. 화면을 넘기며 다음 화면이 바로 소리를 내는 버튼(정보 카드의 시작 → 게임 인트로)은 짧은 클릭음만 내서 두 소리가 겹치지 않게 한다.
-- 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`, `SettingsPopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘 뒤 `ScrollMoreHint.Attach`로 아래에 더 있음 표시를 붙인다.
+- 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`, `SettingsPopup`, `UpgradePopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘 뒤 `ScrollMoreHint.Attach`로 아래에 더 있음 표시를 붙인다.
+- UI 글꼴(`BMJUA_ttf SDF 2`)에 없는 글자(예: `→`)를 쓰면 TextMesh Pro가 ThirdParty의 폴백 글꼴 에셋(`LiberationSans SDF - Fallback`)에 글자를 더해 그 파일이 바뀐다. 이런 기호는 `IconGraphic`으로 그리고(업그레이드 팝업의 값 사이 화살표), ThirdParty 파일이 바뀌었으면 되돌린다.
 - 환경설정 항목은 `SettingsPopup.CreateItems`의 정의 한 줄(`Header`·`Volume`·`Switch`, 버튼 하나짜리 줄은 `ActionRow`)로 추가하고, 값은 `GameSettings`에 키를 더해 저장한다. 켜기/끄기는 `ToggleSwitch`(그림은 `SwitchGraphic`)로 만든다. 스크롤 목록 안의 슬라이더는 `ScrollAwareSlider`를 쓴다(기본 `Slider`는 세로 끌기를 가로채 그 위에서 목록이 스크롤되지 않는다).
 
 ## 게임 화면 캔버스
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 상단 HUD `TopHud` 150, 인트로 안내·일시정지 `Overlay` 180, 결과 팝업 200, 목표 알림 210) 준다.
 - HUD 스테이지 카드와 인트로 카드는 크기·글자 배치를 `HudUi` 한 곳에서 정한다(인트로 카드가 HUD 카드 자리로 날아가 그대로 HUD 카드가 되므로 둘이 같아야 한다).
-- 상단 HUD는 `GameHUD`가 실행 때 코드로 만들어 씬에 없다(`MapUi`로 만들어 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. `Canvas/TopHud/SafeArea/StageCard`처럼 경로로 찾는다).
+- 상단 HUD는 `GameHUD`가 실행 때 코드로 만들어 씬에 없다(`MapUi`로 만들어 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. `Canvas/TopHud/SafeArea/StageCard`처럼 경로로 찾는다). 터치 이동 조이스틱 그림(`JoystickView`, 경로 `Canvas/TopHud/Joystick/Stick`)도 여기서 만들고, `TopHud`의 첫 자식이라 HUD 카드 아래에 그려진다.
 
 ## 스테이지 지도
 - `StageMapView`는 코드로 만들고 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. 지도에 새 오브젝트를 더할 때도 `MapUi`로 만들어야 이 플래그가 붙어 씬에 저장되지 않는다. `StageMap/MapRoot/Viewport/Content` 아래 `Node_01`~`Node_20`, `InfoCard`처럼 경로로 찾는다.
@@ -33,5 +34,6 @@ paths:
 
 ## 시험
 - `runtime_simulate_pointer` 클릭은 에디터에 전달되지 않는 경우가 있다. 버튼 동작은 `ExecuteEvents.pointerClickHandler`로 확인하고, 입력 차단 여부는 `EventSystem.RaycastAll`로 확인한다.
+- 조이스틱은 에디터 도구로 누름을 넣어도 게임 프레임의 "이번 프레임에 눌림"이 잡히지 않아 시작되지 않는다. `PlayerMovement.Stick`의 `Press`·`Drag`·`Release`를 직접 불러 이동 속도와 그림을 확인한다.
 - 발사 버튼의 동시 누름·미끄러뜨리기는 `pointerId`를 다르게 준 `PointerEventData`로 `pointerDown/Enter/Exit/Up`을 보내고 `FireInput.Held`를 본다(미끄러뜨릴 때는 `pointerPress`에 처음 누른 버튼을 넣는다).
 - 시간에 따라 흐르는 연출(`StageIntro`, `MainSceneIntro`)을 단계별로 캡처하려면 컴포넌트를 끄거나 `Time.timeScale`을 0으로 멈춘 뒤 `_time`을 리플렉션으로 정하고 `Apply`를 부른다. 인트로가 이미 지나가지 않도록 `EditorApplication.update` 콜백에서 인트로가 시작되자마자 멈춘다. 같은 스테이지를 다시 열면 짧은 인트로가 나오므로 긴 인트로를 보려면 `StageManager._lastStartedStage`를 -1로 되돌린다.

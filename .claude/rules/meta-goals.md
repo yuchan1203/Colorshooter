@@ -19,8 +19,14 @@ paths:
 게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.SettleClear`(캠페인 진행·최고 점수·별 저장) 또는 `SettleGameOver` → 골드·통계 반영, `GoalTracker.Evaluate`로 목표 판정, 저장. 판이 끝나면(`State`가 `Playing`이 아니면) 다시 정산하지 않는다.
 
 ## 저장
-- `PlayerPrefs`, 키 접두사 `ColorShooter.`. 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`.
+- `PlayerPrefs`, 키 접두사 `ColorShooter.`. 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적·업그레이드 레벨은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`.
 - 기존 키 의미를 바꾸면 `CampaignProgress`의 저장 버전 마이그레이션을 따른다.
+
+## 업그레이드(GameDesign 8.10)
+- 항목 정의(이름·최대 레벨·비용·수치·보이는 때·값 표시 형식)는 `03.Data/UpgradeConfig`(GameAssets에서 참조) 하나에서 고친다. 엑셀은 쓰지 않는다. 코드 기본값(`UpgradeConfig._items`)과 에셋 수치는 `UpgradeTests`가 8.10 표와 비교하므로 수치를 바꾸면 테스트의 표도 함께 고친다.
+- 레벨은 `ProfileData.Upgrades`(`UpgradeRecord`: Type, Level)에 저장하고 `UpgradeShop`으로만 읽고 산다(`TryBuy`는 레벨을 올린 뒤 `CurrencyWallet.TrySpend`로 함께 저장). 목록에 없는 항목은 LV.0이라 항목을 추가해도 저장 버전을 올리지 않는다. 진행 초기화(`MetaProfile.ResetAll`)가 골드와 함께 지운다.
+- `UpgradeType`은 저장에 숫자로 들어가므로 새 항목은 맨 뒤에 더한다. 효과는 판에서 `StageUpgrades`가 적용한다(능력치는 `StageManager.Awake`, 드롭·시작 방어막·시작 보급은 플레이 시작 때). 새 효과도 여기에 더한다.
+- 시험은 `script eval`로 `MetaProfile.Data.Upgrades`·`Gold`와 `ColorShooter.ClearedStages`를 바꾼 뒤 플레이 모드에 들어간다(저장 백업·복원 필수).
 
 ## 목표(퀘스트·업적) 시스템
 - 목록의 원본은 `Docs/Goals.xlsx`다. `GoalSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시를 비교해, 바뀌었으면 검증한 뒤 `03.Data/GoalTable.json`(GameAssets에서 참조, 같은 경로에 덮어써 GUID 유지)과 `Docs/Goals.md`를 만든다(메뉴 `ColorShooter/Import Goals`로 강제 실행). 시트 읽기·검증은 `GoalSheet`, 문서는 `GoalSheetMarkdown`, 원본 읽기·해시·파일 쓰기는 스테이지 임포터와 함께 쓰는 `SheetFiles`가 맡는다. 오류가 있으면 아무것도 쓰지 않는다. 두 생성 파일은 엑셀과 함께 커밋한다(엑셀은 diff가 안 보여서 JSON·md로 변경을 본다).
