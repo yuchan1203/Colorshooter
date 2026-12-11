@@ -116,6 +116,29 @@ public class GoalSheetTests
         AssertHasError(ParseErrors(sheets), "0 이상의 정수");
     }
 
+    // 통계 키는 한국어 이름이나 enum 이름만 받는다. 숫자는 Enum.TryParse가 받아 정의 안 된 값까지 통과했었다.
+    [TestCase("3")]
+    [TestCase("99")]
+    [TestCase("TotalKills, GamesPlayed")]
+    public void 통계_키에_숫자나_정의되지_않은_값을_쓰면_막는다(string stat)
+    {
+        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(_sheets);
+        List<string[]> quests = sheets[GoalSheet.QuestSheet];
+        SheetTestData.Set(quests, SheetTestData.FirstDataRow(quests), "통계 키", stat);
+        AssertHasError(ParseErrors(sheets), "통계 키");
+    }
+
+    [Test]
+    public void enum은_이름으로만_읽는다()
+    {
+        Assert.IsTrue(EnumNames.TryParse("TotalKills", out StatKey key));
+        Assert.AreEqual(StatKey.TotalKills, key);
+        Assert.IsFalse(EnumNames.TryParse("3", out StatKey _));
+        Assert.IsFalse(EnumNames.TryParse("-1", out StatKey _));
+        Assert.IsFalse(EnumNames.TryParse("totalkills", out StatKey _));
+        Assert.IsFalse(EnumNames.TryParse("", out StatKey _));
+    }
+
     [Test]
     public void 한_판_조건식이_틀리면_막는다()
     {

@@ -84,4 +84,43 @@ public class StageSheetTests
         StageSheet.Parse(sheets, CampaignProgress.TotalStages, errors);
         Assert.IsTrue(errors.Any(e => e.Contains("없는적")), "받은 오류:\n- " + string.Join("\n- ", errors));
     }
+
+    // 빈 칸이 기본값(콤보 목표 0 → 셋째 별 공짜 등)으로 조용히 바뀌지 않는다.
+    [TestCase(StageSheet.StageSheetName, "콤보 목표")]
+    [TestCase(StageSheet.StageSheetName, "번호")]
+    [TestCase(StageSheet.WaveSheetName, "수")]
+    [TestCase(StageSheet.WaveSheetName, "속도")]
+    [TestCase(StageSheet.FormationSheetName, "x")]
+    [TestCase(StageSheet.BossSheetName, "껍질")]
+    [TestCase(StageSheet.LaserSheetName, "x")]
+    public void 필수_칸이_비면_막는다(string sheet, string column)
+    {
+        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(XlsxReader.Read(new MemoryStream(_bytes)));
+        List<string[]> rows = sheets[sheet];
+        SheetTestData.Set(rows, SheetTestData.FirstDataRow(rows), column, "");
+
+        List<string> errors = new List<string>();
+        StageSheet.Parse(sheets, CampaignProgress.TotalStages, errors);
+        Assert.IsTrue(errors.Any(e => e.Contains($"'{column}': 비었습니다")), "받은 오류:\n- " + string.Join("\n- ", errors));
+    }
+
+    [Test]
+    public void 프리팹을_찾지_못하면_쓰기_전에_막는다()
+    {
+        // 이름 표의 프리팹 이름만 잠시 바꿔 본다(프리팹 파일은 건드리지 않는다).
+        StageSheetNames.EnemyEntry original = StageSheetNames.Enemies["일반"];
+        StageSheetNames.EnemyEntry broken = original;
+        broken.Prefab = "없는프리팹";
+        StageSheetNames.Enemies["일반"] = broken;
+        try
+        {
+            List<string> errors = new List<string>();
+            StageSheetImporter.Build(_bytes, errors, new List<string>(), out _);
+            Assert.IsTrue(errors.Any(e => e.Contains("없는프리팹")), "받은 오류:\n- " + string.Join("\n- ", errors));
+        }
+        finally
+        {
+            StageSheetNames.Enemies["일반"] = original;
+        }
+    }
 }
