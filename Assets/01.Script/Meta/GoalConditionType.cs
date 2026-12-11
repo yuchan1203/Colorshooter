@@ -1,4 +1,4 @@
-// 목표 조건의 형태. 새 형태를 추가하면 GoalTracker의 판정·진행도 함수에만 손댄다.
+// 목표 조건의 형태. 새 형태는 맨 뒤에 더하고 GoalTracker·GoalCatalog와 에디터 GoalSheet·GoalSheetMarkdown에 함께 더한다(meta-goals.md).
 public enum GoalConditionType
 {
     Stat,       // 누적 값 >= 목표값 (StatKey로 값을 고른다. 클리어 스테이지 수도 여기에 든다)

@@ -29,12 +29,12 @@ paths:
 - 시험은 `script eval`로 `MetaProfile.Data.Upgrades`·`Gold`와 `ColorShooter.ClearedStages`를 바꾼 뒤 플레이 모드에 들어간다(저장 백업·복원 필수).
 
 ## 목표(퀘스트·업적) 시스템
-- 목록의 원본은 `Docs/Goals.xlsx`다. `GoalSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시를 비교해, 바뀌었으면 검증한 뒤 `03.Data/GoalTable.json`(GameAssets에서 참조, 같은 경로에 덮어써 GUID 유지)과 `Docs/Goals.md`를 만든다(메뉴 `ColorShooter/Import Goals`로 강제 실행). 시트 읽기·검증은 `GoalSheet`, 문서는 `GoalSheetMarkdown`, 원본 읽기·해시·파일 쓰기는 스테이지 임포터와 함께 쓰는 `SheetFiles`가 맡는다. 오류가 있으면 아무것도 쓰지 않는다. 두 생성 파일은 엑셀과 함께 커밋한다(엑셀은 diff가 안 보여서 JSON·md로 변경을 본다).
+- 목록의 원본은 `Docs/Goals.xlsx`다. `GoalSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시를 비교해, 바뀌었으면 검증한 뒤 `03.Data/GoalTable.json`(GameAssets에서 참조, 같은 경로에 덮어써 GUID 유지)과 `Docs/Goals.md`를 만든다(메뉴 `ColorShooter/Import Goals (Goals.xlsx)`로 강제 실행). 시트 읽기·검증은 `GoalSheet`, 문서는 `GoalSheetMarkdown`, 원본 읽기·해시·파일 쓰기는 스테이지 임포터와 함께 쓰는 `SheetFiles`가 맡는다. 오류가 있으면 아무것도 쓰지 않는다. 두 생성 파일은 엑셀과 함께 커밋한다(엑셀은 diff가 안 보여서 JSON·md로 변경을 본다).
 - `GoalCatalog`는 JSON을 읽고 캐시한다. 도메인 리로드가 꺼져 있어 임포터가 변환 뒤 `GoalCatalog.Reload()`를 부른다. 팝업 표시 순서는 목록 순서다.
 - `Id`는 저장 키라 바꾸거나 재사용하지 않는다. 임포터가 중복·폐기 Id 재사용·말없이 사라진 Id(이전 JSON 기준)를 막는다. 옮긴 Id는 `MetaProfile` 불러올 때 저장 상태가 새 Id로 넘어간다.
 - 시트의 한국어 통계 키 이름과 설명 자동 문구는 `GoalSheetLabels`, 한 판 조건식의 이름은 `RunCondition`에 있다. 엑셀 `목록` 시트(드롭다운 출처)와 같게 유지한다. 새 `StatKey`(맨 뒤에 추가, 값은 `GoalTracker.ReadStat`)나 `RunStats` 값을 조건에 쓰려면 여기와 `목록` 시트에 함께 더한다.
 - 퀘스트 묶음은 통계 키로 정해진다. 임포터가 묶음을 처음 나온 줄 자리에 모으고 목표 순으로 정렬해 `GoalRow.Group`에 통계 키 이름을 넣고, `GoalListPopup`이 같은 `Group`을 한 줄로 묶어 아직 받지 않은 가장 앞 단계를 보여 준다.
-- 조건 종류: `Stat`(누적 값. `StatKey`로 고르고 `GoalTracker.ReadStat` 한 곳에서 읽는다. 클리어 스테이지 수는 `StatKey.ClearedStages`), `Run`(클리어한 한 판의 `RunStats` 판정식, 엑셀 '한 판 조건'), `KillsByKind`(종류별 처치, 엑셀 통계 키 '모든 적 종류 처치', 보스는 목표의 1/10). 새 조건 종류는 `GoalTracker`의 판정·진행도 함수 두 곳에만 추가한다.
+- 조건 종류: `Stat`(누적 값. `StatKey`로 고르고 `GoalTracker.ReadStat` 한 곳에서 읽는다. 클리어 스테이지 수는 `StatKey.ClearedStages`), `Run`(클리어한 한 판의 `RunStats` 판정식, 엑셀 '한 판 조건'), `KillsByKind`(종류별 처치, 엑셀 통계 키 '모든 적 종류 처치', 보스는 목표의 1/10). 새 조건 종류는 `GoalConditionType` 맨 뒤에 더하고, `GoalTracker`(판정·진행도), `GoalCatalog`(JSON 읽기), 에디터의 `GoalSheet`(시트 읽기·검증)·`GoalSheetMarkdown`(문서)에 함께 더한다. 시트에서 고르는 한국어 이름이 필요하면 `GoalSheetLabels`와 엑셀 `목록` 시트에도 더한다.
 - 상태는 `ProfileData.Goals`(`GoalRecord`: Id, State 0 진행 중 · 1 달성 · 2 받음)에 저장한다. 목록에 없는 목표는 진행 중으로 보므로 목표를 추가해도 저장 버전을 올리지 않는다.
 - `GoalTracker.Evaluate`는 판 정산(`StageSettlement`), 메인 화면 진입(`MainSceneUI.Start`), 배경 도형 터뜨리기(`MainSceneAmbient`)에서 부른다. 상태가 바뀌면 `GoalTracker.Changed`로 빨간 점과 목록 팝업이 갱신된다.
 

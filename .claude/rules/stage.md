@@ -17,12 +17,11 @@ paths:
 
 ## 스테이지 데이터
 - 원본은 `Docs/Stages.xlsx`다. 스테이지 에셋(`03.Data/Stages/StageNN`)을 손으로 고치지 않는다(다음 반영 때 덮어쓰인다).
-- `StageSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시(`CampaignConfig._sourceHash`)를 비교해, 바뀌었으면 검증한 뒤 에셋과 `Docs/Stages.md`를 만든다(메뉴 `ColorShooter/Import Stages`로 강제 실행). 오류가 있으면 아무것도 쓰지 않고 시트·행 번호와 함께 콘솔에 알린다. 엑셀과 `Stages.md`를 함께 커밋한다.
+- `StageSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시(`CampaignConfig._sourceHash`)를 비교해, 바뀌었으면 검증한 뒤 에셋과 `Docs/Stages.md`를 만든다(메뉴 `ColorShooter/Import Stages (Stages.xlsx)`로 강제 실행). 오류가 있으면 아무것도 쓰지 않고 시트·행 번호와 함께 콘솔에 알린다. 엑셀과 `Stages.md`를 함께 커밋한다.
 - 에셋은 지우지 않고 제자리에서 고쳐 GUID를 지킨다. 스테이지 수는 `CampaignProgress.TotalStages`와 같아야 한다.
 - 시트의 한국어 이름(적·색·아이템·소개 요소)은 `StageSheetNames`에 있고 엑셀 `목록` 시트와 같게 유지한다. 새 적 종류는 `Enemies`(종류·프리팹·느린 적 여부)와 `EnemyElement`, 새 아이템은 `Items`·`ItemElement`에 더한다.
 - 구성 규칙 1~7과 콤보 어림은 `StageSheetCheck`에 있다(GameDesign 5.4). 시트를 고친 뒤 `Stages.md`의 경고를 본다.
 - 시트를 스크립트로 고칠 때는 드롭다운·서식이 남는 도구(엑셀 COM 또는 스크래치 venv의 openpyxl)를 쓴다.
-- 캠페인 빌더(`CampaignBuilder`)와 `_Legacy` 원본은 지웠다. 빌더가 만들던 적 프리팹(분열·카멜레온·힐러·쌍둥이·돌진)은 이제 보통 프리팹이다.
 
 ## 진행 흐름
 - 스테이지 인트로(GameDesign 7)는 `GameHUD`가 `Overlay` 캔버스에 만드는 `StageIntro`가 게임 시간으로 진행하고, `StageManager.RunStage`가 `GameHUD.Intro.GoReached`를 기다린 뒤 플레이를 시작한다(그때까지 `PlayerAttack`을 끈다). 짧은 인트로 여부는 `StageManager`의 정적 `_lastStartedStage`로 정한다.
