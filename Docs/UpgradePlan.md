@@ -12,7 +12,7 @@
 | 3 | 데이터와 저장 | 완료(2026-12-11) |
 | 4 | 조이스틱 이동 | 완료(2026-12-11) |
 | 5 | 게임에 효과 적용 | 완료(2026-12-11) |
-| 6 | 메인 화면 버튼과 업그레이드 팝업 | 대기 |
+| 6 | 메인 화면 버튼과 업그레이드 팝업 | 완료(2026-12-11) |
 | 7 | 마무리: `Joystick Pack` 삭제, 문서 정리, 이 계획서 삭제 | 대기 |
 
 - 단계를 끝낼 때마다 이 표를 갱신하고 커밋한다. 단계 안에서도 이유가 다른 변경(기능, 데이터 정리, 문서)은 커밋을 나눈다.
@@ -33,6 +33,7 @@
 - **드롭 확률** (3단계에서 바꿈): 스테이지 시트 `드롭 확률` 열과 `StageConfig.ItemDropChance`를 지웠고, `StageManager`가 판 시작 때 `UpgradeShop.Value(UpgradeType.DropChance)`를 `ItemDropper.Configure`에 넘긴다. 5단계의 드롭 확률 적용은 끝났다.
 - **조이스틱** (4단계에서 만듦): 계산 `VirtualStick`(Player/, 누른 자리 중심, `TiltOf` 기울기), 입력 `PlayerMovement`(스틱 반지름·무시 범위 직렬화 필드, `SetSpeedMultiplier`, `MaxSpeed`, 꺼지면 스틱을 놓음), 그림 `JoystickArt`(UI/Game, 어두운 판 바탕 + 글 판 손잡이), 게임 중 표시 `JoystickView`(`GameHUD`가 `TopHud` 첫 자식으로 만듦, 경로 `Canvas/TopHud/Joystick/Stick`), 조작 안내 `ControlGuide`가 `JoystickArt`를 씀. 테스트 `VirtualStickTests`.
 - **효과 적용** (5단계에서 만듦): `StageUpgrades`(Stage/)의 `ApplyStats`를 `StageManager.Awake`에서(최대 체력 `HealthComponent.SetMaxHealth`, 이동 `PlayerMovement.SetSpeedMultiplier`, 지속 `PlayerEffects.SetDurationMultiplier`), `ApplyOnPlay`를 `RunStage`의 `Playing` 직후에 부른다(`ItemDropper.Configure(확률, 목록, 끌림 거리)`, 시작 방어막, 시작 보급 `ItemDropper.SupplyGround`). 끌림 거리는 아이템마다 `ItemPickup.AttractRadius`. `HudHealth`는 최대 체력이 바뀌면 하트 칸을 다시 만든다(HUD가 먼저 만들어져도 맞는다). `DevClearStage`는 플레이 시작 없이 끝나므로 시작 방어막·보급을 하지 않는다.
+- **팝업** (6단계에서 만듦): `UpgradePopup`(UI/Popup, `PopupBase`)이 처음 열 때 카드를 만들고 열 때마다 보이는 항목을 다시 늘어놓는다. 씬 `Canvas/PopupLayer/UpgradePopup`(통계 팝업을 복제해 만듦, 제목 아래 `Panel/GoldDisplay`), 메뉴 버튼 `Canvas/SafeArea/SideMenu/UpgradeButton`(퀘스트 버튼 복제, 빨간 점 없음). 아이콘은 `IconGraphic`에 `ArrowUp`·`Drop`·`Wing`·`Magnet`·`Crate`를 맨 뒤에 더했고 항목→아이콘은 `UpgradePopup.IconOf`. 값 사이 화살표는 UI 글꼴에 `→`가 없어(폴백 글꼴에서 가져오면 ThirdParty의 `LiberationSans SDF - Fallback` 에셋이 바뀐다) `ArrowRight` 아이콘으로 그린다. `GoldDisplay`는 줄 때도 굴러간다(늘 때만 튄다).
 - **`Joystick Pack` 사용처**: 없다(2026-12-11 GUID·코드 조사). 언급은 CLAUDE.md ThirdParty 목록 한 줄뿐이다.
 
 ## 기획 위치 (1단계 결정이 옮겨 간 곳)
@@ -124,7 +125,10 @@
 확인
 - PlayerPrefs 백업 → 프로필의 업그레이드 레벨을 LV.0과 최대로 바꿔 가며 GameScene에서 `script_eval`로 최대 체력, 드롭 확률, 이동 최고 속도, 끌림 거리, 아이템 지속 시간을 읽는다 → 시작 방어막(HUD 방패)과 시작 보급(6번 이후 스테이지에서 보급품이 떨어짐)을 캡처 → HUD 하트 1칸·5칸 캡처 → 복원 + 도메인 리로드.
 
-### 6단계 — 메인 화면 버튼과 업그레이드 팝업 (8.10 팝업, 8.1)
+### 6단계 — 메인 화면 버튼과 업그레이드 팝업 (8.10 팝업, 8.1) (완료)
+
+결과: 위 「지금 사실」의 팝업. EditMode 120개 통과. 플레이 모드 메인 화면에서 저장 값을 바꿔 확인 — 클리어 4번: 3개(체력·이동·시작 방어막), 골드 3,000에서 체력을 사면 LV.1·`2 → 3`, 팝업·왼쪽 위 골드가 500으로 굴러 내려감, 2,500G 버튼 둘이 흐려지고 눌러도 사지지 않음. 클리어 5번: 7개가 표 순서대로, 최대 레벨(체력 LV.4, 방어막 LV.1, 드롭 LV.10)은 `MAX`와 지금 값만. 닫기 버튼·막으로 닫힘. 환경설정 진행 초기화 뒤 골드 0·모두 LV.0·3개만. 캡처 확인. 저장은 백업·복원 후 같음, 도메인 리로드함.
+미확인: Esc(뒤로가기)로 닫기(모든 팝업이 함께 쓰는 `PopupManager` 코드이고 에디터 도구로 키 입력을 넣지 못함), 실제 손가락으로 누를 때의 소리·눌림.
 
 할 일
 - MainScene 서브 메뉴 다섯째(퀘스트 아래) `업그레이드` 슬라임 버튼: 위쪽 화살표 흰 아이콘(`IconGraphic`에 모양이 없으면 더한다), 빨간 점 없음, 등장 연출 차례에 넣는다. 씬 구성은 스크래치 빌더 스크립트를 `script_run`으로 실행해 저장한다.
@@ -157,4 +161,4 @@
 
 ## 정할 것
 
-1. **항목 아이콘**: 제안 — 드롭 확률 젤리 방울, 최대 체력 하트, 이동 속도 날개(또는 겹 화살표), 끌림 범위 자석, 지속 시간 모래시계, 시작 방어막 방패, 시작 보급 낙하산 상자. 6단계에서 그려 보여 주고 정한다.
+없음. (항목 아이콘은 제안대로 그려 8.10에 적었다. 바꾸고 싶으면 `IconGraphic` 모양만 고친다.)
