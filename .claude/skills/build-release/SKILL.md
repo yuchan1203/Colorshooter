@@ -20,7 +20,7 @@ description: Color Shooter를 현재 PlayerSettings 버전으로 WebGL 빌드하
    - `index.html`이 `ColorShooter v<버전>.` 파일을 가리키고 `unity-stage`(반응형 템플릿)를 담고 있다.
    - 빌드 결과가 Succeeded이고 오류가 0개다.
 6. **ZIP.** `Builds/Zip Files/ColorShooter v<버전>.zip`을 만든다. 같은 이름이 이미 있으면 크기·날짜를 알리고 덮어쓴다(같은 버전을 다시 빌드한 것이므로). 안의 구조는 기존 ZIP과 같게 맨 위에 `ColorShooter v<버전>/` 폴더를 두고, 경로 구분은 `/`로 한다. PowerShell의 `Compress-Archive` 대신 파이썬 `zipfile`(`ZIP_DEFLATED`, `arcname`을 직접 지정)을 쓰면 구조가 확실하다. 만든 뒤 항목 수와 크기를 확인한다(옛 이름 파일이 섞이면 약 25MB씩 커진다. 정상은 약 25MB).
-7. **태그.** `git tag`에 `v<버전>`이 없으면 현재 `HEAD`에 주석 태그를 만든다(`git tag -a v0.13 -m "v0.13: 한 줄 요약"`, 요약은 `Docs/GameDesign.md` 변경 이력의 같은 버전 행에서 가져오고 없으면 사용자에게 한 줄을 묻는다). 이미 있으면 옮기지 말고 어느 커밋을 가리키는지만 알린다. `Assets/`·`ProjectSettings/`에 커밋 안 된 게임 변경이 있으면 태그 전에 알린다(빌드와 태그가 다른 내용일 수 있다). 푸시하지 않는다. 사용자가 요청할 때만 `git push origin v<버전>`.
+7. **태그.** `git tag`에 `v<버전>`이 없으면 현재 `HEAD`에 주석 태그를 만든다(`git tag -a v0.13 -m "v0.13: 한 줄 요약"`, 요약은 이전 태그부터 `HEAD`까지의 feat·fix 커밋 제목을 보고 한 줄로 쓴다. 기획서에는 버전을 적지 않는다). 이미 있으면 옮기지 말고 어느 커밋을 가리키는지만 알린다. `Assets/`·`ProjectSettings/`에 커밋 안 된 게임 변경이 있으면 태그 전에 알린다(빌드와 태그가 다른 내용일 수 있다). 푸시하지 않는다. 사용자가 요청할 때만 `git push origin v<버전>`.
 8. **보고.** 버전, 빌드 결과(성공·경고·크기·걸린 시간), ZIP 경로와 크기, 지운 옛 파일 수, 태그 결과를 짧게 알린다. 실행해 보지 않은 것은 미확인으로 쓴다(브라우저 실행, 전체화면, 모바일은 사용자가 확인한다).
 
 ## 하지 않는 것

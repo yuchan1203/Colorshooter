@@ -1,8 +1,6 @@
-> Color Shooter 기획서의 한 장이다. 머리말·변경 이력·목차와 1~4장, 9~10장은 [GameDesign.md](../GameDesign.md)에 있다.
+> Color Shooter 기획서의 한 장이다. 머리말·목차와 1~4장, 9~10장은 [GameDesign.md](../GameDesign.md)에 있다.
 
 ## 8. 메인 화면과 메타 시스템
-
-> 각 절의 "상태"는 v0.6 구현 기준이다.
 
 ### 8.1 메인 화면 (MainScene) — 상태: 구현됨
 
