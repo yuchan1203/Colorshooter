@@ -14,6 +14,7 @@ public class GameAssets : ScriptableObject
     [SerializeField] private GoldRewardConfig _goldReward;
     [SerializeField] private StagePacingConfig _stagePacing;
     [SerializeField] private SoundSet _sounds;
+    [SerializeField] private UpgradeConfig _upgrades;
     [Tooltip("Docs/Goals.xlsx에서 만든 퀘스트·업적 표")]
     [SerializeField] private TextAsset _goalTable;
 
@@ -54,5 +55,6 @@ public class GameAssets : ScriptableObject
     public static GoldRewardConfig GoldReward => Instance != null ? Instance._goldReward : null;
     public static StagePacingConfig StagePacing => Instance != null ? Instance._stagePacing : null;
     public static SoundSet Sounds => Instance != null ? Instance._sounds : null;
+    public static UpgradeConfig Upgrades => Instance != null ? Instance._upgrades : null;
     public static TextAsset GoalTable => Instance != null ? Instance._goalTable : null;
 }

@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5057c1f54e7ea941a3f8b2e2dce9980, type: 3}
+  m_Name: UpgradeConfig
+  m_EditorClassIdentifier: ColorShooter::UpgradeConfig
+  _items:
+  - Type: 0
+    Name: "\uC544\uC774\uD15C \uB4DC\uB86D \uD655\uB960 \uC99D\uAC00"
+    MaxLevel: 10
+    Cost: 500
+    BaseValue: 0.01
+    PerLevel: 0.01
+    RequiredClears: 5
+    Format: 0
+  - Type: 1
+    Name: "\uCD5C\uB300 \uCCB4\uB825 \uC99D\uAC00"
+    MaxLevel: 4
+    Cost: 2500
+    BaseValue: 1
+    PerLevel: 1
+    RequiredClears: 0
+    Format: 1
+  - Type: 2
+    Name: "\uC774\uB3D9 \uC18D\uB3C4 \uC99D\uAC00"
+    MaxLevel: 5
+    Cost: 500
+    BaseValue: 0
+    PerLevel: 0.1
+    RequiredClears: 0
+    Format: 2
+  - Type: 3
+    Name: "\uC544\uC774\uD15C \uB04C\uB9BC \uBC94\uC704"
+    MaxLevel: 5
+    Cost: 500
+    BaseValue: 1.1
+    PerLevel: 0.2
+    RequiredClears: 5
+    Format: 3
+  - Type: 4
+    Name: "\uC544\uC774\uD15C \uC9C0\uC18D \uC2DC\uAC04"
+    MaxLevel: 5
+    Cost: 500
+    BaseValue: 0
+    PerLevel: 0.1
+    RequiredClears: 5
+    Format: 2
+  - Type: 5
+    Name: "\uC2DC\uC791 \uBC29\uC5B4\uB9C9"
+    MaxLevel: 1
+    Cost: 2500
+    BaseValue: 0
+    PerLevel: 1
+    RequiredClears: 0
+    Format: 4
+  - Type: 6
+    Name: "\uC2DC\uC791 \uBCF4\uAE09"
+    MaxLevel: 1
+    Cost: 2500
+    BaseValue: 0
+    PerLevel: 1
+    RequiredClears: 5
+    Format: 4

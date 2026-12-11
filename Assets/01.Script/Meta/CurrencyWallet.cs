@@ -1,6 +1,6 @@
 using System;
 
-// 골드 지갑. 들어오는 곳: 플레이·클리어·별(스테이지 정산), 퀘스트·업적 보상. 쓰는 곳은 이후 상점 등에서 TrySpend로 붙인다.
+// 골드 지갑. 들어오는 곳: 플레이·클리어·별(스테이지 정산), 퀘스트·업적 보상. 쓰는 곳: 업그레이드(UpgradeShop.TryBuy).
 public static class CurrencyWallet
 {
     // (현재 골드, 변화량)

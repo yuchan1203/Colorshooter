@@ -19,4 +19,5 @@ MonoBehaviour:
   _goldReward: {fileID: 11400000, guid: 10c2354d6f1142941bcfea9dfb7ece83, type: 2}
   _stagePacing: {fileID: 11400000, guid: 8e065a429cbcf224786ab2ea38b73ad7, type: 2}
   _sounds: {fileID: 11400000, guid: edb811fa613042849a2a2bf18dde3f29, type: 2}
+  _upgrades: {fileID: 11400000, guid: 0e3b4620b583a5e42a00ba60936937fd, type: 2}
   _goalTable: {fileID: 4900000, guid: e423cfafec443f74f840ab2f8e1c76c8, type: 3}
