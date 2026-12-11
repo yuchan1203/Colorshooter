@@ -258,30 +258,13 @@ public class StageInfoCard : MonoBehaviour
         _icons = MapUi.NewRect("Icons", rect);
         TopRow(_icons, PaddingTop + TitleHeight + DetailHeight, IconRow);
 
-        // 시작: 주 행동 색 슬라임. 바닥 가운데 pivot이라 그림자가 판에 붙은 채 출렁인다.
-        SlimeView slime = SlimeUi.Create(rect, "StartButton", UIRole.Primary, new Vector2(ButtonWidth, ButtonHeight), SlimeEyeStyle.Open);
+        // 시작: 주 행동 색 슬라임. 그림자가 판에 붙은 채 출렁인다.
+        SlimeView slime = SlimeUi.CreateButton(rect, "StartButton", new Vector2(ButtonWidth, ButtonHeight), ButtonEyeDrop, "시작",
+            font, UiText.Body, out _startButton);
         RectTransform buttonRect = slime.Root;
         buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0.5f, 0f);
-        buttonRect.pivot = new Vector2(0.5f, 0f);
         buttonRect.anchoredPosition = new Vector2(0f, _background.Depth + PaddingBottom - ButtonSink);
-        SlimeUi.PlaceEyes(slime.Body, slime.Eyes, ButtonEyeDrop);
-
-        // 글자 칸: 몸 바닥 음영 위부터 눈 바로 아래까지
-        Rect body = slime.Body.BodyRect;
-        Rect box = buttonRect.rect;
-        float eyeBottom = body.yMax - body.height * ButtonEyeDrop - slime.Eyes.EyeSize * 0.5f;
-        TMP_Text label = NewText("Label", slime.Content, font, UiText.Body, palette.Get(UIRole.Primary).Text);
-        label.text = "시작";
-        RectTransform labelRect = label.rectTransform;
-        labelRect.anchorMin = Vector2.zero;
-        labelRect.anchorMax = new Vector2(1f, 0f);
-        labelRect.pivot = new Vector2(0.5f, 0f);
-        labelRect.offsetMin = new Vector2(16f, body.yMin + body.height * 0.07f - box.yMin);
-        labelRect.offsetMax = new Vector2(-16f, eyeBottom - 2f - box.yMin);
-
-        _startButton = buttonRect.gameObject.AddComponent<Button>();
         _startButton.onClick.AddListener(OnStartClicked);
-        JellyStyle.MakeButton(_startButton);
     }
 
     // 꼬리 묶음의 원점은 카드 가장자리이고 +x가 노드 쪽이다. 윤곽 삼각형과 바탕 삼각형의 비스듬한 변이 나란하도록

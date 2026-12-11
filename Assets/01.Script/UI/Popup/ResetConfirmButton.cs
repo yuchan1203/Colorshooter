@@ -113,17 +113,17 @@ public class ResetConfirmButton : MonoBehaviour
         // 위험 색 톤 윤곽 판. 글자와 줄어드는 막대는 눌릴 때 두께만큼 함께 내려가는 묶음(Content)에 둔다.
         JellyBoxGraphic plate = JellyStyle.Box(row, "ResetButton", UIRole.Danger);
         RectTransform buttonRect = plate.rectTransform;
-        Fill(buttonRect);
+        MapUi.Stretch(buttonRect);
         float depth = plate.PressDepth;
-        RectTransform content = NewRect("Content", buttonRect);
-        Fill(content);
+        RectTransform content = MapUi.NewRect("Content", buttonRect);
+        MapUi.Stretch(content);
         Button button = buttonRect.gameObject.AddComponent<Button>();
         button.onClick.AddListener(OnClicked);
         JellyStyle.MakeButton(button, content);
 
         TMP_Text label = JellyStyle.CreateText(content, "Label", "초기화", font, UiText.Body, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        Fill(label.rectTransform);
+        MapUi.Stretch(label.rectTransform);
         label.margin = new Vector4(0f, 0f, 0f, depth);
         JellyStyle.Label(label, UIRole.Danger);
 
@@ -152,27 +152,12 @@ public class ResetConfirmButton : MonoBehaviour
         bubbleRect.offsetMax = new Vector2(0f, BubbleHeight);
         _bubbleText = JellyStyle.CreateText(bubbleRect, "Text", string.Empty, font, UiText.Small, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        Fill(_bubbleText.rectTransform);
+        MapUi.Stretch(_bubbleText.rectTransform);
         _bubbleText.margin = new Vector4(0f, 0f, 0f, bubbleBox.PressDepth);
         _bubbleText.textWrappingMode = TextWrappingModes.Normal;
         JellyStyle.Label(_bubbleText, UIRole.Dark);
         _bubble = bubbleRect.gameObject.AddComponent<CanvasGroup>();
         _bubble.alpha = 0f;
         _bubble.blocksRaycasts = false;
-    }
-
-    private static RectTransform NewRect(string name, Transform parent)
-    {
-        RectTransform rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-        rect.SetParent(parent, false);
-        return rect;
-    }
-
-    private static void Fill(RectTransform rect)
-    {
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
     }
 }

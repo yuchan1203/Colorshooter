@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // 받기를 눌러도 바로 다시 정렬하지 않는다. 누른 줄이 눈앞에서 사라지지 않게 하기 위해서다.
 // 같은 묶음(GoalDefinition.Group)의 목표는 한 줄을 같이 쓰고, 아직 받지 않은 가장 앞 단계를 보여 준다.
 // 단계를 받으면 그 줄이 제자리에서 다음 단계로 바뀐다.
-public class GoalListPopup : PopupBase
+public class GoalListPopup : ListPopup
 {
     private const float RowHeight = 150f;
     private const float RowGap = 10f;
@@ -24,9 +24,6 @@ public class GoalListPopup : PopupBase
     private const float ClaimEyeDrop = 0.18f;  // 배에 글자를 얹으려고 눈을 위로 올린다
 
     [SerializeField] private GoalKind _kind;
-    [SerializeField] private TMP_Text _title;
-    [SerializeField] private ScrollRect _scroll;
-    [SerializeField] private RectTransform _content;
     [SerializeField] private Button _claimAllButton;
 
     private class RowView
@@ -45,12 +42,13 @@ public class GoalListPopup : PopupBase
     }
 
     private readonly List<RowView> _rows = new List<RowView>();
-    private bool _built;
     private RectTransform _viewport;
     private float _viewportTop;
     private float _viewportHeight;
 
     public GoalKind Kind => _kind;
+
+    protected override string TitleText => _kind == GoalKind.Quest ? "퀘스트" : "업적";
 
     private void Awake()
     {
@@ -67,36 +65,22 @@ public class GoalListPopup : PopupBase
         GoalTracker.Changed -= Refresh;
     }
 
-    protected override void OnOpened()
+    protected override void RefreshList()
     {
-        if (!_built) Build();
         Arrange();
         Refresh();
-
-        if (_scroll != null)
-        {
-            _scroll.StopMovement();
-            _scroll.verticalNormalizedPosition = 1f;
-        }
     }
 
-    private void Build()
+    protected override void BuildList()
     {
-        _built = true;
-        if (_title != null)
-        {
-            _title.text = _kind == GoalKind.Quest ? "퀘스트" : "업적";
-            JellyStyle.Label(_title, UIRole.Menu);
-        }
         if (_scroll != null)
         {
             _viewport = (RectTransform)_scroll.transform;
             _viewportTop = _viewport.anchoredPosition.y;
             _viewportHeight = _viewport.sizeDelta.y;
         }
-        if (_content == null) return;
 
-        TMP_FontAsset font = _title != null ? _title.font : null;
+        TMP_FontAsset font = Font;
 
         Dictionary<string, RowView> groups = new Dictionary<string, RowView>();
         foreach (GoalDefinition goal in GoalCatalog.All)
@@ -113,8 +97,7 @@ public class GoalListPopup : PopupBase
             if (goal.Group != null) groups.Add(goal.Group, row);
         }
 
-        _content.sizeDelta = new Vector2(_content.sizeDelta.x, _rows.Count * (RowHeight + RowGap));
-        if (_scroll != null) ScrollMoreHint.Attach(_scroll);
+        SetContentHeight(_rows.Count * (RowHeight + RowGap));
     }
 
     // 목록 줄 판(흰 바탕, 연한 윤곽) 위 왼쪽에 이름·조건·진행도, 오른쪽에 보상과 상태 버튼.
@@ -128,22 +111,12 @@ public class GoalListPopup : PopupBase
         RowView row = new RowView { Goal = goal };
         row.Steps.Add(goal);
 
-        GameObject rowObject = new GameObject("Row_" + goal.Id, typeof(RectTransform));
-        row.Rect = (RectTransform)rowObject.transform;
-        row.Rect.SetParent(_content, false);
-        row.Rect.anchorMin = new Vector2(0f, 1f);
-        row.Rect.anchorMax = new Vector2(1f, 1f);
-        row.Rect.pivot = new Vector2(0.5f, 1f);
-        row.Rect.sizeDelta = new Vector2(0f, RowHeight);
-
-        JellyBoxGraphic background = rowObject.AddComponent<JellyBoxGraphic>();
-        background.SetColors(palette.RowFill, palette.RowEdge);
-        background.raycastTarget = false;
+        row.Rect = NewRow("Row_" + goal.Id, RowHeight, out JellyBoxGraphic background);
         float lift = background.Depth * 0.5f;
 
         // 왼쪽: 이름, 조건, 진행도
-        row.Title = Text(row.Rect, "Title", font, UiText.Body, paper.Text, new Vector2(24f, 38f + lift), new Vector2(500f, 50f));
-        row.Description = Text(row.Rect, "Description", font, UiText.Small, noteColor, new Vector2(24f, -4f + lift), new Vector2(500f, 40f));
+        row.Title = LeftText(row.Rect, "Title", font, UiText.Body, paper.Text, new Vector2(24f, 38f + lift), new Vector2(500f, 50f));
+        row.Description = LeftText(row.Rect, "Description", font, UiText.Small, noteColor, new Vector2(24f, -4f + lift), new Vector2(500f, 40f));
         // 긴 조건 설명은 한 줄에 들어가도록 글자를 줄인다.
         row.Description.enableAutoSizing = true;
         row.Description.fontSizeMin = 22f;
@@ -152,58 +125,41 @@ public class GoalListPopup : PopupBase
         RectTransform barBack = Bar(row.Rect, "BarBack", UIRole.Dark, new Vector2(24f, -46f + lift), new Vector2(330f, 22f));
         row.BarFill = Bar(barBack, "BarFill", UIRole.Primary, Vector2.zero, new Vector2(0f, 22f));
         row.BarFill.anchoredPosition = Vector2.zero;
-        row.Progress = Text(row.Rect, "Progress", font, UiText.Small, noteColor, new Vector2(366f, -46f + lift), new Vector2(160f, 34f));
+        row.Progress = LeftText(row.Rect, "Progress", font, UiText.Small, noteColor, new Vector2(366f, -46f + lift), new Vector2(160f, 34f));
         row.Progress.enableAutoSizing = true;
         row.Progress.fontSizeMin = 22f;
         row.Progress.fontSizeMax = UiText.Small;
 
         // 오른쪽: 보상(동전 + 금액)과 상태 버튼
-        RectTransform coinRect = NewRect("Coin", row.Rect, new Vector2(ButtonLeft, 38f + lift), new Vector2(44f, 44f));
+        RectTransform coinRect = PlaceLeft(MapUi.NewRect("Coin", row.Rect), new Vector2(ButtonLeft, 38f + lift), new Vector2(44f, 44f));
         IconGraphic coin = coinRect.gameObject.AddComponent<IconGraphic>();
         coin.IconShape = IconGraphic.Shape.Coin;
         coin.color = palette.Get(UIRole.Reward).Edge;
         coin.raycastTarget = false;
-        row.Reward = Text(row.Rect, "Reward", font, UiText.Small, palette.Get(UIRole.Reward).Text,
+        row.Reward = LeftText(row.Rect, "Reward", font, UiText.Small, palette.Get(UIRole.Reward).Text,
             new Vector2(ButtonLeft + 50f, 38f + lift), new Vector2(160f, 50f));
 
-        row.ClaimButton = BuildClaimButton(row, font, palette, lift);
+        row.ClaimButton = BuildClaimButton(row, font, lift);
         BuildStateBox(row, font, palette, lift);
         return row;
     }
 
-    // 받기 가능한 줄의 [받기]: 주 행동 색 슬라임. 바닥 가운데 pivot이라 그림자가 땅에 붙은 채 출렁인다.
-    private GameObject BuildClaimButton(RowView row, TMP_FontAsset font, UIPalette palette, float lift)
+    // 받기 가능한 줄의 [받기]: 주 행동 색 슬라임
+    private static GameObject BuildClaimButton(RowView row, TMP_FontAsset font, float lift)
     {
-        SlimeView slime = SlimeUi.Create(row.Rect, "ClaimButton", UIRole.Primary, ClaimSize, SlimeEyeStyle.Open);
+        SlimeView slime = SlimeUi.CreateButton(row.Rect, "ClaimButton", ClaimSize, ClaimEyeDrop, "받기", font, UiText.Small,
+            out Button button);
         RectTransform rect = slime.Root;
         rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0f);
         rect.anchoredPosition = new Vector2(ButtonLeft + ButtonSize.x * 0.5f, ClaimBottomY + lift);
-        SlimeUi.PlaceEyes(slime.Body, slime.Eyes, ClaimEyeDrop);
-
-        // 글자 칸: 몸 바닥 음영 위부터 눈 바로 아래까지
-        Rect body = slime.Body.BodyRect;
-        Rect box = rect.rect;
-        float eyeBottom = body.yMax - body.height * ClaimEyeDrop - slime.Eyes.EyeSize * 0.5f;
-        TMP_Text label = JellyStyle.CreateText(slime.Content, "Label", "받기", font, UiText.Small,
-            palette.Get(UIRole.Primary).Text, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        RectTransform labelRect = label.rectTransform;
-        labelRect.anchorMin = Vector2.zero;
-        labelRect.anchorMax = new Vector2(1f, 0f);
-        labelRect.pivot = new Vector2(0.5f, 0f);
-        labelRect.offsetMin = new Vector2(16f, body.yMin + body.height * 0.07f - box.yMin);
-        labelRect.offsetMax = new Vector2(-16f, eyeBottom - 2f - box.yMin);
-
-        Button button = rect.gameObject.AddComponent<Button>();
         button.onClick.AddListener(() => Claim(row.Goal.Id));
-        JellyStyle.MakeButton(button);
         return rect.gameObject;
     }
 
     // 진행 중·받음: 빈 칸 색 판에 흰 글자. 버튼이 아니라 누를 수 없다.
     private static void BuildStateBox(RowView row, TMP_FontAsset font, UIPalette palette, float lift)
     {
-        RectTransform rect = NewRect("StateBox", row.Rect, new Vector2(ButtonLeft, ButtonCenterY + lift), ButtonSize);
+        RectTransform rect = PlaceLeft(MapUi.NewRect("StateBox", row.Rect), new Vector2(ButtonLeft, ButtonCenterY + lift), ButtonSize);
         JellyBoxGraphic box = rect.gameObject.AddComponent<JellyBoxGraphic>();
         box.SetColors(palette.EmptyFill, palette.EmptyEdge);
         box.raycastTarget = false;
@@ -266,7 +222,7 @@ public class GoalListPopup : PopupBase
 
     private void Refresh()
     {
-        if (!_built) return;
+        if (!IsBuilt) return;
 
         foreach (RowView row in _rows) RefreshRow(row);
 
@@ -304,40 +260,11 @@ public class GoalListPopup : PopupBase
         row.StateLabel.text = state == GoalState.Claimed ? "완료" : "진행 중";
     }
 
-    private static TMP_Text Text(RectTransform parent, string name, TMP_FontAsset font, float size, Color color,
-        Vector2 leftPosition, Vector2 boxSize)
-    {
-        TMP_Text text = JellyStyle.CreateText(parent, name, string.Empty, font, size, color,
-            new Vector2(0f, 0.5f), leftPosition, boxSize);
-        text.rectTransform.pivot = new Vector2(0f, 0.5f);
-        text.rectTransform.anchoredPosition = leftPosition;
-        text.alignment = TextAlignmentOptions.Left;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        text.overflowMode = TextOverflowModes.Ellipsis;
-        return text;
-    }
-
-    // 부모 왼쪽 가운데 기준으로 왼쪽 끝을 leftPosition에 둔 빈 rect
-    private static RectTransform NewRect(string name, RectTransform parent, Vector2 leftPosition, Vector2 size)
-    {
-        RectTransform rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-        rect.SetParent(parent, false);
-        rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
-        rect.pivot = new Vector2(0f, 0.5f);
-        rect.anchoredPosition = leftPosition;
-        rect.sizeDelta = size;
-        return rect;
-    }
-
-    // 진행도 막대의 홈(어두운 판)과 채움(주 행동): 두께 없이 끝이 둥근 납작한 막대
+    // 진행도 막대의 홈(어두운 판)과 채움(주 행동)
     private static RectTransform Bar(RectTransform parent, string name, UIRole role, Vector2 leftPosition, Vector2 size)
     {
-        RectTransform rect = NewRect(name, parent, leftPosition, size);
-        JellyBoxGraphic bar = rect.gameObject.AddComponent<JellyBoxGraphic>();
-        bar.Role = role;
-        bar.Flat = true;
-        bar.Radius = 999f;
-        bar.raycastTarget = false;
+        RectTransform rect = PlaceLeft(MapUi.NewRect(name, parent), leftPosition, size);
+        FlatBar(rect, role);
         return rect;
     }
 }

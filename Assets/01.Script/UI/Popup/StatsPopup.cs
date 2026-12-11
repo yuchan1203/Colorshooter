@@ -2,21 +2,16 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 // 통계 팝업: 진행 / 전투 / 기록 / 재화 묶음별로 항목 이름과 값을 2열로 보여 준다.
 // 줄은 처음 열 때 코드로 만들고, 열 때마다 저장된 값을 다시 읽는다.
 // 줄이 보이는 영역보다 길어지면 손가락·마우스 드래그(또는 휠)로 아래까지 내려 볼 수 있다.
-public class StatsPopup : PopupBase
+public class StatsPopup : ListPopup
 {
     private const float SectionHeight = 64f;
     private const float RowHeight = 56f;
     private const float RowGap = 4f;
     private const float SectionGap = 24f;
-
-    [SerializeField] private TMP_Text _title;
-    [SerializeField] private ScrollRect _scroll;
-    [SerializeField] private RectTransform _content;
 
     private struct Row
     {
@@ -32,20 +27,8 @@ public class StatsPopup : PopupBase
     }
 
     private Section[] _sections;
-    private bool _built;
 
-    protected override void OnOpened()
-    {
-        if (!_built) Build();
-        Refresh();
-
-        // 열 때마다 맨 위에서 시작한다.
-        if (_scroll != null)
-        {
-            _scroll.StopMovement();
-            _scroll.verticalNormalizedPosition = 1f;
-        }
-    }
+    protected override string TitleText => "통계";
 
     private static Section[] CreateSections()
     {
@@ -110,18 +93,10 @@ public class StatsPopup : PopupBase
         return hours > 0 ? $"{hours}시간 {minutes}분" : $"{minutes}분";
     }
 
-    private void Build()
+    protected override void BuildList()
     {
-        _built = true;
         _sections = CreateSections();
-        if (_title != null)
-        {
-            _title.text = "통계";
-            JellyStyle.Label(_title, UIRole.Menu);
-        }
-        if (_content == null) return;
-
-        TMP_FontAsset font = _title != null ? _title.font : null;
+        TMP_FontAsset font = Font;
         UIPalette palette = GameAssets.UIPalette;
         float width = _content.rect.width;
         float y = 0f;
@@ -146,27 +121,21 @@ public class StatsPopup : PopupBase
             }
         }
 
-        // 스크롤 범위가 줄 전체를 덮도록 내용 높이를 맞춘다. (내용은 위쪽 기준으로 붙어 있다)
-        _content.sizeDelta = new Vector2(_content.sizeDelta.x, -y);
-        if (_scroll != null) ScrollMoreHint.Attach(_scroll);
+        SetContentHeight(-y);
     }
 
     // 목록 줄 판(흰 바탕, 연한 윤곽)에 이름(왼쪽)과 값(오른쪽). 글자는 글 판 글자색이다.
     // 줄 높이(56)가 낮아 두께를 주면 바탕이 윤곽에 거의 덮이므로 두께 없이 납작하게 그리고, 글자도 작은 글 크기를 쓴다.
     private TMP_Text BuildRow(string label, TMP_FontAsset font, UIPalette palette, float width, float top)
     {
-        GameObject rowObject = new GameObject("Row_" + label, typeof(RectTransform));
-        RectTransform rect = (RectTransform)rowObject.transform;
-        rect.SetParent(_content, false);
+        RectTransform rect = MapUi.NewRect("Row_" + label, _content);
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
         rect.pivot = new Vector2(0.5f, 1f);
         rect.anchoredPosition = new Vector2(0f, top);
         rect.sizeDelta = new Vector2(width, RowHeight);
 
-        JellyBoxGraphic background = rowObject.AddComponent<JellyBoxGraphic>();
-        background.SetColors(palette.RowFill, palette.RowEdge);
+        JellyBoxGraphic background = AddRowPlate(rect);
         background.Flat = true;
-        background.raycastTarget = false;
         float depth = background.PressDepth;
         Color textColor = palette.Get(UIRole.Paper).Text;
 
@@ -182,7 +151,7 @@ public class StatsPopup : PopupBase
         return value;
     }
 
-    private void Refresh()
+    protected override void RefreshList()
     {
         if (_sections == null) return;
 

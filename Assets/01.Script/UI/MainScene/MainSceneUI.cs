@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -54,6 +55,17 @@ public class MainSceneUI : MonoBehaviour
     private TMP_Text _gameSubtitle;
     private Coroutine _tint;
 
+    // 오른쪽 위 메뉴 버튼과 그 버튼이 여는 팝업. 화면에 놓인 순서(위에서 아래)이고 등장 연출도 이 순서다.
+    // 새 메뉴는 여기에 한 줄 더한다.
+    private (Button Button, PopupBase Popup)[] MenuItems => new (Button, PopupBase)[]
+    {
+        (_settingsButton, _settingsPopup),
+        (_statsButton, _statsPopup),
+        (_achievementButton, _achievementPopup),
+        (_questButton, _questPopup),
+        (_upgradeButton, _upgradePopup),
+    };
+
     // 앱을 켜고 메인 화면에 처음 들어올 때 프롤로그를 아직 안 봤으면 먼저 보여 준다(GameDesign 8.9).
     // 등장 연출을 시작하지 않으므로 프롤로그 뒤 메인 화면에서 긴 등장 연출이 나온다. 씬이 바뀌기 전 한 프레임은 화면을 비워 둔다.
     private bool OpenPrologueIfNeeded()
@@ -73,11 +85,10 @@ public class MainSceneUI : MonoBehaviour
         // 서브 메뉴 버튼은 팝업 열기 소리만 내므로 클릭음을 붙이지 않는다.
         UiAudio.AddClick(_stageSelectButton);
         if (_stageSelectButton != null) _stageSelectButton.onClick.AddListener(OnStageSelectClicked);
-        if (_settingsButton != null) _settingsButton.onClick.AddListener(OnSettingsClicked);
-        if (_statsButton != null) _statsButton.onClick.AddListener(OnStatsClicked);
-        if (_achievementButton != null) _achievementButton.onClick.AddListener(OnAchievementClicked);
-        if (_questButton != null) _questButton.onClick.AddListener(OnQuestClicked);
-        if (_upgradeButton != null) _upgradeButton.onClick.AddListener(OnUpgradeClicked);
+        foreach ((Button button, PopupBase popup) in MenuItems)
+        {
+            if (button != null) button.onClick.AddListener(() => OpenPopup(popup));
+        }
         if (_settingsPopup != null) _settingsPopup.ProgressChanged += RefreshStageSelectLabel;
         if (_ambient != null) _ambient.StreakCompleted += OnStreakCompleted;
         GoalTracker.Changed += RefreshBadges;
@@ -95,9 +106,12 @@ public class MainSceneUI : MonoBehaviour
     // 로고 글자 → 메뉴 버튼 → 스테이지 선택 버튼 순으로 등장한다(GameDesign 8.1).
     private void PlayEntrance()
     {
+        List<Component> buttons = new List<Component>();
+        foreach ((Button button, PopupBase _) in MenuItems) buttons.Add(button);
+        buttons.Add(_stageSelectButton);
+
         MainSceneIntro intro = gameObject.AddComponent<MainSceneIntro>();
-        intro.Play(_gameTitle, _gameSubtitle,
-            new Component[] { _settingsButton, _statsButton, _achievementButton, _questButton, _upgradeButton, _stageSelectButton });
+        intro.Play(_gameTitle, _gameSubtitle, buttons);
     }
 
     // 판·슬라임 모양은 씬에 저장돼 있다. 여기서는 실행 중에만 만들 수 있는 것(글자 밑그림자 재질, 로고)을 입힌다.
@@ -106,7 +120,7 @@ public class MainSceneUI : MonoBehaviour
         JellyStyle.SetMenuBackground(Camera.main);
 
         // 메뉴 이름은 배경 위 흰 글자라 메뉴 윤곽색 밑그림자를 깐다.
-        foreach (Button button in new[] { _settingsButton, _statsButton, _achievementButton, _questButton, _upgradeButton })
+        foreach ((Button button, PopupBase _) in MenuItems)
         {
             TMP_Text name = button != null ? button.GetComponentInChildren<TMP_Text>(true) : null;
             if (name != null) JellyStyle.Label(name, UIRole.Menu);
@@ -195,29 +209,9 @@ public class MainSceneUI : MonoBehaviour
         if (_questBadge != null) _questBadge.SetActive(GoalTracker.HasClaimable(GoalKind.Quest));
     }
 
-    private void OnSettingsClicked()
+    private void OpenPopup(PopupBase popup)
     {
-        if (_popupManager != null) _popupManager.Open(_settingsPopup);
-    }
-
-    private void OnStatsClicked()
-    {
-        if (_popupManager != null) _popupManager.Open(_statsPopup);
-    }
-
-    private void OnQuestClicked()
-    {
-        if (_popupManager != null) _popupManager.Open(_questPopup);
-    }
-
-    private void OnUpgradeClicked()
-    {
-        if (_popupManager != null) _popupManager.Open(_upgradePopup);
-    }
-
-    private void OnAchievementClicked()
-    {
-        if (_popupManager != null) _popupManager.Open(_achievementPopup);
+        if (_popupManager != null) _popupManager.Open(popup);
     }
 
     private void OnStageSelectClicked()

@@ -1,4 +1,6 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 // SlimeUi.Create로 만든 슬라임 한 마리의 부품
 public sealed class SlimeView
@@ -37,6 +39,41 @@ public static class SlimeUi
 
         SlimeIdle idle = root.gameObject.AddComponent<SlimeIdle>();
         return new SlimeView { Root = root, Body = body, Eyes = eyeGraphic, Idle = idle, Content = content };
+    }
+
+    // 주 행동 색 슬라임 버튼(목표 목록의 받기, 지도 정보 카드의 시작). 바닥 가운데 pivot이라 그림자가 땅에 붙은 채 출렁인다.
+    // 배에 글자를 얹으려고 눈을 eyeDrop만큼 위로 올리고, 글자 칸은 몸 바닥 음영 위부터 눈 바로 아래까지다.
+    // 앵커와 자리는 부르는 쪽이 정한다(pivot은 바꾸지 않는다).
+    public static SlimeView CreateButton(Transform parent, string name, Vector2 size, float eyeDrop, string label,
+        TMP_FontAsset font, float fontSize, out Button button)
+    {
+        SlimeView slime = Create(parent, name, UIRole.Primary, size, SlimeEyeStyle.Open);
+        RectTransform rect = slime.Root;
+        rect.pivot = new Vector2(0.5f, 0f);
+        PlaceEyes(slime.Body, slime.Eyes, eyeDrop);
+
+        Rect body = slime.Body.BodyRect;
+        Rect box = rect.rect;
+        float eyeBottom = body.yMax - body.height * eyeDrop - slime.Eyes.EyeSize * 0.5f;
+        TextMeshProUGUI text = MapUi.New<TextMeshProUGUI>("Label", slime.Content);
+        if (font != null) text.font = font;
+        text.text = label;
+        text.fontSize = fontSize;
+        text.color = GameAssets.UIPalette.Get(UIRole.Primary).Text;
+        text.alignment = TextAlignmentOptions.Center;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.raycastTarget = false;
+        text.richText = false;
+        RectTransform labelRect = text.rectTransform;
+        labelRect.anchorMin = Vector2.zero;
+        labelRect.anchorMax = new Vector2(1f, 0f);
+        labelRect.pivot = new Vector2(0.5f, 0f);
+        labelRect.offsetMin = new Vector2(16f, body.yMin + body.height * 0.07f - box.yMin);
+        labelRect.offsetMax = new Vector2(-16f, eyeBottom - 2f - box.yMin);
+
+        button = rect.gameObject.AddComponent<Button>();
+        JellyStyle.MakeButton(button);
+        return slime;
     }
 
     // 눈 크기는 몸 높이로만 정해 넓은 버튼에서도 둥글고, 몸 가로 가운데에 둔다.

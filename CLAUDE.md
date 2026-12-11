@@ -53,7 +53,7 @@ Assets/
 │  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, StarTwinkle)
 │  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, ControlStrip·FireButton, 결과 팝업(StageResultPanel), 조이스틱 그림(JoystickArt, 게임 중 표시 JoystickView)
 │  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)
-│  │  └─ Popup/      PopupBase, PopupManager, 환경설정·통계·목표 목록·업그레이드 팝업, ResetConfirmButton
+│  │  └─ Popup/      PopupBase, PopupManager, 목록 팝업 공용 틀(ListPopup), 환경설정·통계·목표 목록·업그레이드 팝업, ResetConfirmButton
 │  ├─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 엑셀 읽기(XlsxReader)·파일 도구(SheetFiles)·반영 시점(SheetSource), 에디터 저장 백업·복원(PrefsBackup)
 │  └─ Tests/EditMode/ EditMode 테스트(색 규칙, 한 판 조건식, 시트 검증·생성 파일 일치, 이름 표와 목록 시트, 데이터 문구 글꼴·안내 카드 공식, 저장 데이터, 에셋 무결성)
 ├─ 02.Prefab/        적, 탄, 아이템

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // 카드는 처음 열 때 코드로 만들고, 열 때마다 보이는 항목(클리어 수 조건)을 다시 골라 늘어놓는다.
 // 버튼을 누르면 확인 없이 바로 산다. 골드가 모자라면 버튼이 흐려지고, 최대 레벨이면 버튼 자리에 MAX를 보인다.
 // 제목 아래 보유 골드(GoldDisplay)는 씬에 있고, 사면 굴러 내려간다.
-public class UpgradePopup : PopupBase
+public class UpgradePopup : ListPopup
 {
     private const float RowHeight = 150f;
     private const float RowGap = 10f;
@@ -21,10 +21,6 @@ public class UpgradePopup : PopupBase
     private const float CoinSize = 40f;
     private const float ArrowSize = 24f;
     private const float ArrowGap = 10f;
-
-    [SerializeField] private TMP_Text _title;
-    [SerializeField] private ScrollRect _scroll;
-    [SerializeField] private RectTransform _content;
 
     private class CardView
     {
@@ -42,7 +38,8 @@ public class UpgradePopup : PopupBase
     }
 
     private readonly List<CardView> _cards = new List<CardView>();
-    private bool _built;
+
+    protected override string TitleText => "업그레이드";
 
     private void OnEnable()
     {
@@ -56,17 +53,10 @@ public class UpgradePopup : PopupBase
         CurrencyWallet.Changed -= OnGoldChanged;
     }
 
-    protected override void OnOpened()
+    protected override void RefreshList()
     {
-        if (!_built) Build();
         Arrange();
         Refresh();
-
-        if (_scroll != null)
-        {
-            _scroll.StopMovement();
-            _scroll.verticalNormalizedPosition = 1f;
-        }
     }
 
     private void OnUpgradeChanged(UpgradeType type, int level) => Refresh();
@@ -86,22 +76,13 @@ public class UpgradePopup : PopupBase
         _ => IconGraphic.Shape.ArrowUp
     };
 
-    private void Build()
+    protected override void BuildList()
     {
-        _built = true;
-        if (_title != null)
-        {
-            _title.text = "업그레이드";
-            JellyStyle.Label(_title, UIRole.Menu);
-        }
-        if (_content == null) return;
-
-        TMP_FontAsset font = _title != null ? _title.font : null;
+        TMP_FontAsset font = Font;
         foreach (UpgradeDefinition definition in UpgradeConfig.Instance.Items)
         {
             _cards.Add(BuildCard(definition, font));
         }
-        if (_scroll != null) ScrollMoreHint.Attach(_scroll);
     }
 
     // 목록 줄 판(흰 바탕, 연한 윤곽) 위 왼쪽에 아이콘 판, 가운데 이름·값, 오른쪽에 구매 버튼 또는 MAX 판.
@@ -112,17 +93,7 @@ public class UpgradePopup : PopupBase
         UIRoleColors paper = palette.Get(UIRole.Paper);
         CardView card = new CardView { Definition = definition };
 
-        GameObject rowObject = new GameObject("Card_" + definition.Type, typeof(RectTransform));
-        card.Rect = (RectTransform)rowObject.transform;
-        card.Rect.SetParent(_content, false);
-        card.Rect.anchorMin = new Vector2(0f, 1f);
-        card.Rect.anchorMax = new Vector2(1f, 1f);
-        card.Rect.pivot = new Vector2(0.5f, 1f);
-        card.Rect.sizeDelta = new Vector2(0f, RowHeight);
-
-        JellyBoxGraphic background = rowObject.AddComponent<JellyBoxGraphic>();
-        background.SetColors(palette.RowFill, palette.RowEdge);
-        background.raycastTarget = false;
+        card.Rect = NewRow("Card_" + definition.Type, RowHeight, out JellyBoxGraphic background);
         float lift = background.Depth * 0.5f;
 
         // 아이콘: 메뉴 색 판에 흰 아이콘(메인 화면 메뉴 슬라임과 같은 색)
@@ -215,12 +186,12 @@ public class UpgradePopup : PopupBase
             shown++;
         }
 
-        if (_content != null) _content.sizeDelta = new Vector2(_content.sizeDelta.x, shown * (RowHeight + RowGap));
+        SetContentHeight(shown * (RowHeight + RowGap));
     }
 
     private void Refresh()
     {
-        if (!_built) return;
+        if (!IsBuilt) return;
 
         UIPalette palette = GameAssets.UIPalette;
         foreach (CardView card in _cards) RefreshCard(card, palette);
@@ -271,22 +242,6 @@ public class UpgradePopup : PopupBase
 
     private static TMP_Text Text(RectTransform parent, string name, TMP_FontAsset font, float size, Color color, Vector2 leftPosition)
     {
-        TMP_Text text = JellyStyle.CreateText(parent, name, string.Empty, font, size, color,
-            new Vector2(0f, 0.5f), leftPosition, new Vector2(TextWidth, 50f));
-        text.rectTransform.pivot = new Vector2(0f, 0.5f);
-        text.rectTransform.anchoredPosition = leftPosition;
-        text.alignment = TextAlignmentOptions.Left;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        text.overflowMode = TextOverflowModes.Ellipsis;
-        return text;
-    }
-
-    // 부모 왼쪽 가운데 기준으로 왼쪽 끝을 leftPosition에 둔다.
-    private static void PlaceLeft(RectTransform rect, Vector2 leftPosition, Vector2 size)
-    {
-        rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
-        rect.pivot = new Vector2(0f, 0.5f);
-        rect.anchoredPosition = leftPosition;
-        rect.sizeDelta = size;
+        return LeftText(parent, name, font, size, color, leftPosition, new Vector2(TextWidth, 50f));
     }
 }

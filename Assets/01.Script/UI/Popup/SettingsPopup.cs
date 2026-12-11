@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // 묶음: 사운드 → 화면 → 개발자(에디터·디버그 빌드 전용) → 진행(초기화, 두 번 눌러 확인은 ResetConfirmButton) → 버전.
 // 패널 높이는 열 때 내용에 맞추고(최대 1440) 내용이 더 길면 끌기·휠로 스크롤한다.
 // 열려 있는 동안에는 패널 크기를 바꾸지 않는다. 누르던 줄이 손가락 아래에서 움직이지 않게 하기 위해서다.
-public class SettingsPopup : PopupBase
+public class SettingsPopup : ListPopup
 {
     private const float PanelMaxHeight = 1440f;      // 통계·퀘스트 팝업과 같은 높이
     private const float ViewportTopInset = 110f;     // 패널 위 가장자리 ~ 목록 (제목 띠 자리)
@@ -32,11 +32,6 @@ public class SettingsPopup : PopupBase
     private const float ActionButtonWidth = 150f;
     private const float ActionButtonHeight = 72f;
     private const float VersionHeight = 70f;
-
-
-    [SerializeField] private TMP_Text _title;
-    [SerializeField] private ScrollRect _scroll;
-    [SerializeField] private RectTransform _content;
 
     private enum ItemKind
     {
@@ -71,7 +66,6 @@ public class SettingsPopup : PopupBase
     }
 
     private List<Item> _items;
-    private bool _built;
     private TMP_FontAsset _font;
     private ResetConfirmButton _resetButton;
     private Color _sectionColor;
@@ -121,19 +115,21 @@ public class SettingsPopup : PopupBase
     private static bool DevAvailable() => GameSettings.IsDevModeAvailable;
     private static bool DevOn() => GameSettings.DevMode;
 
-    protected override void OnOpened()
-    {
-        if (!_built) Build();
-        if (_content == null) return;
+    protected override string TitleText => "환경설정";
 
+    protected override void RefreshList()
+    {
         RefreshVolumes();
         RefreshSwitches();
         if (_resetButton != null) _resetButton.Cancel();
         Layout();
         FitPanel();
         UpdateScrollable();
+    }
 
-        // 열 때마다 맨 위에서 시작한다.
+    // 방금 패널 높이를 바꿔 스크롤 영역의 크기가 아직 갱신되지 않았으므로 정규화 위치 대신 내용 자리를 직접 맞춘다.
+    protected override void ScrollToTop()
+    {
         if (_scroll != null) _scroll.StopMovement();
         _content.anchoredPosition = Vector2.zero;
     }
@@ -146,18 +142,10 @@ public class SettingsPopup : PopupBase
 
     // ── 만들기 ─────────────────────────────────────────────
 
-    private void Build()
+    protected override void BuildList()
     {
-        _built = true;
         _items = CreateItems();
-        if (_title != null)
-        {
-            _title.text = "환경설정";
-            JellyStyle.Label(_title, UIRole.Menu);
-        }
-        if (_content == null) return;
-
-        _font = _title != null ? _title.font : null;
+        _font = Font;
         UIRoleColors paper = GameAssets.UIPalette.Get(UIRole.Paper);
         _sectionColor = GameAssets.UIPalette.Get(UIRole.Menu).Edge;   // 통계 팝업 묶음 제목과 같다
         _labelColor = paper.Text;
@@ -175,8 +163,6 @@ public class SettingsPopup : PopupBase
                 case ItemKind.Action: BuildAction(item); break;
             }
         }
-
-        if (_scroll != null) ScrollMoreHint.Attach(_scroll);
     }
 
     private void BuildHeader(Item item)
@@ -208,27 +194,27 @@ public class SettingsPopup : PopupBase
     // 홈은 어두운 판, 채움은 주 행동 색(둘 다 두께 없이 납작하게), 손잡이는 메뉴 색 톤 윤곽 원이다.
     private ScrollAwareSlider CreateSlider(RectTransform row)
     {
-        RectTransform root = NewRect("Slider", row);
+        RectTransform root = MapUi.NewRect("Slider", row);
         root.anchorMin = new Vector2(0f, 0.5f);
         root.anchorMax = new Vector2(1f, 0.5f);
         root.offsetMin = new Vector2(RowPadding, SliderCenterY - SliderHeight * 0.5f);
         root.offsetMax = new Vector2(-RowPadding, SliderCenterY + SliderHeight * 0.5f);
         root.gameObject.AddComponent<Image>().color = Color.clear;
 
-        Bar(StretchX(NewRect("Background", root), 0f, TrackHeight), UIRole.Dark);
+        FlatBar(StretchX(MapUi.NewRect("Background", root), 0f, TrackHeight), UIRole.Dark);
 
         // 슬라이더는 채움의 앵커만 움직인다. 왼쪽을 손잡이 반지름만큼 늘려 막대 왼쪽 끝부터 채워 보이게 한다.
-        RectTransform fillArea = StretchX(NewRect("Fill Area", root), HandleSize * 0.5f, TrackHeight);
-        RectTransform fill = NewRect("Fill", fillArea);
+        RectTransform fillArea = StretchX(MapUi.NewRect("Fill Area", root), HandleSize * 0.5f, TrackHeight);
+        RectTransform fill = MapUi.NewRect("Fill", fillArea);
         fill.anchorMin = Vector2.zero;
         fill.anchorMax = new Vector2(0f, 1f);
         fill.offsetMin = new Vector2(-HandleSize * 0.5f, 0f);
         fill.offsetMax = Vector2.zero;
-        Bar(fill, UIRole.Primary);
+        FlatBar(fill, UIRole.Primary);
 
         // 손잡이: 몸(두께를 뺀 자리)이 막대 가운데에 오도록 아래로 두께만큼 늘린다. 슬라이더는 앵커만 바꾼다.
-        RectTransform handleArea = StretchX(NewRect("Handle Slide Area", root), HandleSize * 0.5f, HandleSize);
-        RectTransform handleRect = NewRect("Handle", handleArea);
+        RectTransform handleArea = StretchX(MapUi.NewRect("Handle Slide Area", root), HandleSize * 0.5f, HandleSize);
+        RectTransform handleRect = MapUi.NewRect("Handle", handleArea);
         JellyBoxGraphic handle = handleRect.gameObject.AddComponent<JellyBoxGraphic>();
         handle.Role = UIRole.Menu;
         handle.Radius = 999f;
@@ -258,7 +244,7 @@ public class SettingsPopup : PopupBase
         RowText(row, "Label", item.Label, UiText.Body, _labelColor, TextAlignmentOptions.Left, hasNote ? 20f : 0f, 56f, reserve);
         if (hasNote) RowText(row, "Note", item.Note, UiText.Small, _noteColor, TextAlignmentOptions.Left, -28f, 40f, reserve);
 
-        RectTransform graphicRect = NewRect("Switch", row);
+        RectTransform graphicRect = MapUi.NewRect("Switch", row);
         graphicRect.anchorMin = graphicRect.anchorMax = new Vector2(1f, 0.5f);
         graphicRect.pivot = new Vector2(1f, 0.5f);
         graphicRect.anchoredPosition = new Vector2(-RowPadding, RowLift(row));
@@ -316,19 +302,14 @@ public class SettingsPopup : PopupBase
     // 내용 폭에 맞춰 늘어나는 줄. 세로 위치는 Layout이 정한다. plate면 통계 팝업과 같은 목록 줄 판(흰 바탕, 연한 윤곽)을 깐다.
     private RectTransform CreateRow(Item item, string name, float height, bool plate)
     {
-        RectTransform rect = NewRect(name, _content);
+        RectTransform rect = MapUi.NewRect(name, _content);
         rect.anchorMin = new Vector2(0f, 1f);
         rect.anchorMax = new Vector2(1f, 1f);
         rect.pivot = new Vector2(0.5f, 1f);
         rect.offsetMin = new Vector2(item.Indent ? IndentWidth : 0f, -height);
         rect.offsetMax = Vector2.zero;
 
-        if (plate)
-        {
-            JellyBoxGraphic background = rect.gameObject.AddComponent<JellyBoxGraphic>();
-            background.SetColors(GameAssets.UIPalette.RowFill, GameAssets.UIPalette.RowEdge);
-            background.raycastTarget = false;
-        }
+        if (plate) AddRowPlate(rect);
 
         item.Rect = rect;
         item.Height = height;
@@ -360,13 +341,6 @@ public class SettingsPopup : PopupBase
         return plate != null ? plate.Depth * 0.5f : 0f;
     }
 
-    private static RectTransform NewRect(string name, Transform parent)
-    {
-        RectTransform rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-        rect.SetParent(parent, false);
-        return rect;
-    }
-
     // 부모 폭에 맞춰 늘어나고(양옆 inset만큼 안쪽) 세로 가운데에 height 높이로 놓는다.
     private static RectTransform StretchX(RectTransform rect, float inset, float height)
     {
@@ -375,16 +349,6 @@ public class SettingsPopup : PopupBase
         rect.offsetMin = new Vector2(inset, -height * 0.5f);
         rect.offsetMax = new Vector2(-inset, height * 0.5f);
         return rect;
-    }
-
-    // 끝이 둥근 납작한 막대(볼륨 막대의 홈과 채움)
-    private static void Bar(RectTransform rect, UIRole role)
-    {
-        JellyBoxGraphic bar = rect.gameObject.AddComponent<JellyBoxGraphic>();
-        bar.Role = role;
-        bar.Flat = true;
-        bar.Radius = 999f;
-        bar.raycastTarget = false;
     }
 
     // ── 배치 ─────────────────────────────────────────────
