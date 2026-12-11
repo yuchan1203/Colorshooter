@@ -9,14 +9,6 @@ public class FirstEncounter : MonoBehaviour
     private const float ShowTime = 1.1f;
     private const float EnterMargin = 2.2f;     // 위 HUD에 가리지 않게 조금 내려온 뒤 표시한다
 
-    // 소개 요소 → 적 종류
-    private static readonly Dictionary<string, EnemyKind> ElementEnemies = new Dictionary<string, EnemyKind>
-    {
-        { "흰색 엘리트", EnemyKind.Elite }, { "지그재그", EnemyKind.ZigZag }, { "사격 적", EnemyKind.Shooter },
-        { "흡수형", EnemyKind.Absorber }, { "분열형", EnemyKind.Splitter }, { "카멜레온", EnemyKind.Chameleon },
-        { "돌진형", EnemyKind.Diver }, { "쌍둥이", EnemyKind.Twin }, { "힐러", EnemyKind.Medic }
-    };
-
     private class Tag
     {
         public RectTransform Root;
@@ -54,8 +46,8 @@ public class FirstEncounter : MonoBehaviour
         if (keys == null) return;
         foreach (string key in keys)
         {
-            if (ElementEnemies.TryGetValue(key, out EnemyKind kind)) _watch[kind] = key;
-            else if (key == "레이저") _laserName = "레이저";
+            if (GameNames.TryElementEnemy(key, out EnemyKind kind)) _watch[kind] = key;
+            else if (key == GameNames.Laser) _laserName = GameNames.Laser;
         }
         if (stage != null && stage.Kind == StageKind.Boss && !string.IsNullOrEmpty(stage.BossName)) _watch[EnemyKind.Boss] = stage.BossName;
     }

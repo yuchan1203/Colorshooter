@@ -38,7 +38,7 @@
 Assets/
 ├─ 00.Scene/         MainScene, StageSelectScene, GameScene, PrologueScene
 ├─ 01.Script/
-│  ├─ Main/          전역 에셋 루트(GameAssets), 색 규칙(ColorType), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice + 부품), 소리(JuiceAudio, UiAudio, MenuMusic, GameMusic, 클립 목록 SoundSet), 콤보, 체력
+│  ├─ Main/          전역 에셋 루트(GameAssets), 색 규칙(ColorType), 적·색·아이템·소개 요소의 한국어 이름(GameNames), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice + 부품), 소리(JuiceAudio, UiAudio, MenuMusic, GameMusic, 클립 목록 SoundSet), 콤보, 체력
 │  ├─ Player/        이동(PlayerMovement, 조이스틱 계산 VirtualStick), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(EnemyArtSet, EnemyLook, EnemyDebris)
 │  ├─ Bullet/        플레이어 탄

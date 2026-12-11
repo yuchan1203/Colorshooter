@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // 그림 공식 카드(GameDesign 7): 요소의 규칙을 "그림 → 그림" 한 줄로 보인다. 글자는 이름 하나와 아주 짧은 말뿐이다.
 // 공식 문법: 칸을 띄어쓰기로, 장면을 ' / '로 나눈다. 장면은 칸이 하나씩 튀어나오며 차례로 바뀌고 반복한다.
-//   적:<적 이름>:<색>   적 그림(이름의 띄어쓰기는 _. 일반·지그재그·흰색_엘리트·사격·흡수·분열·카멜레온·힐러·돌진·쌍둥이·보스)
+//   적:<적 이름>:<색>   적 그림(이름·색은 GameNames, 이름의 띄어쓰기는 _. 예: 흰색_엘리트)
 //   탄:<색>  내 탄       적탄:<색>  적 탄       별탄  필살탄       버튼:R / 버튼:RG  조작 버튼(함께 누름)
 //   아이템:<ItemType>   = + <- ->  기호       ok / no  맞음·틀림       펑  터짐       점선 · 빔 · 지그재그  선
 //   글:<짧은 말>  (밑줄 _는 띄어쓰기)
@@ -20,19 +20,6 @@ public class IntroCardView : MonoBehaviour
     private static readonly Color Ink = new Color32(0x15, 0x1c, 0x30, 0xff);
     // 짙은 판에 흰 그림·글을 올린다(게임 화면 위에서도 읽히게).
     private const float PanelAlpha = 0.9f;
-
-    private static readonly Dictionary<string, EnemyKind> EnemyNames = new Dictionary<string, EnemyKind>
-    {
-        { "일반", EnemyKind.Normal }, { "지그재그", EnemyKind.ZigZag }, { "흰색 엘리트", EnemyKind.Elite }, { "사격", EnemyKind.Shooter },
-        { "흡수", EnemyKind.Absorber }, { "분열", EnemyKind.Splitter }, { "카멜레온", EnemyKind.Chameleon }, { "힐러", EnemyKind.Medic },
-        { "돌진", EnemyKind.Diver }, { "쌍둥이", EnemyKind.Twin }, { "보스", EnemyKind.Boss }
-    };
-
-    private static readonly Dictionary<string, ColorType> ColorNames = new Dictionary<string, ColorType>
-    {
-        { "빨강", ColorType.Red }, { "초록", ColorType.Green }, { "파랑", ColorType.Blue }, { "노랑", ColorType.Yellow },
-        { "자홍", ColorType.Magenta }, { "청록", ColorType.Cyan }, { "흰색", ColorType.White }
-    };
 
     private readonly List<List<RectTransform>> _scenes = new List<List<RectTransform>>();
     private TMP_FontAsset _font;
@@ -202,8 +189,8 @@ public class IntroCardView : MonoBehaviour
 
     private static void Enemy(RectTransform cell, string kindName, string colorName, float size)
     {
-        if (!EnemyNames.TryGetValue(kindName.Replace('_', ' '), out EnemyKind kind)) return;
-        ColorType color = ColorNames.TryGetValue(colorName, out ColorType c) ? c : ColorType.White;
+        if (!GameNames.Enemies.TryGetValue(kindName.Replace('_', ' '), out EnemyKind kind)) return;
+        ColorType color = GameNames.Colors.TryGetValue(colorName, out ColorType c) ? c : ColorType.White;
         EnemyArtSet.Entry entry = EnemyArtSet.Instance != null ? EnemyArtSet.Instance.Find(kind) : null;
         if (entry == null || entry.Body == null) return;
         float s = size * (kind == EnemyKind.Boss || kind == EnemyKind.Elite ? 1f : 0.86f);
@@ -218,7 +205,7 @@ public class IntroCardView : MonoBehaviour
 
     private static void Bullet(RectTransform cell, string colorName, float size, bool enemy)
     {
-        ColorType color = ColorNames.TryGetValue(colorName, out ColorType c) ? c : ColorType.White;
+        ColorType color = GameNames.Colors.TryGetValue(colorName, out ColorType c) ? c : ColorType.White;
         Image outline = MapUi.NewImage("Outline", cell, MapArt.Circle, Ink);
         MapUi.Place(outline, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * (size + 8f));
         Image fill = MapUi.NewImage("Fill", cell, MapArt.Circle, color.ToColor());
