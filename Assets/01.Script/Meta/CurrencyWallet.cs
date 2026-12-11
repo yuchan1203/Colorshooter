@@ -9,7 +9,7 @@ public static class CurrencyWallet
     public static int Gold => MetaProfile.Data.Gold;
     public static int TotalEarned => MetaProfile.Data.GoldEarnedTotal;
 
-    public static void Add(int amount, string reason, bool save = true)
+    public static void Add(int amount, bool save = true)
     {
         if (amount <= 0) return;
 
@@ -22,7 +22,7 @@ public static class CurrencyWallet
     }
 
     // save가 false면 저장은 호출한 쪽이 한다(비용이 0이어도 저장해야 하는 구매 등).
-    public static bool TrySpend(int amount, string reason, bool save = true)
+    public static bool TrySpend(int amount, bool save = true)
     {
         if (amount <= 0) return true;
 

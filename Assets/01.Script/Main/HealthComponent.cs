@@ -7,7 +7,6 @@ public class HealthComponent : MonoBehaviour
 
     public int MaxHealth => _maxHealth;
     public int CurrentHealth => _currentHealth;
-    public float HealthRatio => (float)_currentHealth / _maxHealth;
 
     public bool HasShield { get; set; }
 

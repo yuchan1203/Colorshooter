@@ -83,7 +83,7 @@ public static class GoalTracker
         if (goal == null || GetState(id) != GoalState.Achieved) return false;
 
         SetState(id, GoalState.Claimed);
-        CurrencyWallet.Add(goal.Reward, $"goal {id}", save: false);
+        CurrencyWallet.Add(goal.Reward, save: false);
         MetaProfile.Save();
         Changed?.Invoke();
         return true;
@@ -106,7 +106,7 @@ public static class GoalTracker
         if (claimed == 0) return 0;
 
         // 골드 표시 연출이 한 번만 돌도록 합계로 지급한다.
-        CurrencyWallet.Add(total, $"goals {kind}", save: false);
+        CurrencyWallet.Add(total, save: false);
         MetaProfile.Save();
         Changed?.Invoke();
         return total;

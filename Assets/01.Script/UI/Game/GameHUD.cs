@@ -379,9 +379,4 @@ public class GameHUD : MonoBehaviour
         _centerText.text = text;
         _centerText.gameObject.SetActive(true);
     }
-
-    public void HideCenter()
-    {
-        if (_centerText != null) _centerText.gameObject.SetActive(false);
-    }
 }

@@ -74,13 +74,6 @@ public static class CampaignProgress
         return SaveStore.GetInt(string.Format(BestScoreKeyFormat, stageIndex), 0);
     }
 
-    public static int GetTotalBestScore()
-    {
-        int total = 0;
-        for (int i = 0; i < TotalStages; i++) total += GetBestScore(i);
-        return total;
-    }
-
     public static bool SubmitScore(int stageIndex, int score)
     {
         if (score <= GetBestScore(stageIndex)) return false;

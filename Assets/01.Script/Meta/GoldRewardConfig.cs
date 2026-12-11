@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 스테이지 정산 골드 수치. Resources/GoldRewardConfig.asset에서 조정한다. 에셋이 없으면 기본값을 쓴다.
+// 스테이지 정산 골드 수치. 03.Data/GoldRewardConfig.asset(GameAssets에서 참조)에서 조정한다. 에셋이 없으면 기본값을 쓴다.
 [CreateAssetMenu(menuName = "ColorShooter/Gold Reward Config", fileName = "GoldRewardConfig")]
 public class GoldRewardConfig : ScriptableObject
 {

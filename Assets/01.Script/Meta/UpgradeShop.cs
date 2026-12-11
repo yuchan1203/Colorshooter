@@ -46,7 +46,7 @@ public static class UpgradeShop
         }
 
         record.Level++;
-        if (!CurrencyWallet.TrySpend(definition.Cost, $"upgrade:{type}", save: false))
+        if (!CurrencyWallet.TrySpend(definition.Cost, save: false))
         {
             record.Level--;
             return false;

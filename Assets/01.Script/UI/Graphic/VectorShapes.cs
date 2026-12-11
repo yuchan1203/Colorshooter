@@ -87,22 +87,6 @@ public static class VectorShapes
         return outline;
     }
 
-    // 꼭짓점이 위·오른쪽·아래·왼쪽 순서인 마름모. radius는 중심에서 꼭짓점까지 거리.
-    // angle(도)만큼 반시계 방향으로 돌릴 수 있다.
-    public static List<Vector2> DiamondOutline(Vector2 center, float radius, float angle = 0f, List<Vector2> into = null)
-    {
-        List<Vector2> outline = into ?? new List<Vector2>(4);
-        outline.Clear();
-        float rad = angle * Mathf.Deg2Rad;
-        Vector2 up = new Vector2(-Mathf.Sin(rad), Mathf.Cos(rad)) * radius;
-        Vector2 right = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * radius;
-        outline.Add(center + up);
-        outline.Add(center + right);
-        outline.Add(center - up);
-        outline.Add(center - right);
-        return outline;
-    }
-
     public static void AddTriangle(VertexHelper vh, Vector2 a, Vector2 b, Vector2 c, Color32 color)
     {
         int start = vh.currentVertCount;

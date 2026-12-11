@@ -152,8 +152,6 @@ public class EnemyLook : MonoBehaviour
         if (_collider != null) _collider.offset = new Vector2(flipped ? -_hitCenter.x : _hitCenter.x, _hitCenter.y);
     }
 
-    public bool Flipped => _flipped;
-
     // 종류별 꾸밈 출렁임(실제 시간). 엘리트는 무겁게 출렁인다(가로로 퍼지면 세로로 줄어든다).
     public Vector2 IdleScale
     {

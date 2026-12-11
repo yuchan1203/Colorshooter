@@ -72,7 +72,7 @@ public static class StageSettlement
         GoldBreakdown gold = new GoldBreakdown(kill, clear, stars, run.FirstClear);
 
         PlayerStats.Accumulate(run);
-        CurrencyWallet.Add(gold.Total, $"stage {run.StageIndex + 1}", save: false);
+        CurrencyWallet.Add(gold.Total, save: false);
         List<GoalDefinition> newGoals = GoalTracker.Evaluate(run, save: false);
         MetaProfile.Save();   // 프로필과 함께 캠페인 진행도 디스크에 쓴다(SaveStore.Save)
 

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 진행 속도 보정 수치(GameDesign 5.5). Resources/StagePacingConfig.asset에서 플레이 테스트하며 조정한다. 에셋이 없으면 기본값을 쓴다.
+// 진행 속도 보정 수치(GameDesign 5.5). 03.Data/StagePacingConfig.asset(GameAssets에서 참조)에서 플레이 테스트하며 조정한다. 에셋이 없으면 기본값을 쓴다.
 [CreateAssetMenu(menuName = "ColorShooter/Stage Pacing Config", fileName = "StagePacingConfig")]
 public class StagePacingConfig : ScriptableObject
 {

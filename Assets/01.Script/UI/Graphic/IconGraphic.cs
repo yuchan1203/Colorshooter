@@ -23,7 +23,7 @@ public class IconGraphic : MaskableGraphic
         ArrowRight,
         Retry,
         Home,
-        Lock,
+        Lock,       // 쓰지 않는다(그리지 않음). 뒤 값들의 숫자를 지키려고 남겨 둔다
         Pause,
         Heart,
         Shield,
@@ -32,7 +32,7 @@ public class IconGraphic : MaskableGraphic
         Wild,
         SafeZone,
         Crown,
-        Play,
+        Play,       // 쓰지 않는다(그리지 않음). 뒤 값들의 숫자를 지키려고 남겨 둔다
         Check,      // 안내 카드의 맞음
         Cross,      // 안내 카드의 틀림
         Gear,       // 환경설정 메뉴
@@ -105,28 +105,6 @@ public class IconGraphic : MaskableGraphic
                 VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + bodyL * size, c.y + bodyB * size, c.x + doorL * size, c.y + bodyT * size), col);
                 VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + doorR * size, c.y + bodyB * size, c.x + bodyR * size, c.y + bodyT * size), col);
                 VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + doorL * size, c.y + doorT * size, c.x + doorR * size, c.y + bodyT * size), col);
-                break;
-            }
-
-            case Shape.Lock:
-            {
-                // 반원 고리 + 둥근 몸통. 열쇠 구멍은 같은 색을 어둡게 칠해 뚫린 것처럼 보이게 한다.
-                float shackleY = 0.13f, shackleRadius = 0.18f, shackleWidth = 0.09f;
-                VectorShapes.AddArc(vh, P(0f, shackleY), shackleRadius * size, shackleWidth * size, 0f, 180f, 24, col);
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    float x = side * shackleRadius;
-                    VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + (x - shackleWidth * 0.5f) * size, c.y + 0.05f * size,
-                        c.x + (x + shackleWidth * 0.5f) * size, c.y + shackleY * size), col);
-                }
-
-                Rect body = Rect.MinMaxRect(c.x - 0.32f * size, c.y - 0.36f * size, c.x + 0.32f * size, c.y + 0.1f * size);
-                VectorShapes.AddPolygonFan(vh, body.center, VectorShapes.RoundedRectOutline(body, 0.07f * size, 4), col);
-
-                Color hole = Color.Lerp(color, Color.black, 0.5f);
-                hole.a = color.a;
-                VectorShapes.AddPolygonFan(vh, P(0f, -0.08f), VectorShapes.CircleOutline(P(0f, -0.08f), 0.065f * size, 16), hole);
-                VectorShapes.AddQuad(vh, P(-0.03f, -0.09f), P(-0.05f, -0.25f), P(0.05f, -0.25f), P(0.03f, -0.09f), hole);
                 break;
             }
 
@@ -212,10 +190,6 @@ public class IconGraphic : MaskableGraphic
                 VectorShapes.AddPolygonFan(vh, P(0f, -0.12f), outline, col);
                 break;
             }
-
-            case Shape.Play:
-                VectorShapes.AddTriangle(vh, P(-0.22f, 0.34f), P(0.34f, 0f), P(-0.22f, -0.34f), col);
-                break;
 
             case Shape.Gear:
                 AddGear(vh, c, size, col);
