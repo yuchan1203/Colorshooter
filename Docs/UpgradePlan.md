@@ -10,7 +10,7 @@
 | 1 | 방향 정하기 | 완료(2026-12-11) |
 | 2 | 확정 기획을 GameDesign에 쓰기, 단계별 작업 기준 쓰기 | 완료(2026-12-11) |
 | 3 | 데이터와 저장 | 완료(2026-12-11) |
-| 4 | 조이스틱 이동 | 대기 |
+| 4 | 조이스틱 이동 | 완료(2026-12-11) |
 | 5 | 게임에 효과 적용 | 대기 |
 | 6 | 메인 화면 버튼과 업그레이드 팝업 | 대기 |
 | 7 | 마무리: `Joystick Pack` 삭제, 문서 정리, 이 계획서 삭제 | 대기 |
@@ -31,6 +31,7 @@
 - **전역 에셋**: `Resources/GameAssets`(`GameAssets.GoldReward` 등). 새 설정 에셋은 여기에 필드를 더한다.
 - **업그레이드 코드** (3단계에서 만듦): 항목 `UpgradeType`(저장 숫자), 정의 `UpgradeDefinition`(값·보임·살 수 있음·표시 계산, 저장과 무관), 목록 `UpgradeConfig`(`03.Data/UpgradeConfig.asset`, `GameAssets.Upgrades`, 코드 기본값 = 8.10 표), 읽기·구매 `UpgradeShop`(`Level`·`Value`·`IsVisible`·`CanBuy`·`TryBuy`, 이벤트 `Changed`). 저장은 `ProfileData.Upgrades`(`UpgradeRecord` Type·Level, 없으면 LV.0). 테스트 `UpgradeTests`.
 - **드롭 확률** (3단계에서 바꿈): 스테이지 시트 `드롭 확률` 열과 `StageConfig.ItemDropChance`를 지웠고, `StageManager`가 판 시작 때 `UpgradeShop.Value(UpgradeType.DropChance)`를 `ItemDropper.Configure`에 넘긴다. 5단계의 드롭 확률 적용은 끝났다.
+- **조이스틱** (4단계에서 만듦): 계산 `VirtualStick`(Player/, 누른 자리 중심, `TiltOf` 기울기), 입력 `PlayerMovement`(스틱 반지름·무시 범위 직렬화 필드, `SetSpeedMultiplier`, `MaxSpeed`, 꺼지면 스틱을 놓음), 그림 `JoystickArt`(UI/Game, 어두운 판 바탕 + 글 판 손잡이), 게임 중 표시 `JoystickView`(`GameHUD`가 `TopHud` 첫 자식으로 만듦, 경로 `Canvas/TopHud/Joystick/Stick`), 조작 안내 `ControlGuide`가 `JoystickArt`를 씀. 테스트 `VirtualStickTests`.
 - **`Joystick Pack` 사용처**: 없다(2026-12-11 GUID·코드 조사). 언급은 CLAUDE.md ThirdParty 목록 한 줄뿐이다.
 
 ## 기획 위치 (1단계 결정이 옮겨 간 곳)
@@ -77,7 +78,10 @@
 - EditMode 테스트 추가: 에셋 값이 8.10 표와 같은지, 레벨별 값(드롭 LV.0 1% · LV.10 11%, 체력 LV.0 1 · LV.4 5, 이동 LV.5 +50%, 끌림 LV.5 2.1, 지속 LV.5 +50%), 최대 레벨·골드 부족·보이기 전이면 살 수 없는지. 저장(PlayerPrefs)은 테스트에서 쓰지 않는다.
 - 기존 시트 검증·생성 파일 일치 테스트가 통과한다.
 
-### 4단계 — 조이스틱 이동 (4장)
+### 4단계 — 조이스틱 이동 (4장) (완료)
+
+결과: 위 「지금 사실」의 조이스틱. EditMode 120개 통과. 플레이 모드(1번 스테이지, 방어막을 계속 켬)에서 반쯤 밀면 2.17유닛/초(기울기 0.434 × 5), 가장자리 밖으로 밀면 5.00, 무시 범위 안은 0, 떼면 바로 멈추고 그림이 사라짐, R 버튼 자리는 UI로 걸러지고 게임 영역은 걸리는 UI가 없음, 스틱 그림·조작 안내 그림 캡처 확인. 저장은 백업·복원 후 레지스트리 비교 같음, 도메인 리로드함.
+미확인: 실제 마우스·손가락으로 스틱이 시작되는지(에디터 도구가 넣는 누름은 게임 프레임 밖이라 "이번 프레임에 눌림"이 잡히지 않아 스틱 계산을 직접 눌러 시험함. 누름 시작 판정 코드는 예전 끌기와 같다), 실기기 손맛(스틱 크기·무시 범위·바탕이 어두운 1막 배경에서 잘 보이는지).
 
 할 일
 - `PlayerMovement`: 끌기 1:1 대신 떠 있는 스틱 입력. 누른 자리가 중심, 손가락 위치 − 중심을 스틱 반지름으로 나눈 기울기(길이 1로 자름, 중심 근처 무시 범위)로 속도를 정한다. 키보드 입력과 더해 길이 1로 자르고 `최고 속도 = _moveSpeed × 이동 속도 배율`을 곱한다. 배율은 5단계에서 넣을 수 있게 값 하나로 받는다.
@@ -139,6 +143,7 @@
 - README: 조작 표의 끌기를 조이스틱으로 바꾼다.
 - CLAUDE.md 코드 지도와 규칙 파일(`meta-goals.md` 저장 구조, `ui.md` 팝업 목록·캔버스 순서 등)에 새 파일과 작업 요령을 더한다.
 - 이 계획서를 지우고 링크를 정리한다.
+- CLAUDE.md의 PlayerPrefs 복원 요령 보강: 레지스트리 `GetValueKind`가 float도 `DWord`로 보이지만 값은 64비트 double 비트라, int 범위를 넘으면 `SetFloat(BitConverter.Int64BitsToDouble(값))`으로 넣는다(4단계 시험에서 볼륨을 int로 잘못 넣었다가 고침).
 - 다음 작업 예고: 업그레이드를 마친 뒤 기획서 분할을 별도 작업으로 시작한다고 사용자에게 알린다(2026-12-11 결정). 나누는 방식은 사용자와 다시 정한다. 제안은 `GameDesign.md`에 목차·변경 이력·1~4장·9~10장을 남기고 5~8장을 `Docs/Design/` 장별 파일로 옮기되 절 번호는 그대로 두는 것.
 
 완료 기준
