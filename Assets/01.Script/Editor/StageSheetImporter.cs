@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 // Docs/Stages.xlsx(스테이지 데이터의 원본)를 검증해 스테이지 에셋(03.Data/Stages/StageNN)과 Docs/Stages.md를 만든다.
-// 엑셀에서 저장한 뒤 에디터로 돌아올 때, 플레이를 시작할 때, 스크립트를 다시 불러올 때 해시를 비교해 바뀌었으면 변환한다.
+// 엑셀에서 저장한 뒤 에디터로 돌아올 때, 플레이를 시작할 때, 스크립트를 다시 불러올 때 해시를 비교해 바뀌었으면 변환한다(SheetSource).
 // 오류가 있으면 아무것도 쓰지 않고 시트·행 번호와 함께 콘솔에 알린다. 에셋은 지우지 않고 제자리에서 고쳐 GUID를 지킨다.
 [InitializeOnLoad]
 public static class StageSheetImporter
@@ -18,39 +18,21 @@ public static class StageSheetImporter
     public const string PrefabDir = "Assets/02.Prefab";
     private const string LogTag = "Stages";
 
-    private static string _failedHash;
+    private static readonly SheetSource Source = new SheetSource(SourcePath, LogTag, ImportIfChanged);
 
-    static StageSheetImporter()
-    {
-        EditorApplication.focusChanged += focused =>
-        {
-            if (focused && !EditorApplication.isPlaying) ImportIfChanged();
-        };
-        EditorApplication.playModeStateChanged += state =>
-        {
-            if (state == PlayModeStateChange.ExitingEditMode) ImportIfChanged();
-        };
-        EditorApplication.delayCall += () =>
-        {
-            if (!EditorApplication.isPlayingOrWillChangePlaymode) ImportIfChanged();
-        };
-    }
+    // [InitializeOnLoad]가 정적 생성자를 부를 때 Source가 만들어져 반영 시점 훅이 걸린다.
+    static StageSheetImporter() { }
 
     [MenuItem("ColorShooter/Import Stages (Stages.xlsx)")]
-    private static void ImportMenu()
-    {
-        if (Import(force: true)) EditorUtility.DisplayDialog("Stages.xlsx", "스테이지를 반영했습니다. 경고는 콘솔과 Docs/Stages.md에 있습니다.", "확인");
-        else EditorUtility.DisplayDialog("Stages.xlsx", "오류가 있어 반영하지 않았습니다. 콘솔을 확인하세요.", "확인");
-    }
+    private static void ImportMenu() => Source.ShowResult(Import(force: true), "스테이지를 반영했습니다. 경고는 콘솔과 Docs/Stages.md에 있습니다.");
 
     public static bool ImportIfChanged() => Import(force: false);
 
     // 반영했거나 이미 최신이면 true.
     public static bool Import(bool force)
     {
-        if (!ReadSource(force, out byte[] bytes)) return false;
+        if (!Source.Read(force, out byte[] bytes, out string hash)) return false;
 
-        string hash = SheetFiles.Hash(bytes);
         CampaignConfig campaign = AssetDatabase.LoadAssetAtPath<CampaignConfig>(CampaignPath);
         if (campaign == null)
         {
@@ -58,19 +40,17 @@ public static class StageSheetImporter
             return false;
         }
         if (!force && campaign.SourceHash == hash) return true;
-        if (!force && hash == _failedHash) return false;
 
         List<string> errors = new List<string>();
         List<string> warnings = new List<string>();
         List<StageSheet.Stage> stages = Build(bytes, errors, warnings, out Dictionary<int, StageSheetCheck.Estimate> estimates);
         if (errors.Count > 0)
         {
-            _failedHash = hash;
-            Debug.LogError($"[Stages] {SourcePath}에 오류가 {errors.Count}개 있어 반영하지 않았습니다.\n- " + string.Join("\n- ", errors));
+            Source.Fail(hash, $"{SourcePath}에 오류가 {errors.Count}개 있어 반영하지 않았습니다.\n- " + string.Join("\n- ", errors));
             return false;
         }
 
-        _failedHash = null;
+        Source.Succeed();
         WriteAssets(campaign, stages, hash);
         SheetFiles.WriteText(MarkdownPath, StageSheetMarkdown.Build(stages, estimates));
         Debug.Log($"[Stages] {SourcePath} 반영: 스테이지 {stages.Count}개" + (warnings.Count > 0 ? $", 경고 {warnings.Count}개\n- " + string.Join("\n- ", warnings) : ""));
@@ -116,8 +96,6 @@ public static class StageSheetImporter
     }
 
     public static string PrefabPath(string name) => $"{PrefabDir}/{name}.prefab";
-
-    public static bool ReadSource(bool force, out byte[] bytes) => SheetFiles.ReadSource(SourcePath, LogTag, force, out bytes);
 
     // 스테이지 n은 StageNN.asset 한 곳에 둔다. 처음에는 캠페인 슬롯의 옛 에셋 이름을 바꿔 GUID를 이어 간다.
     private static void WriteAssets(CampaignConfig campaign, List<StageSheet.Stage> stages, string hash)
