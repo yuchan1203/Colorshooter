@@ -50,7 +50,7 @@ MonoBehaviour:
       = \uD391 ok / \uC801\uD0C4:\uBE68\uAC15 <- \uD0C4:\uCD08\uB85D = \uC801\uD0C4:\uB178\uB791
       no"
   - Key: "\uBC29\uC5B4\uB9C9\xB7\uD558\uD2B8"
-    Name: "\uBC29\uC5B4\uB9C9\xB7\uD558\uD2B8"
+    Name: "\uBC29\uC5B4\uB9C9\uACFC \uD558\uD2B8"
     Formula: "\uC801\uD0C4:\uBE68\uAC15 -> \uC544\uC774\uD15C:Shield ok / \uC544\uC774\uD15C:Heart
       = \uAE00:HP_+1"
   - Key: "\uD761\uC218\uD615"
@@ -66,7 +66,7 @@ MonoBehaviour:
     Formula: "\uC801:\uBD84\uC5F4:\uB178\uB791 = \uD391 -> \uC801:\uC77C\uBC18:\uBE68\uAC15
       + \uC801:\uC77C\uBC18:\uCD08\uB85D"
   - Key: "\uAC10\uC18D\xB7\uBD84\uAD11"
-    Name: "\uAC10\uC18D\xB7\uBD84\uAD11"
+    Name: "\uAC10\uC18D\uACFC \uBD84\uAD11"
     Formula: "\uC544\uC774\uD15C:Slow = \uAE00:\uB290\uB9AC\uAC8C / \uC544\uC774\uD15C:Spread
       = \uD0C4:\uBE68\uAC15 \uD0C4:\uBE68\uAC15 \uD0C4:\uBE68\uAC15"
   - Key: "\uCE74\uBA5C\uB808\uC628"

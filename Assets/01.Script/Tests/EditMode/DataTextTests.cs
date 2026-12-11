@@ -10,10 +10,6 @@ public class DataTextTests
 {
     private const string FontName = "BMJUA_ttf SDF 2";
 
-    // 아틀라스에 없지만 알고 두는 글자. TMP 기본 글꼴(LiberationSans SDF, 정적)에 있어 그 글꼴 모양으로 그려진다(파일은 바뀌지 않는다).
-    // 가운뎃점: 안내 카드 이름 '방어막·하트', '감속·분광'(Docs/MaintenancePlan.md 정할 것).
-    private static readonly char[] KnownFallback = { '·' };
-
     // 아틀라스에 들어 있는 글자(유니코드)
     private static HashSet<uint> FontCharacters()
     {
@@ -55,9 +51,9 @@ public class DataTextTests
 
         foreach (string line in PrologueDirector.Lines) yield return ("프롤로그", line);
 
-        // 첫 만남 표시(NEW 이름), 아이템 획득 알림, 폭탄 알림의 색 이름
+        // 첫 만남 표시(NEW + 적 소개 요소 이름), 아이템 획득 알림, 폭탄 알림의 색 이름. 아이템 소개 요소 이름은 시트 키로만 쓰여 화면에 나오지 않는다.
         yield return ("첫 만남 표시", "NEW");
-        foreach (string element in GameNames.Elements) yield return ("소개 요소 이름", element);
+        foreach (string element in GameNames.Elements.Where(e => GameNames.TryElementEnemy(e, out _))) yield return ("첫 만남 표시", element);
         foreach (string item in GameNames.Items.Keys) yield return ("아이템 이름", item);
         foreach (string color in GameNames.Colors.Keys) yield return ("색 이름", color);
 
@@ -73,7 +69,7 @@ public class DataTextTests
         {
             foreach (char c in text ?? string.Empty)
             {
-                if (char.IsWhiteSpace(c) || char.IsControl(c) || font.Contains(c) || System.Array.IndexOf(KnownFallback, c) >= 0) continue;
+                if (char.IsWhiteSpace(c) || char.IsControl(c) || font.Contains(c)) continue;
                 if (!missing.TryGetValue(c, out List<string> places)) missing[c] = places = new List<string>();
                 if (places.Count < 3) places.Add(where);
             }
