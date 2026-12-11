@@ -35,12 +35,13 @@ public static class XlsxReader
             string name = sheet.GetAttribute("name");
             string relId = sheet.GetAttribute("id", RelNs);
             if (!relTargets.TryGetValue(relId, out string target)) continue;
-            sheets[name] = ReadSheet(zip, target, shared);
+            sheets[name] = ReadSheet(zip, target, shared, name);
         }
         return sheets;
     }
 
-    private static List<string[]> ReadSheet(ZipArchive zip, string entry, List<string> shared)
+    // 행·칸의 위치(r)는 없어도 된다(파일 형식상 선택). 없으면 바로 앞 행·칸의 다음 자리다.
+    private static List<string[]> ReadSheet(ZipArchive zip, string entry, List<string> shared, string sheetName)
     {
         XmlDocument doc = Load(zip, entry);
         XmlNamespaceManager ns = Ns(doc);
@@ -48,27 +49,34 @@ public static class XlsxReader
 
         foreach (XmlElement row in doc.SelectNodes("//m:sheetData/m:row", ns))
         {
-            int rowIndex = int.Parse(row.GetAttribute("r"), CultureInfo.InvariantCulture) - 1;
+            string rowRef = row.GetAttribute("r");
+            int rowIndex = rowRef.Length > 0 && int.TryParse(rowRef, NumberStyles.Integer, CultureInfo.InvariantCulture, out int r) ? r - 1 : rows.Count;
+            if (rowIndex < rows.Count) throw new InvalidDataException($"'{sheetName}' 시트의 행 번호({rowRef})가 앞 행보다 작습니다.");
             while (rows.Count < rowIndex) rows.Add(Array.Empty<string>());
 
             List<string> cells = new List<string>();
             foreach (XmlElement cell in row.SelectNodes("m:c", ns))
             {
-                int column = ColumnIndex(cell.GetAttribute("r"));
+                string cellRef = cell.GetAttribute("r");
+                int column = cellRef.Length > 0 ? ColumnIndex(cellRef) : cells.Count;
                 while (cells.Count < column) cells.Add(string.Empty);
-                cells.Add(CellValue(cell, ns, shared));
+                cells.Add(CellValue(cell, ns, shared, sheetName, cellRef.Length > 0 ? cellRef : $"{rows.Count + 1}행 {cells.Count + 1}열"));
             }
             rows.Add(cells.ToArray());
         }
         return rows;
     }
 
-    private static string CellValue(XmlElement cell, XmlNamespaceManager ns, List<string> shared)
+    private static string CellValue(XmlElement cell, XmlNamespaceManager ns, List<string> shared, string sheetName, string where)
     {
         string type = cell.GetAttribute("t");
         if (type == "inlineStr") return Text(cell.SelectSingleNode("m:is", ns), ns);
 
-        string value = cell.SelectSingleNode("m:v", ns)?.InnerText ?? string.Empty;
+        XmlNode valueNode = cell.SelectSingleNode("m:v", ns);
+        // 엑셀이 아닌 도구로 저장하면 수식만 있고 계산된 값이 없을 수 있다. 빈 칸으로 읽지 않고 알린다.
+        if (valueNode == null && cell.SelectSingleNode("m:f", ns) != null)
+            throw new InvalidDataException($"'{sheetName}' 시트 {where} 칸의 수식에 계산된 값이 없습니다. 엑셀에서 열어 다시 저장하세요.");
+        string value = valueNode?.InnerText ?? string.Empty;
         switch (type)
         {
             case "s":
