@@ -87,6 +87,27 @@ public static class VectorShapes
         return outline;
     }
 
+    // 짧은 변을 지름으로 하는 둥근 끝 막대(알약)의 외곽선. grow만큼 바깥으로 민다(음수면 안쪽).
+    // 점 수는 크기와 상관없이 같아서 AddRing으로 두 외곽선을 이을 수 있다.
+    public static List<Vector2> PillOutline(Vector2 center, float width, float height, float grow, int cornerSegments,
+        List<Vector2> into = null)
+    {
+        Rect rect = new Rect(center.x - width * 0.5f, center.y - height * 0.5f, width, height);
+        return RoundedRectOutline(Grow(rect, grow), Mathf.Min(width, height) * 0.5f + grow, cornerSegments, into);
+    }
+
+    // 네 변을 amount만큼 바깥으로 민 사각형(음수면 안쪽)
+    public static Rect Grow(Rect rect, float amount)
+    {
+        return new Rect(rect.x - amount, rect.y - amount, rect.width + amount * 2f, rect.height + amount * 2f);
+    }
+
+    public static Color WithAlpha(Color c, float alpha)
+    {
+        c.a = alpha;
+        return c;
+    }
+
     public static void AddTriangle(VertexHelper vh, Vector2 a, Vector2 b, Vector2 c, Color32 color)
     {
         int start = vh.currentVertCount;

@@ -166,14 +166,14 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
 
         // 바탕은 몸에서 윤곽 두께만큼 줄인 자리, 겉은 몸 위쪽과 바닥에 남은 두께를 합친 자리(안 눌리면 rect 전체)다.
         // 다섯 외곽선은 모서리 중심이 같고(겉은 아래 모서리만 두께만큼 내려감) 분할이 같아 점끼리 이어진다.
-        Rect inner = Grow(body, -outline);
+        Rect inner = VectorShapes.Grow(body, -outline);
         float innerRadius = Mathf.Max(0f, radius - outline);
         Rect silhouette = Rect.MinMaxRect(body.xMin, rect.yMin, body.xMax, body.yMax);
         VectorShapes.RoundedRectOutline(inner, innerRadius, segments, _fill);
-        VectorShapes.RoundedRectOutline(Grow(inner, soft), innerRadius + soft, segments, _fillSoft);
+        VectorShapes.RoundedRectOutline(VectorShapes.Grow(inner, soft), innerRadius + soft, segments, _fillSoft);
         VectorShapes.RoundedRectOutline(body, radius, segments, _body);
         VectorShapes.RoundedRectOutline(silhouette, radius, segments, _outer);
-        VectorShapes.RoundedRectOutline(Grow(silhouette, feather), radius + feather, segments, _outerSoft);
+        VectorShapes.RoundedRectOutline(VectorShapes.Grow(silhouette, feather), radius + feather, segments, _outerSoft);
 
         // 안에서 밖으로: 바탕 → 바탕과 윤곽 사이 흐림 → 윤곽 → 두께(몸 아래로 드러난 띠) → 바깥 흐림
         VectorShapes.AddPolygonFan(vh, inner.center, _fill, fill);
@@ -189,7 +189,7 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         {
             Color c = showsDepth && _outer[i].y <= depthBelow ? depthColor : edge;
             vh.AddVert(_outer[i], c, Vector2.zero);
-            vh.AddVert(_outerSoft[i], WithAlpha(c, 0f), Vector2.zero);
+            vh.AddVert(_outerSoft[i], VectorShapes.WithAlpha(c, 0f), Vector2.zero);
         }
         for (int i = 0; i < _outer.Count; i++)
         {
@@ -228,17 +228,6 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         JellyShapes.EllipseOutline(center, halfWidth, halfHeight, HighlightTilt, HighlightSegments, _shine);
         JellyShapes.EllipseOutline(center, halfWidth + feather * 2f, halfHeight + feather * 2f, HighlightTilt, HighlightSegments, _shineSoft);
         VectorShapes.AddPolygonFan(vh, center, _shine, shine);
-        VectorShapes.AddRing(vh, _shine, _shineSoft, shine, WithAlpha(shine, 0f));
-    }
-
-    private static Rect Grow(Rect rect, float amount)
-    {
-        return new Rect(rect.x - amount, rect.y - amount, rect.width + amount * 2f, rect.height + amount * 2f);
-    }
-
-    private static Color WithAlpha(Color c, float alpha)
-    {
-        c.a = alpha;
-        return c;
+        VectorShapes.AddRing(vh, _shine, _shineSoft, shine, VectorShapes.WithAlpha(shine, 0f));
     }
 }

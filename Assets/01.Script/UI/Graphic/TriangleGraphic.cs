@@ -10,16 +10,6 @@ public class TriangleGraphic : MaskableGraphic
     private readonly List<Vector2> _inner = new List<Vector2>(3);
     private readonly List<Vector2> _outer = new List<Vector2>(3);
 
-    // 화면에서 약 1.3px. 캔버스 배율이 작으면 캔버스 단위로는 넓어진다.
-    private float FeatherWidth
-    {
-        get
-        {
-            float scale = canvas != null ? canvas.scaleFactor : 1f;
-            return Mathf.Clamp(1.3f / Mathf.Max(0.01f, scale), 0.75f, 3f);
-        }
-    }
-
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
@@ -39,7 +29,7 @@ public class TriangleGraphic : MaskableGraphic
         Vector2 incenter = (a * la + b * lb + c * lc) / perimeter;
         float area = Mathf.Abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) * 0.5f;
         float inradius = area / (perimeter * 0.5f);
-        float grow = (inradius + FeatherWidth) / inradius;
+        float grow = (inradius + VectorShapes.FeatherWidth(canvas)) / inradius;
 
         _inner.Clear();
         _inner.Add(a);
@@ -50,6 +40,6 @@ public class TriangleGraphic : MaskableGraphic
 
         Color32 fill = color;
         VectorShapes.AddPolygonFan(vh, incenter, _inner, fill);
-        VectorShapes.AddRing(vh, _inner, _outer, fill, new Color(color.r, color.g, color.b, 0f));
+        VectorShapes.AddRing(vh, _inner, _outer, fill, VectorShapes.WithAlpha(color, 0f));
     }
 }

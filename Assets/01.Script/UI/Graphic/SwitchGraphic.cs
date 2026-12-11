@@ -58,16 +58,6 @@ public class SwitchGraphic : MaskableGraphic
         }
     }
 
-    // 화면에서 약 1.3px. 캔버스 배율이 작으면 캔버스 단위로는 넓어진다.
-    private float FeatherWidth
-    {
-        get
-        {
-            float scale = canvas != null ? canvas.scaleFactor : 1f;
-            return Mathf.Clamp(1.3f / Mathf.Max(0.01f, scale), 0.75f, 3f);
-        }
-    }
-
     private void SetDirtyIfChanged(ref float field, float value)
     {
         if (Mathf.Approximately(field, value)) return;
@@ -84,7 +74,7 @@ public class SwitchGraphic : MaskableGraphic
 
         float alpha = color.a * (_dimmed ? DimAlpha : 1f);
         float unit = rect.height / DesignHeight;
-        float feather = FeatherWidth;
+        float feather = VectorShapes.FeatherWidth(canvas);
         Vector2 center = rect.center;
 
         // 막대: 윤곽 색 알약 위에 안쪽 알약. 꺼짐(어두운 판) ~ 켜짐(주 행동) 색을 진행도로 섞는다.
@@ -129,26 +119,9 @@ public class SwitchGraphic : MaskableGraphic
         VectorShapes.AddRing(vh, _inner, _outer, fill, outerColor);
     }
 
-    // 짧은 변을 지름으로 하는 둥근 끝 막대(알약)의 외곽선. grow만큼 바깥으로 민다(음수면 안쪽).
-    // 점 개수는 크기와 상관없이 같아서 AddRing으로 두 외곽선을 이을 수 있다.
     private static void PillOutline(List<Vector2> into, Vector2 center, float width, float height, float grow)
     {
-        into.Clear();
-        float radius = Mathf.Min(width, height) * 0.5f;
-        float halfX = width * 0.5f - radius;
-        float halfY = height * 0.5f - radius;
-        float r = Mathf.Max(0.01f, radius + grow);
-
-        // 모서리 호 4개: 오른쪽 위 → 왼쪽 위 → 왼쪽 아래 → 오른쪽 아래
-        for (int corner = 0; corner < 4; corner++)
-        {
-            Vector2 c = center + new Vector2(corner == 0 || corner == 3 ? halfX : -halfX, corner < 2 ? halfY : -halfY);
-            for (int i = 0; i <= CornerSegments; i++)
-            {
-                float angle = (corner + (float)i / CornerSegments) * Mathf.PI * 0.5f;
-                into.Add(c + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * r);
-            }
-        }
+        VectorShapes.PillOutline(center, width, height, grow, CornerSegments, into);
     }
 
     private static Color Fade(Color c, float alpha)

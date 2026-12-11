@@ -253,11 +253,11 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressab
 
         // 몸: 바탕(윤곽만큼 줄인 자리) → 바탕과 윤곽 사이 흐림 → 윤곽 → 바깥 흐림.
         // 네 외곽선은 같은 모양을 크기만 달리한 것이라 점끼리 이어진다.
-        Rect inner = Grow(body, -outline);
+        Rect inner = VectorShapes.Grow(body, -outline);
         JellyShapes.SlimeOutline(inner, segments, _fill);
-        JellyShapes.SlimeOutline(Grow(inner, soft), segments, _fillSoft);
+        JellyShapes.SlimeOutline(VectorShapes.Grow(inner, soft), segments, _fillSoft);
         JellyShapes.SlimeOutline(body, segments, _outer);
-        JellyShapes.SlimeOutline(Grow(body, feather), segments, _outerSoft);
+        JellyShapes.SlimeOutline(VectorShapes.Grow(body, feather), segments, _outerSoft);
         Deform(_fill, pivot, scale);
         Deform(_fillSoft, pivot, scale);
         Deform(_outer, pivot, scale);
@@ -267,9 +267,9 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressab
         VectorShapes.AddPolygonFan(vh, middle, _fill, fill);
         VectorShapes.AddRing(vh, _fill, _fillSoft, fill, edge);
         VectorShapes.AddRing(vh, _fillSoft, _outer, edge, edge);
-        VectorShapes.AddRing(vh, _outer, _outerSoft, edge, WithAlpha(edge, 0f));
+        VectorShapes.AddRing(vh, _outer, _outerSoft, edge, VectorShapes.WithAlpha(edge, 0f));
 
-        AddShade(vh, WithAlpha(edge, edge.a * ShadeAlpha), height * ShadeHeight * scale.y, feather);
+        AddShade(vh, VectorShapes.WithAlpha(edge, edge.a * ShadeAlpha), height * ShadeHeight * scale.y, feather);
         AddShine(vh, inner, height, pivot, scale, feather);
         if (_crown) AddCrown(vh, body, pivot, scale, crown, feather);
     }
@@ -288,13 +288,13 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressab
         JellyShapes.EllipseOutline(center, halfWidth, halfHeight, 0f, 24, _shape);
         JellyShapes.EllipseOutline(center, halfWidth + feather * 1.5f, halfHeight + feather * 1.5f, 0f, 24, _shapeSoft);
         VectorShapes.AddPolygonFan(vh, center, _shape, shadow);
-        VectorShapes.AddRing(vh, _shape, _shapeSoft, shadow, WithAlpha(shadow, 0f));
+        VectorShapes.AddRing(vh, _shape, _shapeSoft, shadow, VectorShapes.WithAlpha(shadow, 0f));
     }
 
     // 바닥 쪽 음영 띠: 바탕의 아래 가장자리를 따라 가운데가 가장 두껍고, 옆으로 갈수록 얇아져 사라진다.
     private void AddShade(VertexHelper vh, Color shade, float thickness, float feather)
     {
-        Color clear = WithAlpha(shade, 0f);
+        Color clear = VectorShapes.WithAlpha(shade, 0f);
         int count = _fill.Count;
         for (int i = 0; i < count; i++)
         {
@@ -340,7 +340,7 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressab
         Deform(_shape, pivot, scale);
         Deform(_shapeSoft, pivot, scale);
         VectorShapes.AddPolygonFan(vh, Deform(center, pivot, scale), _shape, shine);
-        VectorShapes.AddRing(vh, _shape, _shapeSoft, shine, WithAlpha(shine, 0f));
+        VectorShapes.AddRing(vh, _shape, _shapeSoft, shine, VectorShapes.WithAlpha(shine, 0f));
     }
 
     // 몸 위 가운데에 얹은 왕관(보상 색, 잠긴 보스는 몸과 같은 회색). 몸 높이로 크기를 정해 넓은 몸에서도 찌그러지지 않는다.
@@ -411,16 +411,5 @@ public class SlimeGraphic : MaskableGraphic, ICanvasRaycastFilter, IJellyPressab
         float x = (local.x - rect.center.x) / (rect.width * 0.5f);
         float y = (local.y - rect.center.y) / (rect.height * 0.5f);
         return x * x + y * y <= 1f;
-    }
-
-    private static Rect Grow(Rect rect, float amount)
-    {
-        return new Rect(rect.x - amount, rect.y - amount, rect.width + amount * 2f, rect.height + amount * 2f);
-    }
-
-    private static Color WithAlpha(Color c, float alpha)
-    {
-        c.a = alpha;
-        return c;
     }
 }
