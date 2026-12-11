@@ -45,6 +45,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 def main():
+    # 윈도 콘솔(cp949)에서도 한글 안내가 깨지지 않게 한다.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", nargs="?", default=str(DEFAULT_BUILD), help="빌드 폴더 (index.html이 있는 곳)")
     parser.add_argument("--port", type=int, default=8000)
