@@ -11,8 +11,8 @@ public sealed class StageMapNode
     // 별 3개를 노드 위 호에 얹는다. 가운데 별이 조금 높고 양옆 별은 바깥으로 기운다. 보스 노드는 별도 크게.
     private const float StarSize = 54f;
     private const float BossStarScale = 1.2f;
-    private const float StarArcAngle = 40f;     // 노드 중심에서 본 가운데 별과 양옆 별 사이 각도
-    private const float StarLift = 18f;         // 별이 놓이는 호의 반지름 = 노드 반지름 + 이 값
+    private const float StarArcAngle = 48f;     // 노드 중심에서 본 가운데 별과 양옆 별 사이 각도
+    private const float StarLift = 24f;         // 별이 놓이는 호의 반지름 = 노드 반지름 + 이 값
     private const float CrownClearance = 0.24f; // 보스는 왕관 위로 별을 이만큼(노드 크기 비율) 더 올린다
     private const float StarTilt = 15f;
     private const float GlintScale = 1f;        // 십자 반짝이 크기(별 크기 대비)

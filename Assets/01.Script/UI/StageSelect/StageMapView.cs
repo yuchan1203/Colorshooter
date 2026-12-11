@@ -23,6 +23,8 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     [SerializeField] private float _topMargin = 420f;
     [SerializeField] private float _nodeSize = 150f;
     [SerializeField] private float _pathWidth = 100f;
+    [Tooltip("깬 길이 안 깬 길로 그라데이션되는 길이(px). 도전할 노드를 가운데로 둔다")]
+    [SerializeField] private float _pathFadeLength = 312f;
 
     private const string RootName = "MapRoot";
 
@@ -42,6 +44,8 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     private ScrollRect _scroll;
     private RectTransform _viewport;
     private RectTransform _content;
+    private PathGraphic _pathOutline;
+    private PathGraphic _pathBase;
     private PathGraphic _pathDone;
     private StageInfoCard _card;
     private StageMapNode _shaking;
@@ -57,12 +61,29 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
 
     private void OnEnable()
     {
+        UIPalette.Changed += ApplyPathColors;
         Build();
     }
 
     private void OnDisable()
     {
+        UIPalette.Changed -= ApplyPathColors;
         ClearMap();
+    }
+
+    // 인스펙터에서 길 색·그라데이션 길이를 바꾸면 지도를 다시 만들지 않고 길만 다시 칠한다.
+    private void OnValidate()
+    {
+        if (Application.isPlaying) ApplyPathColors();
+    }
+
+    private void ApplyPathColors()
+    {
+        if (_pathOutline == null) return;
+        UIPalette palette = GameAssets.UIPalette;
+        _pathOutline.color = palette.PathOutline;
+        _pathBase.color = palette.PathBase;
+        UpdateDonePath();
     }
 
     [ContextMenu("Rebuild Map")]
@@ -182,8 +203,8 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         _pathPoints.AddRange(_layout.RoadPoints());
 
         UIPalette palette = GameAssets.UIPalette;
-        MapUi.NewPath("PathOutline", parent, _pathPoints, _pathWidth + PathOutlineExtra, palette.PathOutline);
-        MapUi.NewPath("PathBase", parent, _pathPoints, _pathWidth, palette.PathBase);
+        _pathOutline = MapUi.NewPath("PathOutline", parent, _pathPoints, _pathWidth + PathOutlineExtra, palette.PathOutline);
+        _pathBase = MapUi.NewPath("PathBase", parent, _pathPoints, _pathWidth, palette.PathBase);
         _pathDone = MapUi.NewPath("PathDone", parent, _pathPoints, _pathWidth - PathDoneInset, palette.PathDone);
     }
 
@@ -191,15 +212,23 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     {
         if (_pathDone == null) return;
 
+        // 깬 길은 도전할 노드까지 이어지고, 그 노드를 가운데로 한 구간에서 안 깬 길 색으로 그라데이션된다.
         int reached = Mathf.Min(CampaignProgress.ClearedCount, StageCount - 1);
         float limit = _layout.NodeY(reached);
+        float half = _pathFadeLength * 0.5f;
         List<Vector2> done = new List<Vector2>();
-        foreach (Vector2 point in _pathPoints)
+        float length = 0f, fadeFrom = 0f;
+        for (int i = 0; i < _pathPoints.Count; i++)
         {
-            if (point.y <= limit) done.Add(point);
+            Vector2 point = _pathPoints[i];
+            if (point.y > limit + half) break;
+            if (i > 0) length += Vector2.Distance(_pathPoints[i - 1], point);
+            if (point.y < limit - half) fadeFrom = length;
+            done.Add(point);
         }
 
         _pathDone.SetPath(done, _pathWidth - PathDoneInset, GameAssets.UIPalette.PathDone);
+        _pathDone.SetFade(fadeFrom, length);
     }
 
     // 현재 도전할 스테이지: 아직 깨지 않은 첫 스테이지 (준비 중이면 마지막 제작 스테이지)

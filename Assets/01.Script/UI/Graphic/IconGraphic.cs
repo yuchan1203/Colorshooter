@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 벡터로 그리는 단색 아이콘. 결과 화면 버튼(다음, 다시, 스테이지 선택),
-// 게임 화면 HUD(하트, 일시정지, 아이템 효과 칩), 메인 화면 메뉴(톱니바퀴, 통계 막대, 방패, 체크, 위쪽 화살표)와 골드(동전),
+// 게임 화면 HUD(하트, 일시정지, 아이템 효과 칩), 메인 화면 메뉴(톱니바퀴, 통계 막대, 트로피, 체크, 위쪽 화살표)와 골드(동전),
 // 업그레이드 항목(젤리 방울, 하트, 날개, 자석, 모래시계, 방패, 낙하산 상자)에 쓴다.
 // 좌표는 RectTransform 짧은 변을 1로 본 단위 좌표(-0.5 ~ 0.5)로 설계했다.
 [RequireComponent(typeof(CanvasRenderer))]
@@ -42,7 +42,8 @@ public class IconGraphic : MaskableGraphic
         Drop,       // 업그레이드: 아이템 드롭 확률(젤리 방울)
         Wing,       // 업그레이드: 이동 속도
         Magnet,     // 업그레이드: 아이템 끌림 범위
-        Crate       // 업그레이드: 시작 보급(낙하산 상자)
+        Crate,      // 업그레이드: 시작 보급(낙하산 상자)
+        Trophy      // 업적 메뉴
     }
 
     [SerializeField] private Shape _shape = Shape.ArrowRight;
@@ -193,6 +194,10 @@ public class IconGraphic : MaskableGraphic
 
             case Shape.Gear:
                 AddGear(vh, c, size, col);
+                break;
+
+            case Shape.Trophy:
+                AddTrophy(vh, c, size, col);
                 break;
 
             case Shape.Bars:
@@ -351,6 +356,31 @@ public class IconGraphic : MaskableGraphic
             outer[i] = center + outer[i] * size;
         }
         VectorShapes.AddRing(vh, inner, outer, color, color);
+    }
+
+    // 우승컵: 둥근 잔, 양옆 손잡이, 기둥, 받침. 높이는 다른 메뉴 아이콘과 같고(±0.4) 손잡이까지 폭은 ±0.38이다.
+    private static void AddTrophy(VertexHelper vh, Vector2 c, float size, Color32 col)
+    {
+        Vector2 P(float x, float y) => c + new Vector2(x, y) * size;
+
+        // 잔: 위는 곧은 테, 아래는 반타원처럼 둥글다.
+        const float rim = 0.4f, half = 0.24f, bowlTop = 0.22f, bowlDepth = 0.26f;
+        List<Vector2> cup = new List<Vector2> { P(-half, rim), P(half, rim) };
+        for (int i = 0; i <= 16; i++)
+        {
+            float a = Mathf.Lerp(0f, -180f, i / 16f) * Mathf.Deg2Rad;
+            cup.Add(P(Mathf.Cos(a) * half, bowlTop + Mathf.Sin(a) * bowlDepth));
+        }
+        VectorShapes.AddPolygonFan(vh, P(0f, 0.18f), cup, col);
+
+        // 손잡이: 잔 양옆의 반고리
+        VectorShapes.AddArc(vh, P(half, 0.25f), 0.1f * size, 0.07f * size, -90f, 90f, 12, col);
+        VectorShapes.AddArc(vh, P(-half, 0.25f), 0.1f * size, 0.07f * size, 90f, 270f, 12, col);
+
+        // 기둥과 받침
+        VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x - 0.06f * size, c.y - 0.25f * size, c.x + 0.06f * size, c.y + 0.0f * size), col);
+        Rect foot = Rect.MinMaxRect(c.x - 0.2f * size, c.y - 0.4f * size, c.x + 0.2f * size, c.y - 0.24f * size);
+        VectorShapes.AddPolygonFan(vh, foot.center, VectorShapes.RoundedRectOutline(foot, 0.05f * size, 3), col);
     }
 
     private static void AddLine(VertexHelper vh, Vector2 from, Vector2 to, float thickness, Color32 color)

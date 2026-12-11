@@ -30,6 +30,8 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
     [SerializeField, Min(0f)] private float _radius;
     [Tooltip("두께 없이 납작하게 그린다(슬라이더·진행도 막대의 홈과 채움)")]
     [SerializeField] private bool _flat;
+    [Tooltip("윤곽 두께(px). 0이면 팔레트 값이다. 골드 칩처럼 얇은 윤곽이 어울리는 판에만 준다(GameDesign 7.3)")]
+    [SerializeField, Min(0f)] private float _outline;
 
     private readonly List<Vector2> _fill = new List<Vector2>();
     private readonly List<Vector2> _fillSoft = new List<Vector2>();
@@ -165,7 +167,7 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         float shortSide = Mathf.Min(body.width, body.height);
         float radius = Mathf.Min(_radius > 0f ? _radius : _large ? palette.RadiusLarge : palette.RadiusSmall, shortSide * 0.5f);
         // 가는 막대는 윤곽이 바탕을 덮지 않게 짧은 변의 4분의 1까지만 쓴다.
-        float outline = Mathf.Min(palette.Outline, shortSide * 0.25f);
+        float outline = Mathf.Min(_outline > 0f ? _outline : palette.Outline, shortSide * 0.25f);
         float feather = VectorShapes.FeatherWidth(canvas);
         float soft = Mathf.Min(feather, outline * 0.5f);
         int segments = Mathf.Clamp(Mathf.CeilToInt(Mathf.Sqrt(radius + feather) * 1.2f), 4, 16);

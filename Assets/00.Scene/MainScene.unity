@@ -910,6 +910,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 999
   _flat: 0
+  _outline: 4
 --- !u!1 &235973240
 GameObject:
   m_ObjectHideFlags: 0
@@ -1610,6 +1611,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 999
   _flat: 0
+  _outline: 0
 --- !u!1 &406214531
 GameObject:
   m_ObjectHideFlags: 0
@@ -2133,6 +2135,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 999
   _flat: 0
+  _outline: 0
 --- !u!1 &447345650
 GameObject:
   m_ObjectHideFlags: 0
@@ -2364,6 +2367,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 999
   _flat: 0
+  _outline: 0
 --- !u!1 &461112786
 GameObject:
   m_ObjectHideFlags: 0
@@ -3026,6 +3030,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!1 &557466653
 GameObject:
   m_ObjectHideFlags: 0
@@ -3217,10 +3222,10 @@ MonoBehaviour:
   _dimButton: {fileID: 304308073}
   _closeButton: {fileID: 1792644992}
   _panel: {fileID: 879185139}
-  _kind: 0
   _title: {fileID: 1356651283}
   _scroll: {fileID: 1598733901}
   _content: {fileID: 419353389}
+  _kind: 0
   _claimAllButton: {fileID: 1473101404}
 --- !u!1 &610276245
 GameObject:
@@ -4657,6 +4662,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!1 &884197313
 GameObject:
   m_ObjectHideFlags: 0
@@ -4793,6 +4799,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 999
   _flat: 0
+  _outline: 4
 --- !u!114 &927193352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5381,6 +5388,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!1 &1066563451
 GameObject:
   m_ObjectHideFlags: 0
@@ -5648,6 +5656,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!1 &1089355412
 GameObject:
   m_ObjectHideFlags: 0
@@ -6180,6 +6189,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!1 &1190023715
 GameObject:
   m_ObjectHideFlags: 0
@@ -6246,6 +6256,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!222 &1190023718
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6337,10 +6348,10 @@ MonoBehaviour:
   _dimButton: {fileID: 667546255}
   _closeButton: {fileID: 452369733}
   _panel: {fileID: 552290836}
-  _kind: 1
   _title: {fileID: 309912162}
   _scroll: {fileID: 1489807823}
   _content: {fileID: 1165313835}
+  _kind: 1
   _claimAllButton: {fileID: 1088616195}
 --- !u!224 &1214167345
 RectTransform:
@@ -7291,6 +7302,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!222 &1383538761
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -7623,6 +7635,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!1 &1489807818
 GameObject:
   m_ObjectHideFlags: 0
@@ -8624,6 +8637,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!1 &1620016684
 GameObject:
   m_ObjectHideFlags: 0
@@ -9206,6 +9220,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 999
   _flat: 0
+  _outline: 0
 --- !u!1 &1816231654
 GameObject:
   m_ObjectHideFlags: 0
@@ -9644,6 +9659,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!1 &1916552766
 GameObject:
   m_ObjectHideFlags: 0
@@ -9726,6 +9742,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 999
   _flat: 0
+  _outline: 0
 --- !u!114 &1916552770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9920,6 +9937,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!1 &1978027556
 GameObject:
   m_ObjectHideFlags: 0
@@ -9997,6 +10015,7 @@ MonoBehaviour:
   _highlight: 1
   _radius: 0
   _flat: 0
+  _outline: 0
 --- !u!1 &1984440758
 GameObject:
   m_ObjectHideFlags: 0
@@ -10361,7 +10380,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  _shape: 6
+  _shape: 23
 --- !u!1 &2113014945
 GameObject:
   m_ObjectHideFlags: 0

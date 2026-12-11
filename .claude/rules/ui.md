@@ -25,6 +25,7 @@ paths:
 - 상단 HUD는 `GameHUD`가 실행 때 코드로 만들어 씬에 없다(`MapUi`로 만들어 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. `Canvas/TopHud/SafeArea/StageCard`처럼 경로로 찾는다). 터치 이동 조이스틱 그림(`JoystickView`, 경로 `Canvas/TopHud/Joystick/Stick`)도 여기서 만들고, `TopHud`의 첫 자식이라 HUD 카드 아래에 그려진다.
 
 ## 스테이지 지도
+- 지도 길 색(`UIPalette`의 길 세 색)과 그라데이션 길이(`StageMapView._pathFadeLength`)는 플레이 중 인스펙터에서 바꾸면 지도를 다시 만들지 않고 길만 다시 칠한다(`UIPalette.Changed`). 바꾼 팔레트 값은 에셋에 남으므로 필드 초깃값과 기획서도 함께 고친다.
 - `StageMapView`는 코드로 만들고 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. 지도에 새 오브젝트를 더할 때도 `MapUi`로 만들어야 이 플래그가 붙어 씬에 저장되지 않는다. `StageMap/MapRoot/Viewport/Content` 아래 `Node_01`~`Node_25`, `InfoCard`처럼 경로로 찾는다.
 
 ## 개발용 기능

@@ -68,9 +68,9 @@ MonoBehaviour:
   _brightYellow: {r: 1, g: 0.8862745, b: 0.23137255, a: 1}
   _brightMagenta: {r: 1, g: 0.3019608, b: 0.9607843, a: 1}
   _brightCyan: {r: 0, g: 1, b: 1, a: 1}
-  _pathOutline: {r: 0.45, g: 0.27, b: 0.1, a: 1}
-  _pathBase: {r: 0.9, g: 0.74, b: 0.45, a: 1}
-  _pathDone: {r: 1, g: 0.86, b: 0.35, a: 1}
+  _pathOutline: {r: 0.41960785, g: 0.2901961, b: 0.18039216, a: 1}
+  _pathBase: {r: 0.9607843, g: 0.9098039, b: 0.8, a: 1}
+  _pathDone: {r: 0.5254902, g: 0.8901961, b: 0.7647059, a: 1}
   _outline: 10
   _depthSmall: 14
   _depthLarge: 20

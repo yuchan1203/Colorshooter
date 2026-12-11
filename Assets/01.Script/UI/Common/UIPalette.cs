@@ -87,10 +87,10 @@ public class UIPalette : ScriptableObject
     [SerializeField] private Color _brightMagenta = Rgb(0xFF4DF5);
     [SerializeField] private Color _brightCyan = Rgb(0x00FFFF);
 
-    [Header("스테이지 지도 길 (윤곽, 바탕, 지나온 길)")]
-    [SerializeField] private Color _pathOutline = new Color(0.45f, 0.27f, 0.10f);
-    [SerializeField] private Color _pathBase = new Color(0.90f, 0.74f, 0.45f);
-    [SerializeField] private Color _pathDone = new Color(1f, 0.86f, 0.35f);
+    [Header("스테이지 지도 길 (윤곽, 아직 안 깬 길, 깬 길). 플레이 중에 바꾸면 지도에 바로 보인다")]
+    [SerializeField] private Color _pathOutline = Rgb(0x6B4A2E);
+    [SerializeField] private Color _pathBase = Rgb(0xF5E8CC);
+    [SerializeField] private Color _pathDone = Rgb(0x86E3C3);
 
     [Header("크기 (1080×1920 기준 px)")]
     [SerializeField] private float _outline = 10f;
@@ -123,6 +123,11 @@ public class UIPalette : ScriptableObject
     public Color PathOutline => _pathOutline;
     public Color PathBase => _pathBase;
     public Color PathDone => _pathDone;
+
+    // 인스펙터에서 값을 바꾸면 알린다. 화면을 다시 만들지 않고 색만 고쳐 보이려는 곳(지도 길)이 듣는다.
+    public static event Action Changed;
+
+    private void OnValidate() => Changed?.Invoke();
 
     // 설명·진행도·버전처럼 덜 중요한 글: 글 판 글자색을 바탕 쪽으로 35% 섞는다(7.3).
     public Color NoteText => Color.Lerp(_paper.Text, _paper.Fill, NoteFade);
