@@ -94,9 +94,28 @@ public static class StageSheetImporter
         }
 
         List<StageSheet.Stage> stages = StageSheet.Parse(sheets, CampaignProgress.TotalStages, errors);
+        if (errors.Count == 0) CheckPrefabs(stages, errors);
         if (errors.Count == 0) estimates = StageSheetCheck.Run(stages, errors, warnings);
         return stages;
     }
+
+    // 쓰기 전에 시트가 쓰는 적의 프리팹이 모두 있는지 본다(프리팹 이름을 바꾸면 빈 참조가 저장되지 않게).
+    private static void CheckPrefabs(List<StageSheet.Stage> stages, List<string> errors)
+    {
+        HashSet<string> used = new HashSet<string>();
+        foreach (StageSheet.Stage stage in stages)
+        {
+            foreach (StageSheet.Wave wave in stage.Waves) used.Add(wave.Enemy);
+            if (stage.Boss != null) used.UnionWith(stage.Boss.Minions);
+        }
+        foreach (string enemy in used)
+        {
+            string path = PrefabPath(StageSheetNames.Enemies[enemy].Prefab);
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) errors.Add($"적 '{enemy}'의 프리팹 {path}이 없습니다(StageSheetNames.Prefabs).");
+        }
+    }
+
+    public static string PrefabPath(string name) => $"{PrefabDir}/{name}.prefab";
 
     public static bool ReadSource(bool force, out byte[] bytes) => SheetFiles.ReadSource(SourcePath, LogTag, force, out bytes);
 
@@ -194,8 +213,7 @@ public static class StageSheetImporter
 
     private static GameObject LoadPrefab(string name)
     {
-        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/{name}.prefab");
-        if (prefab == null) Debug.LogError($"[Stages] 프리팹 {PrefabDir}/{name}.prefab이 없습니다.");
-        return prefab;
+        // 있는지는 Build(CheckPrefabs)에서 이미 확인했다.
+        return AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(name));
     }
 }

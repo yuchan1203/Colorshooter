@@ -210,7 +210,7 @@ public static class StageSheetCheck
             _speeds = new Dictionary<string, float>();
             foreach (var pair in StageSheetNames.Enemies)
             {
-                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{StageSheetImporter.PrefabDir}/{pair.Value.Prefab}.prefab");
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(StageSheetImporter.PrefabPath(pair.Value.Prefab));
                 Enemy enemy = prefab != null ? prefab.GetComponent<Enemy>() : null;
                 float speed = 1f;
                 if (enemy != null)

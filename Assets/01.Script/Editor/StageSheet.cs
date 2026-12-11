@@ -89,10 +89,15 @@ public static class StageSheet
 
         public bool Empty => _cells.All(string.IsNullOrWhiteSpace);
 
-        public int Int(string column, int fallback, int min = int.MinValue)
+        // required면 빈 칸을 오류로 알린다(빈 칸이 기본값으로 조용히 바뀌지 않게).
+        public int Int(string column, int fallback, int min = int.MinValue, bool required = false)
         {
             string text = Text(column);
-            if (text.Length == 0) return fallback;
+            if (text.Length == 0)
+            {
+                if (required) _errors.Add($"{Where} '{column}': 비었습니다.");
+                return fallback;
+            }
             if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) || Math.Abs(value - Math.Round(value)) > 1e-6)
             {
                 _errors.Add($"{Where} '{column}': 정수가 아닙니다({text}).");
@@ -103,10 +108,14 @@ public static class StageSheet
             return result;
         }
 
-        public float Float(string column, float fallback, float min = float.MinValue)
+        public float Float(string column, float fallback, float min = float.MinValue, bool required = false)
         {
             string text = Text(column);
-            if (text.Length == 0) return fallback;
+            if (text.Length == 0)
+            {
+                if (required) _errors.Add($"{Where} '{column}': 비었습니다.");
+                return fallback;
+            }
             if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
             {
                 _errors.Add($"{Where} '{column}': 숫자가 아닙니다({text}).");
@@ -210,7 +219,7 @@ public static class StageSheet
                 row.Error("색을 하나 적어야 합니다.");
                 continue;
             }
-            formation.Slots.Add(new FormationSlot { X = row.Float("x", 0f), Y = row.Float("y", 0f), Color = color[0] });
+            formation.Slots.Add(new FormationSlot { X = row.Float("x", 0f, required: true), Y = row.Float("y", 0f, required: true), Color = color[0] });
         }
         return result;
     }
@@ -229,12 +238,12 @@ public static class StageSheet
             Boss boss = new Boss
             {
                 Name = name,
-                Shells = row.Int("껍질", 3, 1),
+                Shells = row.Int("껍질", 3, 1, required: true),
                 Regen = row.Mark("색 재생", "O"),
-                FireInterval = row.Float("탄 간격", 0f, 0f),
-                SummonInterval = row.Float("소환 간격", 0f, 0f),
-                MaxMinions = row.Int("최대 졸개", 0, 0),
-                Scale = row.Float("크기", 1f, 0.1f),
+                FireInterval = row.Float("탄 간격", 0f, 0f, required: true),
+                SummonInterval = row.Float("소환 간격", 0f, 0f, required: true),
+                MaxMinions = row.Int("최대 졸개", 0, 0, required: true),
+                Scale = row.Float("크기", 1f, 0.1f, required: true),
             };
             if (boss.Shells > 3) row.Error("껍질은 3겹까지입니다.");
             foreach (string minion in row.List("졸개 종류"))
@@ -257,7 +266,7 @@ public static class StageSheet
         foreach (Row row in Rows(sheets, StageSheetName, errors, "번호", "이름", "종류", "모드", "콤보 목표", "드롭 목록", "소개 요소", "보스"))
         {
             Stage stage = new Stage { Where = row.Where };
-            stage.Number = row.Int("번호", 0, 1);
+            stage.Number = row.Int("번호", 0, 1, required: true);
             stage.Name = row.Text("이름");
             if (stage.Name.Length == 0) row.Error("이름이 비었습니다.");
 
@@ -270,7 +279,7 @@ public static class StageSheet
             if (StageSheetNames.Modes.TryGetValue(mode, out HitMode m)) stage.Mode = m;
             else row.Error($"모드 '{mode}'을 모릅니다(안전·토글).");
 
-            stage.ComboGoal = row.Int("콤보 목표", 0, 1);
+            stage.ComboGoal = row.Int("콤보 목표", 0, 1, required: true);
             stage.Pool = ReadPool(row);
 
             foreach (string element in row.List("소개 요소"))
@@ -324,7 +333,7 @@ public static class StageSheet
     {
         foreach (Row row in Rows(sheets, WaveSheetName, errors, "스테이지", "순서", "적", "색", "편대", "좌우 반전", "수", "간격", "속도", "뒤 대기", "보급", "동시 시작", "안내"))
         {
-            int number = row.Int("스테이지", 0);
+            int number = row.Int("스테이지", 0, required: true);
             if (!stages.TryGetValue(number, out Stage stage))
             {
                 row.Error($"스테이지 {number}이 스테이지 시트에 없습니다.");
@@ -332,7 +341,7 @@ public static class StageSheet
             }
 
             Wave wave = new Wave { Where = row.Where };
-            wave.Order = row.Int("순서", 0, 1);
+            wave.Order = row.Int("순서", 0, 1, required: true);
             if (wave.Order != stage.Waves.Count + 1) row.Error($"순서가 {stage.Waves.Count + 1}이어야 합니다(스테이지마다 1부터, 시트에서 차례대로).");
 
             wave.Enemy = row.Text("적");
@@ -348,10 +357,10 @@ public static class StageSheet
             if (boss && wave.Colors.Count == 0) wave.Colors.Add(ColorType.White);
             if (wave.Colors.Count > 0 && wave.Formations.Count > 0) row.Error("색과 편대 중 하나만 적습니다(편대는 칸마다 색이 있다).");
             wave.Mirror = !row.Mark("좌우 반전", "X");
-            wave.Count = row.Int("수", 1, 0);
-            wave.Interval = row.Float("간격", 0f, 0f);
-            wave.Speed = row.Float("속도", 1f, 0.1f);
-            wave.Delay = row.Float("뒤 대기", 0f, 0f);
+            wave.Count = row.Int("수", 1, 0, required: true);
+            wave.Interval = row.Float("간격", 0f, 0f, required: true);
+            wave.Speed = row.Float("속도", 1f, 0.1f, required: true);
+            wave.Delay = row.Float("뒤 대기", 0f, 0f, required: true);
             wave.Supply = row.Names("보급", StageSheetNames.Items);
             // 수가 0이면 보급만 떨어뜨리는 웨이브다.
             if (wave.Count == 0 && wave.Supply.Count == 0) row.Error("수가 0이면 보급이 있어야 합니다.");
@@ -369,14 +378,14 @@ public static class StageSheet
 
         foreach (Row row in Rows(sheets, LaserSheetName, errors, "스테이지", "x"))
         {
-            int number = row.Int("스테이지", 0);
+            int number = row.Int("스테이지", 0, required: true);
             if (!stages.TryGetValue(number, out Stage stage))
             {
                 row.Error($"스테이지 {number}이 스테이지 시트에 없습니다.");
                 continue;
             }
             LaserData d = new LaserData();
-            d.X = row.Float("x", d.X);
+            d.X = row.Float("x", d.X, required: true);
             d.SweepRange = row.Float("왕복 폭", d.SweepRange, 0f);
             d.SweepSpeed = row.Float("왕복 속도", d.SweepSpeed, 0f);
             d.StartDelay = row.Float("시작 대기", d.StartDelay, 0f);
