@@ -59,7 +59,7 @@ Assets/
 ├─ 05.Sound/         Sfx/ (효과음, Combat·Enemy·Item·Stage·UI·MainScene 묶음), Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
 └─ Resources/        GameAssets (전역 에셋 루트, 이것 하나만 둔다)
 ```
-- `ThirdParty/`(Vefects, TextMesh Pro, Joystick Pack, vFolders)는 외부 에셋이다. 수정하지 않는다. UI 글꼴 `BMJUA_ttf SDF 2`도 `ThirdParty/TextMesh Pro/Fonts`에 있다.
+- `ThirdParty/`(Vefects, TextMesh Pro, vFolders)는 외부 에셋이다. 수정하지 않는다. UI 글꼴 `BMJUA_ttf SDF 2`도 `ThirdParty/TextMesh Pro/Fonts`에 있다.
 
 ## 코드 규칙
 - 어셈블리는 셋이다. `01.Script`는 `ColorShooter`, `01.Script/Editor`는 `ColorShooter.Editor`, `01.Script/Tests/EditMode`는 `ColorShooter.Tests.EditMode`(asmdef). 게임 코드가 새 패키지를 쓰면 `ColorShooter.asmdef`의 references에 더한다. 테스트는 public 멤버만 쓴다.
