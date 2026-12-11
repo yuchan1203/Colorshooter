@@ -3,7 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 벡터로 그리는 단색 아이콘. 결과 화면 버튼(다음, 다시, 스테이지 선택),
-// 게임 화면 HUD(하트, 일시정지, 아이템 효과 칩), 메인 화면 메뉴(톱니바퀴, 통계 막대, 방패, 체크)와 골드(동전)에 쓴다.
+// 게임 화면 HUD(하트, 일시정지, 아이템 효과 칩), 메인 화면 메뉴(톱니바퀴, 통계 막대, 방패, 체크, 위쪽 화살표)와 골드(동전),
+// 업그레이드 항목(젤리 방울, 하트, 날개, 자석, 모래시계, 방패, 낙하산 상자)에 쓴다.
 // 좌표는 RectTransform 짧은 변을 1로 본 단위 좌표(-0.5 ~ 0.5)로 설계했다.
 [RequireComponent(typeof(CanvasRenderer))]
 public class IconGraphic : MaskableGraphic
@@ -36,7 +37,12 @@ public class IconGraphic : MaskableGraphic
         Cross,      // 안내 카드의 틀림
         Gear,       // 환경설정 메뉴
         Bars,       // 통계 메뉴
-        Coin        // 골드
+        Coin,       // 골드
+        ArrowUp,    // 업그레이드 메뉴
+        Drop,       // 업그레이드: 아이템 드롭 확률(젤리 방울)
+        Wing,       // 업그레이드: 이동 속도
+        Magnet,     // 업그레이드: 아이템 끌림 범위
+        Crate       // 업그레이드: 시작 보급(낙하산 상자)
     }
 
     [SerializeField] private Shape _shape = Shape.ArrowRight;
@@ -236,7 +242,94 @@ public class IconGraphic : MaskableGraphic
                 VectorShapes.AddPolygonFan(vh, c, VectorShapes.CircleOutline(c, 0.29f * size, 40), col);
                 break;
             }
+
+            case Shape.ArrowUp:
+                VectorShapes.AddRect(vh, new Rect(P(-0.1f, -0.4f), new Vector2(0.2f, 0.46f) * size), col);
+                VectorShapes.AddTriangle(vh, P(-0.36f, 0.02f), P(0f, 0.42f), P(0.36f, 0.02f), col);
+                break;
+
+            case Shape.Drop:
+            {
+                // 아래가 둥글고 위가 뾰족한 방울. 꼭짓점에서 원에 그은 접선까지 원호를 잇는다.
+                Vector2 center = new Vector2(0f, -0.1f);
+                float radius = 0.3f;
+                Vector2 tip = new Vector2(0f, 0.42f);
+                float spread = Mathf.Acos(radius / (tip.y - center.y)) * Mathf.Rad2Deg;
+                List<Vector2> outline = new List<Vector2> { c + tip * size };
+                for (int i = 0; i <= 24; i++)
+                {
+                    float a = Mathf.Lerp(90f + spread, 450f - spread, i / 24f) * Mathf.Deg2Rad;
+                    outline.Add(c + (center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius) * size);
+                }
+                VectorShapes.AddPolygonFan(vh, c + center * size, outline, col);
+                break;
+            }
+
+            case Shape.Wing:
+            {
+                // 왼쪽 아래 뿌리에서 부채꼴로 펼친 깃털 넷. 위 깃털일수록 길다.
+                Vector2 root = new Vector2(-0.34f, -0.3f);
+                float[] angles = { 8f, 30f, 52f, 74f };
+                float[] lengths = { 0.5f, 0.66f, 0.78f, 0.8f };
+                for (int i = 0; i < angles.Length; i++)
+                {
+                    float rad = angles[i] * Mathf.Deg2Rad;
+                    Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+                    AddEllipse(vh, c + (root + dir * (lengths[i] * 0.5f)) * size, lengths[i] * 0.5f * size, 0.085f * size, rad, col);
+                }
+                break;
+            }
+
+            case Shape.Magnet:
+            {
+                // 아래가 둥근 U자. 두 끝은 틈을 두어 극을 나눈다.
+                const float radius = 0.24f;
+                const float thickness = 0.17f;
+                Vector2 bend = new Vector2(0f, -0.08f);
+                VectorShapes.AddArc(vh, c + bend * size, radius * size, thickness * size, 180f, 360f, 24, col);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float x = side * radius;
+                    VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + (x - thickness * 0.5f) * size, c.y + bend.y * size,
+                        c.x + (x + thickness * 0.5f) * size, c.y + 0.16f * size), col);
+                    VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + (x - thickness * 0.5f) * size, c.y + 0.21f * size,
+                        c.x + (x + thickness * 0.5f) * size, c.y + 0.4f * size), col);
+                }
+                break;
+            }
+
+            case Shape.Crate:
+            {
+                // 반원 낙하산, 줄 둘, 아래 상자
+                Vector2 dome = P(0f, 0.08f);
+                List<Vector2> canopy = new List<Vector2>();
+                for (int i = 0; i <= 20; i++)
+                {
+                    float a = Mathf.Lerp(0f, 180f, i / 20f) * Mathf.Deg2Rad;
+                    canopy.Add(dome + new Vector2(Mathf.Cos(a) * 0.4f, Mathf.Sin(a) * 0.32f) * size);
+                }
+                VectorShapes.AddPolygonFan(vh, dome, canopy, col);
+                AddLine(vh, P(-0.36f, 0.08f), P(-0.12f, -0.16f), 0.05f * size, col);
+                AddLine(vh, P(0.36f, 0.08f), P(0.12f, -0.16f), 0.05f * size, col);
+                Rect box = Rect.MinMaxRect(c.x - 0.18f * size, c.y - 0.44f * size, c.x + 0.18f * size, c.y - 0.12f * size);
+                VectorShapes.AddPolygonFan(vh, box.center, VectorShapes.RoundedRectOutline(box, 0.05f * size, 3), col);
+                break;
+            }
         }
+    }
+
+    private static void AddEllipse(VertexHelper vh, Vector2 center, float radiusX, float radiusY, float angle, Color32 color)
+    {
+        const int segments = 24;
+        Vector2 axisX = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+        Vector2 axisY = new Vector2(-axisX.y, axisX.x);
+        Vector2[] outline = new Vector2[segments];
+        for (int i = 0; i < segments; i++)
+        {
+            float a = i * Mathf.PI * 2f / segments;
+            outline[i] = center + axisX * (Mathf.Cos(a) * radiusX) + axisY * (Mathf.Sin(a) * radiusY);
+        }
+        VectorShapes.AddPolygonFan(vh, center, outline, color);
     }
 
     // 톱니 8개를 몸과 한 외곽선으로 잇고 가운데를 뚫는다. 겹친 면이 없어 반투명해도 고르게 보인다.

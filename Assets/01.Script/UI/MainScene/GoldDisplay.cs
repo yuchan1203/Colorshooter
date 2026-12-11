@@ -2,7 +2,8 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-// 보유 골드 표시. 금액이 바뀌면 숫자가 굴러가듯 올라가고 칩이 살짝 튄다.
+// 보유 골드 표시. 금액이 바뀌면 숫자가 굴러간다. 늘 때는 칩이 살짝 튀고, 쓸 때(업그레이드 구매)는 튀지 않고 굴러 내려간다.
+// 메인 화면 왼쪽 위와 업그레이드 팝업(GameDesign 8.10)에 쓴다.
 public class GoldDisplay : MonoBehaviour
 {
     private const float CountDuration = 0.5f;
@@ -31,18 +32,18 @@ public class GoldDisplay : MonoBehaviour
     private void OnChanged(int gold, int delta)
     {
         if (_anim != null) StopCoroutine(_anim);
-        if (delta <= 0)
+        transform.localScale = Vector3.one;
+        if (delta == 0 || !isActiveAndEnabled)
         {
             _shown = gold;
             SetText(gold);
-            transform.localScale = Vector3.one;
             return;
         }
 
-        _anim = StartCoroutine(CountUp(_shown, gold));
+        _anim = StartCoroutine(Count(_shown, gold, delta > 0));
     }
 
-    private IEnumerator CountUp(int from, int to)
+    private IEnumerator Count(int from, int to, bool punch)
     {
         for (float t = 0f; t < CountDuration; t += Time.unscaledDeltaTime)
         {
@@ -50,7 +51,7 @@ public class GoldDisplay : MonoBehaviour
             float eased = 1f - (1f - p) * (1f - p);
             _shown = Mathf.RoundToInt(Mathf.Lerp(from, to, eased));
             SetText(_shown);
-            transform.localScale = Vector3.one * Mathf.Lerp(PunchScale, 1f, p);
+            if (punch) transform.localScale = Vector3.one * Mathf.Lerp(PunchScale, 1f, p);
             yield return null;
         }
 

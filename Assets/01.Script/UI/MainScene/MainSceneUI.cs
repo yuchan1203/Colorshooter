@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
-// 메인 화면: 로고, 오른쪽 위 서브 메뉴(환경설정·통계·업적·퀘스트), 하단 스테이지 선택 버튼.
+// 메인 화면: 로고, 오른쪽 위 서브 메뉴(환경설정·통계·업적·퀘스트·업그레이드), 하단 스테이지 선택 버튼.
 // 배경 도형 놀이(MainSceneAmbient)에서 같은 색 3연속이 나오면 로고 글자를 잠깐 그 색으로 물들인다.
 public class MainSceneUI : MonoBehaviour
 {
@@ -36,6 +36,7 @@ public class MainSceneUI : MonoBehaviour
     [SerializeField] private Button _statsButton;
     [SerializeField] private Button _achievementButton;
     [SerializeField] private Button _questButton;
+    [SerializeField] private Button _upgradeButton;
     [SerializeField] private GameObject _achievementBadge;
     [SerializeField] private GameObject _questBadge;
 
@@ -45,6 +46,7 @@ public class MainSceneUI : MonoBehaviour
     [SerializeField] private StatsPopup _statsPopup;
     [SerializeField] private GoalListPopup _questPopup;
     [SerializeField] private GoalListPopup _achievementPopup;
+    [SerializeField] private UpgradePopup _upgradePopup;
 
     [Header("배경")]
     [SerializeField] private MainSceneAmbient _ambient;
@@ -76,6 +78,7 @@ public class MainSceneUI : MonoBehaviour
         if (_statsButton != null) _statsButton.onClick.AddListener(OnStatsClicked);
         if (_achievementButton != null) _achievementButton.onClick.AddListener(OnAchievementClicked);
         if (_questButton != null) _questButton.onClick.AddListener(OnQuestClicked);
+        if (_upgradeButton != null) _upgradeButton.onClick.AddListener(OnUpgradeClicked);
         if (_settingsPopup != null) _settingsPopup.ProgressChanged += RefreshStageSelectLabel;
         if (_ambient != null) _ambient.StreakCompleted += OnStreakCompleted;
         GoalTracker.Changed += RefreshBadges;
@@ -95,7 +98,7 @@ public class MainSceneUI : MonoBehaviour
     {
         MainSceneIntro intro = gameObject.AddComponent<MainSceneIntro>();
         intro.Play(_gameTitle, _gameSubtitle,
-            new Component[] { _settingsButton, _statsButton, _achievementButton, _questButton, _stageSelectButton });
+            new Component[] { _settingsButton, _statsButton, _achievementButton, _questButton, _upgradeButton, _stageSelectButton });
     }
 
     // 판·슬라임 모양은 씬에 저장돼 있다. 여기서는 실행 중에만 만들 수 있는 것(글자 밑그림자 재질, 로고)을 입힌다.
@@ -104,7 +107,7 @@ public class MainSceneUI : MonoBehaviour
         JellyStyle.SetMenuBackground(Camera.main);
 
         // 메뉴 이름은 배경 위 흰 글자라 메뉴 윤곽색 밑그림자를 깐다.
-        foreach (Button button in new[] { _settingsButton, _statsButton, _achievementButton, _questButton })
+        foreach (Button button in new[] { _settingsButton, _statsButton, _achievementButton, _questButton, _upgradeButton })
         {
             TMP_Text name = button != null ? button.GetComponentInChildren<TMP_Text>(true) : null;
             if (name != null) JellyStyle.Label(name, UIRole.Menu);
@@ -186,7 +189,7 @@ public class MainSceneUI : MonoBehaviour
         _tint = null;
     }
 
-    // 받을 보상이 있을 때 빨간 점을 켠다.
+    // 받을 보상이 있을 때 빨간 점을 켠다. 업그레이드에는 빨간 점이 없다(GameDesign 8.10).
     private void RefreshBadges()
     {
         if (_achievementBadge != null) _achievementBadge.SetActive(GoalTracker.HasClaimable(GoalKind.Achievement));
@@ -206,6 +209,11 @@ public class MainSceneUI : MonoBehaviour
     private void OnQuestClicked()
     {
         if (_popupManager != null) _popupManager.Open(_questPopup);
+    }
+
+    private void OnUpgradeClicked()
+    {
+        if (_popupManager != null) _popupManager.Open(_upgradePopup);
     }
 
     private void OnAchievementClicked()
