@@ -13,7 +13,6 @@ public class HudHealth : MonoBehaviour
     private const float FillDuration = 0.35f;
     private const float EdgeScale = 1.18f;   // 뒤 겹(윤곽) 크기 / 앞 겹
 
-    private static readonly Color ShieldColor = new Color(0.72f, 0.9f, 1f);
 
     // 하트·방패 하나: 앞 겹(바탕색)과 그 뒤에 조금 크게 깐 뒤 겹(윤곽색). 연출은 Root의 배율·회전을 바꾼다.
     private sealed class Icon
@@ -57,7 +56,8 @@ public class HudHealth : MonoBehaviour
         _emptyEdge = palette.EmptyEdge;
 
         _shield = NewIcon("Shield", IconGraphic.Shape.Shield);
-        _shield.SetColors(ShieldColor, UIPalette.ToneEdge(ShieldColor));
+        Color shield = palette.Shield;
+        _shield.SetColors(shield, UIPalette.ToneEdge(shield));
         _shield.Root.gameObject.SetActive(false);
         _shieldAnim = -1f;
 
@@ -195,7 +195,7 @@ public class HudHealth : MonoBehaviour
             else
             {
                 float p = Mathf.Clamp01(_animTime[i] / FillDuration);
-                rect.localScale = Vector3.one * StageResultPanel.StarPopScale(p);
+                rect.localScale = Vector3.one * JellyMotion.Pop(p);
                 SetFull(i, 1f);
                 if (p >= 1f) Finish(i, 1f);
             }
@@ -205,7 +205,7 @@ public class HudHealth : MonoBehaviour
         {
             _shieldAnim += dt;
             float p = Mathf.Clamp01(_shieldAnim / FillDuration);
-            _shield.Root.localScale = Vector3.one * StageResultPanel.StarPopScale(p);
+            _shield.Root.localScale = Vector3.one * JellyMotion.Pop(p);
             if (p >= 1f)
             {
                 _shield.Root.localScale = Vector3.one;

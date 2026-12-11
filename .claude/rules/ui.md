@@ -10,9 +10,9 @@ paths:
 
 ## 스타일·구성
 - UI는 GameDesign 7.3 젤리 톤 하나로 그린다. 스프라이트 없이 코드로 그리는 벡터다: 판·버튼은 `JellyBoxGraphic`(역할 `UIRole`, 큰 것 `Large`, 눌림 `Pressed`), 슬라임 모양은 `SlimeUi.Create`(`SlimeGraphic` + `SlimeEyes`, 출렁임은 `SlimeIdle`)이고 7.3이 정한 자리에만 쓴다(게임 중 UI에는 결과 팝업의 다음 버튼 말고는 쓰지 않는다).
-- 색은 `GameAssets.UIPalette`의 역할(`Get(UIRole)`)과 그 밖의 값(`EmptyFill`·`LockedFill`·`RowFill`·`Dim`·`ToneEdge` 등)에서 꺼낸다. 코드에 색 상수를 새로 쓰지 않는다. 글자 크기는 `UiText`의 네 단계(96·64·44·32)만 쓴다.
+- 색은 `GameAssets.UIPalette`의 역할(`Get(UIRole)`)과 그 밖의 값(`EmptyFill`·`LockedFill`·`RowFill`·`Dim`·`NoteText`(설명 글자)·`ToneEdge`, HUD·안내 카드·메인 화면 밝은 게임 색(`Bright`)·지도 길 색 등)에서 꺼낸다. 코드에 색 상수를 쓰지 않고, 새 색이 필요하면 `UIPalette`에 필드를 더한 뒤 에셋을 다시 저장한다. 글자 크기는 `UiText`의 네 단계(96·64·44·32)만 쓴다. 예외는 GameDesign 7.3이 정한 그림 글자(메인 로고 130, 인트로 `READY` 150·`GO!` 190)뿐이다.
 - 글자색·밑그림자는 `JellyStyle.Label(text, 역할)`(표에 없는 바탕 위 흰 글자는 `LabelOn`), 글자 뒤 판은 `JellyStyle.Backing`, 코드로 만드는 판은 `JellyStyle.Box`, 글자는 `JellyStyle.CreateText`로 만든다. 밑그림자 재질은 씬에 저장되지 않으므로 씬 글자도 실행 때 `Label`을 부른다.
-- 버튼은 `JellyStyle.MakeButton`(= `transition` None + `JellyPress.Attach`)으로 누름을 붙인다. 슬라임 버튼·노드는 바닥 가운데(0.5, 0) pivot이어야 그림자가 땅에 붙은 채 출렁인다. 판에 두께가 있으면 글자·아이콘을 두께의 절반만큼 올려 몸 가운데에 둔다. 모든 UI 움직임은 실제 시간(`unscaledDeltaTime`)이고 곡선은 `JellyMotion`에 있다.
+- 버튼은 `JellyStyle.MakeButton`(= `transition` None + `JellyPress.Attach`)으로 누름을 붙인다. 슬라임 버튼·노드는 바닥 가운데(0.5, 0) pivot이어야 그림자가 땅에 붙은 채 출렁인다. 판에 두께가 있으면 글자·아이콘을 두께의 절반만큼 올려 몸 가운데에 둔다. 모든 UI 움직임은 실제 시간(`unscaledDeltaTime`)이고 곡선(놓음·열기·닫기·튀어나오기 `Pop`·`BackOut`)은 `JellyMotion`에 있다.
 - 씬 오브젝트의 `Image`를 젤리 그래픽으로 바꿀 때는 빌더에서 `DestroyImmediate`로 지운 뒤 `AddComponent`로 붙이고 `Button.targetGraphic`을 다시 연결한다(한 오브젝트에 `Graphic`은 하나뿐이다). 에디터에서 만든 `SlimeIdle`은 `Awake`가 돌지 않으므로 몸·눈을 직렬화 필드로 직접 연결한다.
 - 버튼 기본 클릭음은 `UiAudio.AddClick(버튼)`으로 붙이고, 자기 소리가 있는 버튼(팝업 열기·닫기, 받기)에는 붙이지 않는다. 화면을 넘기며 다음 화면이 바로 소리를 내는 버튼(정보 카드의 시작 → 게임 인트로)은 짧은 클릭음만 내서 두 소리가 겹치지 않게 한다.
 - 메인 화면 팝업은 프리팹 없이 MainScene `PopupLayer` 아래 오브젝트로 두고, `PopupManager`가 시작할 때 자식 `PopupBase`를 모두 연결한다. 목록형 팝업(`StatsPopup`, `GoalListPopup`, `SettingsPopup`, `UpgradePopup`)은 줄을 처음 열 때 코드로 만들어 `Viewport`(`ScrollRect` + `RectMask2D`) 안 `Content`에 붙이고, 내용 높이를 줄 수에 맞춘 뒤 `ScrollMoreHint.Attach`로 아래에 더 있음 표시를 붙인다.

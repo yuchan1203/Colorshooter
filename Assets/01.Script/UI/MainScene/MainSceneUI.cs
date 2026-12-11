@@ -12,10 +12,9 @@ public class MainSceneUI : MonoBehaviour
 {
     // 로고 첫 줄 글자와 색. 둘째 줄(SHOOTER)은 흰색이다.
     private static readonly string[] TitleLetters = { "C", "O", "L", "O", "R" };
-    private static readonly Color32[] TitleColors =
+    private static readonly ColorType[] TitleColors =
     {
-        new Color32(0x00, 0xFF, 0xFF, 0xFF), new Color32(0xFF, 0x3B, 0x3B, 0xFF), new Color32(0x3B, 0xFF, 0x6B, 0xFF),
-        new Color32(0x3B, 0x8C, 0xFF, 0xFF), new Color32(0xFF, 0xE2, 0x3B, 0xFF)
+        ColorType.Cyan, ColorType.Red, ColorType.Green, ColorType.Blue, ColorType.Yellow
     };
 
     private const float TitleSize = 130f;       // 로고는 글자 네 단계(UiText) 밖의 그림으로 본다
@@ -151,7 +150,7 @@ public class MainSceneUI : MonoBehaviour
     private static string BuildTitle(Color tint, float amount)
     {
         StringBuilder sb = new StringBuilder(160);
-        for (int i = 0; i < TitleLetters.Length; i++) AppendColored(sb, TitleLetters[i], Color.Lerp(TitleColors[i], tint, amount));
+        for (int i = 0; i < TitleLetters.Length; i++) AppendColored(sb, TitleLetters[i], Color.Lerp(MainSceneAmbient.DisplayColor(TitleColors[i]), tint, amount));
         sb.Append('\n');
         AppendColored(sb, "SHOOTER", Color.Lerp(Color.white, tint, amount));
         return sb.ToString();

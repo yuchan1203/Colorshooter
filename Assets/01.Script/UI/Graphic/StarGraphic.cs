@@ -5,7 +5,8 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public class StarGraphic : MaskableGraphic
 {
-    [SerializeField] private Color _outlineColor = new Color(0.55f, 0.3f, 0.02f);
+    [Tooltip("SetColors로 정한다. 비워 두면(투명) 보상 색 윤곽이다")]
+    [SerializeField] private Color _outlineColor = Color.clear;
     [SerializeField, Range(0f, 0.3f)] private float _outlineRatio = 0.12f;
     [SerializeField, Range(0.3f, 0.7f)] private float _innerRatio = 0.48f;
     [SerializeField] private bool _highlight = true;
@@ -40,7 +41,8 @@ public class StarGraphic : MaskableGraphic
         // 별의 무게중심이 아래로 쏠려 보이지 않도록 살짝 내린다.
         Vector2 center = rect.center + new Vector2(0f, -radius * 0.04f);
 
-        Color32 outline = _outlineColor * new Color(1f, 1f, 1f, color.a);
+        Color outlineColor = _outlineColor.a > 0f ? _outlineColor : GameAssets.UIPalette.Get(UIRole.Reward).Edge;
+        Color32 outline = outlineColor * new Color(1f, 1f, 1f, color.a);
         VectorShapes.AddPolygonFan(vh, center, VectorShapes.StarOutline(center, radius, _innerRatio, 5), outline);
 
         float fillRadius = radius * (1f - _outlineRatio);

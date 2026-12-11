@@ -29,9 +29,6 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     // 길은 테두리 → 바탕 → 깬 구간(금색) 세 겹이다. 깬 구간은 1번부터 도전할 스테이지까지만 칠한다.
     private const float PathOutlineExtra = 28f;
     private const float PathDoneInset = 22f;
-    private static readonly Color PathOutlineColor = new Color(0.45f, 0.27f, 0.10f);
-    private static readonly Color PathBaseColor = new Color(0.90f, 0.74f, 0.45f);
-    private static readonly Color PathDoneColor = new Color(1f, 0.86f, 0.35f);
 
     // 화면 밖 노드의 별은 움직이지 않는다. 가장자리에서 멈춘 별이 보이지 않게 조금 넉넉히 본다.
     private const float TwinkleMargin = 200f;
@@ -184,9 +181,10 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     {
         _pathPoints.AddRange(_layout.RoadPoints());
 
-        MapUi.NewPath("PathOutline", parent, _pathPoints, _pathWidth + PathOutlineExtra, PathOutlineColor);
-        MapUi.NewPath("PathBase", parent, _pathPoints, _pathWidth, PathBaseColor);
-        _pathDone = MapUi.NewPath("PathDone", parent, _pathPoints, _pathWidth - PathDoneInset, PathDoneColor);
+        UIPalette palette = GameAssets.UIPalette;
+        MapUi.NewPath("PathOutline", parent, _pathPoints, _pathWidth + PathOutlineExtra, palette.PathOutline);
+        MapUi.NewPath("PathBase", parent, _pathPoints, _pathWidth, palette.PathBase);
+        _pathDone = MapUi.NewPath("PathDone", parent, _pathPoints, _pathWidth - PathDoneInset, palette.PathDone);
     }
 
     private void UpdateDonePath()
@@ -201,7 +199,7 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
             if (point.y <= limit) done.Add(point);
         }
 
-        _pathDone.SetPath(done, _pathWidth - PathDoneInset, PathDoneColor);
+        _pathDone.SetPath(done, _pathWidth - PathDoneInset, GameAssets.UIPalette.PathDone);
     }
 
     // 현재 도전할 스테이지: 아직 깨지 않은 첫 스테이지 (준비 중이면 마지막 제작 스테이지)

@@ -50,19 +50,7 @@ public class MainSceneAmbient : MonoBehaviour
 
     // 메인 화면에서 쓰는 밝은 색. 로고 글자 색에 맞췄다.
     // 배경 슬라임은 이 색 그대로 불투명하게 그린다. 반투명하면 겹친 뒤 슬라임의 눈·윤곽이 비친다.
-    public static Color DisplayColor(ColorType color)
-    {
-        return color switch
-        {
-            ColorType.Red => new Color32(0xFF, 0x3B, 0x3B, 0xFF),
-            ColorType.Green => new Color32(0x3B, 0xFF, 0x6B, 0xFF),
-            ColorType.Blue => new Color32(0x3B, 0x8C, 0xFF, 0xFF),
-            ColorType.Yellow => new Color32(0xFF, 0xE2, 0x3B, 0xFF),
-            ColorType.Magenta => new Color32(0xFF, 0x4D, 0xF5, 0xFF),
-            ColorType.Cyan => new Color32(0x00, 0xFF, 0xFF, 0xFF),
-            _ => new Color32(0xFF, 0xFF, 0xFF, 0xFF)
-        };
-    }
+    public static Color DisplayColor(ColorType color) => GameAssets.UIPalette.Bright(color);
 
     private void Awake()
     {

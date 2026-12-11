@@ -15,7 +15,6 @@ public class GoalListPopup : PopupBase
     private const float ClaimAllHeight = 90f;
     private const float ClaimAllGap = 20f;
     private const string HiddenText = "???";
-    private const float NoteFade = 0.35f;     // 조건·진행도 글자: 글 판 글자색을 바탕 쪽으로 섞는 정도
     private static readonly Vector2 ButtonSize = new Vector2(200f, 72f);
     private const float ButtonLeft = 548f;
     private const float ButtonCenterY = -30f;
@@ -124,7 +123,7 @@ public class GoalListPopup : PopupBase
     {
         UIPalette palette = GameAssets.UIPalette;
         UIRoleColors paper = palette.Get(UIRole.Paper);
-        Color noteColor = Color.Lerp(paper.Text, paper.Fill, NoteFade);
+        Color noteColor = GameAssets.UIPalette.NoteText;
 
         RowView row = new RowView { Goal = goal };
         row.Steps.Add(goal);

@@ -103,7 +103,7 @@ public class GoalToastQueue : MonoBehaviour
         for (float t = 0f; t < Lifetime; t += Time.unscaledDeltaTime)
         {
             float pop = Mathf.Clamp01(t / PopDuration);
-            toast.localScale = Vector3.one * StageResultPanel.StarPopScale(pop);
+            toast.localScale = Vector3.one * JellyMotion.Pop(pop);
             toast.anchoredPosition = start + Vector2.up * (RiseSpeed * t);
 
             float fadeIn = Mathf.Clamp01(t / (PopDuration * 0.5f));

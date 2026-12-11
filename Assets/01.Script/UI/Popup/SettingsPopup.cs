@@ -33,7 +33,6 @@ public class SettingsPopup : PopupBase
     private const float ActionButtonHeight = 72f;
     private const float VersionHeight = 70f;
 
-    private const float NoteFade = 0.35f;   // 설명·버전 글자: 글 판 글자색을 바탕 쪽으로 섞는 정도
 
     [SerializeField] private TMP_Text _title;
     [SerializeField] private ScrollRect _scroll;
@@ -162,7 +161,7 @@ public class SettingsPopup : PopupBase
         UIRoleColors paper = GameAssets.UIPalette.Get(UIRole.Paper);
         _sectionColor = GameAssets.UIPalette.Get(UIRole.Menu).Edge;   // 통계 팝업 묶음 제목과 같다
         _labelColor = paper.Text;
-        _noteColor = Color.Lerp(paper.Text, paper.Fill, NoteFade);
+        _noteColor = GameAssets.UIPalette.NoteText;
 
         foreach (Item item in _items)
         {

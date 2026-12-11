@@ -50,6 +50,27 @@ MonoBehaviour:
   _backgroundTop: {r: 0.16470589, g: 0.14117648, b: 0.33333334, a: 1}
   _backgroundBottom: {r: 0.08235294, g: 0.07058824, b: 0.16862746, a: 1}
   _eye: {r: 0.11764706, g: 0.105882354, b: 0.22745098, a: 1}
+  _dim: {r: 0.03137255, g: 0.023529412, b: 0.078431375, a: 0.6}
+  _shield: {r: 0.72, g: 0.9, b: 1, a: 1}
+  _chipIcon: {r: 0.95, g: 0.97, b: 1, a: 1}
+  _bossChip: {r: 1, g: 0.85, b: 0.45, a: 1}
+  _ink: {r: 0.08235294, g: 0.10980392, b: 0.1882353, a: 1}
+  _go: {r: 1, g: 0.88, b: 0.3, a: 1}
+  _newRing: {r: 1, g: 0.95, b: 0.55, a: 1}
+  _formulaStar: {r: 1, g: 0.95, b: 0.6, a: 1}
+  _formulaOk: {r: 0.35, g: 0.85, b: 0.4, a: 1}
+  _formulaNo: {r: 1, g: 0.35, b: 0.35, a: 1}
+  _formulaBurst: {r: 1, g: 0.85, b: 0.3, a: 1}
+  _formulaBeamCore: {r: 1, g: 0.9, b: 0.9, a: 1}
+  _brightRed: {r: 1, g: 0.23137255, b: 0.23137255, a: 1}
+  _brightGreen: {r: 0.23137255, g: 1, b: 0.41960785, a: 1}
+  _brightBlue: {r: 0.23137255, g: 0.54901963, b: 1, a: 1}
+  _brightYellow: {r: 1, g: 0.8862745, b: 0.23137255, a: 1}
+  _brightMagenta: {r: 1, g: 0.3019608, b: 0.9607843, a: 1}
+  _brightCyan: {r: 0, g: 1, b: 1, a: 1}
+  _pathOutline: {r: 0.45, g: 0.27, b: 0.1, a: 1}
+  _pathBase: {r: 0.9, g: 0.74, b: 0.45, a: 1}
+  _pathDone: {r: 1, g: 0.86, b: 0.35, a: 1}
   _outline: 10
   _depthSmall: 14
   _depthLarge: 20

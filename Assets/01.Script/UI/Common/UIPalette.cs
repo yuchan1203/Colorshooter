@@ -22,6 +22,8 @@ public struct UIRoleColors
 [CreateAssetMenu(menuName = "ColorShooter/UI Palette", fileName = "UIPalette")]
 public class UIPalette : ScriptableObject
 {
+    private const float NoteFade = 0.35f;
+
     [Header("색 역할 (바탕 · 윤곽 · 글자)")]
     [SerializeField] private UIRoleColors _primary = new UIRoleColors(Rgb(0x5FE08A), Rgb(0x24A052), Rgb(0x0E4F28));
     [SerializeField] private UIRoleColors _menu = new UIRoleColors(Rgb(0x9B7BFF), Rgb(0x5636C4), Color.white);
@@ -56,6 +58,40 @@ public class UIPalette : ScriptableObject
     [Header("팝업 뒤를 가리는 막 (메인 화면 팝업과 같은 색)")]
     [SerializeField] private Color _dim = new Color(8f / 255f, 6f / 255f, 20f / 255f, 0.6f);
 
+    [Header("게임 HUD")]
+    [Tooltip("방패 아이콘, 시간 효과 칩 고리(하늘색)")]
+    [SerializeField] private Color _shield = new Color(0.72f, 0.9f, 1f);
+    [Tooltip("효과 칩 아이콘")]
+    [SerializeField] private Color _chipIcon = new Color(0.95f, 0.97f, 1f);
+    [Tooltip("보스 껍질 칩의 고리와 왕관")]
+    [SerializeField] private Color _bossChip = new Color(1f, 0.85f, 0.45f);
+
+    [Header("인트로·안내 카드")]
+    [Tooltip("READY·GO! 글자 테두리, 카드 그림의 짙은 윤곽")]
+    [SerializeField] private Color _ink = Rgb(0x151C30);
+    [SerializeField] private Color _go = new Color(1f, 0.88f, 0.3f);
+    [Tooltip("첫 만남 표시 고리")]
+    [SerializeField] private Color _newRing = new Color(1f, 0.95f, 0.55f);
+    [Tooltip("안내 카드 공식: 별탄, ok, no(빔도 같은 색), 터짐, 빔 가운데")]
+    [SerializeField] private Color _formulaStar = new Color(1f, 0.95f, 0.6f);
+    [SerializeField] private Color _formulaOk = new Color(0.35f, 0.85f, 0.4f);
+    [SerializeField] private Color _formulaNo = new Color(1f, 0.35f, 0.35f);
+    [SerializeField] private Color _formulaBurst = new Color(1f, 0.85f, 0.3f);
+    [SerializeField] private Color _formulaBeamCore = new Color(1f, 0.9f, 0.9f);
+
+    [Header("메인 화면의 밝은 게임 색 (로고 글자, 배경 슬라임)")]
+    [SerializeField] private Color _brightRed = Rgb(0xFF3B3B);
+    [SerializeField] private Color _brightGreen = Rgb(0x3BFF6B);
+    [SerializeField] private Color _brightBlue = Rgb(0x3B8CFF);
+    [SerializeField] private Color _brightYellow = Rgb(0xFFE23B);
+    [SerializeField] private Color _brightMagenta = Rgb(0xFF4DF5);
+    [SerializeField] private Color _brightCyan = Rgb(0x00FFFF);
+
+    [Header("스테이지 지도 길 (윤곽, 바탕, 지나온 길)")]
+    [SerializeField] private Color _pathOutline = new Color(0.45f, 0.27f, 0.10f);
+    [SerializeField] private Color _pathBase = new Color(0.90f, 0.74f, 0.45f);
+    [SerializeField] private Color _pathDone = new Color(1f, 0.86f, 0.35f);
+
     [Header("크기 (1080×1920 기준 px)")]
     [SerializeField] private float _outline = 10f;
     [SerializeField] private float _depthSmall = 14f;
@@ -73,6 +109,23 @@ public class UIPalette : ScriptableObject
     public Color BackgroundBottom => _backgroundBottom;
     public Color Eye => _eye;
     public Color Dim => _dim;
+    public Color Shield => _shield;
+    public Color ChipIcon => _chipIcon;
+    public Color BossChip => _bossChip;
+    public Color Ink => _ink;
+    public Color Go => _go;
+    public Color NewRing => _newRing;
+    public Color FormulaStar => _formulaStar;
+    public Color FormulaOk => _formulaOk;
+    public Color FormulaNo => _formulaNo;
+    public Color FormulaBurst => _formulaBurst;
+    public Color FormulaBeamCore => _formulaBeamCore;
+    public Color PathOutline => _pathOutline;
+    public Color PathBase => _pathBase;
+    public Color PathDone => _pathDone;
+
+    // 설명·진행도·버전처럼 덜 중요한 글: 글 판 글자색을 바탕 쪽으로 35% 섞는다(7.3).
+    public Color NoteText => Color.Lerp(_paper.Text, _paper.Fill, NoteFade);
 
     public float Outline => _outline;
     public float DepthSmall => _depthSmall;
@@ -90,6 +143,18 @@ public class UIPalette : ScriptableObject
         UIRole.Paper => _paper,
         UIRole.Dark => _dark,
         _ => throw new ArgumentOutOfRangeException(nameof(role), role, null)
+    };
+
+    // 메인 화면의 밝은 게임 색. 표에 없는 색(흰색 등)은 흰색이다.
+    public Color Bright(ColorType color) => color switch
+    {
+        ColorType.Red => _brightRed,
+        ColorType.Green => _brightGreen,
+        ColorType.Blue => _brightBlue,
+        ColorType.Yellow => _brightYellow,
+        ColorType.Magenta => _brightMagenta,
+        ColorType.Cyan => _brightCyan,
+        _ => Color.white
     };
 
     // 판 아래 두께 띠의 색. 다른 역할은 윤곽과 같고, 어두운 판만 바탕보다 짙은 색을 따로 쓴다.

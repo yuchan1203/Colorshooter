@@ -12,10 +12,6 @@ public class HudEffectChips : MonoBehaviour
     private const float PopDuration = 0.3f;
     private const float BlinkTime = 1.5f;
 
-    private static readonly Color IconColor = new Color(0.95f, 0.97f, 1f);
-    private static readonly Color RingColor = new Color(0.72f, 0.9f, 1f);
-    private static readonly Color BossColor = new Color(1f, 0.85f, 0.45f);
-
     private enum Kind
     {
         Boss,
@@ -48,11 +44,13 @@ public class HudEffectChips : MonoBehaviour
         _effects = effects;
         _root = (RectTransform)transform;
 
-        _chips[(int)Kind.Boss] = NewChip("Boss", IconGraphic.Shape.Crown, font, BossColor);
-        _chips[(int)Kind.SafeZone] = NewChip("SafeZone", IconGraphic.Shape.SafeZone, font, RingColor);
-        _chips[(int)Kind.Spread] = NewChip("Spread", IconGraphic.Shape.Spread, font, RingColor);
-        _chips[(int)Kind.Slow] = NewChip("Slow", IconGraphic.Shape.Slow, font, RingColor);
-        _chips[(int)Kind.Wild] = NewChip("Wild", IconGraphic.Shape.Wild, font, RingColor);
+        UIPalette palette = GameAssets.UIPalette;
+        Color ring = palette.Shield;
+        _chips[(int)Kind.Boss] = NewChip("Boss", IconGraphic.Shape.Crown, font, palette.BossChip);
+        _chips[(int)Kind.SafeZone] = NewChip("SafeZone", IconGraphic.Shape.SafeZone, font, ring);
+        _chips[(int)Kind.Spread] = NewChip("Spread", IconGraphic.Shape.Spread, font, ring);
+        _chips[(int)Kind.Slow] = NewChip("Slow", IconGraphic.Shape.Slow, font, ring);
+        _chips[(int)Kind.Wild] = NewChip("Wild", IconGraphic.Shape.Wild, font, ring);
         Layout();
     }
 
@@ -75,7 +73,7 @@ public class HudEffectChips : MonoBehaviour
 
         IconGraphic icon = MapUi.New<IconGraphic>("Icon", rect);
         icon.IconShape = shape;
-        icon.color = shape == IconGraphic.Shape.Crown ? BossColor : IconColor;
+        icon.color = shape == IconGraphic.Shape.Crown ? GameAssets.UIPalette.BossChip : GameAssets.UIPalette.ChipIcon;
         icon.raycastTarget = false;
         MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), center, new Vector2(44f, 44f));
 
@@ -182,7 +180,7 @@ public class HudEffectChips : MonoBehaviour
 
             chip.Pop += dt;
             float p = Mathf.Clamp01(chip.Pop / PopDuration);
-            chip.Rect.localScale = Vector3.one * StageResultPanel.StarPopScale(p);
+            chip.Rect.localScale = Vector3.one * JellyMotion.Pop(p);
             if (p >= 1f)
             {
                 chip.Rect.localScale = Vector3.one;

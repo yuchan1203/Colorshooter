@@ -212,18 +212,12 @@ public class StageResultPanel : MonoBehaviour
         _routine = null;
     }
 
-    // 0에서 시작해 약 20% 넘쳤다가 자리를 잡는다.
-    public static float StarPopScale(float p)
-    {
-        return 1f - Mathf.Exp(-4f * p) * Mathf.Cos(2.5f * Mathf.PI * p);
-    }
-
     // 별과 "최고 기록!" 문구가 0에서 튀어나온다.
     private static IEnumerator Pop(RectTransform target)
     {
         for (float t = 0f; t < StarPopDuration; t += Time.unscaledDeltaTime)
         {
-            target.localScale = Vector3.one * StarPopScale(t / StarPopDuration);
+            target.localScale = Vector3.one * JellyMotion.Pop(t / StarPopDuration);
             yield return null;
         }
         target.localScale = Vector3.one;

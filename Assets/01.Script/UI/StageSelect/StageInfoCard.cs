@@ -36,7 +36,6 @@ public class StageInfoCard : MonoBehaviour
 
     private const float TitleSize = UiText.Body;
     private const float DetailSize = UiText.Small;
-    private const float DetailFade = 0.35f;     // 안내 글자는 글 판 글자색을 바탕 쪽으로 이만큼 섞는다
     private const float MinTextScale = 0.75f;   // 지도가 좁아 카드가 줄면 글자를 이만큼까지 줄인다
 
     private const float OpenDuration = 0.12f;
@@ -253,7 +252,7 @@ public class StageInfoCard : MonoBehaviour
 
         _title = NewText("Title", rect, font, TitleSize, paper.Text);
         TopRow(_title.rectTransform, PaddingTop, TitleHeight);
-        _detail = NewText("Detail", rect, font, DetailSize, Color.Lerp(paper.Text, paper.Fill, DetailFade));
+        _detail = NewText("Detail", rect, font, DetailSize, GameAssets.UIPalette.NoteText);
         TopRow(_detail.rectTransform, PaddingTop + TitleHeight, DetailHeight);
         _font = font;
         _icons = MapUi.NewRect("Icons", rect);

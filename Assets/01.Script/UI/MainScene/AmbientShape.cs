@@ -113,7 +113,7 @@ public class AmbientShape : MonoBehaviour, IPointerDownHandler
                 if (_timer < 0f) break;
                 float p = Mathf.Clamp01(_timer / SpawnDuration);
                 Drift(dt);
-                ApplyTransform(StageResultPanel.StarPopScale(p));
+                ApplyTransform(JellyMotion.Pop(p));
                 SetAlpha(Mathf.Clamp01(p * 4f));
                 if (p >= 1f) _state = State.Floating;
                 break;

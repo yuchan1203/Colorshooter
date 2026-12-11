@@ -106,7 +106,7 @@ public class FirstEncounter : MonoBehaviour
         tag.Ring = MapUi.New<RingGraphic>("Ring", root);
         tag.Ring.raycastTarget = false;
         tag.Ring.Thickness = 10f;
-        tag.Ring.color = new Color(1f, 0.95f, 0.55f);
+        tag.Ring.color = GameAssets.UIPalette.NewRing;
         MapUi.Place(tag.Ring.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170f, 170f));
 
         RectTransform pill = StageIntro.NewPill(root, "Pill", "NEW " + name, _font, UiText.Small,

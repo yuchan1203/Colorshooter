@@ -43,6 +43,20 @@ public static class JellyMotion
         return 1f - Mathf.Clamp01((p - CloseFadeFrom) / (1f - CloseFadeFrom));
     }
 
+    // 튀어나오기: 0에서 시작해 약 20% 넘쳤다가 자리를 잡는다(결과 별, 최고 기록, HUD 하트·칩, 알림, 메인 화면 슬라임).
+    public static float Pop(float p)
+    {
+        return 1f - Mathf.Exp(-4f * p) * Mathf.Cos(2.5f * Mathf.PI * p);
+    }
+
+    // 살짝 넘쳤다가 돌아오는 증가 곡선(back ease-out). 인트로의 이름 글자와 GO! 글자가 튀어나올 때 쓴다.
+    public static float BackOut(float p)
+    {
+        const float c = 1.70158f;
+        float q = p - 1f;
+        return 1f + (c + 1f) * q * q * q + c * q * q;
+    }
+
     // 키 사이를 smoothstep으로 잇는다. 키는 가장 크게 늘거나 준 순간이라 거기서 잠깐 멈췄다가 돌아선다.
     private static Vector2 Keyed(float[] times, Vector2[] keys, float p)
     {

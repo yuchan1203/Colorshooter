@@ -17,7 +17,6 @@ public class IntroCardView : MonoBehaviour
     private const float PopTime = 0.22f;
     private const float MaxWidth = 960f;
 
-    private static readonly Color Ink = new Color32(0x15, 0x1c, 0x30, 0xff);
     // 짙은 판에 흰 그림·글을 올린다(게임 화면 위에서도 읽히게).
     private const float PanelAlpha = 0.9f;
 
@@ -210,7 +209,7 @@ public class IntroCardView : MonoBehaviour
                 Bullet(cell, parts.Length > 1 ? parts[1] : "흰색", size * 0.36f, true);
                 break;
             case "별탄":
-                Image star = MapUi.NewImage("Star", cell, MapArt.Star, new Color(1f, 0.95f, 0.6f));
+                Image star = MapUi.NewImage("Star", cell, MapArt.Star, GameAssets.UIPalette.FormulaStar);
                 MapUi.Place(star, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.55f);
                 break;
             case "버튼":
@@ -220,10 +219,10 @@ public class IntroCardView : MonoBehaviour
                 Item(cell, parts.Length > 1 ? parts[1] : string.Empty, size);
                 break;
             case "ok":
-                Icon(cell, IconGraphic.Shape.Check, new Color(0.35f, 0.85f, 0.4f), size * 0.62f);
+                Icon(cell, IconGraphic.Shape.Check, GameAssets.UIPalette.FormulaOk, size * 0.62f);
                 break;
             case "no":
-                Icon(cell, IconGraphic.Shape.Cross, new Color(1f, 0.35f, 0.35f), size * 0.58f);
+                Icon(cell, IconGraphic.Shape.Cross, GameAssets.UIPalette.FormulaNo, size * 0.58f);
                 break;
             case "->":
                 Icon(cell, IconGraphic.Shape.ArrowRight, Color.white, size * 0.5f);
@@ -240,10 +239,10 @@ public class IntroCardView : MonoBehaviour
                 Line(cell, parts[0], size);
                 break;
             case "글":
-                Word(cell, parts.Length > 1 ? parts[1].Replace('_', ' ') : string.Empty, size, font, 30f);
+                Word(cell, parts.Length > 1 ? parts[1].Replace('_', ' ') : string.Empty, size, font, UiText.Small);
                 break;
             default:
-                Word(cell, token, size, font, 64f);
+                Word(cell, token, size, font, UiText.Title);
                 break;
         }
     }
@@ -267,13 +266,13 @@ public class IntroCardView : MonoBehaviour
     private static void Bullet(RectTransform cell, string colorName, float size, bool enemy)
     {
         ColorType color = GameNames.Colors.TryGetValue(colorName, out ColorType c) ? c : ColorType.White;
-        Image outline = MapUi.NewImage("Outline", cell, MapArt.Circle, Ink);
+        Image outline = MapUi.NewImage("Outline", cell, MapArt.Circle, GameAssets.UIPalette.Ink);
         MapUi.Place(outline, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * (size + 8f));
         Image fill = MapUi.NewImage("Fill", cell, MapArt.Circle, color.ToColor());
         MapUi.Place(fill, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size);
         if (!enemy) return;
         // 적 탄은 가운데가 짙은 고리로 내 탄과 구분한다.
-        Image core = MapUi.NewImage("Core", cell, MapArt.Circle, Ink);
+        Image core = MapUi.NewImage("Core", cell, MapArt.Circle, GameAssets.UIPalette.Ink);
         MapUi.Place(core, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.38f);
     }
 
@@ -324,7 +323,7 @@ public class IntroCardView : MonoBehaviour
 
     private static void Burst(RectTransform cell, float size)
     {
-        Image back = MapUi.NewImage("Burst", cell, MapArt.Star, new Color(1f, 0.85f, 0.3f));
+        Image back = MapUi.NewImage("Burst", cell, MapArt.Star, GameAssets.UIPalette.FormulaBurst);
         MapUi.Place(back, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.85f);
         Image front = MapUi.NewImage("BurstCore", cell, MapArt.Star, Color.white);
         MapUi.Place(front, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.45f);
@@ -335,12 +334,12 @@ public class IntroCardView : MonoBehaviour
     private static void Line(RectTransform cell, string kind, float size)
     {
         float h = size * 0.42f;
-        Color red = new Color(1f, 0.35f, 0.35f);
+        Color red = GameAssets.UIPalette.FormulaNo;
         if (kind == "빔")
         {
             Image beam = MapUi.NewImage("Beam", cell, null, red);
             MapUi.Place(beam, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 0.24f, h * 2f));
-            Image core = MapUi.NewImage("BeamCore", cell, null, new Color(1f, 0.9f, 0.9f));
+            Image core = MapUi.NewImage("BeamCore", cell, null, GameAssets.UIPalette.FormulaBeamCore);
             MapUi.Place(core, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 0.08f, h * 2f));
             return;
         }

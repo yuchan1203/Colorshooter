@@ -33,8 +33,9 @@ public class StageIntro : MonoBehaviour
     private const float MainCardScale = 1.25f;
     private const float SubCardScale = 0.85f;
     private const float CardGap = 24f;
-
-    private static readonly Color GoColor = new Color(1f, 0.88f, 0.3f);
+    // READY·GO!는 그림처럼 쓰는 글자라 글자 네 단계(UiText) 밖의 크기다(GameDesign 7.3 예외).
+    private const float ReadySize = 150f;
+    private const float GoSize = 190f;
 
     private TMP_FontAsset _font;
     private RectTransform _root;
@@ -86,8 +87,8 @@ public class StageIntro : MonoBehaviour
         MapUi.Place(_new, new Vector2(0.5f, 0.5f), new Vector2(0f, NewY), new Vector2(900f, 340f));
         _newGroup = _new.gameObject.AddComponent<CanvasGroup>();
 
-        _ready = NewWord("Ready", "READY", 150f, Color.white);
-        _go = NewWord("Go", "GO!", 190f, GoColor);
+        _ready = NewWord("Ready", "READY", ReadySize, Color.white);
+        _go = NewWord("Go", "GO!", GoSize, GameAssets.UIPalette.Go);
 
         Hide();
     }
@@ -98,7 +99,7 @@ public class StageIntro : MonoBehaviour
         text.text = content;
         text.characterSpacing = 4f;
         text.outlineWidth = 0.22f;
-        text.outlineColor = new Color32(0x15, 0x1c, 0x30, 0xff);
+        text.outlineColor = GameAssets.UIPalette.Ink;
         MapUi.Place(text.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, WordY), new Vector2(900f, 220f));
         return text;
     }
@@ -269,7 +270,7 @@ public class StageIntro : MonoBehaviour
             last = i;
 
             float p = Mathf.Clamp01((_time - (LettersIn + i * LetterGap)) / LetterPop);
-            float scale = BackOut(p);
+            float scale = JellyMotion.BackOut(p);
             byte alpha = (byte)(255f * Mathf.Clamp01(p * 3f));
             int vi = ch.vertexIndex;
             Vector3[] vertices = info.meshInfo[ch.materialReferenceIndex].vertices;
@@ -289,13 +290,6 @@ public class StageIntro : MonoBehaviour
     {
         _lettersDone = true;
         _name.ForceMeshUpdate();
-    }
-
-    private static float BackOut(float p)
-    {
-        const float c = 1.70158f;
-        float q = p - 1f;
-        return 1f + (c + 1f) * q * q * q + c * q * q;
     }
 
     private void ApplyNew()
@@ -347,7 +341,7 @@ public class StageIntro : MonoBehaviour
         float t = _time - GoAt;
         float scale;
         float alpha = 1f;
-        if (t < 0.15f) scale = Mathf.Lerp(0.5f, 1.25f, BackOut(t / 0.15f));
+        if (t < 0.15f) scale = Mathf.Lerp(0.5f, 1.25f, JellyMotion.BackOut(t / 0.15f));
         else
         {
             float q = (t - 0.15f) / (GoTime - 0.15f);
