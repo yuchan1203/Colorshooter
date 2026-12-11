@@ -11,6 +11,7 @@
 | `art.md` | 적 프리팹 `_kind`, 적·플레이어·아이템·탄·배경 그림과 SVG 가져오기 설정 |
 | `juice-audio.md` | 연출 수치, 효과음·UI 소리·배경음악, 음량 맞추기, 일래븐랩스로 소리 만들기 |
 | `ui.md` | UI 스타일·팝업·환경설정, 게임 화면 캔버스 순서, 스테이지 지도, 개발자 모드, UI 시험 요령 |
+| `release.md` | WebGL 빌드·itch.io 배포 절차, 버전이 적히는 곳(빌드 전에 고칠 항목), `Builds/` 폴더 구조, WebGL 템플릿 |
 
 규칙을 고치거나 더할 때는 이 문서에 모든 작업에 필요한 것만 두고, 특정 영역에서만 필요한 것은 해당 규칙 파일에 둔다. 새 영역이 생기면 `paths`를 단 규칙 파일을 더하고 위 표에 한 줄 적는다.
 
@@ -58,8 +59,10 @@ Assets/
 ├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, UpgradeConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
 ├─ 04.Image/         Enemies/ (적 종류별 하위 폴더 + Common) Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
 ├─ 05.Sound/         Sfx/ (효과음, Combat·Enemy·Item·Stage·UI·MainScene 묶음), Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
+├─ WebGLTemplates/   WebGL 템플릿 ColorShooter(창에 맞춰 9:16 유지, 전체화면은 페이지 전체)
 └─ Resources/        GameAssets (전역 에셋 루트, 이것 하나만 둔다)
 ```
+- 저장소 루트의 `Builds/`(빌드 폴더, 버전별 ZIP, 썸네일)는 `.gitignore`라 커밋되지 않는다. 절차는 `release.md`.
 - `ThirdParty/`(TextMesh Pro, vFolders)는 외부 에셋이다. 수정하지 않는다. UI 글꼴 `BMJUA_ttf SDF 2`도 `ThirdParty/TextMesh Pro/Fonts`에 있다.
 
 ## 코드 규칙
