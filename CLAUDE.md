@@ -64,6 +64,7 @@ Assets/
 └─ Resources/        GameAssets (전역 에셋 루트, 이것 하나만 둔다)
 ```
 - 저장소 루트의 `Builds/`(빌드 폴더, 버전별 ZIP, 썸네일)는 `.gitignore`라 커밋되지 않는다. 절차는 `release.md`.
+- 저장소 루트의 `Tools/`는 유니티 밖에서 쓰는 도구 스크립트다(`serve-webgl.py`: `.br` WebGL 빌드를 로컬에서 여는 서버).
 - `ThirdParty/`(TextMesh Pro, vFolders)는 외부 에셋이다. 수정하지 않는다. UI 글꼴 `BMJUA_ttf SDF 2`도 `ThirdParty/TextMesh Pro/Fonts`에 있다.
 
 ## 코드 규칙
