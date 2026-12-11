@@ -11,7 +11,7 @@
 | 2 | 화면 밖 적 피격과 게임 판정 정리 | 완료 (2026-12-11) |
 | 3 | 빌드 파이프라인 단순화 | 완료 (2026-12-11) |
 | 4 | itch.io 업로드 사이 저장 유지 | 완료 (2026-12-11, itch.io 실제 확인은 사용자) |
-| 5 | 저장 견고성과 저장 시험 도구 | 대기 |
+| 5 | 저장 견고성과 저장 시험 도구 | 완료 (2026-12-11) |
 | 6 | 데이터 검증과 이름 표 단일화 | 대기 |
 | 7 | 저장소·패키지 정리 | 대기 |
 | 8 | UI 코드 정리 | 대기 |
@@ -94,7 +94,7 @@
 
 ## 단계별 작업 기준
 
-공통: 스크립트를 고치면 `script_recompile` → 콘솔 에러 확인 → EditMode 테스트(`ColorShooter.Tests.EditMode`). 저장을 바꾸는 시험 전에는 `ColorShooter.*` PlayerPrefs를 백업하고 끝나면 복원한 뒤 `EditorUtility.RequestScriptReload()`(CLAUDE.md, 5단계 뒤에는 새 도구). 화면 확인은 Game 뷰 1080×2280으로 `capture_game_view`. 확인하지 못한 것은 「미확인」으로 보고한다.
+공통: 스크립트를 고치면 `script_recompile` → 콘솔 에러 확인 → EditMode 테스트(`ColorShooter.Tests.EditMode`). 저장을 바꾸는 시험 전에는 `PrefsBackup.Backup()`으로 백업하고 끝나면 `PrefsBackup.Restore()`(CLAUDE.md). 화면 확인은 Game 뷰 1080×2280으로 `capture_game_view`. 확인하지 못한 것은 「미확인」으로 보고한다.
 
 ### 1단계 — 문서 오류 바로잡기
 
@@ -208,6 +208,15 @@
 
 확인
 - 새 도구로 백업 → 깨진 JSON을 넣고 메인 화면 진입 → 보관 키와 경고 확인 → 복원 → 비교 같음 → 도메인 리로드.
+
+결과 (2026-12-11)
+- 프로필: `ProfileData.Version`(지금 1, 옛 저장은 칸이 없어 0 → 1로 읽음)과 `MetaProfile.Migrate`(버전별 변환 자리). 저장 문자열 → 프로필 변환을 저장소를 건드리지 않는 `MetaProfile.Parse`로 떼어 냈고, `MoveRetiredGoals`는 폐기 목록을 인자로 받는 public 함수가 됐다. 읽지 못한 JSON은 원문을 `ColorShooter.Profile.Corrupt`에 남기고 경고한다. `JsonUtility`는 값의 형이 틀린 칸(`"Gold":"abc"`)은 오류 없이 0으로 읽으므로 그런 저장은 깨짐으로 잡히지 않는다.
+- 정적 캐시: `MetaProfile`, `GameSettings`, `GoalCatalog`, `GoldRewardConfig`, `StagePacingConfig`를 `SubsystemRegistration`에서 비운다. CLAUDE.md의 복원 뒤 `RequestScriptReload` 문장을 지우고, `meta-goals.md`의 eval 시험은 `MetaProfile.Save()` 뒤 플레이로 고쳤다.
+- 저장 누락: `UpgradeShop.TryBuy`가 골드를 뺀 뒤 직접 저장(비용 0이어도), `GoalTracker.ClaimAll`이 보상 합 0이어도 받음 상태를 저장, 판 정산은 `CampaignProgress`의 클리어·점수·별을 따로 저장하지 않고 마지막에 한 번 저장한다.
+- 도구: `Editor/PrefsBackup`(`Backup`·`Restore`·`Compare`). 레지스트리 경로를 `PlayerSettings` 회사·제품 이름으로 정하는데, CLAUDE.md에 적혀 있던 `DefaultCompany\colorshooter`는 실제 에디터 저장(`BluePixelCompany\ColorShooter`)이 아니었다(두 곳의 `ColorShooter.*` 값은 같아 그동안의 복원으로 잃은 것은 없다). 정수(4바이트)·실수(8바이트, .NET이 long으로 돌려줌)를 값의 형으로 나눠 실수 0도 실수로 되돌린다. 복원이 같으면 백업 파일을 지우고, 남은 백업 파일은 새 백업이 덮지 않는다.
+- 테스트: `SaveDataTests` 16개(빈·옛·깨진 프로필, 저장 후 다시 읽기, 빠진 목록, 옮긴 목표 Id 3경우, 처치 배열 길이, 별 4경우, 클리어 골드). EditMode 136개 통과.
+- 확인: 새 도구로 백업(49개) → 덮어쓰기 거부 확인 → 깨진 JSON을 넣고 메인 화면 플레이 → 경고 한 번, 보관 키에 원문, 골드 0의 새 프로필(버전 1) → 복원 → 비교 같음(49개). 이어서 도메인 리로드 없이(에디터 쪽 캐시는 골드 0인 채) 다시 플레이 → 골드 11,964로 읽고 메인 화면 정상 → 끈 뒤 비교 같음. 실제 저장소에서 `--amend --no-edit`가 훅을 통과하고 이모지가 한 번만 붙는 것도 확인했다(3단계 미확인 항목).
+- 미확인: 0원 구매·보상 0 목표는 지금 데이터에 없어 플레이로 재현하지 않았다. 판 정산 한 번 저장은 코드로만 확인했다(웹은 쓰기마다 localStorage에 바로 남아 키 사이의 원자성은 없다).
 
 ### 6단계 — 데이터 검증과 이름 표 단일화
 
