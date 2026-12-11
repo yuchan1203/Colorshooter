@@ -177,12 +177,7 @@ public class SaveDataTests
         GoldRewardConfig config = ScriptableObject.CreateInstance<GoldRewardConfig>();
         try
         {
-            config.FirstClearBase = 40;
-            config.FirstClearPerStage = 10;
-            config.ReplayClearBase = 10;
-            config.ReplayClearPerStage = 2;
-
-            // 스테이지 번호는 1부터: 인덱스 2 → 3번
+            // 코드 기본값: 첫 클리어 40 + 10 × 번호, 다시 클리어 10 + 2 × 번호. 스테이지 번호는 1부터: 인덱스 2 → 3번
             Assert.AreEqual(40 + 10 * 3, config.ClearReward(2, true));
             Assert.AreEqual(10 + 2 * 3, config.ClearReward(2, false));
         }

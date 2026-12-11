@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4cc0fefbd1963264b81d2c2bdc02da03, type: 3}
   m_Name: GoldRewardConfig
   m_EditorClassIdentifier: Assembly-CSharp::GoldRewardConfig
-  PerKill: 1
-  FirstClearBase: 40
-  FirstClearPerStage: 10
-  ReplayClearBase: 10
-  ReplayClearPerStage: 2
-  PerNewStar: 20
+  _perKill: 1
+  _firstClearBase: 40
+  _firstClearPerStage: 10
+  _replayClearBase: 10
+  _replayClearPerStage: 2
+  _perNewStar: 20
