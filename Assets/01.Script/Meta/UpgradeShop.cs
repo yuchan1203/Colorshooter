@@ -32,7 +32,7 @@ public static class UpgradeShop
         return definition != null && definition.CanBuy(Level(type), CurrencyWallet.Gold, CampaignProgress.ClearedCount);
     }
 
-    // 확인 없이 바로 산다. 골드를 빼는 저장에 새 레벨도 함께 기록된다.
+    // 확인 없이 바로 산다. 골드와 새 레벨을 한 번에 저장한다(비용이 0이어도 레벨은 저장한다).
     public static bool TryBuy(UpgradeType type)
     {
         if (!CanBuy(type)) return false;
@@ -46,11 +46,13 @@ public static class UpgradeShop
         }
 
         record.Level++;
-        if (!CurrencyWallet.TrySpend(definition.Cost, $"upgrade:{type}"))
+        if (!CurrencyWallet.TrySpend(definition.Cost, $"upgrade:{type}", save: false))
         {
             record.Level--;
             return false;
         }
+
+        MetaProfile.Save();
 
         Changed?.Invoke(type, record.Level);
         return true;

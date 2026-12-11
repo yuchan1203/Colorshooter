@@ -93,14 +93,17 @@ public static class GoalTracker
     public static int ClaimAll(GoalKind kind)
     {
         int total = 0;
+        int claimed = 0;
         foreach (GoalDefinition goal in GoalCatalog.All)
         {
             if (goal.Kind != kind || GetState(goal.Id) != GoalState.Achieved) continue;
             SetState(goal.Id, GoalState.Claimed);
             total += goal.Reward;
+            claimed++;
         }
 
-        if (total <= 0) return 0;
+        // 보상이 0인 목표만 받아도 받음 상태는 저장한다.
+        if (claimed == 0) return 0;
 
         // 골드 표시 연출이 한 번만 돌도록 합계로 지급한다.
         CurrencyWallet.Add(total, $"goals {kind}", save: false);

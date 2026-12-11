@@ -63,13 +63,10 @@ public static class CampaignProgress
 
     public static bool IsCleared(int stageIndex) => stageIndex < ClearedCount;
 
+    // 클리어 표시·최고 점수·별은 판 정산(StageSettlement)이 골드·통계와 함께 마지막에 한 번 저장한다.
     public static void MarkCleared(int stageIndex)
     {
-        if (stageIndex + 1 > ClearedCount)
-        {
-            SaveStore.SetInt(ClearedKey, Mathf.Min(stageIndex + 1, TotalStages));
-            SaveStore.Save();
-        }
+        if (stageIndex + 1 > ClearedCount) SaveStore.SetInt(ClearedKey, Mathf.Min(stageIndex + 1, TotalStages));
     }
 
     public static int GetBestScore(int stageIndex)
@@ -89,7 +86,6 @@ public static class CampaignProgress
         if (score <= GetBestScore(stageIndex)) return false;
 
         SaveStore.SetInt(string.Format(BestScoreKeyFormat, stageIndex), score);
-        SaveStore.Save();
         return true;
     }
 
@@ -103,7 +99,6 @@ public static class CampaignProgress
         if (stars <= GetStars(stageIndex)) return;
 
         SaveStore.SetInt(string.Format(StarsKeyFormat, stageIndex), stars);
-        SaveStore.Save();
     }
 
     // 진행 초기화는 골드·통계·퀘스트·업적까지 함께 지운다. 사용자 설정(GameSettings)은 남긴다.

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 스테이지가 끝났을 때(클리어 또는 게임오버) 판 결과를 한 번에 저장한다.
-// 클리어면 캠페인 진행(클리어 표시·최고 점수·별)을 먼저 저장하고, 이어서 골드·통계·목표 달성을 반영한다.
+// 클리어면 캠페인 진행(클리어 표시·최고 점수·별)을 먼저 기록하고, 이어서 골드·통계·목표 달성을 반영한 뒤 마지막에 한 번 저장한다.
 public static class StageSettlement
 {
     public readonly struct GoldBreakdown
@@ -74,7 +74,7 @@ public static class StageSettlement
         PlayerStats.Accumulate(run);
         CurrencyWallet.Add(gold.Total, $"stage {run.StageIndex + 1}", save: false);
         List<GoalDefinition> newGoals = GoalTracker.Evaluate(run, save: false);
-        MetaProfile.Save();
+        MetaProfile.Save();   // 프로필과 함께 캠페인 진행도 디스크에 쓴다(SaveStore.Save)
 
         Debug.Log($"[Settlement] {run} gold={gold.Total} (kill {gold.Kill}, clear {gold.Clear}, stars {gold.Stars})" +
                   $" newGoals={string.Join(",", newGoals.ConvertAll(g => g.Id))}");

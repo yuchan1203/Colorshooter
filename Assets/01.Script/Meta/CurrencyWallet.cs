@@ -21,7 +21,8 @@ public static class CurrencyWallet
         Changed?.Invoke(data.Gold, amount);
     }
 
-    public static bool TrySpend(int amount, string reason)
+    // save가 false면 저장은 호출한 쪽이 한다(비용이 0이어도 저장해야 하는 구매 등).
+    public static bool TrySpend(int amount, string reason, bool save = true)
     {
         if (amount <= 0) return true;
 
@@ -29,7 +30,7 @@ public static class CurrencyWallet
         if (data.Gold < amount) return false;
 
         data.Gold -= amount;
-        MetaProfile.Save();
+        if (save) MetaProfile.Save();
         Changed?.Invoke(data.Gold, -amount);
         return true;
     }
