@@ -9,6 +9,7 @@ public class StageBackground : MonoBehaviour
 {
     private const string SortingLayerName = "Background";
     private const float PixelsPerUnit = 195f;
+    public const float RoadSpeed = 170f / PixelsPerUnit;   // 길 층의 정속(아이템도 이 속도로 흐른다)
     private const float TileWidth = 1080f / PixelsPerUnit;
     private const float TileHeight = PlayfieldCamera.FieldTop - PlayfieldCamera.FieldBottom;
     private const float EdgeMargin = 0.4f;      // 카메라 흔들림에도 가장자리가 비지 않게
@@ -25,7 +26,7 @@ public class StageBackground : MonoBehaviour
     private static readonly Color FloodColor = new Color32(0xff, 0xe9, 0xb8, 0xff);
 
     private static readonly string[] LayerNames = { "Far", "Road", "Near", "Fast" };
-    private static readonly float[] LayerSpeeds = { 26f / PixelsPerUnit, 170f / PixelsPerUnit, 320f / PixelsPerUnit, 900f / PixelsPerUnit };
+    private static readonly float[] LayerSpeeds = { 26f / PixelsPerUnit, RoadSpeed, 320f / PixelsPerUnit, 900f / PixelsPerUnit };
 
     private sealed class Layer
     {
@@ -57,7 +58,7 @@ public class StageBackground : MonoBehaviour
         _stage = FindAnyObjectByType<StageManager>();
         _camera = Camera.main;
         int stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
-        int act = Mathf.Clamp(stageIndex / 5, 0, 4) + 1;
+        int act = Mathf.Clamp(stageIndex / CampaignProgress.StagesPerAct, 0, CampaignProgress.TotalStages / CampaignProgress.StagesPerAct - 1) + 1;
 
         // 같은 막이라도 스테이지마다 흐름 시작 위치를 다르게 한다(같은 스테이지는 늘 같다).
         System.Random random = new System.Random(stageIndex * 31 + 7);

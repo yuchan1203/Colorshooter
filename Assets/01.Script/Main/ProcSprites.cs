@@ -68,4 +68,14 @@ public static class ProcSprites
         t.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
         t.localScale = new Vector3(Mathf.Max(0.01f, length), width, 1f);
     }
+
+    // 타일 점선은 크기 대신 그림 크기(size)로 길이를 맞춰 한 칸이 늘어나지 않게 한다.
+    // 부모가 늘어나 있으면 parentScale로 되돌린다.
+    public static void SizeTiledDash(SpriteRenderer renderer, float length, float width, Vector2 parentScale)
+    {
+        float dashHeight = renderer.sprite.bounds.size.y;
+        float scale = width / dashHeight;
+        renderer.transform.localScale = new Vector3(scale / parentScale.x, scale / parentScale.y, 1f);
+        renderer.size = new Vector2(length / scale, dashHeight);
+    }
 }

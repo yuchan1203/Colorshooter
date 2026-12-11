@@ -77,7 +77,7 @@ public static class StageSheetCheck
             return;
         }
 
-        bool bossNumber = stage.Number % 5 == 0;
+        bool bossNumber = stage.Number % CampaignProgress.StagesPerAct == 0;
         bool bossWave = stage.Waves.Any(w => StageSheetNames.Enemies.TryGetValue(w.Enemy, out var e) && e.Kind == EnemyKind.Boss);
         if (bossNumber != (stage.Kind == StageKind.Boss)) estimate.Errors.Add("보스 스테이지는 5의 배수 번호에만, 5의 배수 번호는 보스 스테이지로 둡니다(규칙 7).");
         if (stage.Kind == StageKind.Boss && (!bossWave || stage.Boss == null)) estimate.Errors.Add("보스 스테이지에는 보스 웨이브와 '보스' 칸이 있어야 합니다.");

@@ -42,4 +42,4 @@ paths:
 
 ## 아이템 그림 (GameDesign 6.2)
 - `04.Image/Items`의 SVG(종류마다 몸통과 아이콘을 한 장에, 그림자 한 장)다. 가져오기 설정은 적 그림과 같다. `03.Data/ItemArtSet`(GameAssets에서 참조)에 종류마다 한 줄 두고 `ItemPickup.Init`이 바꿔 끼운다.
-- `Item` 프리팹은 루트가 땅의 자리(판정은 몸통 높이로 올림)이고 `Shadow`는 루트에, `Body`는 높이만큼 띄워 그린다. 정렬 순서는 몸통 −1·그림자 −2로 적(0)보다 아래다. 흐름 속도는 `StageBackground.Speed` × 길 속도다.
+- `Item` 프리팹은 루트가 땅의 자리(판정은 몸통 높이로 올림)이고 `Shadow`는 루트에, `Body`는 높이만큼 띄워 그린다. 정렬 순서는 몸통 −1·그림자 −2로 적(0)보다 아래다. 흐름 속도는 `StageBackground.Speed` × 길 속도(`StageBackground.RoadSpeed`)다.

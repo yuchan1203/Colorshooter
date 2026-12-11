@@ -12,7 +12,6 @@ public class GameMusic : MonoBehaviour
     // 메뉴 곡(0.5)과 같은 음량으로 들리게 잰 값이다(가져오기 정규화 뒤 통합 음량).
     private static readonly float[] Tracks = { 0.46f, 0.425f, 0.52f, 0.427f };
     private const int BossTrackOffset = 2;
-    private const int StagesPerAct = 5;
 
     private const float FadeInTime = 1.5f;      // 인트로에서 커지며 시작
     private const float CrossfadeTime = 1f;     // 막이 바뀌거나 보스가 나올 때
@@ -87,7 +86,7 @@ public class GameMusic : MonoBehaviour
             return -1;
         }
 
-        int act = _stageIndex / StagesPerAct;
+        int act = _stageIndex / CampaignProgress.StagesPerAct;
         switch (_stage.State)
         {
             case GameState.StageClear:

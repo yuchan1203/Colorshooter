@@ -135,7 +135,6 @@ public class DiverEnemy : Enemy
         PlaceDashed(_telegraph, origin, end, width);
     }
 
-    // 타일 점선은 크기 대신 그림 크기(size)로 길이를 맞춘다.
     private static void PlaceDashed(SpriteRenderer renderer, Vector2 a, Vector2 b, float width)
     {
         if (renderer.drawMode != SpriteDrawMode.Tiled)
@@ -148,9 +147,6 @@ public class DiverEnemy : Enemy
         Transform t = renderer.transform;
         t.position = new Vector3((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f, 0f);
         t.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
-        float dashHeight = renderer.sprite.bounds.size.y;
-        float scale = width / dashHeight;
-        t.localScale = new Vector3(scale, scale, 1f);
-        renderer.size = new Vector2(delta.magnitude / scale, dashHeight);
+        ProcSprites.SizeTiledDash(renderer, delta.magnitude, width, Vector2.one);
     }
 }

@@ -3,6 +3,7 @@ using UnityEngine;
 public static class CampaignProgress
 {
     public const int TotalStages = 25;
+    public const int StagesPerAct = 5;       // 막 하나의 스테이지 수(GameDesign 5.4). 막의 마지막 스테이지가 보스다
     public const string MainSceneName = "MainScene";
     public const string StageSelectSceneName = "StageSelectScene";
     public const string GameSceneName = "GameScene";

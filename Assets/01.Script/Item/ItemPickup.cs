@@ -22,7 +22,6 @@ public class ItemPickup : MonoBehaviour
         _background = null;
     }
 
-    private const float RoadSpeed = 170f / 195f;   // 배경 길 층의 정속(StageBackground)
     private const float DespawnMargin = 0.6f;
     private const float PopTime = 0.38f;            // 처치 자리에서 튀어 떨어지기까지
     private const float PopHeight = 0.55f;
@@ -110,7 +109,7 @@ public class ItemPickup : MonoBehaviour
     private void Flow(float dt)
     {
         if (_background == null) _background = FindAnyObjectByType<StageBackground>();
-        float flow = RoadSpeed * (_background != null ? _background.Speed : 1f);
+        float flow = StageBackground.RoadSpeed * (_background != null ? _background.Speed : 1f);
         Vector3 position = transform.position + Vector3.down * (flow * dt);
 
         if (_player == null)

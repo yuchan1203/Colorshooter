@@ -104,12 +104,7 @@ public class TwinEnemy : NormalEnemy
         if (_linkDash == null) return;
 
         // 부모(띠)의 늘린 크기를 되돌려 점선 한 칸이 늘어나지 않게 한다.
-        float length = (b - a).magnitude;
-        float dashHeight = _linkDash.sprite.bounds.size.y;
-        float scale = DashWidth / dashHeight;
-        Vector3 parent = _link.transform.localScale;
-        _linkDash.transform.localScale = new Vector3(scale / parent.x, scale / parent.y, 1f);
-        _linkDash.size = new Vector2(length / scale, dashHeight);
+        ProcSprites.SizeTiledDash(_linkDash, (b - a).magnitude, DashWidth, _link.transform.localScale);
     }
 
     protected override void OnHitApplied(ColorType bulletColor, bool wild)
