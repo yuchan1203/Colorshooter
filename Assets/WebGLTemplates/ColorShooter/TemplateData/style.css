@@ -1,0 +1,21 @@
+/* Color Shooter WebGL 템플릿: 창 크기에 맞춰 캔버스 비율(--cw : --ch)을 유지한 채 늘이고 줄인다.
+   모바일은 기존처럼 화면 전체를 채우고(.unity-mobile), 비율은 게임의 PlayfieldCamera가 맞춘다. */
+html, body { height: 100% }
+body { padding: 0; margin: 0; background: #000; color: #ccc; overflow: hidden }
+#unity-container { position: fixed; inset: 0; display: flex; flex-direction: column }
+#unity-stage { position: relative; flex: 1 1 0; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center }
+#unity-canvas {
+  background: {{{ BACKGROUND_COLOR }}};
+  width: min(100cqw, calc(100cqh * var(--cw, 540) / var(--ch, 960)));
+  height: min(100cqh, calc(100cqw * var(--ch, 960) / var(--cw, 540)));
+}
+.unity-mobile #unity-canvas { width: 100%; height: 100% }
+#unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none }
+#unity-logo { width: 154px; height: 130px; background: url('unity-logo-{{{ SPLASH_SCREEN_STYLE.toLowerCase() }}}.png') no-repeat center }
+#unity-progress-bar-empty { width: 141px; height: 18px; margin-top: 10px; margin-left: 6.5px; background: url('progress-bar-empty-{{{ SPLASH_SCREEN_STYLE.toLowerCase() }}}.png') no-repeat center }
+#unity-progress-bar-full { width: 0%; height: 18px; margin-top: 10px; background: url('progress-bar-full-{{{ SPLASH_SCREEN_STYLE.toLowerCase() }}}.png') no-repeat center }
+#unity-footer { flex: none; height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 12px; font-family: arial }
+.unity-mobile #unity-footer { display: none }
+#unity-build-title { font-size: 16px; line-height: 38px }
+#unity-fullscreen-button { cursor: pointer; width: 38px; height: 38px; background: url('fullscreen-button.png') no-repeat center }
+#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; color: #000; padding: 10px; display: none }
