@@ -18,10 +18,10 @@ public class PrologueTests
     // GameDesign 8.9 표의 '글' 칸(장면 번호 순)
     private static List<string> DesignLines()
     {
-        string path = Path.Combine(Application.dataPath, "..", "Docs", "GameDesign.md");
+        string path = Path.Combine(Application.dataPath, "..", "Docs", "Design", "08-Meta.md");
         string[] lines = File.ReadAllLines(path);
         int start = System.Array.FindIndex(lines, l => l.StartsWith("### 8.9"));
-        Assert.That(start, Is.GreaterThanOrEqualTo(0), "GameDesign에 8.9 절이 없다");
+        Assert.That(start, Is.GreaterThanOrEqualTo(0), "기획서(Docs/Design/08-Meta.md)에 8.9 절이 없다");
 
         var result = new List<string>();
         for (int i = start + 1; i < lines.Length && !lines[i].StartsWith("#"); i++)
