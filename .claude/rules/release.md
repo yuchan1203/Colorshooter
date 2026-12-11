@@ -23,6 +23,15 @@ paths:
 
 `bundleVersion` 변경은 `chore: 앱 버전을 0.13으로 변경`처럼 따로 커밋한다. `Builds/`는 `.gitignore`(`/[Bb]uilds/`)라 커밋되지 않는다.
 
+## 전용 스킬 (`.claude/skills/`)
+- `set-version`: 사용자가 버전 번호를 말하면 위 표의 값(PlayerSettings 버전, 빌드 폴더 이름, 필요하면 기획서)을 그 번호로 맞추고 `bundleVersion` 한 줄만 커밋한다.
+- `build-release`: "빌드해줘"라고 하면 지금 PlayerSettings 버전으로 빌드하고, 옛 파일을 정리하고, 검증하고, `Zip Files`에 ZIP을 만들고, 태그가 없으면 단다. 아래 빌드 절차를 그대로 자동화한 것이라 절차를 고치면 이 스킬도 함께 고친다.
+
+## 버전 태그
+- 버전마다 `v0.NN` 주석 태그를 단다(v0.01~v0.12는 기획서 변경 이력의 각 버전이 처음 반영된 커밋에 소급해 달았다. v0.11은 코드 변경 없이 캔버스 크기만 바꾼 빌드라 템플릿 커밋에 어림으로 붙였다).
+- 새 태그는 빌드한 커밋(`HEAD`)에 단다. 이미 푼 태그는 옮기지 않는다. 푸시(`git push origin v0.NN`)는 사용자가 요청할 때만 한다.
+- 지금 어느 커밋이 어느 버전인지는 `git log --oneline --decorate --simplify-by-decoration`으로 본다.
+
 ## 폴더 구조
 ```
 Builds/
