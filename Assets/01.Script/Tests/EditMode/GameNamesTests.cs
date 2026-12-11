@@ -55,6 +55,7 @@ public class GameNamesTests
     {
         foreach (EnemyKind kind in Enum.GetValues(typeof(EnemyKind)))
         {
+            if (GameNames.RetiredEnemies.Contains(kind)) continue;
             Assert.IsTrue(GameNames.Enemies.ContainsValue(kind), $"{kind}의 이름이 GameNames.Enemies에 없습니다.");
             Assert.IsTrue(StageSheetNames.Prefabs.ContainsKey(kind), $"{kind}의 프리팹이 StageSheetNames.Prefabs에 없습니다.");
             if (kind != EnemyKind.Boss)
@@ -72,6 +73,48 @@ public class GameNamesTests
         {
             if (type == ItemType.Pierce) continue;
             Assert.IsTrue(GameNames.ItemElement.ContainsKey(type), $"{type}의 소개 요소가 GameNames.ItemElement에 없습니다.");
+        }
+    }
+
+    private static GoalDefinition AllKindsGoal(int target)
+    {
+        GoalRow row = new GoalRow
+        {
+            Id = "T01", Kind = nameof(GoalKind.Achievement), Condition = nameof(GoalConditionType.KillsByKind), Target = target
+        };
+        Assert.IsTrue(GoalCatalog.TryCreate(row, out GoalDefinition goal, out string error), error);
+        return goal;
+    }
+
+    [Test]
+    public void 종류별_처치_목표는_모든_종류를_세고_보스는_10분의_1이다()
+    {
+        GoalDefinition goal = AllKindsGoal(100);
+        Assert.AreEqual(RunStats.EnemyKindCount, goal.KindTargets.Length);
+        Assert.AreEqual(10, goal.KindTargets[(int)EnemyKind.Boss]);
+
+        int[] kills = (int[])goal.KindTargets.Clone();
+        Assert.AreEqual((RunStats.EnemyKindCount, RunStats.EnemyKindCount), GoalTracker.KindProgress(goal.KindTargets, kills));
+        kills[(int)EnemyKind.Twin] = 99;
+        Assert.AreEqual((RunStats.EnemyKindCount - 1, RunStats.EnemyKindCount), GoalTracker.KindProgress(goal.KindTargets, kills));
+    }
+
+    [Test]
+    public void 폐기한_적_종류는_종류별_처치_대상에서_빠진다()
+    {
+        // 폐기 목록을 잠시 바꿔 본다.
+        GameNames.RetiredEnemies.Add(EnemyKind.Twin);
+        try
+        {
+            GoalDefinition goal = AllKindsGoal(100);
+            Assert.AreEqual(0, goal.KindTargets[(int)EnemyKind.Twin]);
+
+            int[] kills = (int[])goal.KindTargets.Clone();   // 쌍둥이는 0마리
+            Assert.AreEqual((RunStats.EnemyKindCount - 1, RunStats.EnemyKindCount - 1), GoalTracker.KindProgress(goal.KindTargets, kills));
+        }
+        finally
+        {
+            GameNames.RetiredEnemies.Remove(EnemyKind.Twin);
         }
     }
 
