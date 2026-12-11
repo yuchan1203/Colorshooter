@@ -63,6 +63,8 @@ public class GameHUD : MonoBehaviour
         _font = _hintText != null ? _hintText.font : TMP_Settings.defaultFontAsset;
 
         RectTransform topHud = NewCanvas("TopHud", rootCanvas.transform, TopHudSortingOrder);
+        // 조이스틱은 화면 어디에나 생기므로 안전 영역 밖, HUD 카드보다 아래(첫 자식)에 둔다.
+        MapUi.New<JoystickView>("Joystick", topHud).Build(rootCanvas.worldCamera != null ? rootCanvas.worldCamera : Camera.main);
         _safeArea = MapUi.NewRect("SafeArea", topHud);
         MapUi.Stretch(_safeArea);
         _safeArea.gameObject.AddComponent<SafeArea>();

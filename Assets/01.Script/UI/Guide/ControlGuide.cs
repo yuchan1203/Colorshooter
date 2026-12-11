@@ -1,18 +1,19 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 // 조작 안내 그림(GameDesign 7): 원색을 소개하는 스테이지(1번)에서 글 대신 보인다.
-// 플레이어 아래 터치 점이 좌우로 오가며 끌기 이동을 알리고(조금 움직이면 사라진다), 가장 낮은 적의 색에 맞는 버튼 위에
+// 플레이어 아래에 조이스틱 그림이 나타나 손잡이가 좌우로 기울며 이동을 알리고(조금 움직이면 사라진다), 가장 낮은 적의 색에 맞는 버튼 위에
 // 고리가 맥동하며 무엇을 누를지 알린다(처음 처치하면 사라진다). GameHUD의 Overlay에 만든다.
 public class ControlGuide : MonoBehaviour
 {
     private const float MoveToHide = 0.8f;
     private const float FadeTime = 0.3f;
+    private const float StickRadius = 95f;        // 안내 그림 바탕 반지름(캔버스 단위)
+    private const float StickBelow = 1.15f;       // 플레이어 아래로 떨어진 거리(유닛)
 
     private RectTransform _root;
     private Camera _camera;
     private ControlStrip _strip;
-    private RectTransform _drag;
+    private JoystickArt _stick;
     private RingGraphic _press;
     private Transform _player;
     private float _startX;
@@ -30,22 +31,8 @@ public class ControlGuide : MonoBehaviour
         _root = (RectTransform)transform;
         MapUi.Stretch(_root);
 
-        _drag = MapUi.NewRect("Drag", _root);
-        _drag.anchorMin = _drag.anchorMax = new Vector2(0.5f, 0.5f);
-        _drag.sizeDelta = new Vector2(10f, 10f);
-        Image dot = MapUi.NewImage("Dot", _drag, MapArt.Circle, new Color(1f, 1f, 1f, 0.9f));
-        MapUi.Place(dot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(70f, 70f));
-        Image dotRing = MapUi.NewImage("DotShade", _drag, MapArt.Circle, new Color(1f, 1f, 1f, 0.3f));
-        MapUi.Place(dotRing, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120f, 120f));
-        for (int side = -1; side <= 1; side += 2)
-        {
-            IconGraphic arrow = MapUi.New<IconGraphic>("Arrow", _drag);
-            arrow.IconShape = IconGraphic.Shape.ArrowRight;
-            arrow.color = new Color(1f, 1f, 1f, 0.85f);
-            arrow.raycastTarget = false;
-            MapUi.Place(arrow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(side * 110f, 0f), new Vector2(64f, 64f));
-            if (side < 0) arrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, 180f);
-        }
+        _stick = JoystickArt.Create(_root, "Stick");
+        _stick.SetRadius(StickRadius);
 
         _press = MapUi.New<RingGraphic>("Press", _root);
         _press.raycastTarget = false;
@@ -89,18 +76,20 @@ public class ControlGuide : MonoBehaviour
         if (_dragDone) _dragFade = Mathf.Max(0f, _dragFade - Time.deltaTime / FadeTime);
         if (_pressDone) _pressFade = Mathf.Max(0f, _pressFade - Time.deltaTime / FadeTime);
 
-        UpdateDrag();
+        UpdateStick();
         UpdatePress();
         if (_dragFade <= 0f && _pressFade <= 0f) End();
     }
 
-    private void UpdateDrag()
+    // 스틱은 플레이어 아래에 두고 손잡이만 좌우로 기울인다(가장자리에서 잠깐 머물게 사인 값을 조금 부풀려 자른다).
+    private void UpdateStick()
     {
-        _drag.gameObject.SetActive(_dragFade > 0f && _player != null);
-        if (!_drag.gameObject.activeSelf) return;
-        Vector3 world = _player.position + new Vector3(Mathf.Sin(_time * 2.6f) * 0.9f, -0.9f, 0f);
-        _drag.anchoredPosition = ToLocal(world);
-        foreach (Graphic g in _drag.GetComponentsInChildren<Graphic>()) g.canvasRenderer.SetAlpha(_dragFade);
+        _stick.gameObject.SetActive(_dragFade > 0f && _player != null);
+        if (!_stick.gameObject.activeSelf) return;
+        _stick.Rect.anchoredPosition = ToLocal(_player.position + new Vector3(0f, -StickBelow, 0f));
+        float tilt = Mathf.Clamp(Mathf.Sin(_time * 2.6f) * 1.3f, -1f, 1f);
+        _stick.SetKnob(new Vector2(tilt * StickRadius, 0f));
+        _stick.SetAlpha(_dragFade);
     }
 
     private void UpdatePress()

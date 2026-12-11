@@ -3,9 +3,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// 키보드 WASD 이동과 화면 끌기 이동. 게임 영역 아무 곳이나 누르고 끌면 끈 만큼 플레이어가 움직인다(상대 끌기).
-// 한 손가락으로 끌고 다른 손가락으로 조작 띠 버튼을 누를 수 있다. UI(버튼, 조작 띠) 위에서 시작한 누름은 끌기로 쓰지 않는다.
-// 마우스로 끌어도 같다(에디터에서 터치 대신 시험할 때).
+// 키보드 WASD 이동과 조이스틱 이동(GameDesign 4장). 게임 영역 아무 곳이나 누르면 그 자리에 떠 있는 조이스틱이 생기고,
+// 민 방향과 기울기만큼 움직인다. 두 입력은 더한 뒤 최고 속도(_moveSpeed × 이동 속도 업그레이드)를 넘지 않게 자른다.
+// 한 손가락으로 스틱을 밀고 다른 손가락으로 조작 띠 버튼을 누를 수 있다. UI(버튼, 조작 띠) 위에서 시작한 누름은 쓰지 않는다.
+// 마우스로 눌러도 같다(에디터에서 터치 대신 시험할 때). 스틱 그림은 JoystickView가 그린다.
 public class PlayerMovement : MonoBehaviour
 {
     private const int NoPointer = int.MinValue;
@@ -16,11 +17,21 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float _minX = -3f;
     [SerializeField] private float _maxY = 0f;
     [SerializeField] private float _minY = -6f;
-    [SerializeField] private float _dragSensitivity = 1f;
+    [Tooltip("조이스틱 반지름 / 화면 짧은 변. 1080 가로에서 0.12면 약 130px")]
+    [SerializeField, Range(0.04f, 0.3f)] private float _stickRadius = 0.12f;
+    [Tooltip("중심 근처에서 움직이지 않는 범위 / 반지름")]
+    [SerializeField, Range(0f, 0.5f)] private float _stickDeadZone = 0.12f;
 
     private readonly List<RaycastResult> _hits = new List<RaycastResult>();
-    private int _dragPointer = NoPointer;
-    private Vector2 _dragLast;
+    private readonly VirtualStick _stick = new VirtualStick();
+    private int _stickPointer = NoPointer;
+    private float _speedMultiplier = 1f;
+
+    public VirtualStick Stick => _stick;
+    public float MaxSpeed => _moveSpeed * _speedMultiplier;
+
+    // 이동 속도 업그레이드(GameDesign 8.10). 1이면 기본 속도.
+    public void SetSpeedMultiplier(float multiplier) => _speedMultiplier = Mathf.Max(0f, multiplier);
 
     private Vector2 ReadMoveInput()
     {
@@ -36,10 +47,11 @@ public class PlayerMovement : MonoBehaviour
         return Vector2.ClampMagnitude(input, 1f);
     }
 
-    // 이번 프레임에 끈 거리(화면 픽셀). 끄는 손가락 하나만 따라간다.
-    private Vector2 ReadDragPixels()
+    // 스틱을 누른 손가락 하나만 따라간다.
+    private void ReadStick()
     {
-        Vector2 delta = Vector2.zero;
+        _stick.Radius = _stickRadius * Mathf.Min(Screen.width, Screen.height);
+        _stick.DeadZone = _stickDeadZone;
         bool tracked = false;
 
         Touchscreen touchscreen = Touchscreen.current;
@@ -48,42 +60,43 @@ public class PlayerMovement : MonoBehaviour
             foreach (var touch in touchscreen.touches)
             {
                 int id = touch.touchId.ReadValue();
-                Vector2 position = touch.position.ReadValue();
-                bool pressed = touch.press.isPressed;
-                if (Track(id, pressed, touch.press.wasPressedThisFrame, position, ref delta)) tracked = true;
+                if (Track(id, touch.press.isPressed, touch.press.wasPressedThisFrame, touch.position.ReadValue())) tracked = true;
             }
         }
 
         Mouse mouse = Mouse.current;
         if (mouse != null && !tracked)
         {
-            Track(MousePointer, mouse.leftButton.isPressed, mouse.leftButton.wasPressedThisFrame,
-                mouse.position.ReadValue(), ref delta);
+            Track(MousePointer, mouse.leftButton.isPressed, mouse.leftButton.wasPressedThisFrame, mouse.position.ReadValue());
         }
-        return delta;
     }
 
-    // 끌기를 시작하거나 이어 간다. 이 포인터를 따라가고 있으면 true.
-    private bool Track(int id, bool pressed, bool began, Vector2 position, ref Vector2 delta)
+    // 스틱을 만들거나 이어 간다. 이 포인터를 따라가고 있으면 true.
+    private bool Track(int id, bool pressed, bool began, Vector2 position)
     {
-        if (_dragPointer == NoPointer)
+        if (_stickPointer == NoPointer)
         {
             if (!began || !pressed || IsOverUi(position)) return false;
-            _dragPointer = id;
-            _dragLast = position;
+            _stickPointer = id;
+            _stick.Press(position);
             return true;
         }
 
-        if (id != _dragPointer) return false;
+        if (id != _stickPointer) return false;
         if (!pressed)
         {
-            _dragPointer = NoPointer;
+            ReleaseStick();
             return false;
         }
 
-        delta += position - _dragLast;
-        _dragLast = position;
+        _stick.Drag(position);
         return true;
+    }
+
+    private void ReleaseStick()
+    {
+        _stickPointer = NoPointer;
+        _stick.Release();
     }
 
     private bool IsOverUi(Vector2 position)
@@ -107,19 +120,16 @@ public class PlayerMovement : MonoBehaviour
         transform.position = new Vector2(clampedX, clampedY);
     }
 
+    // 꺼지면(달려 들어오기·끝 전환) 스틱을 놓는다. 다시 켜졌을 때 누르고 있던 손가락은 새로 눌러야 한다.
+    private void OnDisable() => ReleaseStick();
+
     private void Update()
     {
-        Vector2 dragPixels = ReadDragPixels();
-        // 일시정지 중에는 움직이지 않는다(끌기 기준점은 계속 따라가 재개할 때 튀지 않게 한다).
+        ReadStick();
+        // 일시정지 중에는 움직이지 않는다(스틱은 계속 따라가 재개하면 그대로 이어진다).
         if (Time.timeScale <= 0f) return;
 
-        Vector2 worldDelta = ReadMoveInput() * (_moveSpeed * Time.deltaTime);
-        Camera camera = Camera.main;
-        if (dragPixels != Vector2.zero && camera != null && camera.orthographic && Screen.height > 0)
-        {
-            float unitsPerPixel = camera.orthographicSize * 2f / Screen.height;
-            worldDelta += dragPixels * (unitsPerPixel * _dragSensitivity);
-        }
-        Move(worldDelta);
+        Vector2 input = Vector2.ClampMagnitude(ReadMoveInput() + _stick.Tilt, 1f);
+        Move(input * (MaxSpeed * Time.deltaTime));
     }
 }
