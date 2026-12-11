@@ -29,7 +29,7 @@ public class ItemPickup : MonoBehaviour
     private const float SupplyTime = 0.55f;         // 보급품이 하늘에서 떨어지기까지
     private const float SupplyHeight = 4f;
     private const float LandTime = 0.32f;
-    private const float AttractRadius = 1.1f;       // 플레이어 판정 끝에서 약 0.6유닛
+    public const float DefaultAttractRadius = 1.1f; // 플레이어 판정 끝에서 약 0.6유닛. 끌림 범위 업그레이드로 넓어진다(GameDesign 8.10)
     private const float AttractSpeed = 1.6f;
     private const float VanishTime = 0.35f;
 
@@ -44,6 +44,9 @@ public class ItemPickup : MonoBehaviour
     private Transform _player;
 
     public ItemType Type { get; private set; }
+
+    // 플레이어 중심에서 이 거리 안에 오면 끌려간다. ItemDropper가 만들 때 정한다.
+    public float AttractRadius { get; set; } = DefaultAttractRadius;
 
     // 클리어하면 화면의 아이템은 흐려지며 사라진다. 자동으로 먹지 않는다(업적 '맨손'은 아이템 0개 조건).
     public static void VanishAll()

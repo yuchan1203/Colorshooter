@@ -6,12 +6,18 @@ public class ItemDropper : MonoBehaviour
 
     private float _dropChance;
     private ItemType[] _pool;
+    private float _attractRadius = ItemPickup.DefaultAttractRadius;
 
-    public void Configure(float dropChance, ItemType[] pool)
+    // 드롭 확률은 모든 스테이지 공통(업그레이드), 목록은 스테이지별. 끌림 거리는 이후 만드는 모든 아이템(보급 포함)에 준다.
+    public void Configure(float dropChance, ItemType[] pool, float attractRadius)
     {
         _dropChance = dropChance;
         _pool = pool;
+        _attractRadius = attractRadius;
     }
+
+    // 보급품이 떨어지는 땅(게임 영역 위쪽).
+    public static Vector2 SupplyGround(float x) => new Vector2(x, Random.Range(1.5f, 2.8f));
 
     private void OnEnable()
     {
@@ -45,6 +51,7 @@ public class ItemDropper : MonoBehaviour
         if (!obj.TryGetComponent<ItemPickup>(out var pickup)) return null;
 
         pickup.Init(type, fromSky);
+        pickup.AttractRadius = _attractRadius;
         return pickup;
     }
 }

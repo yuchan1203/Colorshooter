@@ -55,7 +55,23 @@ public class HudHealth : MonoBehaviour
         _fullEdge = danger.Edge;
         _emptyFill = palette.EmptyFill;
         _emptyEdge = palette.EmptyEdge;
-        int max = health != null ? health.MaxHealth : 3;
+
+        _shield = NewIcon("Shield", IconGraphic.Shape.Shield);
+        _shield.SetColors(ShieldColor, UIPalette.ToneEdge(ShieldColor));
+        _shield.Root.gameObject.SetActive(false);
+        _shieldAnim = -1f;
+
+        CreateHearts(health != null ? health.MaxHealth : 3);
+        Refresh(true);
+    }
+
+    // 하트 칸 수는 최대 체력이다. 최대 체력 업그레이드(GameDesign 8.10)는 HUD를 만든 뒤에 정해질 수 있어, 바뀌면 다시 만든다.
+    private void CreateHearts(int max)
+    {
+        if (_hearts != null)
+        {
+            foreach (Icon heart in _hearts) Destroy(heart.Root.gameObject);
+        }
 
         _hearts = new Icon[max];
         _animTime = new float[max];
@@ -65,13 +81,7 @@ public class HudHealth : MonoBehaviour
             _hearts[i] = NewIcon($"Heart{i}", IconGraphic.Shape.Heart);
             _animTime[i] = -1f;
         }
-
-        _shield = NewIcon("Shield", IconGraphic.Shape.Shield);
-        _shield.SetColors(ShieldColor, UIPalette.ToneEdge(ShieldColor));
-        _shield.Root.gameObject.SetActive(false);
-        _shieldAnim = -1f;
-
-        Refresh(true);
+        _shownHealth = -1;
     }
 
     private Icon NewIcon(string name, IconGraphic.Shape shape)
@@ -118,6 +128,12 @@ public class HudHealth : MonoBehaviour
 
     private void Refresh(bool force)
     {
+        if (_health != null && _health.MaxHealth != _hearts.Length)
+        {
+            CreateHearts(_health.MaxHealth);
+            force = true;
+        }
+
         int current = _health != null ? _health.CurrentHealth : _hearts.Length;
         bool shield = _health != null && _health.HasShield;
 

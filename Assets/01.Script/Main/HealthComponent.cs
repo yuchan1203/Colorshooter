@@ -20,6 +20,13 @@ public class HealthComponent : MonoBehaviour
         _currentHealth = _maxHealth;
     }
 
+    // 최대 체력을 바꾸고 가득 채운다(판을 불러올 때 최대 체력 업그레이드, GameDesign 8.10).
+    public void SetMaxHealth(int maxHealth)
+    {
+        _maxHealth = Mathf.Max(1, maxHealth);
+        _currentHealth = _maxHealth;
+    }
+
     public void TakeDamage(int damage)
     {
         if (_currentHealth <= 0) return;

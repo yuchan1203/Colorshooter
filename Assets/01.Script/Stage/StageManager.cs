@@ -63,6 +63,7 @@ public class StageManager : MonoBehaviour
             _playerHealth = _player.GetComponent<HealthComponent>();
             _playerLook = _player.GetComponent<PlayerLook>();
             _playerAttack = _player.GetComponent<PlayerAttack>();
+            StageUpgrades.ApplyStats(_player);
         }
         _pacing = new StagePacing(StagePacingConfig.Instance, _stageIndex, playerTransform, _playerHealth);
         _mechanics = new StageMechanics(_stage, playerTransform);
@@ -192,7 +193,7 @@ public class StageManager : MonoBehaviour
         State = GameState.Playing;
         _playStartTime = Time.time;
         _pacing.Begin();
-        if (_itemDropper != null) _itemDropper.Configure(UpgradeShop.Value(UpgradeType.DropChance), _stage.ItemPool);
+        StageUpgrades.ApplyOnPlay(_playerHealth, _itemDropper, _stage.ItemPool, _spawner != null ? _spawner.MaxPositionX * 0.8f : 1.5f);
         _mechanics.Begin();
 
         WaveRunner waves = new WaveRunner(_stage, _spawner, _itemDropper, _hud.SetHint, this);

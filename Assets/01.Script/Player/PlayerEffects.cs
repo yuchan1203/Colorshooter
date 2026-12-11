@@ -35,6 +35,7 @@ public class PlayerEffects : MonoBehaviour
 
     private HealthComponent _health;
     private int _wildCharges;
+    private float _durationMultiplier = 1f;
 
     public static bool SafeZoneActive => _current != null && _current._safeZone.Active;
     public static bool SpreadActive => _current != null && _current._spread.Active;
@@ -46,6 +47,9 @@ public class PlayerEffects : MonoBehaviour
     public bool HasShield => _health != null && _health.HasShield;
 
     public event Action<string> Message;
+
+    // 아이템 지속 시간 업그레이드(GameDesign 8.10): 안전 구역·감속·분광에 곱한다.
+    public void SetDurationMultiplier(float multiplier) => _durationMultiplier = Mathf.Max(0f, multiplier);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => _current = null;
@@ -114,7 +118,7 @@ public class PlayerEffects : MonoBehaviour
                 UsePrismBomb();
                 break;
             case ItemType.SafeZone:
-                _safeZone.Remaining = _safeZoneDuration;
+                _safeZone.Remaining = _safeZoneDuration * _durationMultiplier;
                 Message?.Invoke("안전 구역!");
                 break;
             case ItemType.Shield:
@@ -126,7 +130,7 @@ public class PlayerEffects : MonoBehaviour
                 Message?.Invoke(healed > 0 ? "회복!" : "체력이 가득해요");
                 break;
             case ItemType.Slow:
-                _slow.Remaining = _slowDuration;
+                _slow.Remaining = _slowDuration * _durationMultiplier;
                 GameClock.SlowScale = _slowScale;
                 Message?.Invoke("감속!");
                 break;
@@ -135,7 +139,7 @@ public class PlayerEffects : MonoBehaviour
                 Message?.Invoke("필살탄!");
                 break;
             case ItemType.Spread:
-                _spread.Remaining = _spreadDuration;
+                _spread.Remaining = _spreadDuration * _durationMultiplier;
                 Message?.Invoke("분광!");
                 break;
         }
