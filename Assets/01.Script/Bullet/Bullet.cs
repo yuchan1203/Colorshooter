@@ -15,9 +15,14 @@ public class Bullet : MonoBehaviour
     private TrailRenderer _trail;
     private static Material _trailMaterial;
 
+    // 화면 위끝을 넘은 탄은 맞히지 않고(GameDesign 3.3), 꼬리(0.16초 × 15유닛/초)가 화면을 벗어날 만큼 더 간 뒤 지운다.
+    private const float RemoveAboveTop = 3f;
+    private Collider2D _collider;
+
     private void Awake()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
+        _collider = GetComponent<Collider2D>();
         SetupTrail();
     }
 
@@ -58,6 +63,20 @@ public class Bullet : MonoBehaviour
         Destroy(gameObject, _destroyTime);
     }
 
+    private void Update()
+    {
+        float y = transform.position.y;
+        if (y <= PlayfieldCamera.FieldTop) return;
+        if (!_consumed)
+        {
+            _consumed = true;
+            if (_collider != null) _collider.enabled = false;
+        }
+        if (y > PlayfieldCamera.FieldTop + RemoveAboveTop) Destroy(gameObject);
+    }
+
+    private static bool AboveScreen(Vector3 position) => position.y > PlayfieldCamera.FieldTop;
+
     public void Init(ColorType colorType, bool wild = false)
     {
         CurrentColor = colorType;
@@ -74,6 +93,8 @@ public class Bullet : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (_consumed) return;
+        // 물리 단계가 Update보다 먼저 돌 수 있어 여기서도 화면 밖 충돌을 막는다.
+        if (AboveScreen(transform.position)) return;
 
         // 탄 상쇄: 적 탄에도 같은 타격 규칙을 적용한다(언제나 켜져 있다).
         if (other.TryGetComponent<EnemyBullet>(out var enemyBullet))
