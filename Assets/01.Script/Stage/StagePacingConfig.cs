@@ -61,6 +61,9 @@ public class StagePacingConfig : ScriptableObject
 
     private static StagePacingConfig _instance;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => _instance = null;
+
     public static StagePacingConfig Instance
     {
         get

@@ -18,6 +18,9 @@ public class GoldRewardConfig : ScriptableObject
 
     private static GoldRewardConfig _instance;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => _instance = null;
+
     public static GoldRewardConfig Instance
     {
         get

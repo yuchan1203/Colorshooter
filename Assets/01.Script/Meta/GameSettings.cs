@@ -19,6 +19,15 @@ public static class GameSettings
     private static float? _bgmVolume;
     private static bool? _screenShake;
 
+    // 도메인 리로드가 꺼져 있어도 플레이를 시작할 때마다 저장에서 다시 읽는다.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _sfxVolume = null;
+        _bgmVolume = null;
+        _screenShake = null;
+    }
+
 #if UNITY_EDITOR
     // 에디터에서 릴리스 빌드 화면(개발자 항목 없음)을 확인할 때만 켠다. 저장하지 않는다.
     public static bool EditorSimulateRelease;

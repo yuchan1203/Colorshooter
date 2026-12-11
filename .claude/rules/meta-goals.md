@@ -28,11 +28,11 @@ paths:
 - 항목 정의(이름·최대 레벨·비용·수치·보이는 때·값 표시 형식)는 `03.Data/UpgradeConfig`(GameAssets에서 참조) 하나에서 고친다. 엑셀은 쓰지 않는다. 코드 기본값(`UpgradeConfig._items`)과 에셋 수치는 `UpgradeTests`가 8.10 표와 비교하므로 수치를 바꾸면 테스트의 표도 함께 고친다.
 - 레벨은 `ProfileData.Upgrades`(`UpgradeRecord`: Type, Level)에 저장하고 `UpgradeShop`으로만 읽고 산다(`TryBuy`는 레벨을 올리고 `CurrencyWallet.TrySpend(save: false)`로 골드를 뺀 뒤 한 번 저장한다. 비용이 0이어도 저장). 목록에 없는 항목은 LV.0이라 항목을 추가해도 저장 버전을 올리지 않는다. 진행 초기화(`MetaProfile.ResetAll`)가 골드와 함께 지운다.
 - `UpgradeType`은 저장에 숫자로 들어가므로 새 항목은 맨 뒤에 더한다. 효과는 판에서 `StageUpgrades`가 적용한다(능력치는 `StageManager.Awake`, 드롭·시작 방어막·시작 보급은 플레이 시작 때). 새 효과도 여기에 더한다.
-- 시험은 `script eval`로 `MetaProfile.Data.Upgrades`·`Gold`와 `ColorShooter.ClearedStages`를 바꾼 뒤 플레이 모드에 들어간다(저장 백업·복원 필수).
+- 시험은 `script eval`로 `MetaProfile.Data.Upgrades`·`Gold`와 `ColorShooter.ClearedStages`를 바꾸고 `MetaProfile.Save()`한 뒤 플레이 모드에 들어간다(플레이를 시작하면 저장에서 다시 읽으므로 저장하지 않은 값은 사라진다. 저장 백업·복원 필수).
 
 ## 목표(퀘스트·업적) 시스템
 - 목록의 원본은 `Docs/Goals.xlsx`다. `GoalSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시를 비교해, 바뀌었으면 검증한 뒤 `03.Data/GoalTable.json`(GameAssets에서 참조, 같은 경로에 덮어써 GUID 유지)과 `Docs/Goals.md`를 만든다(메뉴 `ColorShooter/Import Goals (Goals.xlsx)`로 강제 실행). 시트 읽기·검증은 `GoalSheet`, 문서는 `GoalSheetMarkdown`, 원본 읽기·해시·파일 쓰기는 스테이지 임포터와 함께 쓰는 `SheetFiles`가 맡는다. 오류가 있으면 아무것도 쓰지 않는다. 두 생성 파일은 엑셀과 함께 커밋한다(엑셀은 diff가 안 보여서 JSON·md로 변경을 본다).
-- `GoalCatalog`는 JSON을 읽고 캐시한다. 도메인 리로드가 꺼져 있어 임포터가 변환 뒤 `GoalCatalog.Reload()`를 부른다. 팝업 표시 순서는 목록 순서다.
+- `GoalCatalog`는 JSON을 읽고 캐시한다. 도메인 리로드가 꺼져 있어 임포터가 변환 뒤 `GoalCatalog.Reload()`를 부르고, 플레이를 시작할 때도 다시 읽는다. 팝업 표시 순서는 목록 순서다.
 - `Id`는 저장 키라 바꾸거나 재사용하지 않는다. 임포터가 중복·폐기 Id 재사용·말없이 사라진 Id(이전 JSON 기준)를 막는다. 옮긴 Id는 `MetaProfile` 불러올 때 저장 상태가 새 Id로 넘어간다.
 - 시트의 한국어 통계 키 이름과 설명 자동 문구는 `GoalSheetLabels`, 한 판 조건식의 이름은 `RunCondition`에 있다. 엑셀 `목록` 시트(드롭다운 출처)와 같게 유지한다. 새 `StatKey`(맨 뒤에 추가, 값은 `GoalTracker.ReadStat`)나 `RunStats` 값을 조건에 쓰려면 여기와 `목록` 시트에 함께 더한다.
 - 퀘스트 묶음은 통계 키로 정해진다. 임포터가 묶음을 처음 나온 줄 자리에 모으고 목표 순으로 정렬해 `GoalRow.Group`에 통계 키 이름을 넣고, `GoalListPopup`이 같은 `Group`을 한 줄로 묶어 아직 받지 않은 가장 앞 단계를 보여 준다.
@@ -42,4 +42,4 @@ paths:
 
 ## 작업·시험
 - `Docs/Goals.xlsx`를 스크립트로 고칠 때는 드롭다운·서식이 남는 도구(엑셀 COM 또는 스크래치 venv의 openpyxl)를 쓴다. 검증 시험으로 일부러 망가뜨린 파일은 백업에서 되돌린 뒤 `GoalSheetImporter.Import(true)`로 다시 맞춘다.
-- 목표 판정 시험: `script eval`로 `PlayerStats.Data` 값을 목표 직전으로 올린 뒤 메인 화면에 다시 들어가거나 판 하나를 정산한다. 캠페인·한 판 조건은 `[DEV] 클리어`로 해당 스테이지를 깨거나, `RunStats` 값을 바꿔 `GoalTracker.Evaluate(run)`을 직접 불러 경계값(정확히 만족 / 1 모자람)을 확인한다.
+- 목표 판정 시험: 플레이 중에 `script eval`로 `PlayerStats.Data` 값을 목표 직전으로 올린 뒤(플레이 전이면 `MetaProfile.Save()`까지) 메인 화면에 다시 들어가거나 판 하나를 정산한다. 캠페인·한 판 조건은 `[DEV] 클리어`로 해당 스테이지를 깨거나, `RunStats` 값을 바꿔 `GoalTracker.Evaluate(run)`을 직접 불러 경계값(정확히 만족 / 1 모자람)을 확인한다.

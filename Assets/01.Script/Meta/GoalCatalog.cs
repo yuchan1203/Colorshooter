@@ -37,7 +37,8 @@ public static class GoalCatalog
         return null;
     }
 
-    // 엑셀을 다시 변환한 뒤 부른다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 캐시가 남기 때문이다.
+    // 엑셀을 다시 변환한 뒤 부른다. 도메인 리로드가 꺼져 있어 캐시가 남기 때문이다. 플레이를 시작할 때도 부른다.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Reload()
     {
         _all = null;

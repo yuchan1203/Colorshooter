@@ -9,6 +9,10 @@ public static class MetaProfile
 
     private static ProfileData _data;
 
+    // 도메인 리로드가 꺼져 있어도 플레이를 시작할 때마다 저장에서 다시 읽는다.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => _data = null;
+
     public static ProfileData Data
     {
         get

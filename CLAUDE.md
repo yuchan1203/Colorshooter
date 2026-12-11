@@ -89,7 +89,7 @@ Assets/
 - `capture_game_view`의 크기가 Game 뷰 해상도와 다르면 그림이 늘어난다. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 보거나 수치(카메라 크기, 게임 영역 픽셀)로 확인한다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
 - PlayerPrefs 백업·복원은 유니티 안에서 한다. 데스크톱 앱이 띄운 `reg.exe`는 HKCU의 사본을 보므로 `reg export/import`로는 에디터가 쓰는 실제 저장을 읽지도 되돌리지도 못한다. 백업은 `script run`으로 `Microsoft.Win32.Registry`에서 `Software\Unity\UnityEditor\DefaultCompany\colorshooter`의 `ColorShooter.*` 값을 읽어 파일로 남기고, 복원은 플레이 모드가 아닐 때 지금 있는 `ColorShooter.*` 키를 `PlayerPrefs.DeleteKey`로 지운 뒤 백업 값을 `SetInt`(dword)·`SetFloat`(8바이트 double)·`SetString`(UTF-8, 끝의 0 뺌)으로 넣고(float도 `GetValueKind`가 `DWord`로 보일 수 있다. int 범위를 넘는 값은 double 비트라 `SetFloat(BitConverter.Int64BitsToDouble(값))`로 넣는다) `PlayerPrefs.Save()`한다. 키 이름 끝의 `_h숫자`는 유니티가 붙이는 해시라 떼고 넣는다. 복원 뒤 레지스트리를 다시 읽어 백업과 비교한다.
-- 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기, GameScene에 적을 세워 보는 그림 확인도 플레이어가 맞아 쓰러지면 게임오버 정산이 된다) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 플레이 모드 진입 때 도메인 리로드가 꺼져 있어 `MetaProfile` 등의 정적 캐시가 남으므로, 복원한 뒤 `EditorUtility.RequestScriptReload()`로 도메인을 다시 불러와야 다음 플레이에서 테스트 값이 다시 저장되지 않는다.
+- 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기, GameScene에 적을 세워 보는 그림 확인도 플레이어가 맞아 쓰러지면 게임오버 정산이 된다) 전에는 `ColorShooter.*` PlayerPrefs를 스크래치 파일로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 도메인 리로드가 꺼져 있지만 저장 캐시(`MetaProfile`, `GameSettings`, `GoalCatalog`, 설정 에셋)는 플레이를 시작할 때마다(`SubsystemRegistration`) 저장에서 다시 읽으므로, 복원한 뒤 도메인을 다시 불러오지 않아도 된다. 새 정적 캐시를 만들면 같은 초기화를 단다.
 
 ## Git
 - 커밋 메시지: `type: 설명` + **본문 1줄 이상 필수** (husky `commit-msg` 훅이 검사).
