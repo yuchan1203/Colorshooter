@@ -45,6 +45,8 @@ public static class StageSheetCheck
 
     public static Dictionary<int, Estimate> Run(List<StageSheet.Stage> stages, List<string> errors, List<string> warnings)
     {
+        // 적 프리팹 속도를 고쳤을 수 있으므로 검사할 때마다 다시 읽는다.
+        _speeds = null;
         Dictionary<int, Estimate> result = new Dictionary<int, Estimate>();
         HashSet<string> introduced = new HashSet<string>();
         foreach (StageSheet.Stage stage in stages)
