@@ -19,7 +19,6 @@ public class MainSceneUI : MonoBehaviour
     };
 
     private const float TitleSize = 130f;       // 로고는 글자 네 단계(UiText) 밖의 그림으로 본다
-    private const float SubtitleWhiten = 0.4f;  // 부제 색: 메뉴 바탕색을 흰색 쪽으로 섞는 비율
 
     private const float TintDuration = 1f;      // 물들었다가 돌아오기까지 전체 시간
     private const float TintInTime = 0.12f;
@@ -52,7 +51,6 @@ public class MainSceneUI : MonoBehaviour
     [SerializeField] private MainSceneAmbient _ambient;
 
     private TMP_Text _gameTitle;
-    private TMP_Text _gameSubtitle;
     private Coroutine _tint;
 
     // 오른쪽 위 메뉴 버튼과 그 버튼이 여는 팝업. 화면에 놓인 순서(위에서 아래)이고 등장 연출도 이 순서다.
@@ -111,7 +109,7 @@ public class MainSceneUI : MonoBehaviour
         buttons.Add(_stageSelectButton);
 
         MainSceneIntro intro = gameObject.AddComponent<MainSceneIntro>();
-        intro.Play(_gameTitle, _gameSubtitle, buttons);
+        intro.Play(_gameTitle, buttons);
     }
 
     // 판·슬라임 모양은 씬에 저장돼 있다. 여기서는 실행 중에만 만들 수 있는 것(글자 밑그림자 재질, 로고)을 입힌다.
@@ -136,9 +134,6 @@ public class MainSceneUI : MonoBehaviour
         // 메뉴 열(오른쪽 약 180px)만큼 왼쪽으로 비켜서 남은 폭의 가운데에 둔다.
         _gameTitle = JellyStyle.CreateText(root, "GameTitle", BuildTitle(Color.white, 0f), label.font, TitleSize, Color.white,
             new Vector2(0.5f, 1f), new Vector2(-70f, -380f), new Vector2(700f, 320f));
-        Color subtitle = Color.Lerp(GameAssets.UIPalette.Get(UIRole.Menu).Fill, Color.white, SubtitleWhiten);
-        _gameSubtitle = JellyStyle.CreateText(root, "GameSubtitle", "색을 빼고 더해서 0으로 만들어라", label.font, UiText.Body,
-            subtitle, new Vector2(0.5f, 1f), new Vector2(-70f, -590f), new Vector2(700f, 80f));
     }
 
     private void RefreshStageSelectLabel()

@@ -273,7 +273,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageMapView
   _campaign: {fileID: 11400000, guid: 54aba0175397a454385398a7372c23ad, type: 2}
   _font: {fileID: 11400000, guid: db6bfc0f15da40340893a80c83fa0f8d, type: 2}
-  _nodeSpacing: 260
+  _nodeSpacing: 312
   _curveAmplitude: 300
   _bottomMargin: 300
   _topMargin: 420

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-// 메인 화면 등장 연출(GameDesign 8.1): 로고 글자가 차례로 떨어져 튀고, 부제가 나타나고, 메뉴 버튼과 스테이지 선택 버튼이 차례로 튀어 오른다.
+// 메인 화면 등장 연출(GameDesign 8.1): 로고 글자가 차례로 떨어져 튀고, 메뉴 버튼과 스테이지 선택 버튼이 차례로 튀어 오른다.
 // 앱을 켜고 처음 들어올 때는 길게, 다른 화면에서 돌아올 때는 짧게 한다. 메뉴 화면이라 실제 시간으로 돈다.
 public class MainSceneIntro : MonoBehaviour
 {
@@ -13,19 +13,18 @@ public class MainSceneIntro : MonoBehaviour
         public float LetterStart;
         public float LetterGap;
         public float LetterDrop;
-        public float SubtitleAt;
         public float ButtonStart;
         public float ButtonGap;
     }
 
     private static readonly Timing Long = new Timing
     {
-        LetterStart = 0.15f, LetterGap = 0.07f, LetterDrop = 0.55f, SubtitleAt = 1.1f, ButtonStart = 0.7f, ButtonGap = 0.09f,
+        LetterStart = 0.15f, LetterGap = 0.07f, LetterDrop = 0.55f, ButtonStart = 0.7f, ButtonGap = 0.09f,
     };
 
     private static readonly Timing Short = new Timing
     {
-        LetterStart = 0f, LetterGap = 0.025f, LetterDrop = 0.35f, SubtitleAt = 0.3f, ButtonStart = 0.1f, ButtonGap = 0.04f,
+        LetterStart = 0f, LetterGap = 0.025f, LetterDrop = 0.35f, ButtonStart = 0.1f, ButtonGap = 0.04f,
     };
 
     private static bool _playedOnce;
@@ -34,7 +33,6 @@ public class MainSceneIntro : MonoBehaviour
     public static bool HasPlayedOnce => _playedOnce;
 
     private TMP_Text _title;
-    private TMP_Text _subtitle;
     private readonly List<RectTransform> _buttons = new List<RectTransform>();
     private readonly List<CanvasGroup> _groups = new List<CanvasGroup>();
     private Timing _timing;
@@ -45,12 +43,11 @@ public class MainSceneIntro : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => _playedOnce = false;
 
-    public void Play(TMP_Text title, TMP_Text subtitle, IEnumerable<Component> buttons)
+    public void Play(TMP_Text title, IEnumerable<Component> buttons)
     {
         _timing = _playedOnce ? Short : Long;
         _playedOnce = true;
         _title = title;
-        _subtitle = subtitle;
         foreach (Component button in buttons)
         {
             if (button == null) continue;
@@ -79,13 +76,6 @@ public class MainSceneIntro : MonoBehaviour
     {
         bool busy = false;
         if (!_lettersDone) busy |= ApplyLetters();
-
-        if (_subtitle != null)
-        {
-            float p = Mathf.Clamp01((_time - _timing.SubtitleAt) / 0.3f);
-            _subtitle.alpha = p;
-            busy |= p < 1f;
-        }
 
         for (int i = 0; i < _buttons.Count; i++)
         {

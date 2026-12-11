@@ -12,6 +12,8 @@ public static class StageMapScenery
     // 지도 아래 끝에서 물가까지 이어지는 모래사장 깊이. 맨 아래 언덕(끝 너머로 최대 220)이 물에 걸리지 않는다.
     private const float ShoreDepth = 300f;
     private const float WaveHalfWidth = 800f;
+    // 지도 안 장식 수의 기준 높이(노드 간격 260일 때의 지도 높이). 지도가 이보다 길면 장식도 그만큼 늘린다.
+    private const float DecorHeight = 6960f;
 
     private const float PierBottom = -470f;
     private const float PierWidth = 112f;
@@ -139,15 +141,18 @@ public static class StageMapScenery
     }
 
     // 지도 안 장식: 양옆 언덕, 위쪽 구름, 색 점, 반짝이. 길 위는 비운다.
+    // 언덕·점·반짝이 수는 지도 높이에 비례해 노드 간격을 바꿔도 밀도가 같다(DecorHeight일 때의 수가 기준).
     private static void BuildDecor(RectTransform content, StageMapLayout layout)
     {
         System.Random rng = new System.Random(20240607);
         float height = layout.ContentHeight;
         Vector2 bottom = new Vector2(0.5f, 0f);
+        int Scaled(int count) => Mathf.Max(1, Mathf.RoundToInt(count * height / DecorHeight));
 
-        for (int i = 0; i < 30; i++)
+        int hills = Scaled(30);
+        for (int i = 0; i < hills; i++)
         {
-            float y = Mathf.Lerp(60f, height - 360f, i / 30f) + Range(rng, -50f, 50f);
+            float y = Mathf.Lerp(60f, height - 360f, i / (float)hills) + Range(rng, -50f, 50f);
             float t = y / height;
             float side = i % 2 == 0 ? -1f : 1f;
             float x = side * Range(rng, 430f, 560f);
@@ -176,7 +181,7 @@ public static class StageMapScenery
         {
             new Color(1f, 0.55f, 0.75f), Color.white, new Color(1f, 0.9f, 0.3f), new Color(0.75f, 0.55f, 1f)
         };
-        for (int i = 0; i < 90; i++)
+        for (int i = 0, dots = Scaled(90); i < dots; i++)
         {
             float y = Range(rng, 40f, height - 500f);
             float x = Range(rng, -520f, 520f);
@@ -187,7 +192,7 @@ public static class StageMapScenery
             MapUi.Place(MapUi.NewImage("Dot", content, MapArt.Circle, color), bottom, new Vector2(x, y), new Vector2(size, size));
         }
 
-        for (int i = 0; i < 16; i++)
+        for (int i = 0, sparkles = Scaled(16); i < sparkles; i++)
         {
             float y = Range(rng, 200f, height - 200f);
             float x = Range(rng, -500f, 500f);
