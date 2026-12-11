@@ -66,6 +66,9 @@ public abstract class Enemy : MonoBehaviour
 
     public virtual int ScoreMultiplier => 1;
 
+    // 보스 판정은 이것 하나로 한다(점수 배율·껍질 수와 상관없이).
+    public virtual bool IsBoss => false;
+
     protected SpriteRenderer _spriteRenderer;
     // 그림 겹(EnemyArtSet에 그림이 있는 종류만). 없으면 null.
     protected EnemyLook Look { get; private set; }
@@ -242,7 +245,7 @@ public abstract class Enemy : MonoBehaviour
     protected virtual void HandleDeath()
     {
         _isDead = true;
-        bool big = ScoreMultiplier > 1;
+        bool big = IsBoss;
         int combo = big || KilledByItem ? 0 : ComboTracker.RegisterKill();
         Juice.EnemyKilled(transform.position, InitialColor, big, combo);
         Killed?.Invoke(this);

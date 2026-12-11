@@ -37,7 +37,7 @@ public class StageScore
             Juice.Sfx(SfxId.ComboGoal);
         }
 
-        bool big = enemy.ScoreMultiplier > 1;
+        bool big = enemy.IsBoss;
         if (HasLastKill && _lastKillBig && !big && _lastKillFrame == Time.frameCount) return;
         HasLastKill = true;
         LastKillPos = enemy.transform.position;

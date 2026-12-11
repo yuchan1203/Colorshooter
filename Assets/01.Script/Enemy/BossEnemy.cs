@@ -58,6 +58,7 @@ public class BossEnemy : Enemy
     public int ShellCount => _shellCount;
 
     public override int ScoreMultiplier => _shellCount;
+    public override bool IsBoss => true;
 
     protected override bool DespawnBelowScreen => false;
 

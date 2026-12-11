@@ -172,7 +172,7 @@ public class StageBackground : MonoBehaviour
         IReadOnlyList<Enemy> enemies = Enemy.All;
         for (int i = 0; i < enemies.Count; i++)
         {
-            if (enemies[i] != null && enemies[i].Kind == EnemyKind.Boss) return true;
+            if (enemies[i] != null && enemies[i].IsBoss) return true;
         }
         return false;
     }

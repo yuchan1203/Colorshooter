@@ -134,7 +134,7 @@ public sealed class StagePacing
     private void OnKilled(Enemy enemy)
     {
         // 보스는 껍질을 여러 겹 깨야 해서 걸린 시간으로 판단할 수 없고, 아이템 처치는 실력 신호로 보지 않는다.
-        if (enemy.KilledByItem || enemy is BossEnemy) return;
+        if (enemy.KilledByItem || enemy.IsBoss) return;
 
         float signal = enemy.HoverAge >= 0f ? HoverSignal(enemy.HoverAge) : HeightSignal(enemy);
         AddHandling(signal);

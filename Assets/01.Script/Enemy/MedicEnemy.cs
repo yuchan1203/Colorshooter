@@ -38,7 +38,7 @@ public class MedicEnemy : NormalEnemy
 
         foreach (Enemy enemy in All)
         {
-            if (enemy == this || enemy is MedicEnemy || enemy is BossEnemy) continue;
+            if (enemy == this || enemy is MedicEnemy || enemy.IsBoss) continue;
             if (enemy.CurrentColor == ColorType.White) continue;
 
             float distance = ((Vector2)enemy.transform.position - (Vector2)transform.position).sqrMagnitude;
