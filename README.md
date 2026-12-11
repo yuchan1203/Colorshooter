@@ -42,5 +42,4 @@ dotnet husky install
 | [Docs/GameDesign.md](Docs/GameDesign.md) | 게임 기획서 (규칙, 스테이지, 적, 아이템, 메타 시스템). 5~8장은 목차에서 이어지는 [Docs/Design/](Docs/Design/)의 장별 파일 |
 | [Docs/Goals.md](Docs/Goals.md) | 퀘스트·업적 목록 (원본 `Docs/Goals.xlsx`에서 자동 생성) |
 | [Docs/Stages.md](Docs/Stages.md) | 스테이지 표와 구성 검사 결과 (원본 `Docs/Stages.xlsx`에서 자동 생성) |
-| [Docs/ImprovementPlan.md](Docs/ImprovementPlan.md) | 씬별 개선 작업 계획: 메인 화면·스테이지 지도·게임 화면 (완료 후 삭제 예정) |
 | [CLAUDE.md](CLAUDE.md) | 코드 구조와 작업 규칙 (Claude Code용 지침) |
