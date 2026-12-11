@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // 먹은 아이템이 눌렸다 터지며 HUD 쪽으로 날아가는 연출(GameDesign 6.2). 효과 아이템은 효과 칩(왼쪽 위),
-// 하트와 방어막은 체력 하트(오른쪽 위)로 간다. 폭탄은 화면 전체가 터지므로 날리지 않는다. 실제 시간으로 움직인다.
+// 하트와 방어막은 오른쪽 위 체력 카드의 그 칸으로 간다. 폭탄은 화면 전체가 터지므로 날리지 않는다. 실제 시간으로 움직인다.
 public class ItemFlyer : MonoBehaviour
 {
     private const float SquashTime = 0.08f;
@@ -10,7 +10,6 @@ public class ItemFlyer : MonoBehaviour
     private const int SortingOrder = 60;
 
     private static readonly Vector2 ChipViewport = new Vector2(0.16f, 0.86f);
-    private static readonly Vector2 HeartViewport = new Vector2(0.84f, 0.93f);
 
     private SpriteRenderer _renderer;
     private Vector3 _target;
@@ -22,8 +21,13 @@ public class ItemFlyer : MonoBehaviour
         Camera camera = Camera.main;
         if (camera == null) return;
 
-        Vector2 viewport = type == ItemType.Heart || type == ItemType.Shield ? HeartViewport : ChipViewport;
-        Vector3 target = camera.ViewportToWorldPoint(new Vector3(viewport.x, viewport.y, -camera.transform.position.z));
+        Vector3 target = Vector3.zero;
+        bool toHealth = (type == ItemType.Heart || type == ItemType.Shield)
+                        && HudHealth.Current != null && HudHealth.Current.TryGetTarget(type, out target);
+        if (!toHealth)
+        {
+            target = camera.ViewportToWorldPoint(new Vector3(ChipViewport.x, ChipViewport.y, -camera.transform.position.z));
+        }
         target.z = from.z;
 
         GameObject go = new GameObject("ItemFlyer");

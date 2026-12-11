@@ -190,7 +190,6 @@ public class GameHUD : MonoBehaviour
     {
         RectTransform card = NewCard("HealthCard", false, Margin, Margin, new Vector2(RightCardWidth, HealthCardHeight));
         HudHealth health = card.gameObject.AddComponent<HudHealth>();
-        health.MinWidth = RightCardWidth;
         health.Build(_playerHealth, card, card.GetComponent<JellyBoxGraphic>().Depth);
         return card;
     }

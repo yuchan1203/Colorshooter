@@ -1,25 +1,27 @@
 using UnityEngine;
 
-// 게임 화면 HUD의 체력 하트. 하트·방패는 같은 모양 두 겹(뒤 겹은 윤곽색으로 조금 크게)으로 톤 윤곽을 낸다(GameDesign 7.3).
-// 잃은 하트는 빈 칸 색 하트로 남는다. 맞으면 하트가 깨지듯 흔들리고, 회복하면 차오른다.
-// 방어막이 있으면 하트 앞(왼쪽)에 방패가 붙고, 카드는 오른쪽 끝을 기준으로 왼쪽으로 넓어진다.
-// 히트스톱·일시정지와 무관하게 보이도록 연출은 실제 시간으로 돈다.
+// 게임 화면 HUD의 체력 칸(GameDesign 7장 HUD): [방패 칸][하트 × 최대 체력]. 방패 칸은 늘 있고 방어막이 없으면 빈 칸 색이다.
+// 하트·방패는 같은 모양 두 겹(뒤 겹은 윤곽색으로 조금 크게)으로 톤 윤곽을 낸다(GameDesign 7.3).
+// 피해는 방패 → 왼쪽 하트 순으로 빠지고, 잃은 칸은 빈 칸 색으로 남는다. 잃으면 깨지듯 흔들리고, 얻으면 차오른다.
+// 카드는 오른쪽 끝에 붙어 있고 폭은 내용에 꼭 맞다. 히트스톱·일시정지와 무관하게 연출은 실제 시간으로 돈다.
 public class HudHealth : MonoBehaviour
 {
-    private const float HeartSize = 70f;
-    private const float Gap = 10f;
-    private const float Padding = 22f;
+    public const float HeartSize = 70f;
+    public const float Gap = 10f;
+    public const float Padding = 22f;
     private const float BreakDuration = 0.45f;
     private const float FillDuration = 0.35f;
     private const float EdgeScale = 1.18f;   // 뒤 겹(윤곽) 크기 / 앞 겹
 
-
-    // 하트·방패 하나: 앞 겹(바탕색)과 그 뒤에 조금 크게 깐 뒤 겹(윤곽색). 연출은 Root의 배율·회전을 바꾼다.
-    private sealed class Icon
+    // 칸 하나: 앞 겹(바탕색)과 그 뒤에 조금 크게 깐 뒤 겹(윤곽색). 연출은 Root의 배율·회전을 바꾼다.
+    private sealed class Slot
     {
         public RectTransform Root;
         public IconGraphic Edge;
         public IconGraphic Fill;
+        public Color FullFill, FullEdge;
+        public float AnimTime = -1f;
+        public bool Breaking;
 
         public void SetColors(Color fill, Color edge)
         {
@@ -28,69 +30,88 @@ public class HudHealth : MonoBehaviour
         }
     }
 
+    // 지금 게임 화면의 체력 칸(아이템이 날아갈 자리를 찾는다)
+    public static HudHealth Current { get; private set; }
+
     private HealthComponent _health;
     private RectTransform _card;
+    private Camera _camera;
     private float _depth;
-    private Color _fullFill, _fullEdge, _emptyFill, _emptyEdge;
-    private Icon[] _hearts;
-    private Icon _shield;
-    private float[] _animTime;
-    private bool[] _breaking;
-    private float _shieldAnim;
+    private Color _emptyFill, _emptyEdge;
+    private Slot _shield;
+    private Slot[] _hearts;
     private int _shownHealth = -1;
     private bool _shownShield;
 
-    public float MinWidth { get; set; }
+    // 칸 0은 방패, 1~max는 하트(왼쪽부터). 오른쪽 끝(카드 오른쪽 안쪽 여백)에서 잰 칸 가운데의 x(음수).
+    public static float SlotX(int slot, int maxHealth)
+    {
+        int count = maxHealth + 1;
+        return -Padding - HeartSize * 0.5f - (count - 1 - slot) * (HeartSize + Gap);
+    }
 
-    // depth: 카드 판 아래 두께. 하트는 두께를 뺀 몸 가운데에 둔다.
+    // 방패 칸과 하트 max개가 꼭 들어가는 카드 폭
+    public static float CardWidth(int maxHealth)
+    {
+        int count = maxHealth + 1;
+        return Padding * 2f + count * HeartSize + (count - 1) * Gap;
+    }
+
+    // 하트(0 = 맨 왼쪽)가 차 있는지. 왼쪽 하트가 먼저 빈다.
+    public static bool HeartFull(int heart, int maxHealth, int currentHealth) => heart >= maxHealth - currentHealth;
+
+    // depth: 카드 판 아래 두께. 칸은 두께를 뺀 몸 가운데에 둔다.
     public void Build(HealthComponent health, RectTransform card, float depth)
     {
         _health = health;
         _card = card;
         _depth = depth;
+        Canvas canvas = card.GetComponentInParent<Canvas>();
+        _camera = canvas != null && canvas.rootCanvas.worldCamera != null ? canvas.rootCanvas.worldCamera : Camera.main;
+
         UIPalette palette = GameAssets.UIPalette;
         UIRoleColors danger = palette.Get(UIRole.Danger);
-        _fullFill = danger.Fill;
-        _fullEdge = danger.Edge;
         _emptyFill = palette.EmptyFill;
         _emptyEdge = palette.EmptyEdge;
 
-        _shield = NewIcon("Shield", IconGraphic.Shape.Shield);
-        Color shield = palette.Shield;
-        _shield.SetColors(shield, UIPalette.ToneEdge(shield));
-        _shield.Root.gameObject.SetActive(false);
-        _shieldAnim = -1f;
-
-        CreateHearts(health != null ? health.MaxHealth : 3);
+        _shield = NewSlot("Shield", IconGraphic.Shape.Shield, palette.Shield, UIPalette.ToneEdge(palette.Shield));
+        CreateHearts(health != null ? health.MaxHealth : 3, danger.Fill, danger.Edge);
+        Current = this;
         Refresh(true);
     }
 
+    private void OnDestroy()
+    {
+        if (Current == this) Current = null;
+    }
+
     // 하트 칸 수는 최대 체력이다. 최대 체력 업그레이드(GameDesign 8.10)는 HUD를 만든 뒤에 정해질 수 있어, 바뀌면 다시 만든다.
-    private void CreateHearts(int max)
+    private void CreateHearts(int max, Color fill, Color edge)
     {
         if (_hearts != null)
         {
-            foreach (Icon heart in _hearts) Destroy(heart.Root.gameObject);
+            foreach (Slot heart in _hearts) Destroy(heart.Root.gameObject);
         }
 
-        _hearts = new Icon[max];
-        _animTime = new float[max];
-        _breaking = new bool[max];
-        for (int i = 0; i < max; i++)
-        {
-            _hearts[i] = NewIcon($"Heart{i}", IconGraphic.Shape.Heart);
-            _animTime[i] = -1f;
-        }
+        _hearts = new Slot[max];
+        for (int i = 0; i < max; i++) _hearts[i] = NewSlot($"Heart{i}", IconGraphic.Shape.Heart, fill, edge);
         _shownHealth = -1;
     }
 
-    private Icon NewIcon(string name, IconGraphic.Shape shape)
+    private Slot NewSlot(string name, IconGraphic.Shape shape, Color fill, Color edge)
     {
         RectTransform rect = MapUi.NewRect(name, _card);
         rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = new Vector2(HeartSize, HeartSize);
-        return new Icon { Root = rect, Edge = Layer(rect, "Edge", shape, EdgeScale), Fill = Layer(rect, "Fill", shape, 1f) };
+        return new Slot
+        {
+            Root = rect,
+            Edge = Layer(rect, "Edge", shape, EdgeScale),
+            Fill = Layer(rect, "Fill", shape, 1f),
+            FullFill = fill,
+            FullEdge = edge
+        };
     }
 
     private static IconGraphic Layer(RectTransform parent, string name, IconGraphic.Shape shape, float scale)
@@ -102,130 +123,124 @@ public class HudHealth : MonoBehaviour
         return icon;
     }
 
-    // 하트는 왼쪽부터 차 있고 오른쪽 하트가 먼저 빈다. 카드는 오른쪽 끝에 붙어 있어 방패가 생기면 왼쪽으로 넓어진다.
     private void Layout()
     {
-        int count = _hearts.Length;
-        for (int i = 0; i < count; i++)
+        int max = _hearts.Length;
+        _shield.Root.anchoredPosition = new Vector2(SlotX(0, max), _depth * 0.5f);
+        for (int i = 0; i < max; i++) _hearts[i].Root.anchoredPosition = new Vector2(SlotX(i + 1, max), _depth * 0.5f);
+        _card.sizeDelta = new Vector2(CardWidth(max), _card.sizeDelta.y);
+    }
+
+    // 아이템이 날아갈 월드 자리: 방어막은 방패 칸, 하트는 방금 찬(없으면 맨 왼쪽의 찬) 하트 칸.
+    // 아이템 효과는 날리기 전에 적용되므로 지금 체력으로 고른다.
+    public bool TryGetTarget(ItemType type, out Vector3 world)
+    {
+        world = Vector3.zero;
+        RectTransform rect;
+        if (type == ItemType.Shield) rect = _shield.Root;
+        else if (type == ItemType.Heart && _hearts.Length > 0)
         {
-            float x = -Padding - HeartSize * 0.5f - (count - 1 - i) * (HeartSize + Gap);
-            _hearts[i].Root.anchoredPosition = new Vector2(x, _depth * 0.5f);
+            int current = _health != null ? _health.CurrentHealth : _hearts.Length;
+            rect = _hearts[Mathf.Clamp(_hearts.Length - current, 0, _hearts.Length - 1)].Root;
         }
+        else return false;
 
-        float heartsWidth = count * HeartSize + (count - 1) * Gap;
-        bool shield = _shield.Root.gameObject.activeSelf;
-        _shield.Root.anchoredPosition = new Vector2(-Padding - heartsWidth - Gap - HeartSize * 0.5f, _depth * 0.5f);
-
-        float width = Padding * 2f + heartsWidth + (shield ? Gap + HeartSize : 0f);
-        _card.sizeDelta = new Vector2(Mathf.Max(MinWidth, width), _card.sizeDelta.y);
+        if (_camera == null) return false;
+        Vector2 screen = RectTransformUtility.WorldToScreenPoint(_camera, rect.position);
+        world = _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z));
+        return true;
     }
 
     private void Update()
     {
         Refresh(false);
-        Animate(Time.unscaledDeltaTime);
+        float dt = Time.unscaledDeltaTime;
+        Animate(_shield, dt);
+        foreach (Slot heart in _hearts) Animate(heart, dt);
     }
 
     private void Refresh(bool force)
     {
         if (_health != null && _health.MaxHealth != _hearts.Length)
         {
-            CreateHearts(_health.MaxHealth);
+            Slot any = _hearts.Length > 0 ? _hearts[0] : null;
+            UIRoleColors danger = GameAssets.UIPalette.Get(UIRole.Danger);
+            CreateHearts(_health.MaxHealth, any != null ? any.FullFill : danger.Fill, any != null ? any.FullEdge : danger.Edge);
             force = true;
         }
 
-        int current = _health != null ? _health.CurrentHealth : _hearts.Length;
+        int max = _hearts.Length;
+        int current = _health != null ? _health.CurrentHealth : max;
         bool shield = _health != null && _health.HasShield;
 
         if (force || current != _shownHealth)
         {
-            for (int i = 0; i < _hearts.Length; i++)
+            for (int i = 0; i < max; i++)
             {
-                bool full = i < current;
-                bool wasFull = i < _shownHealth;
-                if (!force && wasFull && !full) StartAnim(i, true);
-                else if (!force && !wasFull && full) StartAnim(i, false);
-                else if (_animTime[i] < 0f) SetFull(i, full ? 1f : 0f);
+                ApplyState(_hearts[i], HeartFull(i, max, current), _shownHealth >= 0 && HeartFull(i, max, _shownHealth), force);
             }
             _shownHealth = current;
         }
 
         if (force || shield != _shownShield)
         {
+            ApplyState(_shield, shield, _shownShield, force);
             _shownShield = shield;
-            if (shield)
-            {
-                _shield.Root.gameObject.SetActive(true);
-                _shieldAnim = force ? -1f : 0f;
-            }
-            else
-            {
-                _shield.Root.gameObject.SetActive(false);
-                _shieldAnim = -1f;
-            }
-            Layout();
         }
+
+        if (force) Layout();
     }
 
-    private void StartAnim(int index, bool breaking)
+    private void ApplyState(Slot slot, bool full, bool wasFull, bool force)
     {
-        _animTime[index] = 0f;
-        _breaking[index] = breaking;
+        if (!force && wasFull && !full) StartAnim(slot, true);
+        else if (!force && !wasFull && full) StartAnim(slot, false);
+        else if (slot.AnimTime < 0f) SetFull(slot, full ? 1f : 0f);
     }
 
-    private void Animate(float dt)
+    private static void StartAnim(Slot slot, bool breaking)
     {
-        for (int i = 0; i < _hearts.Length; i++)
+        slot.AnimTime = 0f;
+        slot.Breaking = breaking;
+    }
+
+    private void Animate(Slot slot, float dt)
+    {
+        if (slot.AnimTime < 0f) return;
+
+        slot.AnimTime += dt;
+        RectTransform rect = slot.Root;
+        if (slot.Breaking)
         {
-            if (_animTime[i] < 0f) continue;
-
-            _animTime[i] += dt;
-            RectTransform rect = _hearts[i].Root;
-            if (_breaking[i])
-            {
-                // 하얗게 번쩍이며 부풀었다가 좌우로 떨리고, 빈 칸 색 하트로 식는다.
-                float p = Mathf.Clamp01(_animTime[i] / BreakDuration);
-                float decay = 1f - p;
-                rect.localScale = Vector3.one * (1f + 0.35f * decay * decay);
-                rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(p * Mathf.PI * 6f) * 16f * decay);
-                if (p < 0.15f) _hearts[i].SetColors(Color.white, _fullEdge);
-                else SetFull(i, 1f - (p - 0.15f) / 0.85f);
-                if (p >= 1f) Finish(i, 0f);
-            }
-            else
-            {
-                float p = Mathf.Clamp01(_animTime[i] / FillDuration);
-                rect.localScale = Vector3.one * JellyMotion.Pop(p);
-                SetFull(i, 1f);
-                if (p >= 1f) Finish(i, 1f);
-            }
+            // 하얗게 번쩍이며 부풀었다가 좌우로 떨리고, 빈 칸 색으로 식는다.
+            float p = Mathf.Clamp01(slot.AnimTime / BreakDuration);
+            float decay = 1f - p;
+            rect.localScale = Vector3.one * (1f + 0.35f * decay * decay);
+            rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(p * Mathf.PI * 6f) * 16f * decay);
+            if (p < 0.15f) slot.SetColors(Color.white, slot.FullEdge);
+            else SetFull(slot, 1f - (p - 0.15f) / 0.85f);
+            if (p >= 1f) Finish(slot, 0f);
         }
-
-        if (_shieldAnim >= 0f)
+        else
         {
-            _shieldAnim += dt;
-            float p = Mathf.Clamp01(_shieldAnim / FillDuration);
-            _shield.Root.localScale = Vector3.one * JellyMotion.Pop(p);
-            if (p >= 1f)
-            {
-                _shield.Root.localScale = Vector3.one;
-                _shieldAnim = -1f;
-            }
+            float p = Mathf.Clamp01(slot.AnimTime / FillDuration);
+            rect.localScale = Vector3.one * JellyMotion.Pop(p);
+            SetFull(slot, 1f);
+            if (p >= 1f) Finish(slot, 1f);
         }
     }
 
-    // full: 1 = 찬 하트(위험 색), 0 = 빈 하트(빈 칸 색). 사이는 두 색을 섞는다.
-    private void SetFull(int index, float full)
+    // full: 1 = 찬 칸(제 색), 0 = 빈 칸(빈 칸 색). 사이는 두 색을 섞는다.
+    private void SetFull(Slot slot, float full)
     {
-        _hearts[index].SetColors(Color.Lerp(_emptyFill, _fullFill, full), Color.Lerp(_emptyEdge, _fullEdge, full));
+        slot.SetColors(Color.Lerp(_emptyFill, slot.FullFill, full), Color.Lerp(_emptyEdge, slot.FullEdge, full));
     }
 
-    private void Finish(int index, float full)
+    private void Finish(Slot slot, float full)
     {
-        _animTime[index] = -1f;
-        RectTransform rect = _hearts[index].Root;
-        rect.localScale = Vector3.one;
-        rect.localRotation = Quaternion.identity;
-        SetFull(index, full);
+        slot.AnimTime = -1f;
+        slot.Root.localScale = Vector3.one;
+        slot.Root.localRotation = Quaternion.identity;
+        SetFull(slot, full);
     }
 }
