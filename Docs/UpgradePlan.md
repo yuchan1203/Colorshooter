@@ -9,7 +9,7 @@
 |---|---|---|
 | 1 | 방향 정하기 | 완료(2026-12-11) |
 | 2 | 확정 기획을 GameDesign에 쓰기, 단계별 작업 기준 쓰기 | 완료(2026-12-11) |
-| 3 | 데이터와 저장 | 대기 |
+| 3 | 데이터와 저장 | 완료(2026-12-11) |
 | 4 | 조이스틱 이동 | 대기 |
 | 5 | 게임에 효과 적용 | 대기 |
 | 6 | 메인 화면 버튼과 업그레이드 팝업 | 대기 |
@@ -24,11 +24,13 @@
 - **체력**: `HealthComponent._maxHealth`(플레이어 3)는 `Awake`에서 현재 체력을 채운다. `HudHealth`는 연결될 때 `MaxHealth`로 하트 칸을 만든다. 그래서 최대 체력은 HUD가 연결되기 전에 정해야 한다.
 - **이동**: `PlayerMovement`가 키보드(`_moveSpeed` 5)와 끌기(`ReadDragPixels`, 1:1, `_dragSensitivity`)를 더해 움직인다. UI 위에서 시작한 누름은 `EventSystem.RaycastAll`로 거른다.
 - **조작 안내**: `ControlGuide`(UI/Guide)가 플레이어 아래 터치 점·좌우 화살표로 끌기를 알린다.
-- **드롭**: `StageManager`가 판 시작 때 `ItemDropper.Configure(_stage.ItemDropChance, _stage.ItemPool)`를 부른다. 목록은 중복으로 가중치를 준 배열이고 균등하게 뽑는다. `ItemDropper.Spawn(type, pos, fromSky)`의 `fromSky`가 보급품 동작이다. 드롭 확률은 스테이지 시트 `드롭 확률` 열 → `StageSheet`(검증 `드롭 확률이 있으면 드롭 목록이 있어야`) → `StageSheetImporter` → `StageConfig.ItemDropChance`로 오고, `StageSheetMarkdown`이 Stages.md에 `드롭 n%`로 적는다.
+- **드롭**: 목록(`StageConfig.ItemPool`)은 중복으로 가중치를 준 배열이고 균등하게 뽑는다. `ItemDropper.Spawn(type, pos, fromSky)`의 `fromSky`가 보급품 동작이다.
 - **아이템**: 끌림 거리 `ItemPickup.AttractRadius`(상수 1.1). 지속 시간 `PlayerEffects._safeZoneDuration`·`_slowDuration`(5)·`_spreadDuration`(8). 방어막 `HealthComponent.HasShield`.
 - **판 시작**: `StageManager`의 인트로 코루틴이 `State = GameState.Playing`으로 바꾸는 곳(건너뛰기 경로 포함 두 곳)이 "플레이가 시작될 때"다.
 - **저장**: `MetaProfile.Data`(`ProfileData` JSON), `MetaProfile.Save`, `MetaProfile.ResetAll`. 진행 초기화는 `SettingsPopup` → `CampaignProgress.ResetAll` → `MetaProfile.ResetAll`.
 - **전역 에셋**: `Resources/GameAssets`(`GameAssets.GoldReward` 등). 새 설정 에셋은 여기에 필드를 더한다.
+- **업그레이드 코드** (3단계에서 만듦): 항목 `UpgradeType`(저장 숫자), 정의 `UpgradeDefinition`(값·보임·살 수 있음·표시 계산, 저장과 무관), 목록 `UpgradeConfig`(`03.Data/UpgradeConfig.asset`, `GameAssets.Upgrades`, 코드 기본값 = 8.10 표), 읽기·구매 `UpgradeShop`(`Level`·`Value`·`IsVisible`·`CanBuy`·`TryBuy`, 이벤트 `Changed`). 저장은 `ProfileData.Upgrades`(`UpgradeRecord` Type·Level, 없으면 LV.0). 테스트 `UpgradeTests`.
+- **드롭 확률** (3단계에서 바꿈): 스테이지 시트 `드롭 확률` 열과 `StageConfig.ItemDropChance`를 지웠고, `StageManager`가 판 시작 때 `UpgradeShop.Value(UpgradeType.DropChance)`를 `ItemDropper.Configure`에 넘긴다. 5단계의 드롭 확률 적용은 끝났다.
 - **`Joystick Pack` 사용처**: 없다(2026-12-11 GUID·코드 조사). 언급은 CLAUDE.md ThirdParty 목록 한 줄뿐이다.
 
 ## 기획 위치 (1단계 결정이 옮겨 간 곳)
@@ -54,7 +56,9 @@
 
 공통: 스크립트를 고치면 `script_recompile` → 콘솔 에러 확인 → EditMode 테스트(`ColorShooter.Tests.EditMode`). 저장을 바꾸는 시험 전에는 `ColorShooter.*` PlayerPrefs를 스크래치에 백업하고 끝나면 복원한 뒤 `EditorUtility.RequestScriptReload()`(CLAUDE.md). 화면 확인은 Game 뷰 1080×2280으로 `capture_game_view`. 실기기 손맛처럼 확인하지 못한 것은 「미확인」으로 보고한다.
 
-### 3단계 — 데이터와 저장
+### 3단계 — 데이터와 저장 (완료)
+
+결과: 위 「지금 사실」의 업그레이드 코드·드롭 확률. EditMode 전체 통과(업그레이드 테스트 20개 포함), 옛 프로필(업그레이드 필드 없음)을 메모리에서 읽어 LV.0 확인. 진행 초기화로 LV.0이 되는지는 저장을 건드려 6단계 시험에서 함께 확인한다. 시트 열은 엑셀 COM으로 지웠고 드롭다운(보스 열 I → H)이 남았다.
 
 할 일
 - `UpgradeType` enum(Meta/): 8.10 표 순서로 7개. 데이터에 숫자로 저장되므로 새 값은 맨 뒤에만 더한다.
@@ -97,7 +101,7 @@
 할 일
 - 판 시작 때(`StageManager`) 업그레이드 값을 읽어 적용한다.
   - 최대 체력: `HealthComponent`에 최대 체력을 정하고 가득 채우는 메서드를 더해, `HudHealth`가 하트 칸을 만들기 전에 부른다. 하트 아이템은 최대 체력까지 회복(지금 `Heal`이 이미 그렇다).
-  - 드롭 확률: `ItemDropper.Configure(공통 확률, 스테이지 목록)`.
+  - 드롭 확률: 3단계에서 끝냈다.
   - 이동 속도: `PlayerMovement`의 배율.
   - 끌림 범위: `ItemPickup.AttractRadius`를 상수에서 값으로 바꿔 판마다 넣는다.
   - 지속 시간: `PlayerEffects`의 안전 구역·감속·분광 지속 시간에 배율.
