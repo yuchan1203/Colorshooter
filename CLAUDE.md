@@ -59,7 +59,7 @@ Assets/
 ├─ 02.Prefab/        적, 탄, 아이템
 ├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, UpgradeConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
 ├─ 04.Image/         Enemies/ (적 종류별 하위 폴더 + Common) Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
-├─ 05.Sound/         Sfx/ (효과음, Combat·Enemy·Item·Stage·UI·MainScene 묶음), Bgm (배경음악 OGG), BgmSource~ (게임 배경음악 WAV 원본)
+├─ 05.Sound/         Sfx/ (효과음, Combat·Enemy·Item·Stage·UI·MainScene 묶음), Bgm (배경음악 OGG)
 ├─ WebGLTemplates/   WebGL 템플릿 ColorShooter(창에 맞춰 9:16 유지, 전체화면은 페이지 전체)
 └─ Resources/        GameAssets (전역 에셋 루트, 이것 하나만 둔다)
 ```
