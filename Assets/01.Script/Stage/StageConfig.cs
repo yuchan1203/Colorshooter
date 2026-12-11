@@ -75,8 +75,7 @@ public class StageConfig : ScriptableObject
     public LaserData[] Lasers;
     public int ComboGoal = 6;                            // 별 3개 조건: 피격 0회 + 최대 콤보가 이 값 이상
 
-    [Range(0f, 1f)] public float ItemDropChance = 0f;
-    public ItemType[] ItemPool;                          // 같은 종류를 여러 번 넣어 가중치 조절
+    public ItemType[] ItemPool;                          // 같은 종류를 여러 번 넣어 가중치 조절. 드롭 확률은 모든 스테이지 공통(업그레이드, GameDesign 6.2)
 
     public bool HasBoss;                                 // 켜져 있으면 나오는 보스에 Boss 값을 덮어쓴다
     public string BossName;

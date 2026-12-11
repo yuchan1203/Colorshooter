@@ -57,7 +57,6 @@ MonoBehaviour:
     StartWithPrevious: 0
   Lasers: []
   ComboGoal: 3
-  ItemDropChance: 0
   ItemPool: 
   HasBoss: 0
   BossName: 

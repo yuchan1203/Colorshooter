@@ -192,7 +192,7 @@ public class StageManager : MonoBehaviour
         State = GameState.Playing;
         _playStartTime = Time.time;
         _pacing.Begin();
-        if (_itemDropper != null) _itemDropper.Configure(_stage.ItemDropChance, _stage.ItemPool);
+        if (_itemDropper != null) _itemDropper.Configure(UpgradeShop.Value(UpgradeType.DropChance), _stage.ItemPool);
         _mechanics.Begin();
 
         WaveRunner waves = new WaveRunner(_stage, _spawner, _itemDropper, _hud.SetHint, this);

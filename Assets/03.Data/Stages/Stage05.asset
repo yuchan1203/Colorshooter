@@ -77,7 +77,6 @@ MonoBehaviour:
     StartWithPrevious: 0
   Lasers: []
   ComboGoal: 4
-  ItemDropChance: 0
   ItemPool: 
   HasBoss: 1
   BossName: "\uBCF4\uC2A4 1"

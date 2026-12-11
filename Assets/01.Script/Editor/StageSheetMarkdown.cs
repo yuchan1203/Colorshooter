@@ -32,7 +32,7 @@ public static class StageSheetMarkdown
             sb.AppendLine();
             List<string> facts = new List<string> { $"{StageSheetNames.KindName(s.Kind)} 스테이지", $"{Mode(s)} 모드", $"콤보 목표 {s.ComboGoal}" };
             if (s.Intro.Count > 0) facts.Add("소개: " + string.Join(", ", s.Intro));
-            if (s.DropChance > 0f) facts.Add($"드롭 {s.DropChance * 100f:0.#}% ({Pool(s.Pool)})");
+            if (s.Pool.Count > 0) facts.Add($"드롭 목록 ({Pool(s.Pool)})");
             if (s.Lasers.Count > 0) facts.Add($"레이저 {s.Lasers.Count}줄");
             sb.AppendLine("- " + string.Join(" · ", facts));
             if (s.Boss != null)

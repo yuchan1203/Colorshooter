@@ -151,7 +151,6 @@ public static class StageSheetImporter
         asset.HitMode = stage.Mode;
         asset.IntroElements = stage.Intro.ToArray();
         asset.ComboGoal = stage.ComboGoal;
-        asset.ItemDropChance = stage.DropChance;
         asset.ItemPool = stage.Pool.ToArray();
         asset.Lasers = stage.Lasers.ToArray();
         asset.Waves = stage.Waves.Select(ToWave).ToArray();

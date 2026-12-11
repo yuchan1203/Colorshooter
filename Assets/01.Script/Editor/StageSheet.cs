@@ -22,7 +22,6 @@ public static class StageSheet
         public bool KindMissing;
         public HitMode Mode;
         public int ComboGoal;
-        public float DropChance;
         public List<ItemType> Pool = new List<ItemType>();
         public List<string> Intro = new List<string>();
         public Boss Boss;
@@ -255,7 +254,7 @@ public static class StageSheet
     private static List<Stage> ReadStages(Dictionary<string, List<string[]>> sheets, Dictionary<string, Boss> bosses, int stageCount, List<string> errors)
     {
         List<Stage> stages = new List<Stage>();
-        foreach (Row row in Rows(sheets, StageSheetName, errors, "번호", "이름", "종류", "모드", "콤보 목표", "드롭 확률", "드롭 목록", "소개 요소", "보스"))
+        foreach (Row row in Rows(sheets, StageSheetName, errors, "번호", "이름", "종류", "모드", "콤보 목표", "드롭 목록", "소개 요소", "보스"))
         {
             Stage stage = new Stage { Where = row.Where };
             stage.Number = row.Int("번호", 0, 1);
@@ -272,10 +271,7 @@ public static class StageSheet
             else row.Error($"모드 '{mode}'을 모릅니다(안전·토글).");
 
             stage.ComboGoal = row.Int("콤보 목표", 0, 1);
-            stage.DropChance = row.Float("드롭 확률", 0f, 0f);
-            if (stage.DropChance > 1f) row.Error("드롭 확률은 0~1입니다.");
             stage.Pool = ReadPool(row);
-            if (stage.DropChance > 0f && stage.Pool.Count == 0) row.Error("드롭 확률이 있으면 드롭 목록이 있어야 합니다.");
 
             foreach (string element in row.List("소개 요소"))
             {

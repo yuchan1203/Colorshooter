@@ -107,7 +107,6 @@ MonoBehaviour:
     ActiveTime: 0.6
     Width: 0.9
   ComboGoal: 6
-  ItemDropChance: 0.14
   ItemPool: 0000000000000000010000000200000003000000050000000700000006000000
   HasBoss: 0
   BossName: 
