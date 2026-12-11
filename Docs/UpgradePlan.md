@@ -11,7 +11,7 @@
 | 2 | 확정 기획을 GameDesign에 쓰기, 단계별 작업 기준 쓰기 | 완료(2026-12-11) |
 | 3 | 데이터와 저장 | 완료(2026-12-11) |
 | 4 | 조이스틱 이동 | 완료(2026-12-11) |
-| 5 | 게임에 효과 적용 | 대기 |
+| 5 | 게임에 효과 적용 | 완료(2026-12-11) |
 | 6 | 메인 화면 버튼과 업그레이드 팝업 | 대기 |
 | 7 | 마무리: `Joystick Pack` 삭제, 문서 정리, 이 계획서 삭제 | 대기 |
 
@@ -32,6 +32,7 @@
 - **업그레이드 코드** (3단계에서 만듦): 항목 `UpgradeType`(저장 숫자), 정의 `UpgradeDefinition`(값·보임·살 수 있음·표시 계산, 저장과 무관), 목록 `UpgradeConfig`(`03.Data/UpgradeConfig.asset`, `GameAssets.Upgrades`, 코드 기본값 = 8.10 표), 읽기·구매 `UpgradeShop`(`Level`·`Value`·`IsVisible`·`CanBuy`·`TryBuy`, 이벤트 `Changed`). 저장은 `ProfileData.Upgrades`(`UpgradeRecord` Type·Level, 없으면 LV.0). 테스트 `UpgradeTests`.
 - **드롭 확률** (3단계에서 바꿈): 스테이지 시트 `드롭 확률` 열과 `StageConfig.ItemDropChance`를 지웠고, `StageManager`가 판 시작 때 `UpgradeShop.Value(UpgradeType.DropChance)`를 `ItemDropper.Configure`에 넘긴다. 5단계의 드롭 확률 적용은 끝났다.
 - **조이스틱** (4단계에서 만듦): 계산 `VirtualStick`(Player/, 누른 자리 중심, `TiltOf` 기울기), 입력 `PlayerMovement`(스틱 반지름·무시 범위 직렬화 필드, `SetSpeedMultiplier`, `MaxSpeed`, 꺼지면 스틱을 놓음), 그림 `JoystickArt`(UI/Game, 어두운 판 바탕 + 글 판 손잡이), 게임 중 표시 `JoystickView`(`GameHUD`가 `TopHud` 첫 자식으로 만듦, 경로 `Canvas/TopHud/Joystick/Stick`), 조작 안내 `ControlGuide`가 `JoystickArt`를 씀. 테스트 `VirtualStickTests`.
+- **효과 적용** (5단계에서 만듦): `StageUpgrades`(Stage/)의 `ApplyStats`를 `StageManager.Awake`에서(최대 체력 `HealthComponent.SetMaxHealth`, 이동 `PlayerMovement.SetSpeedMultiplier`, 지속 `PlayerEffects.SetDurationMultiplier`), `ApplyOnPlay`를 `RunStage`의 `Playing` 직후에 부른다(`ItemDropper.Configure(확률, 목록, 끌림 거리)`, 시작 방어막, 시작 보급 `ItemDropper.SupplyGround`). 끌림 거리는 아이템마다 `ItemPickup.AttractRadius`. `HudHealth`는 최대 체력이 바뀌면 하트 칸을 다시 만든다(HUD가 먼저 만들어져도 맞는다). `DevClearStage`는 플레이 시작 없이 끝나므로 시작 방어막·보급을 하지 않는다.
 - **`Joystick Pack` 사용처**: 없다(2026-12-11 GUID·코드 조사). 언급은 CLAUDE.md ThirdParty 목록 한 줄뿐이다.
 
 ## 기획 위치 (1단계 결정이 옮겨 간 곳)
@@ -100,7 +101,10 @@
 - 1번 스테이지 조작 안내 그림을 캡처한다.
 - 실제 손가락 손맛(스틱 크기, 무시 범위)은 「미확인」으로 남기고 사용자 플레이 시험을 요청한다.
 
-### 5단계 — 게임에 효과 적용 (8.10 효과 세부, 5.1, 6.2)
+### 5단계 — 게임에 효과 적용 (8.10 효과 세부, 5.1, 6.2) (완료)
+
+결과: 위 「지금 사실」의 효과 적용. EditMode 120개 통과. 플레이 모드 6번 스테이지에서 프로필 레벨을 바꿔 읽음 — 모두 LV.0: 최대 체력 1(HUD 하트 1칸), 최고 속도 5, 드롭 1%, 끌림 1.1, 지속 ×1, 방어막·보급 없음. 모두 최대: 최대 체력 5(하트 5칸, 방패와 함께 일시정지 버튼 오른쪽에 들어감), 최고 속도 7.5, 방어막 켜짐(첫 피격을 막음), 드롭 11%, 시작 보급 안전 구역 1개(끌림 2.1), 안전 구역·감속 7.5초·분광 12초. 저장은 백업·복원 후 같음, 도메인 리로드함.
+미확인: 실제 플레이 밸런스(기본 체력 1, 드롭 1%), 시작 보급이 떨어지는 연출을 눈으로 본 것(위치·종류만 확인).
 
 할 일
 - 판 시작 때(`StageManager`) 업그레이드 값을 읽어 적용한다.
