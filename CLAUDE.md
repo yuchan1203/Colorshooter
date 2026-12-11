@@ -1,7 +1,7 @@
 # Color Shooter — 프로젝트 지침
 
 세로(1080×1920) 슈팅 + 색 퍼즐 게임. Unity 6000.3.22f1, URP 2D, Input System, TextMesh Pro, uGUI.
-게임이 **어떻게 동작해야 하는지**는 [Docs/GameDesign.md](Docs/GameDesign.md)가 기준이다. 이 문서는 코드 구조와 작업 방식의 핵심만 다루고, 영역별 세부 규칙은 `.claude/rules/`에 있다(해당 파일을 다룰 때 자동으로 읽힌다).
+게임이 **어떻게 동작해야 하는지**는 기획서 [Docs/GameDesign.md](Docs/GameDesign.md)와 장별 파일 `Docs/Design/`이 기준이다. 이 문서는 코드 구조와 작업 방식의 핵심만 다루고, 영역별 세부 규칙은 `.claude/rules/`에 있다(해당 파일을 다룰 때 자동으로 읽힌다).
 
 ## 영역별 규칙 (`.claude/rules/`)
 | 파일 | 다루는 내용 |
@@ -19,11 +19,12 @@
 |---|---|---|
 | `README.md` | 사람용 짧은 게임 소개, 실행 방법 | 조작·실행 방법·문서 목록이 바뀔 때만 |
 | `CLAUDE.md`, `.claude/rules/` | 코드 지도, 코드·에디터·Git 작업 규칙 | 폴더 구조, 규칙, 작업 요령이 바뀔 때 |
-| `Docs/GameDesign.md` | 메인 기획서. 확정된 규칙·콘텐츠·메타 시스템·저장 구조 | 기획이 확정되거나 구현으로 사실이 바뀔 때 |
+| `Docs/GameDesign.md` | 메인 기획서. 머리말·변경 이력·목차, 1~4장(컨셉·색 시스템·조작), 9~10장(로드맵·열린 질문) | 기획이 확정되거나 구현으로 사실이 바뀔 때 |
+| `Docs/Design/05-Campaign.md` ~ `08-Meta.md` | 기획서 5~8장(캠페인·게임 요소·UI·메인 화면과 메타 시스템). 장마다 파일 하나 | 같음 |
 | `Docs/Goals.xlsx` → `Goals.md` | 퀘스트·업적 목록 원본(GameDesign 8.4.1) → 자동 생성 표(직접 고치지 않음) | 목표를 추가·수정할 때 |
 | `Docs/Stages.xlsx` → `Stages.md` | 스테이지 데이터 원본(GameDesign 5.4) → 자동 생성 표·검증 결과(직접 고치지 않음) | 스테이지 구성·문구를 바꿀 때 |
 
-- 기획 내용(수치, 목록, 규칙)은 GameDesign에만 쓴다. 단 퀘스트·업적 목록은 `Docs/Goals.xlsx`, 스테이지 데이터는 `Docs/Stages.xlsx`가 원본이다.
+- 기획 내용(수치, 목록, 규칙)은 기획서(`GameDesign.md`와 `Docs/Design/`, 이하 GameDesign)에만 쓴다. 내용은 그 절이 속한 장의 파일에 쓰고, 「GameDesign 8.10」처럼 절 번호로 가리킨다(절 번호는 파일이 나뉘어도 이어진다). 새 장을 파일로 나누면 `GameDesign.md`의 목차에 한 줄 더한다. 단 퀘스트·업적 목록은 `Docs/Goals.xlsx`, 스테이지 데이터는 `Docs/Stages.xlsx`가 원본이다.
 - 여러 단계로 나뉘는 큰 작업은 `Docs/`에 임시 작업 계획서를 두고 단계를 끝낼 때마다 갱신한다. 계획서에는 기획 내용을 쓰지 않고 GameDesign 절 번호로 참조만 한다. 작업이 끝나면 남은 확정 사항을 GameDesign(기획)과 CLAUDE·규칙 파일(코드·작업 방식)로 옮기고, 계획서를 지운 뒤 README·CLAUDE의 링크를 정리한다.
 
 ## 씬 흐름
