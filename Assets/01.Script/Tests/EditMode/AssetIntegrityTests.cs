@@ -19,9 +19,13 @@ public class AssetIntegrityTests
 
     private static readonly Regex GuidReference = new Regex(@"guid: ([0-9a-f]{32})");
 
-    private static readonly string[] Scenes =
+    // 검사할 씬은 빌드 설정에서 읽는다(씬을 더해도 테스트를 고치지 않게).
+    private static IEnumerable<string> Scenes() => EditorBuildSettings.scenes.Select(s => s.path);
+
+    // 빌드 설정의 씬 순서: 메뉴 흐름 셋, 맨 뒤에 프롤로그(CLAUDE.md 씬 흐름)
+    private static readonly string[] SceneOrder =
     {
-        "Assets/00.Scene/MainScene.unity", "Assets/00.Scene/StageSelectScene.unity", "Assets/00.Scene/GameScene.unity"
+        CampaignProgress.MainSceneName, CampaignProgress.StageSelectSceneName, CampaignProgress.GameSceneName, CampaignProgress.PrologueSceneName
     };
 
     private static IEnumerable<string> SerializedFiles() =>
@@ -115,10 +119,11 @@ public class AssetIntegrityTests
         CollectionAssert.AreEqual(new[] { "GameAssets.asset" }, files);
     }
 
-    [TestCaseSource(nameof(Scenes))]
-    public void 씬은_빌드_설정에_순서대로_들어_있다(string scenePath)
+    [Test]
+    public void 빌드_설정의_씬은_모두_켜져_있고_씬_흐름_순서다()
     {
-        string[] build = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
-        Assert.AreEqual(System.Array.IndexOf(Scenes, scenePath), System.Array.IndexOf(build, scenePath), string.Join(", ", build));
+        EditorBuildSettingsScene[] build = EditorBuildSettings.scenes;
+        CollectionAssert.IsEmpty(build.Where(s => !s.enabled).Select(s => s.path), "꺼진 씬");
+        CollectionAssert.AreEqual(SceneOrder, build.Select(s => Path.GetFileNameWithoutExtension(s.path)).ToArray());
     }
 }
