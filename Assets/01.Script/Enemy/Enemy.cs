@@ -321,7 +321,8 @@ public abstract class Enemy : MonoBehaviour
         UpdateFlash();
 
         // 스테이지 클리어가 막히지 않도록 화면 아래로 빠진 적은 제거한다.
-        if (!_isDead && DespawnBelowScreen && transform.position.y < _despawnY) Escape();
+        // 게임 영역 아래로 화면이 남는 길쭉한 화면(PlayfieldCamera.VisibleBottom)에서는 보이는 곳 밖에서 지운다.
+        if (!_isDead && DespawnBelowScreen && transform.position.y < Mathf.Min(_despawnY, PlayfieldCamera.VisibleBottom - 1f)) Escape();
     }
 
     // 처치되지 않고 화면 밖으로 빠졌을 때 지운다. 아래가 아닌 쪽으로 빠지는 적(돌진형)도 이것을 부른다.

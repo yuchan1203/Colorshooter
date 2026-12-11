@@ -22,7 +22,7 @@ paths:
 ## 게임 화면 캔버스
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 상단 HUD `TopHud` 150, 인트로 안내·일시정지 `Overlay` 180, 결과 팝업 200, 목표 알림 210) 준다.
 - HUD 스테이지 카드와 인트로 카드는 크기·글자 배치를 `HudUi` 한 곳에서 정한다(인트로 카드가 HUD 카드 자리로 날아가 그대로 HUD 카드가 되므로 둘이 같아야 한다).
-- 상단 HUD는 `GameHUD`가 실행 때 코드로 만들어 씬에 없다(`MapUi`로 만들어 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. `Canvas/TopHud/SafeArea/StageCard`처럼 경로로 찾는다). 터치 이동 조이스틱 그림(`JoystickView`, 경로 `Canvas/TopHud/Joystick/Stick`)도 여기서 만들고, `TopHud`의 첫 자식이라 HUD 카드 아래에 그려진다.
+- 상단 HUD는 `GameHUD`가 실행 때 코드로 만들어 씬에 없다(`MapUi`로 만들어 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. `Canvas/TopHud/SafeArea/StageCard`처럼 경로로 찾는다). 터치 이동 조이스틱 그림(`JoystickView`, 경로 `Canvas/TopHud/Joystick/Stick`)도 여기서 만들고, `TopHud`의 첫 자식이라 HUD 카드 아래에 그려진다. 발사 버튼(`FireButtonColumn`, 경로 `Canvas/TopHud/SafeArea/FireButtons`)은 안전 영역의 첫 자식이고, 웨이브 안내 문구는 버튼 줄 위 끝(`FireButtonColumn.Top`) 높이의 가운데에 둔다.
 
 ## 스테이지 지도
 - 지도 길 색(`UIPalette`의 길 세 색)과 그라데이션 길이(`StageMapView._pathFadeLength`)는 플레이 중 인스펙터에서 바꾸면 지도를 다시 만들지 않고 길만 다시 칠한다(`UIPalette.Changed`). 바꾼 팔레트 값은 에셋에 남으므로 필드 초깃값과 기획서도 함께 고친다.
@@ -36,5 +36,6 @@ paths:
 ## 시험
 - `runtime_simulate_pointer` 클릭은 에디터에 전달되지 않는 경우가 있다. 버튼 동작은 `ExecuteEvents.pointerClickHandler`로 확인하고, 입력 차단 여부는 `EventSystem.RaycastAll`로 확인한다.
 - 조이스틱은 에디터 도구로 누름을 넣어도 게임 프레임의 "이번 프레임에 눌림"이 잡히지 않아 시작되지 않는다. `PlayerMovement.Stick`의 `Press`·`Drag`·`Release`를 직접 불러 이동 속도와 그림을 확인한다.
+- 다른 화면비는 Game 뷰 해상도를 바꿔 본다. `UnityEditor.GameViewSizes`(리플렉션)에 고정 해상도를 더하고 `GameView.SizeSelectionCallback`으로 고르면 플레이 중에도 바뀌고 `PlayfieldCamera`가 다시 맞춘다. 캡처 크기도 같은 해상도로 준다. 적에게 맞아 쓰러지지 않게 하려면 `EditorApplication.update`에서 `HealthComponent.HasShield`를 계속 켜고, 끝나면 콜백을 뺀다.
 - 발사 버튼의 동시 누름·미끄러뜨리기는 `pointerId`를 다르게 준 `PointerEventData`로 `pointerDown/Enter/Exit/Up`을 보내고 `FireInput.Held`를 본다(미끄러뜨릴 때는 `pointerPress`에 처음 누른 버튼을 넣는다).
 - 시간에 따라 흐르는 연출(`StageIntro`, `MainSceneIntro`)을 단계별로 캡처하려면 컴포넌트를 끄거나 `Time.timeScale`을 0으로 멈춘 뒤 `_time`을 리플렉션으로 정하고 `Apply`를 부른다. 인트로가 이미 지나가지 않도록 `EditorApplication.update` 콜백에서 인트로가 시작되자마자 멈춘다. 같은 스테이지를 다시 열면 짧은 인트로가 나오므로 긴 인트로를 보려면 `StageManager._lastStartedStage`를 -1로 되돌린다.

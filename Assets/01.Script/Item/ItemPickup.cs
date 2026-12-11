@@ -102,7 +102,7 @@ public class ItemPickup : MonoBehaviour
         if (_landed >= 0f) _landed += dt;
         Apply();
 
-        if (transform.position.y < PlayfieldCamera.FieldBottom - DespawnMargin) Destroy(gameObject);
+        if (transform.position.y < PlayfieldCamera.VisibleBottom - DespawnMargin) Destroy(gameObject);
     }
 
     // 놓인 아이템: 길과 함께 흐르고, 가까운 플레이어 쪽으로 살짝 끌려간다.

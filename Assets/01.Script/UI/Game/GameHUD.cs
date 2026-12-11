@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // 게임 화면 HUD. 상단 HUD(스테이지 카드, 일시정지 버튼, 하트, 점수, DEV 창, 효과 칩, 토스트)는 적 스프라이트 위에 보이도록
 // 정렬 순서가 높은 별도 Canvas(TopHud, 150)에 코드로 만들고, 기기 안전 영역 안에 둔다. 카드 판은 반투명한 어두운 판이고,
 // 적·적 탄이 카드 뒤에 있으면 그 카드가 더 흐려진다(HudOcclusion).
-// 화면 아래에는 R/G/B 조작 띠(ControlStrip)를 두고, 카메라는 게임 영역이 띠 위에 맞도록 PlayfieldCamera가 맞춘다.
+// 오른쪽 아래에는 R/G/B 발사 버튼(FireButtonColumn)을 게임 영역 위에 띄우고, 카메라는 게임 영역이 안전 영역에 맞도록 PlayfieldCamera가 맞춘다.
 // 스테이지 인트로(StageIntro)와 일시정지 팝업은 그 위 Canvas(Overlay, 180)에 둔다. 결과 팝업(200)과 목표 알림(210)은 씬에 따로 있다.
 public class GameHUD : MonoBehaviour
 {
@@ -80,7 +80,7 @@ public class GameHUD : MonoBehaviour
         occlusion.Add(BuildDevCard());
         occlusion.Add(BuildEffectChips());
         MoveToast();
-        ControlStrip strip = BuildControlStrip(rootCanvas);
+        FireButtonColumn strip = BuildFireButtons(rootCanvas);
 
         RectTransform overlay = NewCanvas("Overlay", rootCanvas.transform, OverlaySortingOrder);
         if (_centerText != null)
@@ -101,41 +101,27 @@ public class GameHUD : MonoBehaviour
 
     }
 
-    // 조작 띠를 화면 아래에 두고, 게임 영역이 띠 위에 꼭 맞도록 카메라를 맞춘다. 안내 문구는 띠 바로 위로 옮긴다.
-    private ControlStrip BuildControlStrip(Canvas rootCanvas)
+    // 발사 버튼을 오른쪽 아래에 띄우고, 게임 영역이 안전 영역에 맞도록 카메라를 맞춘다.
+    // 안내 문구는 버튼 줄 위 끝 높이의 가운데에 두어 조이스틱(왼쪽)·버튼(오른쪽)과 겹치지 않게 한다.
+    private FireButtonColumn BuildFireButtons(Canvas rootCanvas)
     {
-        ControlStrip strip = MapUi.New<ControlStrip>("ControlStrip", _safeArea);
-        strip.transform.SetAsFirstSibling();
-        strip.Build(_font);
+        FireButtonColumn buttons = MapUi.New<FireButtonColumn>("FireButtons", _safeArea);
+        buttons.transform.SetAsFirstSibling();
+        buttons.Build(_font);
 
-        CanvasScaler scaler = rootCanvas.GetComponent<CanvasScaler>();
         Camera camera = rootCanvas.worldCamera != null ? rootCanvas.worldCamera : Camera.main;
-        if (camera != null)
-        {
-            PlayfieldCamera.Attach(camera, () => Screen.safeArea.yMin + ControlStrip.Height * ScaleFactor(scaler, rootCanvas));
-        }
+        if (camera != null) PlayfieldCamera.Attach(camera);
 
-        if (_hintText == null) return strip;
+        if (_hintText == null) return buttons;
         RectTransform rect = _hintText.rectTransform;
         rect.SetParent(_safeArea, false);
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0f);
-        rect.anchoredPosition = new Vector2(0f, ControlStrip.Height + 18f);
+        rect.anchoredPosition = new Vector2(0f, FireButtonColumn.Top + 18f);
         _hintText.fontSize = UiText.Small;
         _hintText.alignment = TextAlignmentOptions.Center;
         _hintBacking = JellyStyle.Backing(_hintText, UIRole.Dark, HintMargin);
         _hintBacking.color = new Color(1f, 1f, 1f, HudUi.CardAlpha);
-        return strip;
-    }
-
-    // CanvasScaler(화면 크기에 맞춤)가 정할 배율을 계산한다. 첫 프레임 전에도 띠의 픽셀 높이를 알 수 있다.
-    private static float ScaleFactor(CanvasScaler scaler, Canvas canvas)
-    {
-        if (scaler == null || scaler.uiScaleMode != CanvasScaler.ScaleMode.ScaleWithScreenSize) return canvas.scaleFactor;
-
-        Vector2 reference = scaler.referenceResolution;
-        float logWidth = Mathf.Log(Screen.width / reference.x, 2f);
-        float logHeight = Mathf.Log(Screen.height / reference.y, 2f);
-        return Mathf.Pow(2f, Mathf.Lerp(logWidth, logHeight, scaler.matchWidthOrHeight));
+        return buttons;
     }
 
     private static RectTransform NewCanvas(string name, Transform parent, int order)

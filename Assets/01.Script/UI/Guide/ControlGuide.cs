@@ -1,18 +1,18 @@
 using UnityEngine;
 
 // 조작 안내 그림(GameDesign 7): 원색을 소개하는 스테이지(1번)에서 글 대신 보인다.
-// 플레이어 아래에 조이스틱 그림이 나타나 손잡이가 좌우로 기울며 이동을 알리고(조금 움직이면 사라진다), 가장 낮은 적의 색에 맞는 버튼 위에
+// 조이스틱이 생기는 화면 왼쪽 절반 아래쪽에 조이스틱 그림이 나타나 손잡이가 좌우로 기울며 이동을 알리고(조금 움직이면 사라진다), 가장 낮은 적의 색에 맞는 버튼 위에
 // 고리가 맥동하며 무엇을 누를지 알린다(처음 처치하면 사라진다). GameHUD의 Overlay에 만든다.
 public class ControlGuide : MonoBehaviour
 {
     private const float MoveToHide = 0.8f;
     private const float FadeTime = 0.3f;
     private const float StickRadius = 95f;        // 안내 그림 바탕 반지름(캔버스 단위)
-    private const float StickBelow = 1.15f;       // 플레이어 아래로 떨어진 거리(유닛)
+    private const float StickBottom = 420f;       // 화면 아래에서 안내 그림 가운데까지(캔버스 단위)
 
     private RectTransform _root;
     private Camera _camera;
-    private ControlStrip _strip;
+    private FireButtonColumn _strip;
     private JoystickArt _stick;
     private RingGraphic _press;
     private Transform _player;
@@ -24,7 +24,7 @@ public class ControlGuide : MonoBehaviour
     private float _pressFade = 1f;
     private float _time;
 
-    public void Build(Camera camera, ControlStrip strip)
+    public void Build(Camera camera, FireButtonColumn strip)
     {
         _camera = camera;
         _strip = strip;
@@ -81,12 +81,13 @@ public class ControlGuide : MonoBehaviour
         if (_dragFade <= 0f && _pressFade <= 0f) End();
     }
 
-    // 스틱은 플레이어 아래에 두고 손잡이만 좌우로 기울인다(가장자리에서 잠깐 머물게 사인 값을 조금 부풀려 자른다).
+    // 스틱은 왼쪽 절반 가운데 아래쪽에 두고 손잡이만 좌우로 기울인다(가장자리에서 잠깐 머물게 사인 값을 조금 부풀려 자른다).
     private void UpdateStick()
     {
         _stick.gameObject.SetActive(_dragFade > 0f && _player != null);
         if (!_stick.gameObject.activeSelf) return;
-        _stick.Rect.anchoredPosition = ToLocal(_player.position + new Vector3(0f, -StickBelow, 0f));
+        Rect area = _root.rect;
+        _stick.Rect.anchoredPosition = new Vector2(area.center.x - area.width * 0.25f, area.yMin + StickBottom);
         float tilt = Mathf.Clamp(Mathf.Sin(_time * 2.6f) * 1.3f, -1f, 1f);
         _stick.SetKnob(new Vector2(tilt * StickRadius, 0f));
         _stick.SetAlpha(_dragFade);

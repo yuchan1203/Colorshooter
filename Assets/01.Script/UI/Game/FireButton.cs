@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// 조작 띠의 R/G/B 발사 버튼 하나. 여러 손가락(마우스 포함)이 각각 누를 수 있고, 누른 채 다른 버튼으로 미끄러뜨리면
+// 화면 오른쪽 아래 R/G/B 발사 버튼 하나(FireButtonColumn). 여러 손가락(마우스 포함)이 각각 누를 수 있고, 누른 채 다른 버튼으로 미끄러뜨리면
 // 그 버튼으로 옮겨 간다. 누르고 있는 버튼 전체의 색을 FireInput에 넘긴다.
 // uGUI는 손을 뗄 때 PointerUp을 처음 누른 버튼에만 보내므로, 손을 떼면 모든 버튼에서 그 손가락을 지운다.
 public class FireButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler

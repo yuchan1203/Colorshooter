@@ -3,9 +3,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// 키보드 WASD 이동과 조이스틱 이동(GameDesign 4장). 게임 영역 아무 곳이나 누르면 그 자리에 떠 있는 조이스틱이 생기고,
+// 키보드 WASD 이동과 조이스틱 이동(GameDesign 4장). 화면 왼쪽 절반 아무 곳이나 누르면 그 자리에 떠 있는 조이스틱이 생기고,
 // 민 방향과 기울기만큼 움직인다. 두 입력은 더한 뒤 최고 속도(_moveSpeed × 이동 속도 업그레이드)를 넘지 않게 자른다.
-// 한 손가락으로 스틱을 밀고 다른 손가락으로 조작 띠 버튼을 누를 수 있다. UI(버튼, 조작 띠) 위에서 시작한 누름은 쓰지 않는다.
+// 왼손으로 스틱을 밀고 오른손으로 발사 버튼을 누른다. 오른쪽 절반이나 UI(버튼) 위에서 시작한 누름은 쓰지 않는다.
+// 이동 범위는 게임 영역 전체다: 좌우는 늘 보이는 폭(PlayfieldCamera.MinWidth) 안, 위아래는 y −5~5에서 몸·대포가 나가지 않는 데까지.
 // 마우스로 눌러도 같다(에디터에서 터치 대신 시험할 때). 스틱 그림은 JoystickView가 그린다.
 public class PlayerMovement : MonoBehaviour
 {
@@ -13,10 +14,12 @@ public class PlayerMovement : MonoBehaviour
     private const int MousePointer = -1;
 
     [SerializeField] private float _moveSpeed = 5f;
-    [SerializeField] private float _maxX = 3f;
-    [SerializeField] private float _minX = -3f;
-    [SerializeField] private float _maxY = 0f;
-    [SerializeField] private float _minY = -6f;
+    [Tooltip("몸 가운데에서 몸 옆 끝까지(유닛). 좌우 이동 범위를 이만큼 줄인다")]
+    [SerializeField] private float _sideMargin = 0.45f;
+    [Tooltip("자리에서 대포 끝까지(유닛). 위 이동 범위를 이만큼 줄인다")]
+    [SerializeField] private float _topMargin = 1.2f;
+    [Tooltip("자리에서 발끝까지(유닛). 아래 이동 범위를 이만큼 줄인다")]
+    [SerializeField] private float _bottomMargin = 0.65f;
     [Tooltip("조이스틱 반지름 / 화면 짧은 변. 1080 가로에서 0.12면 약 130px")]
     [SerializeField, Range(0.04f, 0.3f)] private float _stickRadius = 0.12f;
     [Tooltip("중심 근처에서 움직이지 않는 범위 / 반지름")]
@@ -76,7 +79,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (_stickPointer == NoPointer)
         {
-            if (!began || !pressed || IsOverUi(position)) return false;
+            if (!began || !pressed || position.x >= Screen.width * 0.5f || IsOverUi(position)) return false;
             _stickPointer = id;
             _stick.Press(position);
             return true;
@@ -114,8 +117,9 @@ public class PlayerMovement : MonoBehaviour
     {
         transform.Translate(worldDelta, Space.World);
 
-        float clampedX = Mathf.Clamp(transform.position.x, _minX, _maxX);
-        float clampedY = Mathf.Clamp(transform.position.y, _minY, _maxY);
+        float maxX = PlayfieldCamera.FieldHalfWidth - _sideMargin;
+        float clampedX = Mathf.Clamp(transform.position.x, -maxX, maxX);
+        float clampedY = Mathf.Clamp(transform.position.y, PlayfieldCamera.FieldBottom + _bottomMargin, PlayfieldCamera.FieldTop - _topMargin);
 
         transform.position = new Vector2(clampedX, clampedY);
     }

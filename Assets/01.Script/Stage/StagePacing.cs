@@ -219,7 +219,7 @@ public sealed class StagePacing
         _pressureSum += _pressure;
     }
 
-    // 카메라는 조작 띠 아래까지 비추므로 화면 대신 게임 영역(PlayfieldCamera) 기준으로 잰다.
+    // 화면비에 따라 게임 영역 밖도 보이므로 화면 대신 게임 영역(PlayfieldCamera) 기준으로 잰다.
     private void ReadScreenBounds()
     {
         _visibleTop = PlayfieldCamera.FieldTop;

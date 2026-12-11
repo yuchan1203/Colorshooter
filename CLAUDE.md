@@ -51,7 +51,7 @@ Assets/
 │  │  ├─ Graphic/    벡터 그래픽(톤 윤곽 판 JellyBoxGraphic, 슬라임 SlimeGraphic·SlimeEyes, 배경 BackdropGraphic, 아이콘 IconGraphic, 로고 버블 글자 BubbleLetterGraphic·BubbleGlyphs, 그 밖의 *Graphic, 공용 도형 VectorShapes·JellyShapes)
 │  │  ├─ MainScene/  메인 화면(MainSceneUI, 로고 BubbleLogo, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay)
 │  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, StarTwinkle)
-│  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, ControlStrip·FireButton, 결과 팝업(StageResultPanel), 조이스틱 그림(JoystickArt, 게임 중 표시 JoystickView)
+│  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, 발사 버튼(FireButtonColumn·FireButton), 결과 팝업(StageResultPanel), 조이스틱 그림(JoystickArt, 게임 중 표시 JoystickView)
 │  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)
 │  │  └─ Popup/      PopupBase, PopupManager, 목록 팝업 공용 틀(ListPopup), 환경설정·통계·목표 목록·업그레이드 팝업, ResetConfirmButton
 │  ├─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 엑셀 읽기(XlsxReader)·파일 도구(SheetFiles)·반영 시점(SheetSource), 에디터 저장 백업·복원(PrefsBackup)
@@ -74,8 +74,8 @@ Assets/
 - 주석은 한국어로, "왜"가 필요한 곳에만 짧게 단다.
 - 직렬화 필드 이름을 바꿀 때는 `[FormerlySerializedAs]`로 씬 연결을 보존한다.
 - enum(`EnemyKind`, `ItemType`, `StatKey` 등)은 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다. 없앤 값(`ItemType.Pierce` 등)도 지우지 않고 남겨 둔 채 쓰지 않는다(적 종류를 없애면 `GameNames.RetiredEnemies`에 더한다).
-- 발사 입력은 `FireInput`으로 읽는다(키보드 J/K/L + 조작 띠 버튼). 키보드를 직접 읽지 않는다. 화면 버튼의 새로 누름은 읽을 때까지 남는 표시라 한 프레임에 한 곳(`PlayerAttack`)에서만 `ConsumeNewPress`를 부른다.
-- 카메라는 `PlayfieldCamera`가 게임 영역(y −5~5)이 조작 띠 위에 맞도록 크기·높이를 맞춘다. 게임 수치는 카메라가 아니라 게임 영역(`PlayfieldCamera.FieldTop/FieldBottom`)을 기준으로 잡는다. 카메라를 옮기는 연출은 `CameraShake`처럼 상대적으로 더하고 뺀다.
+- 발사 입력은 `FireInput`으로 읽는다(키보드 J/K/L + 화면 발사 버튼). 키보드를 직접 읽지 않는다. 화면 버튼의 새로 누름은 읽을 때까지 남는 표시라 한 프레임에 한 곳(`PlayerAttack`)에서만 `ConsumeNewPress`를 부른다.
+- 카메라는 `PlayfieldCamera`가 게임 영역(y −5~5)을 안전 영역 높이에 맞추되 보이는 폭이 `MinWidth`(5.2)보다 좁으면 폭에 맞춘다(남는 세로는 아래, `VisibleBottom`). 화면 아래로 사라지는 높이는 `VisibleBottom` 아래로 잡는다. 게임 수치는 카메라가 아니라 게임 영역(`PlayfieldCamera.FieldTop/FieldBottom`)을 기준으로 잡는다. 카메라를 옮기는 연출은 `CameraShake`처럼 상대적으로 더하고 뺀다.
 - 시간은 세 가지로 나눠 쓴다(GameDesign 5.5). 적의 이동·타이머는 `Enemy.Dt`(= `Time.deltaTime × GameClock.EnemyScale`)로, 적 탄·레이저도 `GameClock.EnemyScale`을 곱한다. 웨이브·룰 반전처럼 스테이지 진행에 속하는 대기는 `StageClock.Wait`로 기다린다. 플레이어·아이템 지속 시간·연출은 실제 시간을 쓴다. 감속 아이템은 `GameClock.SlowScale`, 진행 속도 보정은 `GameClock.PaceScale`만 바꾼다.
 - 에셋은 문자열 경로(`Resources.Load`)가 아니라 직접 참조로 연결한다. 전역 에셋(UI 색, 설정, 그림·소리 목록, 목표 표)은 `Resources/GameAssets` 하나에 연결하고 `GameAssets.UIPalette`처럼 꺼낸다. 새 전역 에셋도 여기에 필드를 더해 연결한다. 예외는 막별 배경(`04.Image/Resources/Backgrounds`)뿐이다. 다섯 막 그림을 한꺼번에 메모리에 올리지 않으려고 막마다 불러온다.
 - 플레이어는 `FindAnyObjectByType<Player>()`로 찾는다. `FirePoint`에도 `Player` 태그가 붙어 있어 `FindWithTag("Player")`는 이것을 돌려줄 수 있다.
