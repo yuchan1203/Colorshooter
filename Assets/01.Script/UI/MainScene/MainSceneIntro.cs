@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 // 메인 화면 등장 연출(GameDesign 8.1): 로고 글자가 차례로 떨어져 튀고, 메뉴 버튼과 스테이지 선택 버튼이 차례로 튀어 오른다.
@@ -32,7 +31,7 @@ public class MainSceneIntro : MonoBehaviour
     // 앱을 켠 뒤 메인 화면 등장 연출이 한 번이라도 나왔는가(다음부터는 짧은 버전). 프롤로그를 띄울 때를 정하는 데 쓴다.
     public static bool HasPlayedOnce => _playedOnce;
 
-    private TMP_Text _title;
+    private BubbleLogo _title;
     private readonly List<RectTransform> _buttons = new List<RectTransform>();
     private readonly List<CanvasGroup> _groups = new List<CanvasGroup>();
     private Timing _timing;
@@ -43,7 +42,7 @@ public class MainSceneIntro : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => _playedOnce = false;
 
-    public void Play(TMP_Text title, IEnumerable<Component> buttons)
+    public void Play(BubbleLogo title, IEnumerable<Component> buttons)
     {
         _timing = _playedOnce ? Short : Long;
         _playedOnce = true;
@@ -92,36 +91,15 @@ public class MainSceneIntro : MonoBehaviour
     // 글자마다 위에서 떨어져 바닥에 튀며 자리를 잡는다. 아직 움직이는 글자가 있으면 true.
     private bool ApplyLetters()
     {
-        _title.ForceMeshUpdate();
-        TMP_TextInfo info = _title.textInfo;
         bool moving = false;
-        int order = 0;
-        for (int i = 0; i < info.characterCount; i++)
+        for (int i = 0; i < _title.LetterCount; i++)
         {
-            TMP_CharacterInfo ch = info.characterInfo[i];
-            if (!ch.isVisible) continue;
-
-            float p = Mathf.Clamp01((_time - (_timing.LetterStart + order * _timing.LetterGap)) / _timing.LetterDrop);
-            order++;
+            float p = Mathf.Clamp01((_time - (_timing.LetterStart + i * _timing.LetterGap)) / _timing.LetterDrop);
             moving |= p < 1f;
-            float offset = (1f - BounceOut(p)) * DropHeight;
-            byte alpha = (byte)(255f * Mathf.Clamp01(p * 4f));
-            int vi = ch.vertexIndex;
-            Vector3[] vertices = info.meshInfo[ch.materialReferenceIndex].vertices;
-            Color32[] colors = info.meshInfo[ch.materialReferenceIndex].colors32;
-            for (int k = 0; k < 4; k++)
-            {
-                vertices[vi + k].y += offset;
-                colors[vi + k].a = (byte)(colors[vi + k].a * alpha / 255);
-            }
+            _title.SetDrop(i, (1f - BounceOut(p)) * DropHeight, Mathf.Clamp01(p * 4f));
         }
-        _title.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices | TMP_VertexDataUpdateFlags.Colors32);
 
-        if (!moving)
-        {
-            _lettersDone = true;
-            _title.ForceMeshUpdate();
-        }
+        if (!moving) _lettersDone = true;
         return moving;
     }
 

@@ -87,6 +87,15 @@ public class UIPalette : ScriptableObject
     [SerializeField] private Color _brightMagenta = Rgb(0xFF4DF5);
     [SerializeField] private Color _brightCyan = Rgb(0x00FFFF);
 
+    [Header("메인 로고 버블 글자 (COLOR 다섯 글자, 남색 바깥 테두리, 흰 SHOOTER의 윤곽과 아래쪽 색)")]
+    [SerializeField] private Color[] _logoLetters =
+    {
+        Rgb(0x3FB4FF), Rgb(0xFF4D5E), Rgb(0x4BD865), Rgb(0xFFC83D), Rgb(0x4B7BFF)
+    };
+    [SerializeField] private Color _logoOutline = Rgb(0x1E1B4B);
+    [SerializeField] private Color _logoWhiteEdge = Rgb(0x6C73B8);
+    [SerializeField] private Color _logoWhiteShade = Rgb(0xC8CEF0);
+
     [Header("스테이지 지도 길 (윤곽, 아직 안 깬 길, 깬 길). 플레이 중에 바꾸면 지도에 바로 보인다")]
     [SerializeField] private Color _pathOutline = Rgb(0x6B4A2E);
     [SerializeField] private Color _pathBase = Rgb(0xF5E8CC);
@@ -120,6 +129,12 @@ public class UIPalette : ScriptableObject
     public Color FormulaNo => _formulaNo;
     public Color FormulaBurst => _formulaBurst;
     public Color FormulaBeamCore => _formulaBeamCore;
+    public Color LogoLetter(int index) =>
+        _logoLetters != null && _logoLetters.Length > 0 ? _logoLetters[index % _logoLetters.Length] : Color.white;
+    public Color LogoOutline => _logoOutline;
+    public Color LogoWhiteEdge => _logoWhiteEdge;
+    public Color LogoWhiteShade => _logoWhiteShade;
+
     public Color PathOutline => _pathOutline;
     public Color PathBase => _pathBase;
     public Color PathDone => _pathDone;
