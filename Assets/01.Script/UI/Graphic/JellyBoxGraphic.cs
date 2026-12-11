@@ -47,6 +47,7 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         get => _role;
         set
         {
+            if (_role == value && !_useCustom) return;
             _role = value;
             _useCustom = false;
             SetVerticesDirty();
@@ -58,6 +59,7 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         get => _large;
         set
         {
+            if (_large == value) return;
             _large = value;
             SetVerticesDirty();
         }
@@ -68,7 +70,9 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         get => _radius;
         set
         {
-            _radius = Mathf.Max(0f, value);
+            value = Mathf.Max(0f, value);
+            if (Mathf.Approximately(_radius, value)) return;
+            _radius = value;
             SetVerticesDirty();
         }
     }
@@ -78,6 +82,7 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         get => _highlight;
         set
         {
+            if (_highlight == value) return;
             _highlight = value;
             SetVerticesDirty();
         }
@@ -88,6 +93,7 @@ public class JellyBoxGraphic : MaskableGraphic, IJellyPressable
         get => _flat;
         set
         {
+            if (_flat == value) return;
             _flat = value;
             SetVerticesDirty();
         }

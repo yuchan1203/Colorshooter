@@ -38,24 +38,29 @@ public class HudOcclusion : MonoBehaviour
         if (_worldCamera == null) return;
 
         float step = FadeSpeed * Time.unscaledDeltaTime;
+        bool anyThreat = Enemy.All.Count > 0 || EnemyBullet.All.Count > 0;
         foreach (Target target in _targets)
         {
             if (!target.Rect.gameObject.activeInHierarchy) continue;
 
-            float goal = IsCovered(ScreenRect(target.Rect)) ? CoveredAlpha : 1f;
-            target.Group.alpha = Mathf.MoveTowards(target.Group.alpha, goal, step);
+            float goal = anyThreat && IsCovered(WorldRect(target.Rect)) ? CoveredAlpha : 1f;
+            if (target.Group.alpha != goal) target.Group.alpha = Mathf.MoveTowards(target.Group.alpha, goal, step);
         }
     }
 
-    private Rect ScreenRect(RectTransform rect)
+    // 카드의 화면 자리를 게임 월드 좌표로 바꾼다. 게임 카메라는 회전 없는 정사영이라 적마다 화면 좌표로 바꾸지 않고
+    // 카드 쪽만 한 번 바꿔 월드에서 비교한다.
+    private Rect WorldRect(RectTransform rect)
     {
         rect.GetWorldCorners(_corners);
         Vector2 min = RectTransformUtility.WorldToScreenPoint(_uiCamera, _corners[0]);
         Vector2 max = RectTransformUtility.WorldToScreenPoint(_uiCamera, _corners[2]);
-        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        Vector3 worldMin = _worldCamera.ScreenToWorldPoint(min);
+        Vector3 worldMax = _worldCamera.ScreenToWorldPoint(max);
+        return Rect.MinMaxRect(worldMin.x, worldMin.y, worldMax.x, worldMax.y);
     }
 
-    private bool IsCovered(Rect card)
+    private static bool IsCovered(Rect card)
     {
         if (card.width <= 0f || card.height <= 0f) return false;
 
@@ -73,11 +78,9 @@ public class HudOcclusion : MonoBehaviour
         return false;
     }
 
-    private bool Overlaps(Rect card, Bounds bounds)
+    private static bool Overlaps(Rect card, Bounds bounds)
     {
         bounds.Expand(Inflate);
-        Vector2 min = _worldCamera.WorldToScreenPoint(bounds.min);
-        Vector2 max = _worldCamera.WorldToScreenPoint(bounds.max);
-        return Rect.MinMaxRect(min.x, min.y, max.x, max.y).Overlaps(card);
+        return Rect.MinMaxRect(bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y).Overlaps(card);
     }
 }

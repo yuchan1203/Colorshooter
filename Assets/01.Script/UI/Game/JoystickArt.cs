@@ -12,6 +12,7 @@ public class JoystickArt : MonoBehaviour
     private JellyBoxGraphic _base;
     private JellyBoxGraphic _knob;
     private float _alpha = 1f;
+    private float _radius = -1f;
 
     public RectTransform Rect => _rect;
 
@@ -44,6 +45,8 @@ public class JoystickArt : MonoBehaviour
     // 바탕 원의 반지름(캔버스 단위).
     public void SetRadius(float radius)
     {
+        if (Mathf.Approximately(_radius, radius)) return;
+        _radius = radius;
         float baseSize = radius * 2f;
         float knobSize = baseSize * KnobRatio;
         _base.rectTransform.sizeDelta = new Vector2(baseSize, baseSize);

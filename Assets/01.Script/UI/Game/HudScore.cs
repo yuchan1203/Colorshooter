@@ -13,6 +13,7 @@ public class HudScore : MonoBehaviour
     private int _from;
     private int _target;
     private float _time = -1f;
+    private int _textValue = int.MinValue;
 
     public void Bind(TMP_Text text)
     {
@@ -50,8 +51,11 @@ public class HudScore : MonoBehaviour
         if (p >= 1f) _time = -1f;
     }
 
+    // 숫자가 굴러가는 동안 값이 그대로인 프레임에는 글자를 다시 만들지 않는다.
     private void SetText(int value)
     {
-        if (_text != null) _text.text = value.ToString("N0");
+        if (_text == null || value == _textValue) return;
+        _textValue = value;
+        _text.text = value.ToString("N0");
     }
 }

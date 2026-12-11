@@ -103,6 +103,8 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     }
 
     // 그리는 순서: 배경 풍경 → 길 → 길 양 끝을 덮는 부두·구름 → 노드 → 정보 카드
+    // 풍경과 길은 움직이지 않으므로 하위 Canvas(Scenery)에 따로 둔다. 노드가 매 프레임 숨쉬고 별이 반짝여도
+    // 풍경 200여 개를 다시 묶지 않는다.
     private void Build()
     {
         ClearMap();
@@ -111,9 +113,12 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         _layout = new StageMapLayout(StageCount, _nodeSpacing, _curveAmplitude, _bottomMargin, _topMargin, _nodeSize);
 
         BuildScroll();
-        StageMapScenery.BuildUnderPath(_content, _layout);
-        BuildPath();
-        StageMapScenery.BuildOverPath(_content, _layout);
+        RectTransform scenery = MapUi.NewRect("Scenery", _content);
+        MapUi.Stretch(scenery);
+        scenery.gameObject.AddComponent<Canvas>();
+        StageMapScenery.BuildUnderPath(scenery, _layout);
+        BuildPath(scenery);
+        StageMapScenery.BuildOverPath(scenery, _layout);
         for (int i = 0; i < StageCount; i++) _nodes.Add(StageMapNode.Create(_content, _layout, i, IsBossStage(i), _font, OnNodeClicked));
 
         // 노드보다 나중에 만들어 노드 위에 그린다.
@@ -175,13 +180,13 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         }
     }
 
-    private void BuildPath()
+    private void BuildPath(RectTransform parent)
     {
         _pathPoints.AddRange(_layout.RoadPoints());
 
-        MapUi.NewPath("PathOutline", _content, _pathPoints, _pathWidth + PathOutlineExtra, PathOutlineColor);
-        MapUi.NewPath("PathBase", _content, _pathPoints, _pathWidth, PathBaseColor);
-        _pathDone = MapUi.NewPath("PathDone", _content, _pathPoints, _pathWidth - PathDoneInset, PathDoneColor);
+        MapUi.NewPath("PathOutline", parent, _pathPoints, _pathWidth + PathOutlineExtra, PathOutlineColor);
+        MapUi.NewPath("PathBase", parent, _pathPoints, _pathWidth, PathBaseColor);
+        _pathDone = MapUi.NewPath("PathDone", parent, _pathPoints, _pathWidth - PathDoneInset, PathDoneColor);
     }
 
     private void UpdateDonePath()

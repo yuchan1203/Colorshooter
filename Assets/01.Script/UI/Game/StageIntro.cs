@@ -222,7 +222,7 @@ public class StageIntro : MonoBehaviour
             _card.anchoredPosition = new Vector2(0f, CardY);
             _cardGroup.alpha = Mathf.Clamp01((_time - CardIn) / 0.12f);
             _flyFrom = _card.anchoredPosition;
-            ApplyLetters();
+            if (!_lettersDone) ApplyLetters();
             return;
         }
 

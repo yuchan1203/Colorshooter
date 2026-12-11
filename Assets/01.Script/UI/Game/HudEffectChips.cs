@@ -34,6 +34,8 @@ public class HudEffectChips : MonoBehaviour
         public bool Active;
         public float Total;
         public float Pop = -1f;
+        public int BadgeValue = int.MinValue;   // 지금 배지 글자를 만든 값. 같으면 글자를 다시 만들지 않는다
+        public int BadgeTotal = int.MinValue;
     }
 
     private readonly Chip[] _chips = new Chip[System.Enum.GetValues(typeof(Kind)).Length];
@@ -94,12 +96,12 @@ public class HudEffectChips : MonoBehaviour
 
         BossEnemy boss = BossEnemy.Current;
         int count = 0;
-        count += Counted(SetCount(Kind.Boss, boss != null, boss != null ? $"{boss.ShellsLeft}/{boss.ShellCount}" : null));
+        count += Counted(SetCount(Kind.Boss, boss != null, boss != null ? boss.ShellsLeft : 0, boss != null ? boss.ShellCount : 0));
         count += Counted(SetTimed(Kind.SafeZone, _effects.SafeZoneRemaining));
         count += Counted(SetTimed(Kind.Spread, _effects.SpreadRemaining));
         count += Counted(SetTimed(Kind.Slow, _effects.SlowRemaining));
         int wild = PlayerEffects.WildCharges;
-        count += Counted(SetCount(Kind.Wild, wild > 0, wild > 1 ? $"x{wild}" : null));
+        count += Counted(SetCount(Kind.Wild, wild > 0, wild, 0));
 
         if (count != _activeCount) Layout();
         Animate(Time.unscaledDeltaTime);
@@ -122,13 +124,18 @@ public class HudEffectChips : MonoBehaviour
         return true;
     }
 
-    private bool SetCount(Kind kind, bool active, string badge)
+    // 배지: 보스는 남은 껍질/전체 껍질, 와일드는 2개 이상일 때 xN.
+    private bool SetCount(Kind kind, bool active, int value, int total)
     {
         Chip chip = _chips[(int)kind];
         if (!SetActive(chip, active)) return false;
 
         chip.Ring.Fill = 1f;
-        string text = badge ?? string.Empty;
+        if (chip.BadgeValue == value && chip.BadgeTotal == total) return true;
+
+        chip.BadgeValue = value;
+        chip.BadgeTotal = total;
+        string text = kind == Kind.Boss ? $"{value}/{total}" : value > 1 ? $"x{value}" : string.Empty;
         if (chip.Badge.text != text) chip.Badge.text = text;
         return true;
     }

@@ -2,6 +2,7 @@ using UnityEngine;
 
 // 게임 중 조이스틱 그림(GameDesign 4장). PlayerMovement의 스틱을 누르는 동안만 누른 자리에 그린다.
 // GameHUD가 상단 HUD 캔버스(TopHud) 맨 아래 자식으로 만든다(적·탄 스프라이트 위, HUD 카드 아래).
+// 누르는 동안 매 프레임 움직이므로 하위 Canvas로 두어 HUD 카드를 다시 묶지 않게 한다.
 public class JoystickView : MonoBehaviour
 {
     private RectTransform _root;
@@ -14,6 +15,7 @@ public class JoystickView : MonoBehaviour
         _camera = camera;
         _root = (RectTransform)transform;
         MapUi.Stretch(_root);
+        gameObject.AddComponent<Canvas>();
         _art = JoystickArt.Create(_root, "Stick");
         _art.gameObject.SetActive(false);
     }
