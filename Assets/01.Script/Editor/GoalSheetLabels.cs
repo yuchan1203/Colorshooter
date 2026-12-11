@@ -38,6 +38,13 @@ public static class GoalSheetLabels
         { StatKey.ShapesPopped, "메인 화면의 도형 {0}개 터뜨리기" },
     };
 
+    // 한국어 이름 또는 enum 이름(TotalKills). 숫자("3")나 정의되지 않은 값은 받지 않는다.
+    public static bool TryStat(string text, out StatKey key)
+    {
+        if (Stats.TryGetValue(text, out key)) return true;
+        return EnumNames.TryParse(text, out key);
+    }
+
     public static string Label(StatKey key)
     {
         foreach (KeyValuePair<string, StatKey> pair in Stats)

@@ -51,12 +51,12 @@ public static class GoalCatalog
         goal = null;
         error = null;
 
-        if (!Enum.TryParse(row.Kind, out GoalKind kind))
+        if (!EnumNames.TryParse(row.Kind, out GoalKind kind))
         {
             error = $"종류 '{row.Kind}'를 알 수 없습니다.";
             return false;
         }
-        if (!Enum.TryParse(row.Condition, out GoalConditionType condition))
+        if (!EnumNames.TryParse(row.Condition, out GoalConditionType condition))
         {
             error = $"조건 종류 '{row.Condition}'를 알 수 없습니다.";
             return false;
@@ -72,7 +72,7 @@ public static class GoalCatalog
         switch (condition)
         {
             case GoalConditionType.Stat:
-                if (!Enum.TryParse(row.Stat, out StatKey stat))
+                if (!EnumNames.TryParse(row.Stat, out StatKey stat))
                 {
                     error = $"통계 키 '{row.Stat}'를 알 수 없습니다.";
                     return false;

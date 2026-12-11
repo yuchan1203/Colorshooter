@@ -127,7 +127,7 @@ public static class GoalSheet
                     row.Condition = nameof(GoalConditionType.KillsByKind);
                     if (row.Description.Length == 0 && targetOk) row.Description = GoalSheetLabels.AllKindsDescription(row.Target);
                 }
-                else if (GoalSheetLabels.Stats.TryGetValue(statText, out StatKey stat) || Enum.TryParse(statText, out stat))
+                else if (GoalSheetLabels.TryStat(statText, out StatKey stat))
                 {
                     row.Condition = nameof(GoalConditionType.Stat);
                     row.Stat = stat.ToString();
@@ -144,8 +144,8 @@ public static class GoalSheet
                 }
 
                 // 같은 통계 키의 퀘스트는 한 묶음이다.
-                if (isQuest) row.Group = statText == GoalSheetLabels.AllKinds ? statText : GoalSheetLabels.Stats.ContainsKey(statText) ? statText
-                    : Enum.TryParse(statText, out StatKey key) ? GoalSheetLabels.Label(key) : statText;
+                if (isQuest) row.Group = statText == GoalSheetLabels.AllKinds ? statText
+                    : GoalSheetLabels.TryStat(statText, out StatKey key) ? GoalSheetLabels.Label(key) : statText;
             }
 
             // 마지막으로 게임이 읽는 방식 그대로 만들어 본다.
