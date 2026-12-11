@@ -14,6 +14,8 @@ public class PlayfieldCamera : MonoBehaviour
     private Func<float> _bottomPixels;
     private Vector2Int _screenSize;
     private Rect _safeArea;
+    private bool _fitted;
+    private float _fittedY;
 
     // bottomPixels: 화면 아래에서 게임 영역이 시작하는 높이(픽셀). 조작 띠 위 끝이다.
     public static PlayfieldCamera Attach(Camera camera, Func<float> bottomPixels)
@@ -41,8 +43,12 @@ public class PlayfieldCamera : MonoBehaviour
         float pixelsPerUnit = (height - bottom) / (FieldTop - FieldBottom);
 
         _camera.orthographicSize = height / (2f * pixelsPerUnit);
+        // 처음 뒤로는 바뀐 만큼만 더해, 흔들림(CameraShake)이 옮겨 둔 만큼이 그대로 남아 나중에 정확히 걷힌다.
+        float targetY = FieldBottom + (height * 0.5f - bottom) / pixelsPerUnit;
         Vector3 position = _camera.transform.position;
-        position.y = FieldBottom + (height * 0.5f - bottom) / pixelsPerUnit;
+        position.y = _fitted ? position.y + (targetY - _fittedY) : targetY;
         _camera.transform.position = position;
+        _fitted = true;
+        _fittedY = targetY;
     }
 }

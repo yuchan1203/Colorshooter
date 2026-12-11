@@ -82,7 +82,7 @@ public class DiverEnemy : Enemy
                 Vector3 position = transform.position + (Vector3)(_direction * (_dashSpeed * SpeedMultiplier * dt));
                 transform.position = position;
                 // 옆이나 위로 벗어난 경우만 처리한다. (아래쪽은 기본 처리)
-                if (Mathf.Abs(position.x) > _exitHalfWidth || position.y > _exitTopY) Destroy(gameObject);
+                if (Mathf.Abs(position.x) > _exitHalfWidth || position.y > _exitTopY) Escape();
                 break;
         }
     }

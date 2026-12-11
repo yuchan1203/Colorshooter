@@ -321,12 +321,16 @@ public abstract class Enemy : MonoBehaviour
         UpdateFlash();
 
         // 스테이지 클리어가 막히지 않도록 화면 아래로 빠진 적은 제거한다.
-        if (!_isDead && DespawnBelowScreen && transform.position.y < _despawnY)
-        {
-            _isDead = true;
-            Escaped?.Invoke(this);
-            Destroy(gameObject);
-        }
+        if (!_isDead && DespawnBelowScreen && transform.position.y < _despawnY) Escape();
+    }
+
+    // 처치되지 않고 화면 밖으로 빠졌을 때 지운다. 아래가 아닌 쪽으로 빠지는 적(돌진형)도 이것을 부른다.
+    protected void Escape()
+    {
+        if (_isDead) return;
+        _isDead = true;
+        Escaped?.Invoke(this);
+        Destroy(gameObject);
     }
 
     // 흡수형이 틀린 색을 먹었을 때처럼 잠깐 크게 부풀었다 돌아온다(실제 시간).

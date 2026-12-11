@@ -185,10 +185,18 @@ public class ItemPickup : MonoBehaviour
     }
 
     private const float BodyLift = 0.46f;
+    private bool _collected;
 
-    private void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other) => TryCollect(other);
+
+    // 높이 떠 있을 때 닿아 거절된 아이템도 플레이어가 그대로 있으면 내려앉는 순간 줍는다.
+    private void OnTriggerStay2D(Collider2D other) => TryCollect(other);
+
+    private void TryCollect(Collider2D other)
     {
-        if (_vanishing || _air >= 0f && _height > 0.4f || !other.CompareTag("Player")) return;
+        if (_collected || _vanishing || _air >= 0f && _height > 0.4f || !other.CompareTag("Player")) return;
+        // 플레이어의 여러 판정이나 한 프레임 안 여러 물리 단계에서 두 번 줍지 않게 한다(Destroy는 프레임 끝에 된다).
+        _collected = true;
 
         PlayerEffects effects = other.GetComponentInParent<PlayerEffects>();
         if (effects != null) effects.Apply(Type);
