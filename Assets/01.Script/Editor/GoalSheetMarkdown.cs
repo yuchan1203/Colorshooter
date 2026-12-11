@@ -11,7 +11,7 @@ public static class GoalSheetMarkdown
         StringBuilder md = new StringBuilder();
         md.Append("# 퀘스트·업적 목록\n\n");
         md.Append("> `Docs/Goals.xlsx`에서 자동으로 만든 문서다. 직접 고치지 말고 엑셀을 고친 뒤 유니티로 돌아오면 다시 만들어진다.\n");
-        md.Append("> 목록 표시·알림·판정 규칙은 [GameDesign 8.3·8.4](GameDesign.md)에 있다. 표의 순서가 목록 팝업의 순서다.\n\n");
+        md.Append("> 목록 표시·알림·판정 규칙은 [GameDesign 8.3·8.4](Design/08-Meta.md)에 있다. 표의 순서가 목록 팝업의 순서다.\n\n");
         md.Append($"다음 빈 Id: 퀘스트 **{sheet.NextQuestId}**, 업적 **{sheet.NextAchievementId}**\n\n");
 
         List<GoalSheet.Goal> quests = sheet.Goals.Where(g => g.Row.Kind == nameof(GoalKind.Quest)).ToList();
