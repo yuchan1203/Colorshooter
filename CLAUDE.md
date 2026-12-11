@@ -85,7 +85,7 @@ Assets/
 - 에디터가 열려 있으면 unity-editor MCP 도구를 쓴다. MCP 도구가 없으면 `unity` CLI의 같은 명령(`unity command script run|eval|recompile`, `capture game_view`, `editor.playmode start|stop`, `console get`)을 `--project-path`와 함께 쓴다.
 - 에셋 이름 변경·이동은 반드시 에디터(AssetDatabase)로 해서 `.meta` GUID를 유지한다. 셸에서 `mv` 하지 않는다.
 - 씬 구성은 일회용 빌더 스크립트를 `script_run`으로 실행해 만들고 저장한다. 빌더 파일은 `Assets/` 밖(스크래치)에 둔다.
-- 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → EditMode 테스트(`test_run`, filter-type `Assembly`, filter `ColorShooter.Tests.EditMode`) → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다. 에셋 이동·이름 변경, 엑셀 변환 뒤에도 테스트를 돌린다. 테스트는 엑셀·에셋을 메모리에서만 고쳐 보고 저장 데이터(`PlayerPrefs`)는 쓰지 않는다. 저장을 건드리는 정산·목표 판정은 아직 테스트하지 않는다. 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
+- 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → EditMode 테스트(`test_run`, filter-type `Assembly`, filter `ColorShooter.Tests.EditMode`) → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다. 에셋 이동·이름 변경, 엑셀 변환 뒤에도 테스트를 돌린다. 테스트는 엑셀·에셋을 메모리에서만 고쳐 보고 저장 데이터(`PlayerPrefs`)는 쓰지 않는다. 저장소를 쓰는 정산·목표 판정은 테스트하지 않고, 저장 문자열 변환(`MetaProfile.Parse`)과 정산 계산(별, 클리어 골드)만 테스트한다(`SaveDataTests`). 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
 - `capture_game_view`의 크기가 Game 뷰 해상도와 다르면 그림이 늘어난다. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 보거나 수치(카메라 크기, 게임 영역 픽셀)로 확인한다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
 - 에디터 저장(PlayerPrefs) 백업·복원은 에디터 도구 `PrefsBackup`으로 한다. `script eval`로 `PrefsBackup.Backup()` → 시험 → 플레이 모드를 끈 뒤 `PrefsBackup.Restore()`(지금 키를 지우고 백업을 넣은 뒤 비교 결과를 돌려주고, 같으면 백업 파일 `Library/ColorShooter.PrefsBackup.tsv`를 지운다). 비교만 할 때는 `PrefsBackup.Compare()`. 백업 파일이 남아 있으면 `Backup`은 덮어쓰지 않는다(복원하지 않은 백업일 수 있다). 레지스트리 경로·형식과 `reg.exe`를 쓰지 않는 이유는 도구 머리 주석에 있다.
