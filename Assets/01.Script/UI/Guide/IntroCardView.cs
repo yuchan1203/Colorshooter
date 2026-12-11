@@ -134,6 +134,67 @@ public class IntroCardView : MonoBehaviour
         }
     }
 
+    // 그림 없이 글자로만 그리는 기호 칸
+    private static readonly string[] SymbolWords = { "=", "+" };
+
+    // 공식의 모든 칸을 그릴 수 있는지 본다(모르는 적·색·아이템, 모르는 칸). 빈 목록이면 그릴 수 있다. 테스트가 쓴다.
+    public static List<string> FormulaErrors(string formula)
+    {
+        List<string> errors = new List<string>();
+        foreach (string token in Tokens((formula ?? string.Empty).Replace(" / ", " ")))
+        {
+            string error = TokenError(token);
+            if (error != null) errors.Add($"'{token}': {error}");
+        }
+        return errors;
+    }
+
+    private static string TokenError(string token)
+    {
+        string[] parts = token.Split(':');
+        string arg = parts.Length > 1 ? parts[1] : null;
+        switch (parts[0])
+        {
+            case "적":
+                if (parts.Length != 3) return "적:<이름>:<색> 모양이어야 합니다.";
+                if (!GameNames.Enemies.ContainsKey(arg.Replace('_', ' '))) return $"모르는 적 '{arg}'";
+                return GameNames.Colors.ContainsKey(parts[2]) ? null : $"모르는 색 '{parts[2]}'";
+            case "탄":
+            case "적탄":
+                return arg == null || GameNames.Colors.ContainsKey(arg) ? null : $"모르는 색 '{arg}'";
+            case "버튼":
+                return arg == null || (arg.Length > 0 && arg.Trim('R', 'G', 'B').Length == 0) ? null : "버튼은 R·G·B 글자만 씁니다.";
+            case "아이템":
+                return EnumNames.TryParse(arg, out ItemType type) && type != ItemType.Pierce ? null : $"모르는 아이템 '{arg}'(ItemType 이름)";
+            case "글":
+                return string.IsNullOrEmpty(arg) ? "글:<짧은 말>에 말이 없습니다." : null;
+            case "별탄":
+            case "ok":
+            case "no":
+            case "->":
+            case "<-":
+            case "펑":
+            case "점선":
+            case "빔":
+            case "지그재그":
+                return parts.Length == 1 ? null : "뒤에 :를 붙이지 않습니다.";
+            default:
+                return System.Array.IndexOf(SymbolWords, token) >= 0 ? null : "모르는 칸";
+        }
+    }
+
+    // 공식이 글자로 보이는 글들(이름 밖). 글꼴에 글자가 있는지 보는 테스트가 쓴다.
+    public static IEnumerable<string> FormulaTexts(string formula)
+    {
+        foreach (string token in Tokens((formula ?? string.Empty).Replace(" / ", " ")))
+        {
+            string[] parts = token.Split(':');
+            if (parts[0] == "글" && parts.Length > 1) yield return parts[1].Replace('_', ' ');
+            else if (parts[0] == "버튼" && parts.Length > 1) yield return parts[1];
+            else if (System.Array.IndexOf(SymbolWords, token) >= 0) yield return token;
+        }
+    }
+
     private static void BuildToken(RectTransform cell, string token, float size, TMP_FontAsset font)
     {
         string[] parts = token.Split(':');
@@ -242,7 +303,7 @@ public class IntroCardView : MonoBehaviour
 
     private static void Item(RectTransform cell, string typeName, float size)
     {
-        if (!System.Enum.TryParse(typeName, out ItemType type)) return;
+        if (!EnumNames.TryParse(typeName, out ItemType type)) return;
         ItemArtSet art = ItemArtSet.Load();
         Sprite sprite = art != null ? art.Get(type) : null;
         if (sprite == null) return;

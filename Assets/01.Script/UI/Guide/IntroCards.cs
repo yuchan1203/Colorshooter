@@ -18,7 +18,9 @@ public class IntroCards : ScriptableObject
     [SerializeField] private Entry[] _entries;
 
     // 원색을 소개하는 스테이지에서는 조작 안내 그림(ControlGuide)을 함께 보인다.
-    public const string Primary = "원색";
+    public const string Primary = GameNames.Primary;
+
+    public IReadOnlyList<Entry> Entries => _entries ?? Array.Empty<Entry>();
 
     public static IntroCards Load() => GameAssets.IntroCards;
 
