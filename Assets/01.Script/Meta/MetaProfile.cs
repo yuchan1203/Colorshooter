@@ -20,14 +20,14 @@ public static class MetaProfile
 
     public static void Save()
     {
-        PlayerPrefs.SetString(ProfileKey, JsonUtility.ToJson(Data));
-        PlayerPrefs.Save();
+        SaveStore.SetString(ProfileKey, JsonUtility.ToJson(Data));
+        SaveStore.Save();
     }
 
     public static void ResetAll()
     {
-        PlayerPrefs.DeleteKey(ProfileKey);
-        PlayerPrefs.Save();
+        SaveStore.DeleteKey(ProfileKey);
+        SaveStore.Save();
         _data = new ProfileData();
         CurrencyWallet.NotifyReset();
         GoalTracker.NotifyReset();
@@ -36,7 +36,7 @@ public static class MetaProfile
 
     private static void Load()
     {
-        string json = PlayerPrefs.GetString(ProfileKey, string.Empty);
+        string json = SaveStore.GetString(ProfileKey, string.Empty);
         _data = null;
         if (!string.IsNullOrEmpty(json))
         {

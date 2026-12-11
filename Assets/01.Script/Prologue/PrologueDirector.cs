@@ -143,7 +143,7 @@ public class PrologueDirector : MonoBehaviour
         if (_leaving) return false;
         _leaving = true;
         CampaignProgress.PrologueSeen = true;
-        PlayerPrefs.Save();
+        SaveStore.Save();
         SceneManager.LoadScene(CampaignProgress.MainSceneName);
         return true;
     }

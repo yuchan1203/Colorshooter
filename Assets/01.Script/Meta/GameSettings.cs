@@ -39,7 +39,7 @@ public static class GameSettings
     // 켜면 개발용 기능(스테이지 전체 해금, 게임 화면의 즉시 클리어 버튼·진행 속도 표시)을 쓸 수 있다.
     public static bool DevMode
     {
-        get => IsDevModeAvailable && PlayerPrefs.GetInt(DevModeKey, 0) == 1;
+        get => IsDevModeAvailable && SaveStore.GetInt(DevModeKey, 0) == 1;
         set
         {
             if (!IsDevModeAvailable) return;
@@ -50,7 +50,7 @@ public static class GameSettings
     // 개발자 모드일 때 게임 화면 오른쪽 위에 [DEV] 클리어 버튼을 보일지. 기본은 보인다.
     public static bool DevClearButton
     {
-        get => PlayerPrefs.GetInt(DevClearButtonKey, 1) == 1;
+        get => SaveStore.GetInt(DevClearButtonKey, 1) == 1;
         set => SetBool(DevClearButtonKey, value);
     }
 
@@ -58,7 +58,7 @@ public static class GameSettings
     // 보정을 눈치채는지 확인하며 플레이할 때는 끈다.
     public static bool DevPaceDisplay
     {
-        get => PlayerPrefs.GetInt(DevPaceDisplayKey, 1) == 1;
+        get => SaveStore.GetInt(DevPaceDisplayKey, 1) == 1;
         set => SetBool(DevPaceDisplayKey, value);
     }
 
@@ -67,7 +67,7 @@ public static class GameSettings
     {
         get
         {
-            if (_screenShake == null) _screenShake = PlayerPrefs.GetInt(ScreenShakeKey, 1) == 1;
+            if (_screenShake == null) _screenShake = SaveStore.GetInt(ScreenShakeKey, 1) == 1;
             return _screenShake.Value;
         }
         set
@@ -82,13 +82,13 @@ public static class GameSettings
     {
         get
         {
-            if (_sfxVolume == null) _sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumeKey, 1f));
+            if (_sfxVolume == null) _sfxVolume = Mathf.Clamp01(SaveStore.GetFloat(SfxVolumeKey, 1f));
             return _sfxVolume.Value;
         }
         set
         {
             _sfxVolume = Mathf.Clamp01(value);
-            PlayerPrefs.SetFloat(SfxVolumeKey, _sfxVolume.Value);
+            SaveStore.SetFloat(SfxVolumeKey, _sfxVolume.Value);
         }
     }
 
@@ -97,21 +97,21 @@ public static class GameSettings
     {
         get
         {
-            if (_bgmVolume == null) _bgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(BgmVolumeKey, 1f));
+            if (_bgmVolume == null) _bgmVolume = Mathf.Clamp01(SaveStore.GetFloat(BgmVolumeKey, 1f));
             return _bgmVolume.Value;
         }
         set
         {
             _bgmVolume = Mathf.Clamp01(value);
-            PlayerPrefs.SetFloat(BgmVolumeKey, _bgmVolume.Value);
+            SaveStore.SetFloat(BgmVolumeKey, _bgmVolume.Value);
         }
     }
 
-    public static void Save() => PlayerPrefs.Save();
+    public static void Save() => SaveStore.Save();
 
     private static void SetBool(string key, bool value)
     {
-        PlayerPrefs.SetInt(key, value ? 1 : 0);
-        PlayerPrefs.Save();
+        SaveStore.SetInt(key, value ? 1 : 0);
+        SaveStore.Save();
     }
 }

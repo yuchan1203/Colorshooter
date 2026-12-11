@@ -23,13 +23,13 @@ public static class CampaignProgress
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void MigrateSave()
     {
-        int version = PlayerPrefs.GetInt(SaveVersionKey, 1);
+        int version = SaveStore.GetInt(SaveVersionKey, 1);
         if (version >= CurrentSaveVersion) return;
 
         if (version < 2) ResetAll();
         else ResetCampaign();
-        PlayerPrefs.SetInt(SaveVersionKey, CurrentSaveVersion);
-        PlayerPrefs.Save();
+        SaveStore.SetInt(SaveVersionKey, CurrentSaveVersion);
+        SaveStore.Save();
     }
 
     // 0부터 시작, 씬 간 전달용
@@ -38,23 +38,23 @@ public static class CampaignProgress
     // 프롤로그(GameDesign 8.9)를 끝까지 보거나 건너뛰었다. 진행 초기화 때 함께 지워 다시 보게 한다.
     public static bool PrologueSeen
     {
-        get => PlayerPrefs.GetInt(PrologueSeenKey, 0) == 1;
-        set => PlayerPrefs.SetInt(PrologueSeenKey, value ? 1 : 0);
+        get => SaveStore.GetInt(PrologueSeenKey, 0) == 1;
+        set => SaveStore.SetInt(PrologueSeenKey, value ? 1 : 0);
     }
 
-    public static int ClearedCount => PlayerPrefs.GetInt(ClearedKey, 0);
+    public static int ClearedCount => SaveStore.GetInt(ClearedKey, 0);
 
     // 개발용 우회: 모든 스테이지 입장 허용. 개발자 모드가 켜져 있을 때만 쓸 수 있고 효과가 있다.
     public static bool IsDevUnlockAvailable => GameSettings.DevMode;
 
     public static bool DevUnlockAll
     {
-        get => IsDevUnlockAvailable && PlayerPrefs.GetInt(DevUnlockKey, 0) == 1;
+        get => IsDevUnlockAvailable && SaveStore.GetInt(DevUnlockKey, 0) == 1;
         set
         {
             if (!IsDevUnlockAvailable) return;
-            PlayerPrefs.SetInt(DevUnlockKey, value ? 1 : 0);
-            PlayerPrefs.Save();
+            SaveStore.SetInt(DevUnlockKey, value ? 1 : 0);
+            SaveStore.Save();
         }
     }
 
@@ -67,14 +67,14 @@ public static class CampaignProgress
     {
         if (stageIndex + 1 > ClearedCount)
         {
-            PlayerPrefs.SetInt(ClearedKey, Mathf.Min(stageIndex + 1, TotalStages));
-            PlayerPrefs.Save();
+            SaveStore.SetInt(ClearedKey, Mathf.Min(stageIndex + 1, TotalStages));
+            SaveStore.Save();
         }
     }
 
     public static int GetBestScore(int stageIndex)
     {
-        return PlayerPrefs.GetInt(string.Format(BestScoreKeyFormat, stageIndex), 0);
+        return SaveStore.GetInt(string.Format(BestScoreKeyFormat, stageIndex), 0);
     }
 
     public static int GetTotalBestScore()
@@ -88,22 +88,22 @@ public static class CampaignProgress
     {
         if (score <= GetBestScore(stageIndex)) return false;
 
-        PlayerPrefs.SetInt(string.Format(BestScoreKeyFormat, stageIndex), score);
-        PlayerPrefs.Save();
+        SaveStore.SetInt(string.Format(BestScoreKeyFormat, stageIndex), score);
+        SaveStore.Save();
         return true;
     }
 
     public static int GetStars(int stageIndex)
     {
-        return PlayerPrefs.GetInt(string.Format(StarsKeyFormat, stageIndex), 0);
+        return SaveStore.GetInt(string.Format(StarsKeyFormat, stageIndex), 0);
     }
 
     public static void SubmitStars(int stageIndex, int stars)
     {
         if (stars <= GetStars(stageIndex)) return;
 
-        PlayerPrefs.SetInt(string.Format(StarsKeyFormat, stageIndex), stars);
-        PlayerPrefs.Save();
+        SaveStore.SetInt(string.Format(StarsKeyFormat, stageIndex), stars);
+        SaveStore.Save();
     }
 
     // 진행 초기화는 골드·통계·퀘스트·업적까지 함께 지운다. 사용자 설정(GameSettings)은 남긴다.
@@ -116,14 +116,14 @@ public static class CampaignProgress
     // 스테이지 진행(클리어 수, 최고 점수, 별)과 프롤로그 본 표시를 지운다.
     public static void ResetCampaign()
     {
-        PlayerPrefs.DeleteKey(ClearedKey);
-        PlayerPrefs.DeleteKey(PrologueSeenKey);
+        SaveStore.DeleteKey(ClearedKey);
+        SaveStore.DeleteKey(PrologueSeenKey);
         for (int i = 0; i < TotalStages; i++)
         {
-            PlayerPrefs.DeleteKey(string.Format(BestScoreKeyFormat, i));
-            PlayerPrefs.DeleteKey(string.Format(StarsKeyFormat, i));
+            SaveStore.DeleteKey(string.Format(BestScoreKeyFormat, i));
+            SaveStore.DeleteKey(string.Format(StarsKeyFormat, i));
         }
-        PlayerPrefs.Save();
+        SaveStore.Save();
         SelectedStageIndex = 0;
     }
 }

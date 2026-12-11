@@ -19,7 +19,8 @@ paths:
 게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.SettleClear`(캠페인 진행·최고 점수·별 저장) 또는 `SettleGameOver` → 골드·통계 반영, `GoalTracker.Evaluate`로 목표 판정, 저장. 판이 끝나면(`State`가 `Playing`이 아니면) 다시 정산하지 않는다.
 
 ## 저장
-- `PlayerPrefs`, 키 접두사 `ColorShooter.`. 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적·업그레이드 레벨은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`.
+- 모든 읽기·쓰기는 `SaveStore`를 거친다(키 접두사 `ColorShooter.`, 키 이름과 값 형식은 PlayerPrefs 시절 그대로). 에디터·데스크톱은 `PlayerPrefs` 그대로라 레지스트리 백업·복원 절차가 그대로 통한다. 웹 빌드(`UNITY_WEBGL && !UNITY_EDITOR`)는 `Plugins/WebGL/SaveStore.jslib`로 localStorage에 문자열로 쓴다. itch.io는 업로드마다 경로가 바뀌어 경로별 IndexedDB인 PlayerPrefs가 이어지지 않지만 localStorage는 출처 단위라 이어진다(GameDesign 8.7). 웹에서는 이번 실행의 값을 메모리에 먼저 두어 저장소가 막혀도(시크릿 창 등) 판이 이어지고, localStorage에 없는 키는 같은 경로의 옛 PlayerPrefs에서 한 번 읽는다.
+- 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적·업그레이드 레벨은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`.
 - 기존 키 의미를 바꾸면 `CampaignProgress`의 저장 버전 마이그레이션을 따른다.
 
 ## 업그레이드(GameDesign 8.10)
