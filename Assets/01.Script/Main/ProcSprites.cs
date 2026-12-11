@@ -52,6 +52,35 @@ public static class ProcSprites
         return sprite;
     }
 
+    // 밝기와 알파를 함께 주는 회색조 스프라이트. 색을 곱하면 밝기 1은 그 색, 낮은 곳은 같은 색의 짙은 톤이 된다.
+    // shade는 (밝기 0~1, 알파 0~1)을 돌려준다.
+    public static Sprite CreateShaded(int size, Func<float, float, Vector2> shade, float pixelsPerUnit = 0f)
+    {
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        Color32[] pixels = new Color32[size * size];
+        for (int py = 0; py < size; py++)
+        {
+            for (int px = 0; px < size; px++)
+            {
+                float x = (px + 0.5f) / size * 2f - 1f;
+                float y = (py + 0.5f) / size * 2f - 1f;
+                Vector2 va = shade(x, y);
+                byte v = (byte)Mathf.RoundToInt(Mathf.Clamp01(va.x) * 255f);
+                byte a = (byte)Mathf.RoundToInt(Mathf.Clamp01(va.y) * 255f);
+                pixels[py * size + px] = new Color32(v, v, v, a);
+            }
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), pixelsPerUnit > 0f ? pixelsPerUnit : size);
+    }
+
     // 5각 별의 각도별 반지름. inner는 골짜기 반지름(0~1).
     public static float StarRadius(float x, float y, float inner)
     {

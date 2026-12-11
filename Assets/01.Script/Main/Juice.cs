@@ -127,33 +127,39 @@ public class Juice : MonoBehaviour
         return Mathf.Pow(2f, ComboSemitones[step] / 12f);
     }
 
+    // 피니시에 터지는 물감 색: 무지개 순서
+    private static readonly ColorType[] FinishColors =
+    {
+        ColorType.Red, ColorType.Yellow, ColorType.Green, ColorType.Cyan, ColorType.Blue, ColorType.Magenta
+    };
+
     private void DoFire(Vector2 pos, ColorType color)
     {
         Color c = color.ToColor();
-        _particles.Flash(pos, 0.32f, 0.07f);
-        _particles.Burst(pos, c, 3, 3f, 0.1f, 0.2f);
+        _particles.Splat(pos, c, 0.26f, 0.12f);
+        _particles.Drops(pos, c, 2, 0.2f, 0.2f);
         PlaySfx(SfxId.Fire, FirePitch(color), 1f);
     }
 
     private void DoEnemyHit(Vector2 pos, ColorType newColor)
     {
-        _particles.Burst(pos, newColor.ToColor(), 5, 3.5f, 0.13f, 0.3f);
-        _particles.Ring(pos, newColor.ToColor(), 0.4f, 1.1f, 0.22f);
+        _particles.Splat(pos, newColor.ToColor(), 0.55f, 0.25f);
+        _particles.Drops(pos, newColor.ToColor(), 4, 0.45f, 0.3f);
         // 색이 적게 남을수록(처치에 가까울수록) 높은 음
         PlaySfx(SfxId.Hit, 1f + 0.12f * (3 - Mathf.Clamp(newColor.BitCount(), 1, 3)), 1f);
     }
 
     private void DoPenalty(Vector2 pos)
     {
-        _particles.Burst(pos, new Color(0.25f, 0.25f, 0.25f), 6, 3f, 0.14f, 0.35f);
-        _particles.Ring(pos, new Color(0.9f, 0.2f, 0.2f), 0.5f, 1.3f, 0.25f);
+        _particles.Splat(pos, new Color(0.35f, 0.33f, 0.38f), 0.6f, 0.3f);
+        _particles.Drops(pos, new Color(0.9f, 0.2f, 0.2f), 5, 0.5f, 0.35f);
         _shake.Add(0.12f);
         PlaySfx(SfxId.Penalty, 1f, 1f);
     }
 
     private void DoDeflect(Vector2 pos)
     {
-        _particles.Burst(pos, new Color(0.8f, 0.8f, 0.8f), 4, 3f, 0.09f, 0.2f);
+        _particles.Drops(pos, new Color(0.8f, 0.8f, 0.8f), 4, 0.35f, 0.22f);
         PlaySfx(SfxId.Deflect, 1f, 1f);
     }
 
@@ -165,10 +171,10 @@ public class Juice : MonoBehaviour
 
         if (big)
         {
-            _particles.Burst(pos, c, 48, 9f, 0.28f, 0.8f);
-            _particles.Ring(pos, Color.white, 1f, 8f, 0.55f);
-            _particles.Ring(pos, c, 0.5f, 5f, 0.45f);
-            _particles.Flash(pos, 4f, 0.2f);
+            _particles.Splat(pos, c, 3.2f, 0.8f);
+            for (int i = 0; i < 4; i++) _particles.Splat(pos + Random.insideUnitCircle * 1.6f, c, Random.Range(0.8f, 1.3f), 0.7f);
+            _particles.Drops(pos, c, 20, 1.6f, 0.8f);
+            _particles.Drops(pos, Color.white, 8, 1.1f, 0.6f);
             _shake.Add(0.9f);
             _hitStop.Trigger(0.14f);
             _overlay.Flash(new Color(1f, 1f, 1f, 0.6f), 0.4f);
@@ -176,9 +182,8 @@ public class Juice : MonoBehaviour
             return;
         }
 
-        _particles.Burst(pos, c, 8 + bits * 4, 5f + bits, 0.18f, 0.45f);
-        _particles.Ring(pos, c, 0.4f, 1.6f + 0.3f * bits, 0.3f);
-        _particles.Flash(pos, 1f + 0.2f * bits, 0.1f);
+        _particles.Splat(pos, c, 1f + 0.15f * bits, 0.45f);
+        _particles.Drops(pos, c, 5 + bits * 2, 0.8f + 0.1f * bits, 0.45f);
 
         if (combo <= 0)
         {
@@ -200,15 +205,14 @@ public class Juice : MonoBehaviour
 
     private void DoCrash(Vector2 pos, ColorType color)
     {
-        _particles.Burst(pos, color.ToColor(), 10, 5f, 0.18f, 0.4f);
-        _particles.Flash(pos, 1.2f, 0.1f);
+        _particles.Splat(pos, color.ToColor(), 1f, 0.4f);
+        _particles.Drops(pos, color.ToColor(), 6, 0.8f, 0.4f);
     }
 
     private void DoShellBreak(Vector2 pos)
     {
-        _particles.Burst(pos, Color.white, 28, 8f, 0.24f, 0.7f);
-        _particles.Ring(pos, Color.white, 1f, 6f, 0.45f);
-        _particles.Flash(pos, 2.5f, 0.15f);
+        _particles.Splat(pos, Color.white, 2f, 0.6f);
+        _particles.Drops(pos, Color.white, 14, 1.3f, 0.7f);
         _shake.Add(0.55f);
         _hitStop.Trigger(0.1f);
         PlaySfx(SfxId.ShellBreak, 1f, 1f);
@@ -216,15 +220,15 @@ public class Juice : MonoBehaviour
 
     private void DoBulletCancel(Vector2 pos, ColorType color)
     {
-        _particles.Burst(pos, color.ToColor(), 6, 3.5f, 0.11f, 0.25f);
-        _particles.Ring(pos, color.ToColor(), 0.3f, 0.9f, 0.18f);
+        _particles.Splat(pos, color.ToColor(), 0.45f, 0.22f);
+        _particles.Drops(pos, color.ToColor(), 3, 0.4f, 0.25f);
         PlaySfx(SfxId.BulletCancel, 1f, 1f);
     }
 
     private void DoPlayerHit(Vector2 pos)
     {
-        _particles.Burst(pos, new Color(1f, 0.3f, 0.3f), 14, 6f, 0.2f, 0.5f);
-        _particles.Ring(pos, new Color(1f, 0.3f, 0.3f), 0.6f, 2.5f, 0.3f);
+        _particles.Splat(pos, new Color(1f, 0.3f, 0.3f), 1f, 0.45f);
+        _particles.Drops(pos, new Color(1f, 0.3f, 0.3f), 9, 0.9f, 0.5f);
         _shake.Add(0.6f);
         _hitStop.Trigger(0.07f);
         _overlay.Hurt(0.5f);
@@ -234,7 +238,8 @@ public class Juice : MonoBehaviour
 
     private void DoPlayerDeath(Vector2 pos)
     {
-        _particles.Burst(pos, new Color(1f, 0.3f, 0.3f), 30, 8f, 0.25f, 0.8f);
+        _particles.Splat(pos, new Color(1f, 0.3f, 0.3f), 1.8f, 0.8f);
+        _particles.Drops(pos, new Color(1f, 0.3f, 0.3f), 16, 1.3f, 0.8f);
         _shake.Add(0.8f);
         _overlay.Hurt(1f);
         PlaySfx(SfxId.GameOver, 1f, 1f);
@@ -243,8 +248,8 @@ public class Juice : MonoBehaviour
     private void DoShieldBreak(Vector2 pos)
     {
         Color c = ItemType.Shield.ToColor();
-        _particles.Burst(pos, c, 18, 7f, 0.18f, 0.5f);
-        _particles.Ring(pos, c, 0.8f, 3.5f, 0.35f);
+        _particles.Splat(pos, c, 1.3f, 0.45f);
+        _particles.Drops(pos, c, 10, 1f, 0.5f);
         _shake.Add(0.35f);
         PlaySfx(SfxId.ShieldBreak, 1f, 1f);
     }
@@ -255,21 +260,22 @@ public class Juice : MonoBehaviour
         switch (type)
         {
             case ItemType.PrismBomb:
-                _particles.Ring(pos, c, 0.5f, 16f, 0.55f);
-                _particles.Ring(pos, Color.white, 0.3f, 12f, 0.4f);
-                _particles.Burst(pos, c, 20, 8f, 0.22f, 0.6f);
-                _overlay.Flash(new Color(1f, 0.95f, 0.8f, 0.65f), 0.35f);
+                // 터진 물감이 화면으로 퍼진다: 플레이어 자리의 큰 덩이, 둘레의 덩이들, 멀리 튀는 큰 방울.
+                _particles.Splat(pos, c, 2.8f, 0.6f);
+                for (int i = 0; i < 6; i++) _particles.Splat(pos + Random.insideUnitCircle * 2.2f, c, Random.Range(0.8f, 1.4f), 0.55f);
+                _particles.Drops(pos, c, 22, 2.6f, 0.6f);
+                _overlay.Flash(new Color(1f, 0.95f, 0.8f, 0.3f), 0.3f);
                 _shake.Add(0.45f);
                 PlaySfx(SfxId.ItemBomb, 1f, 1f);
                 break;
             case ItemType.Heart:
-                _particles.Ring(pos, c, 0.5f, 2.6f, 0.4f);
-                _particles.Burst(pos, c, 12, 3.5f, 0.18f, 0.7f);
+                _particles.Splat(pos, c, 0.9f, 0.4f);
+                _particles.Drops(pos, c, 7, 0.7f, 0.6f);
                 PlaySfx(SfxId.ItemHeal, 1f, 1f);
                 break;
             default:
-                _particles.Ring(pos, c, 0.5f, 2.6f, 0.4f);
-                _particles.Burst(pos, c, 12, 4f, 0.16f, 0.5f);
+                _particles.Splat(pos, c, 0.9f, 0.4f);
+                _particles.Drops(pos, c, 7, 0.75f, 0.5f);
                 PlaySfx(PickupSfx(type), 1f, 1f);
                 break;
         }
@@ -292,24 +298,24 @@ public class Juice : MonoBehaviour
     private void DoSplit(Vector2 pos, ColorType color)
     {
         Color c = color.ToColor();
-        _particles.Ring(pos, c, 0.5f, 2.2f, 0.3f);
-        _particles.Burst(pos, c, 10, 5f, 0.16f, 0.4f);
+        _particles.Splat(pos, c, 0.9f, 0.35f);
+        _particles.Drops(pos, c, 6, 0.75f, 0.4f);
         PlaySfx(SfxId.Split, 1f, 1f);
     }
 
     private void DoChameleon(Vector2 pos, ColorType color)
     {
-        _particles.Ring(pos, color.ToColor(), 0.4f, 1.3f, 0.22f);
-        _particles.Burst(pos, color.ToColor(), 4, 2.5f, 0.1f, 0.25f);
+        _particles.Splat(pos, color.ToColor(), 0.5f, 0.22f);
+        _particles.Drops(pos, color.ToColor(), 3, 0.4f, 0.25f);
         PlaySfx(SfxId.ChameleonShift, 1f, 1f);
     }
 
     private void DoMedicHeal(Vector2 from, Vector2 to)
     {
         Color green = new Color(0.4f, 1f, 0.5f);
-        _particles.Ring(from, green, 0.4f, 1.5f, 0.3f);
-        _particles.Ring(to, green, 0.4f, 1.6f, 0.3f);
-        _particles.Burst(to, green, 6, 2.5f, 0.12f, 0.5f);
+        _particles.Splat(from, green, 0.5f, 0.3f);
+        _particles.Splat(to, green, 0.6f, 0.3f);
+        _particles.Drops(to, green, 5, 0.5f, 0.5f);
         PlaySfx(SfxId.MedicHeal, 1f, 1f);
     }
 
@@ -320,19 +326,22 @@ public class Juice : MonoBehaviour
         PlaySfx(SfxId.LaserFire, 1f, 1f);
     }
 
-    // 마지막 적 처치(피니시): 빛 고리 두 겹과 흰 섬광, 히트스톱으로 "끝"을 알린다.
-    // 보스는 처치 연출이 이미 크므로 고리만 더한다. 처치 없이 빠져서 끝나면 위치가 없어 섬광만 낸다.
+    // 마지막 적 처치(피니시): 마지막 적 자리에서 무지개 물감이 터지고(세상에 색이 돌아온다, GameDesign 1.1),
+    // 흰 섬광과 히트스톱으로 "끝"을 알린다. 보스는 처치 연출이 이미 크므로 물감만 더한다.
+    // 처치 없이 빠져서 끝나면 위치가 없어 섬광만 낸다.
     private void DoStageFinish(Vector2 pos, bool hasPos, bool big)
     {
         if (hasPos)
         {
-            _particles.Ring(pos, Color.white, 0.6f, 5.5f, 0.5f);
-            _particles.Ring(pos, new Color(1f, 0.95f, 0.7f), 0.3f, 3.5f, 0.4f);
-            if (!big)
+            for (int i = 0; i < FinishColors.Length; i++)
             {
-                _particles.Flash(pos, 3f, 0.16f);
-                _shake.Add(0.45f);
+                float angle = i * Mathf.PI * 2f / FinishColors.Length + Random.Range(-0.3f, 0.3f);
+                Vector2 at = pos + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Random.Range(0.7f, 1.3f);
+                Color c = FinishColors[i].ToColor();
+                _particles.Splat(at, c, Random.Range(1.1f, 1.5f), 0.6f);
+                _particles.Drops(at, c, 3, 1f, 0.6f);
             }
+            if (!big) _shake.Add(0.45f);
         }
         if (!big) _hitStop.Trigger(0.12f);
         _overlay.Flash(new Color(1f, 1f, 1f, 0.45f), 0.35f);
@@ -341,8 +350,9 @@ public class Juice : MonoBehaviour
 
     private void DoBulletFizzle(Vector2 pos, ColorType color)
     {
-        _particles.Burst(pos, Color.Lerp(color.ToColor(), Color.white, 0.5f), 4, 2.5f, 0.08f, 0.22f);
-        _particles.Flash(pos, 0.5f, 0.08f);
+        Color c = Color.Lerp(color.ToColor(), Color.white, 0.5f);
+        _particles.Splat(pos, c, 0.3f, 0.15f);
+        _particles.Drops(pos, c, 3, 0.3f, 0.22f);
     }
 
     private void DoStageClear(bool campaign)
