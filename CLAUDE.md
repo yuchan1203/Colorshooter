@@ -70,7 +70,7 @@ Assets/
 
 ## 코드 규칙
 - 어셈블리는 셋이다. `01.Script`는 `ColorShooter`, `01.Script/Editor`는 `ColorShooter.Editor`, `01.Script/Tests/EditMode`는 `ColorShooter.Tests.EditMode`(asmdef). 게임 코드가 새 패키지를 쓰면 `ColorShooter.asmdef`의 references에 더한다. 테스트는 public 멤버만 쓴다.
-- 클래스는 네임스페이스 없이 파일 하나에 하나. private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`.
+- 클래스는 네임스페이스 없이 파일 하나에 하나가 기본이다. 작은 enum, 직렬화 데이터 클래스, 확장 메서드는 그것을 쓰는 주인 클래스 파일에 함께 둘 수 있다(MonoBehaviour·ScriptableObject는 파일 이름과 같은 클래스 하나만). private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`. 예외로 시트 임포터가 채우는 데이터(`StageConfig`와 그 안의 `WaveData`·`BossSettings`·`LaserData` 등)는 에디터 어셈블리가 쓰므로 공개 필드로 둔다.
 - 주석은 한국어로, "왜"가 필요한 곳에만 짧게 단다.
 - 직렬화 필드 이름을 바꿀 때는 `[FormerlySerializedAs]`로 씬 연결을 보존한다.
 - enum(`EnemyKind`, `ItemType`, `StatKey` 등)은 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다. 없앤 값(`ItemType.Pierce` 등)도 지우지 않고 남겨 둔 채 쓰지 않는다(적 종류를 없애면 `GameNames.RetiredEnemies`에 더한다).
