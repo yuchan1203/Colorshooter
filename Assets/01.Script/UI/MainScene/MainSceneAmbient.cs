@@ -151,7 +151,7 @@ public class MainSceneAmbient : MonoBehaviour
     {
         PlayerStats.Data.ShapesPopped++;
 
-        List<GoalDefinition> achieved = GoalTracker.Evaluate();
+        List<GoalAchievement> achieved = GoalTracker.Evaluate();
         if (achieved.Count > 0)
         {
             _saveAt = -1f;

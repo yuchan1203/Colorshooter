@@ -62,7 +62,7 @@ public class StageEnding
 
     // 피니시 히트스톱 뒤 플레이어가 달려 나가기 시작하고, 달려 나가는 중에 결과 팝업을 띄운다(실제 시간으로 잰다).
     private IEnumerator ShowClearLater(string title, string subtitle, StageResult result, int gold, bool hasNext,
-        IReadOnlyList<GoalDefinition> newGoals, bool boss)
+        IReadOnlyList<GoalAchievement> newGoals, bool boss)
     {
         yield return new WaitForSecondsRealtime(FinishHold);
         if (_playerLook != null) _playerLook.RunOut(RunOutTime);
@@ -80,7 +80,7 @@ public class StageEnding
     }
 
     // 시간이 멈춘 화면에서 플레이어가 쓰러지는 것을 보인 뒤 결과 팝업을 띄운다(실제 시간으로 기다린다).
-    private IEnumerator ShowGameOverLater(int gold, IReadOnlyList<GoalDefinition> newGoals)
+    private IEnumerator ShowGameOverLater(int gold, IReadOnlyList<GoalAchievement> newGoals)
     {
         yield return new WaitForSecondsRealtime(GameOverPopupDelay);
         if (_resultPanel != null) _resultPanel.ShowGameOver(_stageTitle, _score.Score, gold);

@@ -64,7 +64,7 @@ public static class GoalCatalog
 
         goal = new GoalDefinition
         {
-            Id = row.Id, Kind = kind, Group = string.IsNullOrEmpty(row.Group) ? null : row.Group,
+            Id = row.Id, Kind = kind,
             Title = row.Title, Description = row.Description, Reward = row.Reward, IsHidden = row.Hidden,
             Condition = condition, Target = row.Target
         };
@@ -78,6 +78,19 @@ public static class GoalCatalog
                     return false;
                 }
                 goal.Stat = stat;
+                break;
+            case GoalConditionType.Repeat:
+                if (!EnumNames.TryParse(row.Stat, out StatKey repeatStat))
+                {
+                    error = $"통계 키 '{row.Stat}'를 알 수 없습니다.";
+                    return false;
+                }
+                if (row.Target < 1)
+                {
+                    error = $"반복 퀘스트의 배수는 1 이상이어야 합니다(지금 {row.Target}).";
+                    return false;
+                }
+                goal.Stat = repeatStat;
                 break;
             case GoalConditionType.Run:
                 if (!RunCondition.TryParse(row.Detail, out Func<RunStats, bool> check, out error)) return false;

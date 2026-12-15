@@ -16,13 +16,17 @@ public static class GoalSheetMarkdown
 
         List<GoalSheet.Goal> quests = sheet.Goals.Where(g => g.Row.Kind == nameof(GoalKind.Quest)).ToList();
         md.Append("## 퀘스트\n\n");
-        md.Append("같은 통계 키의 퀘스트는 한 묶음이다. 목표가 작은 단계부터 이어지고, 목록에는 아직 받지 않은 가장 앞 단계만 보인다.\n\n");
-        md.Append("| 묶음 | 목표 | ID | 이름 | 설명 | 보상 |\n|---|---|---|---|---|---|\n");
-        foreach (GoalSheet.Goal q in quests)
+        md.Append("단계가 끝없이 이어지는 반복 퀘스트다. N단계 목표 = 배수 × N, 보상은 단계와 상관없이 같다. 값은 누적이라 단계를 받아도 0으로 돌아가지 않는다.\n\n");
+        md.Append("| 순서 | ID | 제목 | 세는 값 | 배수 | 1~3단계 목표 | 설명(1단계) | 보상 |\n|---|---|---|---|---|---|---|---|\n");
+        for (int i = 0; i < quests.Count; i++)
         {
-            md.Append($"| {Md(q.Row.Group)} | {q.Row.Target:N0} | {q.Row.Id} | {Md(q.Row.Title)} | {Md(q.Row.Description)} | {q.Row.Reward:N0} G |\n");
+            GoalRow row = quests[i].Row;
+            Enum.TryParse(row.Stat, out StatKey stat);
+            string steps = string.Join(" → ", Enumerable.Range(1, 3).Select(n => (row.Target * n).ToString("N0")));
+            string description = SafeFormat(row.Description, row.Target);
+            md.Append($"| {i + 1} | {row.Id} | {Md(row.Title)} | {GoalSheetLabels.Label(stat)} | {row.Target:N0} | {steps} | {Md(description)} | {row.Reward:N0} G/단계 |\n");
         }
-        md.Append($"\n{quests.Count}개, 합계 {quests.Sum(q => q.Row.Reward):N0} G\n\n");
+        md.Append($"\n{quests.Count}개\n\n");
 
         List<GoalSheet.Goal> achievements = sheet.Goals.Where(g => g.Row.Kind == nameof(GoalKind.Achievement)).ToList();
         md.Append("## 업적\n\n");
@@ -55,9 +59,18 @@ public static class GoalSheetMarkdown
                 return $"한 판: `{row.Detail}`";
             case GoalConditionType.KillsByKind:
                 return $"{GoalSheetLabels.AllKinds} ≥ {row.Target:N0} (보스 {Math.Max(1, row.Target / 10):N0})";
+            case GoalConditionType.Repeat:
+                Enum.TryParse(row.Stat, out StatKey repeatStat);
+                return $"{GoalSheetLabels.Label(repeatStat)} {row.Target:N0}마다 한 단계";
             default:
                 return string.Empty;
         }
+    }
+
+    private static string SafeFormat(string format, int target)
+    {
+        try { return string.Format(format, target.ToString("N0")); }
+        catch (FormatException) { return format; }
     }
 
     private static string Md(string text) => string.IsNullOrEmpty(text) ? string.Empty : text.Replace("|", "\\|").Replace("\n", " ");

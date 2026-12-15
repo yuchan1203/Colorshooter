@@ -28,11 +28,24 @@ public class DataTextTests
     private static IEnumerable<(string where, string text)> DataTexts()
     {
         GoalTableData goals = JsonUtility.FromJson<GoalTableData>(GameAssets.GoalTable.text);
+        List<GoalAchievement> sample = new List<GoalAchievement>();
         foreach (GoalRow row in goals.Goals)
         {
-            yield return ($"목표 {row.Id} 제목", row.Title);
-            yield return ($"목표 {row.Id} 설명", row.Description);
+            // 반복 퀘스트의 제목·설명은 틀이라 화면에 나오는 모양(TitleAt·DescriptionAt)으로 검사한다.
+            if (GoalCatalog.TryCreate(row, out GoalDefinition goal, out _))
+            {
+                yield return ($"목표 {row.Id} 제목", goal.TitleAt(1));
+                yield return ($"목표 {row.Id} 설명", goal.DescriptionAt(1));
+                sample.Add(new GoalAchievement(goal, 1));
+            }
+            else
+            {
+                yield return ($"목표 {row.Id} 제목", row.Title);
+                yield return ($"목표 {row.Id} 설명", row.Description);
+            }
         }
+        foreach ((string message, _) in GoalToastQueue.BuildMessages(sample)) yield return ("목표 알림", message);
+        foreach ((string message, _) in GoalToastQueue.BuildMessages(sample.GetRange(0, 4))) yield return ("목표 알림", message);
 
         CampaignConfig campaign = AssetDatabase.LoadAssetAtPath<CampaignConfig>(StageSheetImporter.CampaignPath);
         for (int i = 0; i < campaign.SlotCount; i++)

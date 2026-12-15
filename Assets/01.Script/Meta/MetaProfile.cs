@@ -12,7 +12,8 @@ public static class MetaProfile
     // ProfileData 구조 버전. 필드 의미가 바뀌어 옛 저장을 고쳐 읽어야 할 때 올리고 Migrate에 변환을 더한다.
     // 필드를 더하기만 하면(목록에 없으면 기본값) 올리지 않는다.
     // 0: 버전 칸이 없던 저장(2026-12-11 이전). 구조가 1과 같다.
-    public const int CurrentVersion = 1;
+    // 2: 퀘스트가 반복 퀘스트로 바뀜(2026-12-15). 옛 퀘스트 보상을 지급하고, 새 퀘스트는 지금 기록의 다음 단계부터 시작한다.
+    public const int CurrentVersion = 2;
 
     private static ProfileData _data;
 
@@ -89,6 +90,45 @@ public static class MetaProfile
     private static void Migrate(ProfileData data)
     {
         if (data.Version < 1) data.Version = 1;
+        if (data.Version < 2) MigrateToQuestRepeat(data);
+    }
+
+    // 옛 퀘스트가 받을 수 있던 보상. 과거 저장용으로 고정된 표라 GoalCatalog를 읽지 않는다.
+    private static readonly (string id, int reward)[] LegacyQuestRewards =
+    {
+        ("Q01", 30), ("Q02", 50), ("Q03", 50), ("Q05", 100), ("Q06", 80), ("Q07", 100), ("Q08", 80), ("Q09", 200),
+        ("Q10", 100), ("Q11", 100), ("Q12", 100), ("Q13", 200), ("Q14", 150), ("Q15", 150), ("Q16", 200),
+        ("Q17", 300), ("Q19", 500), ("Q20", 1000)
+    };
+
+    // 새 반복 퀘스트의 Id와 세는 값. 별 획득(Q26)은 새로 세는 값이라 0부터 시작하므로 없다.
+    private static (string id, int value)[] LegacyQuestStarts(StatsData s) => new[]
+    {
+        ("Q21", s.GamesPlayed), ("Q22", s.GamesCleared), ("Q23", s.NoHitClears),
+        ("Q24", s.TotalKills), ("Q25", s.BulletsCancelled), ("Q27", s.ItemsCollected)
+    };
+
+    // 버전 1 → 2. CurrencyWallet.Add는 MetaProfile.Data를 다시 불러 순환하므로 골드를 직접 더한다.
+    private static void MigrateToQuestRepeat(ProfileData data)
+    {
+        // 달성했지만 받지 않은 옛 퀘스트는 이미 번 보상이라 한 번 지급하고 받음으로 바꾼다. 업적은 건드리지 않는다.
+        foreach ((string id, int reward) in LegacyQuestRewards)
+        {
+            GoalRecord record = data.Goals.Find(g => g.Id == id);
+            if (record == null || record.State != 1) continue;
+
+            data.Gold += reward;
+            data.GoldEarnedTotal += reward;
+            record.State = 2;
+        }
+
+        // 지금 기록은 받은 것으로 보고 그 값에서 시작한다(나누지 않는다). 단계는 값 ÷ 배수로 계산한다.
+        foreach ((string id, int value) in LegacyQuestStarts(data.Stats))
+        {
+            if (value <= 0 || data.Goals.Exists(g => g.Id == id)) continue;
+            data.Goals.Add(new GoalRecord { Id = id, ClaimedValue = value, SeenValue = value });
+        }
+        data.Version = 2;
     }
 
     // 옮긴 목표(Goals.xlsx 폐기 시트의 '옮긴 Id')의 저장 상태를 새 Id로 넘긴다. 다음 저장 때 함께 기록된다.
@@ -129,7 +169,9 @@ public class ProfileData
 public class GoalRecord
 {
     public string Id;
-    public int State;
+    public int State;        // 업적만 쓴다. 반복 퀘스트는 아래 두 값으로 단계를 센다.
+    public int ClaimedValue; // 반복 퀘스트: 여기까지 받음(누적 값)
+    public int SeenValue;    // 반복 퀘스트: 여기까지 알림(누적 값)
 }
 
 // 업그레이드 하나의 레벨. Type은 UpgradeType 값이다. 목록에 없으면 LV.0이다.
@@ -157,6 +199,7 @@ public class StatsData
     public int ClearStreak;                  // 게임오버 없이 이어진 클리어 수
     public int BestClearStreak;
     public int ShapesPopped;                 // 메인 화면 배경 도형을 터뜨린 수 (A12)
+    public int StarsEarned;                  // 클리어한 판마다 받은 별(1~3개)의 누적 합 (퀘스트 별 획득)
 
     // 옛 저장이나 적 종류가 늘어난 경우 배열 길이를 맞춘다.
     public void EnsureKillsByKind()

@@ -27,11 +27,11 @@ public static class StageSettlement
     {
         public readonly GoldBreakdown Gold;
         // 이번 판으로 새로 달성한 퀘스트·업적 (결과 화면 알림용)
-        public readonly List<GoalDefinition> NewGoals;
+        public readonly List<GoalAchievement> NewGoals;
         // 클리어한 판의 별·최고 기록. 게임오버면 기본값(별 0)이다.
         public readonly StageResult Stage;
 
-        public Result(GoldBreakdown gold, List<GoalDefinition> newGoals, StageResult stage)
+        public Result(GoldBreakdown gold, List<GoalAchievement> newGoals, StageResult stage)
         {
             Gold = gold;
             NewGoals = newGoals;
@@ -73,11 +73,11 @@ public static class StageSettlement
 
         PlayerStats.Accumulate(run);
         CurrencyWallet.Add(gold.Total, save: false);
-        List<GoalDefinition> newGoals = GoalTracker.Evaluate(run, save: false);
+        List<GoalAchievement> newGoals = GoalTracker.Evaluate(run, save: false);
         MetaProfile.Save();   // 프로필과 함께 캠페인 진행도 디스크에 쓴다(SaveStore.Save)
 
         Debug.Log($"[Settlement] {run} gold={gold.Total} (kill {gold.Kill}, clear {gold.Clear}, stars {gold.Stars})" +
-                  $" newGoals={string.Join(",", newGoals.ConvertAll(g => g.Id))}");
+                  $" newGoals={string.Join(",", newGoals.ConvertAll(g => g.Step > 1 || g.Goal.IsRepeat ? $"{g.Goal.Id}#{g.Step}" : g.Goal.Id))}");
         return new Result(gold, newGoals, stage);
     }
 }

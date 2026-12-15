@@ -128,6 +128,78 @@ public class GoalSheetTests
         AssertHasError(ParseErrors(sheets), "통계 키");
     }
 
+    // ---- 반복 퀘스트 ----
+
+    private Dictionary<string, List<string[]>> QuestSheetWith(string header, string value, int rowIndex = 0)
+    {
+        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(_sheets);
+        List<string[]> quests = sheets[GoalSheet.QuestSheet];
+        string[] row = quests.Skip(1).Where(r => r.Any(c => !string.IsNullOrWhiteSpace(c))).ElementAt(rowIndex);
+        SheetTestData.Set(quests, row, header, value);
+        return sheets;
+    }
+
+    [TestCase("0")]
+    [TestCase("-3")]
+    [TestCase("abc")]
+    [TestCase("")]
+    public void 퀘스트_배수는_1_이상의_정수여야_한다(string multiple)
+    {
+        AssertHasError(ParseErrors(QuestSheetWith("배수", multiple)), "1 이상의 정수");
+    }
+
+    [Test]
+    public void 퀘스트_설명에_목표_자리가_없으면_막는다()
+    {
+        AssertHasError(ParseErrors(QuestSheetWith("설명", "게임 플레이 5회")), "{0}");
+        AssertHasError(ParseErrors(QuestSheetWith("설명", "")), "{0}");
+        AssertHasError(ParseErrors(QuestSheetWith("설명", "게임 {0}회 {")), "{0}");
+    }
+
+    [TestCase("별 합계")]
+    [TestCase("최고 콤보")]
+    [TestCase("클리어 스테이지")]
+    [TestCase("연속 클리어")]
+    public void 끝이_있거나_최고_기록인_값은_퀘스트에_쓸_수_없다(string stat)
+    {
+        AssertHasError(ParseErrors(QuestSheetWith("통계 키", stat)), "퀘스트에 쓸 수 없습니다");
+    }
+
+    [Test]
+    public void 같은_통계_키를_퀘스트에_두_번_쓰면_막는다()
+    {
+        // 첫 줄의 통계 키를 둘째 줄과 같게 만든다.
+        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(_sheets);
+        List<string[]> quests = sheets[GoalSheet.QuestSheet];
+        string[][] rows = quests.Skip(1).Where(r => r.Any(c => !string.IsNullOrWhiteSpace(c))).Take(2).ToArray();
+        int stat = SheetTestData.Column(quests, "통계 키");
+        rows[0][stat] = rows[1][stat];
+        AssertHasError(ParseErrors(sheets), "이미 다른 퀘스트에 쓰였습니다");
+    }
+
+    [Test]
+    public void 반복_퀘스트의_제목과_설명은_단계에_따라_바뀐다()
+    {
+        GoalRow row = _table.Goals.First(g => g.Id == "Q24");
+        Assert.IsTrue(GoalCatalog.TryCreate(row, out GoalDefinition goal, out string error), error);
+
+        Assert.IsTrue(goal.IsRepeat);
+        Assert.AreEqual("누적 처치 2", goal.TitleAt(2));
+        Assert.AreEqual("적 처치 50마리", goal.DescriptionAt(1));
+        Assert.AreEqual("적 처치 1,050마리", goal.DescriptionAt(21));
+    }
+
+    [Test]
+    public void 퀘스트는_모두_반복_퀘스트이고_업적은_그대로다()
+    {
+        foreach (GoalRow row in _table.Goals)
+        {
+            Assert.IsTrue(GoalCatalog.TryCreate(row, out GoalDefinition goal, out string error), error);
+            Assert.AreEqual(row.Kind == nameof(GoalKind.Quest), goal.IsRepeat, row.Id);
+            if (!goal.IsRepeat) Assert.AreEqual(row.Title, goal.TitleAt(5), row.Id + ": 업적 제목은 단계와 상관없다.");
+        }
+    }
+
     [Test]
     public void enum은_이름으로만_읽는다()
     {

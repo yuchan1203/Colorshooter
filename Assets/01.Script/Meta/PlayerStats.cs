@@ -33,6 +33,7 @@ public static class PlayerStats
         if (run.Cleared)
         {
             s.GamesCleared++;
+            s.StarsEarned += run.Stars;
             if (run.NoHit) s.NoHitClears++;
             s.ClearStreak++;
             s.BestClearStreak = Mathf.Max(s.BestClearStreak, s.ClearStreak);

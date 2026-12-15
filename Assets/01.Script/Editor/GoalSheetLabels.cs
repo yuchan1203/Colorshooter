@@ -20,6 +20,16 @@ public static class GoalSheetLabels
         { "노피격 클리어", StatKey.NoHitClears },
         { "연속 클리어", StatKey.ClearStreak },
         { "도형 터뜨리기", StatKey.ShapesPopped },
+        { "클리어 횟수", StatKey.GamesCleared },
+        { "별 획득", StatKey.StarsEarned },
+    };
+
+    // 퀘스트(반복)에 쓸 수 있는 통계 키. 계속 늘기만 하고 끝이 없는 값이다.
+    // 최고 기록(최고 콤보)이거나 끝이 있거나(별 합계, 클리어 스테이지) 줄어드는(연속 클리어) 값은 끝없이 이어지지 않아 뺀다.
+    public static readonly StatKey[] RepeatStats =
+    {
+        StatKey.GamesPlayed, StatKey.GamesCleared, StatKey.NoHitClears, StatKey.TotalKills,
+        StatKey.BulletsCancelled, StatKey.StarsEarned, StatKey.ItemsCollected,
     };
 
     // 설명 칸이 비었을 때 쓰는 문구. {0}은 목표.
@@ -36,6 +46,8 @@ public static class GoalSheetLabels
         { StatKey.NoHitClears, "피격 0회로 {0}번 클리어" },
         { StatKey.ClearStreak, "게임오버 없이 연속 {0}번 클리어" },
         { StatKey.ShapesPopped, "메인 화면의 도형 {0}개 터뜨리기" },
+        { StatKey.GamesCleared, "스테이지 {0}번 클리어" },
+        { StatKey.StarsEarned, "별 {0}개 획득" },
     };
 
     // 한국어 이름 또는 enum 이름(TotalKills). 숫자("3")나 정의되지 않은 값은 받지 않는다.

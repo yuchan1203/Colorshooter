@@ -33,7 +33,7 @@ public class SaveDataTests
         ProfileData data = MetaProfile.Parse(json, NoRetired, out bool corrupt);
 
         Assert.IsFalse(corrupt);
-        Assert.AreEqual(1, data.Version);
+        Assert.AreEqual(MetaProfile.CurrentVersion, data.Version);
         Assert.AreEqual(120, data.Gold);
         Assert.AreEqual(300, data.GoldEarnedTotal);
         Assert.AreEqual(5, data.Stats.GamesPlayed);
@@ -140,6 +140,63 @@ public class SaveDataTests
         ProfileData data = MetaProfile.Parse(json, Retired(("OLD", "NEW")), out _);
 
         Assert.AreEqual("NEW", data.Goals[0].Id);
+    }
+
+    // ---- 버전 2: 반복 퀘스트로 교체 ----
+
+    private static GoalRecord Find(ProfileData data, string id) => data.Goals.Find(g => g.Id == id);
+
+    [Test]
+    public void 버전_1_저장은_지금_기록을_받은_값으로_넣어_다음_단계부터_시작한다()
+    {
+        const string json = "{\"Version\":1,\"Gold\":50,\"GoldEarnedTotal\":200," +
+                            "\"Stats\":{\"GamesPlayed\":12,\"GamesCleared\":7,\"NoHitClears\":3,\"TotalKills\":1020," +
+                            "\"BulletsCancelled\":40,\"ItemsCollected\":9,\"StarsEarned\":0}}";
+
+        ProfileData data = MetaProfile.Parse(json, NoRetired, out _);
+
+        Assert.AreEqual(MetaProfile.CurrentVersion, data.Version);
+        Assert.AreEqual(1020, Find(data, "Q24").ClaimedValue);   // 나누지 않고 그대로: 받은 단계 20, 지금 단계 21
+        Assert.AreEqual(1020, Find(data, "Q24").SeenValue);
+        Assert.AreEqual(12, Find(data, "Q21").ClaimedValue);
+        Assert.AreEqual(7, Find(data, "Q22").ClaimedValue);
+        Assert.AreEqual(3, Find(data, "Q23").ClaimedValue);
+        Assert.AreEqual(40, Find(data, "Q25").ClaimedValue);
+        Assert.AreEqual(9, Find(data, "Q27").ClaimedValue);
+        Assert.IsNull(Find(data, "Q26"), "별 획득은 새로 세는 값이라 기록을 만들지 않는다.");
+        Assert.AreEqual(50, data.Gold, "받을 것이 없으면 골드는 그대로다.");
+        Assert.AreEqual(200, data.GoldEarnedTotal);
+    }
+
+    [Test]
+    public void 값이_0인_통계는_반복_퀘스트_기록을_만들지_않는다()
+    {
+        ProfileData data = MetaProfile.Parse("{\"Version\":1}", NoRetired, out _);
+
+        foreach (string id in new[] { "Q21", "Q22", "Q23", "Q24", "Q25", "Q26", "Q27" }) Assert.IsNull(Find(data, id), id);
+    }
+
+    [Test]
+    public void 달성하고_받지_않은_옛_퀘스트는_보상을_한_번_주고_받음으로_바꾼다()
+    {
+        const string json = "{\"Version\":1,\"Gold\":10,\"GoldEarnedTotal\":100," +
+                            "\"Goals\":[{\"Id\":\"Q01\",\"State\":1},{\"Id\":\"Q20\",\"State\":1}," +
+                            "{\"Id\":\"Q02\",\"State\":2},{\"Id\":\"Q03\",\"State\":0},{\"Id\":\"A08\",\"State\":1}]}";
+
+        ProfileData data = MetaProfile.Parse(json, NoRetired, out _);
+
+        Assert.AreEqual(10 + 30 + 1000, data.Gold);
+        Assert.AreEqual(100 + 30 + 1000, data.GoldEarnedTotal);
+        Assert.AreEqual(2, Find(data, "Q01").State);
+        Assert.AreEqual(2, Find(data, "Q20").State);
+        Assert.AreEqual(2, Find(data, "Q02").State, "이미 받은 것은 지급하지 않는다.");
+        Assert.AreEqual(0, Find(data, "Q03").State, "진행 중인 것은 지급하지 않는다.");
+        Assert.AreEqual(1, Find(data, "A08").State, "업적은 건드리지 않는다.");
+
+        // 변환한 저장을 다시 읽어도 골드가 또 늘지 않는다.
+        ProfileData again = MetaProfile.Parse(JsonUtility.ToJson(data), NoRetired, out _);
+        Assert.AreEqual(data.Gold, again.Gold);
+        Assert.AreEqual(data.GoldEarnedTotal, again.GoldEarnedTotal);
     }
 
     // ---- 적 종류별 처치 배열 ----

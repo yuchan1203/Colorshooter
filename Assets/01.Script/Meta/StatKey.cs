@@ -11,5 +11,7 @@ public enum StatKey
     NoHitClears,
     ClearStreak,
     ShapesPopped,
-    ClearedStages   // 클리어한 캠페인 스테이지 수
+    ClearedStages,  // 클리어한 캠페인 스테이지 수
+    GamesCleared,   // 클리어한 판 수(같은 스테이지 반복 포함)
+    StarsEarned     // 클리어한 판마다 받은 별의 누적 합
 }

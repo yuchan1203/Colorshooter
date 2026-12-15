@@ -19,7 +19,7 @@ public static class GoalSheet
     // 읽은 결과. 오류가 있어도 읽은 만큼 들어 있다.
     public class Result
     {
-        public List<Goal> Goals;    // 퀘스트(묶음·목표 순) 다음에 업적. 이 순서가 목록 팝업의 순서다.
+        public List<Goal> Goals;    // 퀘스트 다음에 업적. 각각 시트의 줄 순서이고, 이 순서가 목록 팝업의 순서다.
         public List<(GoalRetired retired, string note)> Retired;
         public int QuestCount;
         public int AchievementCount;
@@ -38,7 +38,8 @@ public static class GoalSheet
         List<Goal> achievements = new List<Goal>();
         ReadGoals(sheets, QuestSheet, GoalKind.Quest, Next, quests, errors);
         ReadGoals(sheets, AchievementSheet, GoalKind.Achievement, Next, achievements, errors);
-        List<Goal> goals = OrderQuests(quests, errors).Concat(achievements).ToList();
+        ValidateRepeatStats(quests, errors);
+        List<Goal> goals = quests.Concat(achievements).ToList();
         List<(GoalRetired retired, string note)> retired = ReadRetired(sheets, errors);
         ValidateIds(goals, retired, previous, errors);
 
@@ -64,7 +65,7 @@ public static class GoalSheet
 
         bool isQuest = kind == GoalKind.Quest;
         string[] required = isQuest
-            ? new[] { "Id", "제목", "설명", "보상", "통계 키", "목표" }
+            ? new[] { "Id", "제목", "설명", "보상", "통계 키", "배수" }
             : new[] { "Id", "제목", "설명", "보상", "숨김", "통계 키", "목표", "한 판 조건" };
         Dictionary<string, int> columns = Columns(rows[0]);
         foreach (string name in required)
@@ -86,7 +87,7 @@ public static class GoalSheet
 
             GoalRow row = new GoalRow
             {
-                Id = Get("Id"), Kind = kind.ToString(), Group = string.Empty,
+                Id = Get("Id"), Kind = kind.ToString(),
                 Title = Get("제목"), Description = Get("설명"), Detail = string.Empty, Stat = string.Empty
             };
             if (row.Id.Length > 0) where += $" ({row.Id})";
@@ -105,10 +106,27 @@ public static class GoalSheet
             }
 
             string statText = Get("통계 키");
-            string targetText = Get("목표");
+            string targetText = Get(isQuest ? "배수" : "목표");
             string run = isQuest ? string.Empty : Get("한 판 조건");
 
-            if (run.Length > 0)
+            if (isQuest)
+            {
+                // 반복 퀘스트: 통계 키의 누적 값이 배수만큼 늘 때마다 한 단계. 설명은 목표 자리를 {0}으로 비운 틀이다.
+                row.Condition = nameof(GoalConditionType.Repeat);
+                if (!int.TryParse(targetText, out row.Target) || row.Target < 1) Fail($"배수 '{targetText}'는 1 이상의 정수여야 합니다.");
+
+                if (statText.Length == 0) Fail($"통계 키가 비어 있습니다. ({string.Join(", ", GoalSheetLabels.RepeatStats.Select(GoalSheetLabels.Label))})");
+                else if (!GoalSheetLabels.TryStat(statText, out StatKey repeatStat)) Fail($"통계 키 '{statText}'를 알 수 없습니다. ({string.Join(", ", GoalSheetLabels.RepeatStats.Select(GoalSheetLabels.Label))})");
+                else if (!GoalSheetLabels.RepeatStats.Contains(repeatStat))
+                {
+                    Fail($"통계 키 '{statText}'는 퀘스트에 쓸 수 없습니다. 최고 기록이거나 끝이 있거나 줄어드는 값은 끝없이 이어지지 않습니다. ({string.Join(", ", GoalSheetLabels.RepeatStats.Select(GoalSheetLabels.Label))})");
+                }
+                else row.Stat = repeatStat.ToString();
+
+                if (run.Length > 0 || statText == GoalSheetLabels.AllKinds) Fail("퀘스트에는 한 판 조건이나 모든 적 종류 처치를 쓸 수 없습니다.");
+                if (!DescriptionHasSlot(row.Description)) Fail("설명에는 목표 자리 '{0}'이 한 번 들어가야 합니다. 예: 적 처치 {0}마리");
+            }
+            else if (run.Length > 0)
             {
                 // 한 판 업적: 통계 키·목표 대신 조건식으로 판정한다.
                 row.Condition = nameof(GoalConditionType.Run);
@@ -142,10 +160,6 @@ public static class GoalSheet
                     string hint = statText.Length == 0 ? "통계 키가 비어 있습니다." : $"통계 키 '{statText}'를 알 수 없습니다.";
                     Fail($"{hint} ({string.Join(", ", GoalSheetLabels.Stats.Keys)}, {GoalSheetLabels.AllKinds})");
                 }
-
-                // 같은 통계 키의 퀘스트는 한 묶음이다.
-                if (isQuest) row.Group = statText == GoalSheetLabels.AllKinds ? statText
-                    : GoalSheetLabels.TryStat(statText, out StatKey key) ? GoalSheetLabels.Label(key) : statText;
             }
 
             // 마지막으로 게임이 읽는 방식 그대로 만들어 본다.
@@ -155,23 +169,31 @@ public static class GoalSheet
         }
     }
 
-    // 묶음은 처음 나온 줄의 자리에 두고, 묶음 안 단계는 목표가 작은 순서로 늘어놓는다.
-    private static List<Goal> OrderQuests(List<Goal> quests, List<string> errors)
+    // 같은 통계 키를 두 번 쓰면 한 값이 두 줄로 보상을 받게 되므로 막는다.
+    private static void ValidateRepeatStats(List<Goal> quests, List<string> errors)
     {
-        List<Goal> ordered = new List<Goal>();
-        foreach (IGrouping<string, Goal> group in quests.GroupBy(q => q.Row.Group))
+        HashSet<string> seen = new HashSet<string>();
+        foreach (Goal quest in quests)
         {
-            List<Goal> steps = group.OrderBy(q => q.Row.Target).ToList();
-            for (int i = 1; i < steps.Count; i++)
+            if (quest.Row.Stat.Length > 0 && !seen.Add(quest.Row.Stat))
             {
-                if (steps[i].Row.Target == steps[i - 1].Row.Target)
-                {
-                    errors.Add($"{steps[i].Where}: 같은 통계 키 '{group.Key}'에 목표 {steps[i].Row.Target}인 퀘스트가 이미 있습니다({steps[i - 1].Row.Id}).");
-                }
+                errors.Add($"{quest.Where}: 통계 키 '{GoalSheetLabels.Label(Enum.Parse<StatKey>(quest.Row.Stat))}'가 이미 다른 퀘스트에 쓰였습니다.");
             }
-            ordered.AddRange(steps);
         }
-        return ordered;
+    }
+
+    // string.Format에 목표 하나를 넣을 수 있는 틀인지(자리 {0}이 있고 깨진 중괄호가 없는지)
+    private static bool DescriptionHasSlot(string description)
+    {
+        if (!description.Contains("{0}")) return false;
+        try
+        {
+            return string.Format(description, "1") != description;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 
     // 퀘스트·업적·폐기 시트와 이전 JSON에서 쓴 적 있는 번호 중 가장 큰 것 + 1

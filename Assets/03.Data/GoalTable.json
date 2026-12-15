@@ -1,244 +1,93 @@
 {
-    "SourceHash": "0b9bbee8fdc9da7a6f70f73e2fde1f7afe7dac1f23bd6c3f3aec57198d342ea1",
+    "SourceHash": "a17f93f6708bc884fde1f852289e846aaddf776dd09ef181d290a5baf9c33291",
     "Goals": [
         {
-            "Id": "Q01",
+            "Id": "Q21",
             "Kind": "Quest",
-            "Group": "플레이 횟수",
-            "Title": "첫 출격",
-            "Description": "게임 1회 플레이",
-            "Reward": 30,
-            "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "GamesPlayed",
-            "Target": 1,
-            "Detail": ""
-        },
-        {
-            "Id": "Q15",
-            "Kind": "Quest",
-            "Group": "플레이 횟수",
-            "Title": "단골",
-            "Description": "게임 30회 플레이",
-            "Reward": 150,
-            "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "GamesPlayed",
-            "Target": 30,
-            "Detail": ""
-        },
-        {
-            "Id": "Q02",
-            "Kind": "Quest",
-            "Group": "클리어 스테이지",
-            "Title": "첫 승리",
-            "Description": "스테이지 1 클리어",
-            "Reward": 50,
-            "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "ClearedStages",
-            "Target": 1,
-            "Detail": ""
-        },
-        {
-            "Id": "Q05",
-            "Kind": "Quest",
-            "Group": "클리어 스테이지",
-            "Title": "순조로운 출발",
-            "Description": "스테이지 5 클리어",
+            "Title": "스테이지 플레이",
+            "Description": "게임 플레이 {0}회",
             "Reward": 100,
             "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "ClearedStages",
+            "Condition": "Repeat",
+            "Stat": "GamesPlayed",
             "Target": 5,
             "Detail": ""
         },
         {
-            "Id": "Q09",
+            "Id": "Q22",
             "Kind": "Quest",
-            "Group": "클리어 스테이지",
-            "Title": "초원 돌파",
-            "Description": "스테이지 10 클리어",
-            "Reward": 200,
+            "Title": "스테이지 클리어",
+            "Description": "스테이지 클리어 {0}회",
+            "Reward": 100,
             "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "ClearedStages",
-            "Target": 10,
+            "Condition": "Repeat",
+            "Stat": "GamesCleared",
+            "Target": 3,
             "Detail": ""
         },
         {
-            "Id": "Q13",
+            "Id": "Q23",
             "Kind": "Quest",
-            "Group": "클리어 스테이지",
-            "Title": "언덕 돌파",
-            "Description": "스테이지 15 클리어",
-            "Reward": 200,
+            "Title": "노피격 클리어",
+            "Description": "피격 없이 클리어 {0}회",
+            "Reward": 100,
             "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "ClearedStages",
-            "Target": 15,
+            "Condition": "Repeat",
+            "Stat": "NoHitClears",
+            "Target": 2,
             "Detail": ""
         },
         {
-            "Id": "Q17",
+            "Id": "Q24",
             "Kind": "Quest",
-            "Group": "클리어 스테이지",
-            "Title": "밤하늘 돌파",
-            "Description": "스테이지 20 클리어",
-            "Reward": 300,
+            "Title": "누적 처치",
+            "Description": "적 처치 {0}마리",
+            "Reward": 100,
             "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "ClearedStages",
-            "Target": 20,
-            "Detail": ""
-        },
-        {
-            "Id": "Q19",
-            "Kind": "Quest",
-            "Group": "클리어 스테이지",
-            "Title": "색을 되찾다",
-            "Description": "스테이지 25 클리어",
-            "Reward": 500,
-            "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "ClearedStages",
-            "Target": 25,
-            "Detail": ""
-        },
-        {
-            "Id": "Q03",
-            "Kind": "Quest",
-            "Group": "누적 처치",
-            "Title": "색 지우개",
-            "Description": "적 50마리 처치",
-            "Reward": 50,
-            "Hidden": false,
-            "Condition": "Stat",
+            "Condition": "Repeat",
             "Stat": "TotalKills",
             "Target": 50,
             "Detail": ""
         },
         {
-            "Id": "Q11",
+            "Id": "Q25",
             "Kind": "Quest",
-            "Group": "누적 처치",
-            "Title": "숙련 사수",
-            "Description": "적 300마리 처치",
+            "Title": "적 탄 상쇄",
+            "Description": "적 탄 상쇄 {0}개",
             "Reward": 100,
             "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "TotalKills",
-            "Target": 300,
-            "Detail": ""
-        },
-        {
-            "Id": "Q16",
-            "Kind": "Quest",
-            "Group": "누적 처치",
-            "Title": "백전노장",
-            "Description": "적 1,000마리 처치",
-            "Reward": 200,
-            "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "TotalKills",
-            "Target": 1000,
-            "Detail": ""
-        },
-        {
-            "Id": "Q06",
-            "Kind": "Quest",
-            "Group": "최고 콤보",
-            "Title": "리듬 타기",
-            "Description": "한 판 최대 콤보 5 달성",
-            "Reward": 80,
-            "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "MaxCombo",
+            "Condition": "Repeat",
+            "Stat": "BulletsCancelled",
             "Target": 5,
             "Detail": ""
         },
         {
-            "Id": "Q07",
+            "Id": "Q26",
             "Kind": "Quest",
-            "Group": "별 합계",
-            "Title": "별 수집가",
-            "Description": "별 15개 모으기",
+            "Title": "별 획득",
+            "Description": "별 획득 {0}개",
             "Reward": 100,
             "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "TotalStars",
-            "Target": 15,
+            "Condition": "Repeat",
+            "Stat": "StarsEarned",
+            "Target": 3,
             "Detail": ""
         },
         {
-            "Id": "Q14",
+            "Id": "Q27",
             "Kind": "Quest",
-            "Group": "별 합계",
-            "Title": "별 모으기",
-            "Description": "별 30개 모으기",
-            "Reward": 150,
+            "Title": "아이템 획득",
+            "Description": "아이템 획득 {0}개",
+            "Reward": 100,
             "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "TotalStars",
-            "Target": 30,
-            "Detail": ""
-        },
-        {
-            "Id": "Q20",
-            "Kind": "Quest",
-            "Group": "별 합계",
-            "Title": "완벽주의자",
-            "Description": "모든 스테이지 별 3개 (75개)",
-            "Reward": 1000,
-            "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "TotalStars",
-            "Target": 75,
-            "Detail": ""
-        },
-        {
-            "Id": "Q08",
-            "Kind": "Quest",
-            "Group": "아이템 획득",
-            "Title": "주워 담기",
-            "Description": "아이템 10개 획득",
-            "Reward": 80,
-            "Hidden": false,
-            "Condition": "Stat",
+            "Condition": "Repeat",
             "Stat": "ItemsCollected",
-            "Target": 10,
-            "Detail": ""
-        },
-        {
-            "Id": "Q12",
-            "Kind": "Quest",
-            "Group": "노피격 클리어",
-            "Title": "흠집 없이",
-            "Description": "피격 0회로 1번 클리어",
-            "Reward": 100,
-            "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "NoHitClears",
-            "Target": 1,
-            "Detail": ""
-        },
-        {
-            "Id": "Q10",
-            "Kind": "Quest",
-            "Group": "적 탄 상쇄",
-            "Title": "맞불",
-            "Description": "적 탄 30개 상쇄",
-            "Reward": 100,
-            "Hidden": false,
-            "Condition": "Stat",
-            "Stat": "BulletsCancelled",
-            "Target": 30,
+            "Target": 5,
             "Detail": ""
         },
         {
             "Id": "A13",
             "Kind": "Achievement",
-            "Group": "",
             "Title": "무결점 피날레",
             "Description": "스테이지 25를 피격 0회로 클리어",
             "Reward": 600,
@@ -251,7 +100,6 @@
         {
             "Id": "A03",
             "Kind": "Achievement",
-            "Group": "",
             "Title": "오발 금지",
             "Description": "스테이지 13 이상을 틀린 색 타격 0회로 클리어",
             "Reward": 500,
@@ -264,7 +112,6 @@
         {
             "Id": "A04",
             "Kind": "Achievement",
-            "Group": "",
             "Title": "콤보 장인",
             "Description": "한 판 최대 콤보 10",
             "Reward": 500,
@@ -277,7 +124,6 @@
         {
             "Id": "A06",
             "Kind": "Achievement",
-            "Group": "",
             "Title": "맨손",
             "Description": "아이템 없이 스테이지 19 이상 클리어",
             "Reward": 400,
@@ -290,7 +136,6 @@
         {
             "Id": "A07",
             "Kind": "Achievement",
-            "Group": "",
             "Title": "벼랑 끝",
             "Description": "남은 HP 1로 스테이지 10 이상의 보스 스테이지 클리어",
             "Reward": 300,
@@ -303,7 +148,6 @@
         {
             "Id": "A08",
             "Kind": "Achievement",
-            "Group": "",
             "Title": "탄막 파괴자",
             "Description": "한 판에 적 탄 20개 상쇄",
             "Reward": 400,
@@ -316,7 +160,6 @@
         {
             "Id": "A09",
             "Kind": "Achievement",
-            "Group": "",
             "Title": "무패 행진",
             "Description": "게임오버 없이 연속 10번 클리어",
             "Reward": 500,
@@ -329,7 +172,6 @@
         {
             "Id": "A11",
             "Kind": "Achievement",
-            "Group": "",
             "Title": "만물 박사",
             "Description": "모든 적 종류 각 100마리 처치 (보스 10)",
             "Reward": 500,
@@ -342,7 +184,6 @@
         {
             "Id": "A12",
             "Kind": "Achievement",
-            "Group": "",
             "Title": "딴짓의 달인",
             "Description": "메인 화면의 도형 100개 터뜨리기",
             "Reward": 300,
@@ -376,6 +217,78 @@
         },
         {
             "Id": "A05",
+            "To": ""
+        },
+        {
+            "Id": "Q01",
+            "To": ""
+        },
+        {
+            "Id": "Q02",
+            "To": ""
+        },
+        {
+            "Id": "Q03",
+            "To": ""
+        },
+        {
+            "Id": "Q05",
+            "To": ""
+        },
+        {
+            "Id": "Q06",
+            "To": ""
+        },
+        {
+            "Id": "Q07",
+            "To": ""
+        },
+        {
+            "Id": "Q08",
+            "To": ""
+        },
+        {
+            "Id": "Q09",
+            "To": ""
+        },
+        {
+            "Id": "Q10",
+            "To": ""
+        },
+        {
+            "Id": "Q11",
+            "To": ""
+        },
+        {
+            "Id": "Q12",
+            "To": ""
+        },
+        {
+            "Id": "Q13",
+            "To": ""
+        },
+        {
+            "Id": "Q14",
+            "To": ""
+        },
+        {
+            "Id": "Q15",
+            "To": ""
+        },
+        {
+            "Id": "Q16",
+            "To": ""
+        },
+        {
+            "Id": "Q17",
+            "To": ""
+        },
+        {
+            "Id": "Q19",
+            "To": ""
+        },
+        {
+            "Id": "Q20",
             "To": ""
         }
     ]
