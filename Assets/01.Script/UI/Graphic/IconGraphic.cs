@@ -43,7 +43,8 @@ public class IconGraphic : MaskableGraphic
         Wing,       // 업그레이드: 이동 속도
         Magnet,     // 업그레이드: 아이템 끌림 범위
         Crate,      // 업그레이드: 시작 보급(낙하산 상자)
-        Trophy      // 업적 메뉴
+        Trophy,     // 업적 메뉴
+        Book        // 도감 메뉴
     }
 
     [SerializeField] private Shape _shape = Shape.ArrowRight;
@@ -199,6 +200,14 @@ public class IconGraphic : MaskableGraphic
             case Shape.Trophy:
                 AddTrophy(vh, c, size, col);
                 break;
+
+            case Shape.Book:
+            {
+                // 펼친 책: 가운데 책등을 사이에 둔 두 쪽. 바깥쪽이 위로 올라가 있다.
+                VectorShapes.AddQuad(vh, P(-0.44f, 0.3f), P(-0.035f, 0.2f), P(-0.035f, -0.32f), P(-0.44f, -0.22f), col);
+                VectorShapes.AddQuad(vh, P(0.035f, 0.2f), P(0.44f, 0.3f), P(0.44f, -0.22f), P(0.035f, -0.32f), col);
+                break;
+            }
 
             case Shape.Bars:
             {

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
-// 메인 화면: 로고, 오른쪽 위 서브 메뉴(환경설정·통계·업적·퀘스트·업그레이드), 하단 스테이지 선택 버튼.
+// 메인 화면: 로고, 양옆 서브 메뉴(왼쪽 도감·업적·퀘스트, 오른쪽 환경설정·통계·업그레이드), 가운데 슬라임 영역, 하단 게임 시작 버튼.
 // 배경 도형 놀이(MainSceneAmbient)에서 같은 색 3연속이 나오면 로고 글자를 잠깐 그 색으로 물들인다.
 public class MainSceneUI : MonoBehaviour
 {
@@ -15,12 +15,15 @@ public class MainSceneUI : MonoBehaviour
     private const float TintOutTime = 0.3f;
     private const float TintPunchTime = 0.35f;
     private const float TintPunchScale = 0.06f;
+    private const float TitleScale = 0.8f;          // 로고를 원래 크기에서 줄이는 비율
+    private const float TitleCenterY = -440f;       // 안전 영역 위 끝에서 잰 로고 가운데 높이
 
     [FormerlySerializedAs("_startButton")]
     [SerializeField] private Button _stageSelectButton;
     [SerializeField] private RectTransform _titleRoot;
 
     [Header("서브 메뉴")]
+    [SerializeField] private Button _codexButton;
     [SerializeField] private Button _settingsButton;
     [SerializeField] private Button _statsButton;
     [SerializeField] private Button _achievementButton;
@@ -31,6 +34,7 @@ public class MainSceneUI : MonoBehaviour
 
     [Header("팝업")]
     [SerializeField] private PopupManager _popupManager;
+    [SerializeField] private CodexPopup _codexPopup;
     [SerializeField] private SettingsPopup _settingsPopup;
     [SerializeField] private StatsPopup _statsPopup;
     [SerializeField] private GoalListPopup _questPopup;
@@ -43,13 +47,15 @@ public class MainSceneUI : MonoBehaviour
     private BubbleLogo _gameTitle;
     private Coroutine _tint;
 
-    // 오른쪽 위 메뉴 버튼과 그 버튼이 여는 팝업. 화면에 놓인 순서(위에서 아래)이고 등장 연출도 이 순서다.
+    // 양옆 메뉴 버튼과 그 버튼이 여는 팝업. 등장 연출은 이 순서(위 줄부터, 왼쪽 다음 오른쪽)로 한다.
+    // 왼쪽 열은 도감·업적·퀘스트, 오른쪽 열은 환경설정·통계·업그레이드다(씬의 LeftMenu·RightMenu).
     // 새 메뉴는 여기에 한 줄 더한다.
     private (Button Button, PopupBase Popup)[] MenuItems => new (Button, PopupBase)[]
     {
+        (_codexButton, _codexPopup),
         (_settingsButton, _settingsPopup),
-        (_statsButton, _statsPopup),
         (_achievementButton, _achievementPopup),
+        (_statsButton, _statsPopup),
         (_questButton, _questPopup),
         (_upgradeButton, _upgradePopup),
     };
@@ -120,9 +126,9 @@ public class MainSceneUI : MonoBehaviour
         if (label == null || root == null) return;
         JellyStyle.Label(label, UIRole.Primary);
 
-        // 오른쪽 위 메뉴 열과 겹치지 않도록 로고 폭을 가운데로 좁힌다.
-        // 메뉴 열(오른쪽 약 180px)만큼 왼쪽으로 비켜서 남은 폭의 가운데에 둔다.
-        _gameTitle = BubbleLogo.Create(root, new Vector2(0.5f, 1f), new Vector2(-70f, -380f), new Vector2(700f, 320f));
+        // 양옆 메뉴 열(각 약 180px) 사이 가운데에 둔다. 메뉴 열 높이의 가운데 높이다. 크기는 TitleScale로 줄인다.
+        _gameTitle = BubbleLogo.Create(root, new Vector2(0.5f, 1f), new Vector2(0f, TitleCenterY), new Vector2(700f, 320f));
+        _gameTitle.Rect.localScale = Vector3.one * TitleScale;
     }
 
     private void RefreshStageSelectLabel()
@@ -162,12 +168,12 @@ public class MainSceneUI : MonoBehaviour
 
             // 물드는 순간 한 번 살짝 튄다.
             float punch = Mathf.Sin(Mathf.Clamp01(t / TintPunchTime) * Mathf.PI);
-            rect.localScale = Vector3.one * (1f + TintPunchScale * punch);
+            rect.localScale = Vector3.one * (TitleScale * (1f + TintPunchScale * punch));
             yield return null;
         }
 
         _gameTitle.SetTint(Color.white, 0f);
-        rect.localScale = Vector3.one;
+        rect.localScale = Vector3.one * TitleScale;
         _tint = null;
     }
 
