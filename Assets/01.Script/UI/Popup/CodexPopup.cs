@@ -22,6 +22,18 @@ public class CodexPopup : ListPopup
     private static readonly Vector2 ClaimSize = new Vector2(400f, 130f);
     private const float ClaimBottomY = -1010f;
     private const float DoneBoxY = -945f;
+    private const float MiniSize = 84f;
+    private const float MiniGap = 96f;             // 가운데끼리의 거리
+    private const float MiniArtSize = 58f;
+    private const int MiniFirstRow = 8;            // 첫 줄 개수(나머지는 둘째 줄)
+    private static readonly float[] MiniRowY = { -1080f, -1176f };
+
+    private class MiniView
+    {
+        public JellyBoxGraphic Box;
+        public RectTransform Art;       // 그림 또는 ?가 들어가는 칸
+        public GameObject Badge;        // 받을 보상이 있다는 빨간 점
+    }
 
     private RectTransform _picture;
     private RectTransform _art;
@@ -31,6 +43,7 @@ public class CodexPopup : ListPopup
     private GameObject _claimButton;
     private GameObject _doneBox;
     private int _page;
+    private readonly List<MiniView> _minis = new List<MiniView>();
 
     protected override string TitleText => "도감";
 
@@ -66,6 +79,7 @@ public class CodexPopup : ListPopup
 
         BuildClaimButton(font);
         BuildDoneBox(font);
+        BuildMinis();
     }
 
     // 판 안 몸 자리(Content) 가운데에 화살표 아이콘을 둔다. 이전 화살표는 아이콘을 180도 돌린다.
@@ -129,6 +143,80 @@ public class CodexPopup : ListPopup
         _doneBox = rect.gameObject;
     }
 
+    // 페이지마다 동그란 바로 가기 버튼 하나. 위 가운데 앵커, 두 줄(8개 + 나머지)이다.
+    private void BuildMinis()
+    {
+        UIPalette palette = GameAssets.UIPalette;
+        int count = Pages.Count;
+        for (int i = 0; i < count; i++)
+        {
+            int row = i < MiniFirstRow ? 0 : 1;
+            int column = row == 0 ? i : i - MiniFirstRow;
+            int inRow = row == 0 ? Mathf.Min(count, MiniFirstRow) : count - MiniFirstRow;
+            float x = (column - (inRow - 1) * 0.5f) * MiniGap;
+
+            JellyBoxGraphic box = JellyStyle.Box(_content, "Mini_" + Pages[i].Id, UIRole.Paper);
+            box.Flat = true;
+            box.Highlight = false;
+            box.SetColors(palette.RowFill, palette.RowEdge);
+            MapUi.Place(box.rectTransform, new Vector2(0.5f, 1f), new Vector2(x, MiniRowY[row]), Vector2.one * MiniSize);
+
+            RectTransform body = MapUi.NewRect("Content", box.rectTransform);
+            MapUi.Stretch(body);
+            RectTransform art = MapUi.NewRect("Art", body);
+            MapUi.Stretch(art);
+
+            SlimeView badge = SlimeUi.Create(body, "Badge", UIRole.Danger, new Vector2(30f, 30f), SlimeEyeStyle.Open);
+            badge.Body.raycastTarget = false;
+            MapUi.Place(badge.Root, new Vector2(1f, 1f), new Vector2(-8f, -8f), new Vector2(30f, 30f));
+
+            Button button = box.gameObject.AddComponent<Button>();
+            int index = i;
+            button.onClick.AddListener(() => GoTo(index));
+            JellyStyle.MakeButton(button, body);
+            UiAudio.AddClick(button);
+            _minis.Add(new MiniView { Box = box, Art = art, Badge = badge.Root.gameObject });
+        }
+    }
+
+    // 미니 아이콘의 그림은 페이지 상태를 따른다: 모름 ?, 만남 작은 실루엣, 처치 뒤 작은 그림(껍질 고리는 뺀다).
+    private void BuildMiniArt()
+    {
+        TMP_FontAsset font = Font;
+        UIRoleColors paper = GameAssets.UIPalette.Get(UIRole.Paper);
+        for (int i = 0; i < _minis.Count; i++)
+        {
+            RectTransform art = _minis[i].Art;
+            for (int c = art.childCount - 1; c >= 0; c--)
+            {
+                GameObject old = art.GetChild(c).gameObject;
+                old.SetActive(false);
+                Destroy(old);
+            }
+
+            CodexPage page = Pages[i];
+            CodexState state = CodexTracker.State(page.Id);
+            if (state == CodexState.Unknown)
+            {
+                TMP_Text question = JellyStyle.CreateText(art, "Question", "?", font, UiText.Body, paper.Text,
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(MiniSize, MiniSize));
+                question.textWrappingMode = TextWrappingModes.NoWrap;
+                continue;
+            }
+
+            RectTransform picture = MapUi.NewRect("Picture", art);
+            MapUi.Stretch(picture);
+            CodexPicture.Build(picture, page, MiniArtSize / CodexPicture.Extent(page, rings: false),
+                silhouette: state == CodexState.Met, rings: false);
+        }
+    }
+
+    private void GoTo(int index)
+    {
+        _page = index;
+        Refresh();
+    }
+
     // 도감을 열면 보상을 받을 수 있는 첫 페이지부터 보인다. 없으면 첫 페이지다.
     protected override void RefreshList()
     {
@@ -139,6 +227,7 @@ public class CodexPopup : ListPopup
             _page = i;
             break;
         }
+        BuildMiniArt();
         Refresh();
     }
 
@@ -182,6 +271,14 @@ public class CodexPopup : ListPopup
 
         _claimButton.SetActive(state == CodexState.Killed);
         _doneBox.SetActive(state == CodexState.Claimed);
+
+        UIPalette palette = GameAssets.UIPalette;
+        for (int i = 0; i < _minis.Count; i++)
+        {
+            // 지금 페이지는 윤곽만 메뉴 색으로 강조하고, 받을 보상이 있으면 빨간 점을 켠다.
+            _minis[i].Box.SetColors(palette.RowFill, i == _page ? palette.Get(UIRole.Menu).Edge : palette.RowEdge);
+            _minis[i].Badge.SetActive(CodexTracker.State(Pages[i].Id) == CodexState.Killed);
+        }
     }
 
     // 받기와 같은 소리를 낸다. 버튼 클릭음은 붙이지 않는다.
