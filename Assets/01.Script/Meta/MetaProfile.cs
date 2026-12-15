@@ -44,6 +44,7 @@ public static class MetaProfile
         CurrencyWallet.NotifyReset();
         GoalTracker.NotifyReset();
         UpgradeShop.NotifyReset();
+        CodexTracker.NotifyReset();
     }
 
     private static void Load()
@@ -80,6 +81,7 @@ public static class MetaProfile
         data.Stats ??= new StatsData();
         data.Goals ??= new List<GoalRecord>();
         data.Upgrades ??= new List<UpgradeRecord>();
+        data.Codex ??= new List<CodexRecord>();
         data.Stats.EnsureKillsByKind();
         Migrate(data);
         if (retired != null) MoveRetiredGoals(data.Goals, retired);
@@ -162,6 +164,7 @@ public class ProfileData
     public StatsData Stats = new StatsData();
     public List<GoalRecord> Goals = new List<GoalRecord>();
     public List<UpgradeRecord> Upgrades = new List<UpgradeRecord>();
+    public List<CodexRecord> Codex = new List<CodexRecord>();
 }
 
 // 목표 하나의 저장 상태. JsonUtility가 Dictionary를 저장하지 못해 목록으로 둔다. 목록에 없으면 진행 중이다.
@@ -180,6 +183,14 @@ public class UpgradeRecord
 {
     public int Type;
     public int Level;
+}
+
+// 도감 한 페이지의 저장 상태. State는 CodexState 값이다. 목록에 없으면 모름이다.
+[Serializable]
+public class CodexRecord
+{
+    public string Id;
+    public int State;
 }
 
 [Serializable]

@@ -83,6 +83,18 @@ public class SaveDataTests
         Assert.IsNotNull(data.Stats);
         Assert.IsNotNull(data.Goals);
         Assert.IsNotNull(data.Upgrades);
+        Assert.IsNotNull(data.Codex);
+    }
+
+    [Test]
+    public void 도감_칸이_없는_옛_저장은_도감이_빈_목록이다()
+    {
+        ProfileData data = MetaProfile.Parse("{\"Version\":2,\"Stats\":{\"GamesPlayed\":5,\"KillsByKind\":[7,3]}}", NoRetired, out bool corrupt);
+
+        Assert.IsFalse(corrupt);
+        Assert.IsNotNull(data.Codex);
+        Assert.IsEmpty(data.Codex);
+        Assert.AreEqual(7, data.Stats.KillsByKind[0], "옛 처치 통계는 그대로 읽는다");
     }
 
     // ---- 옮긴 목표 Id ----

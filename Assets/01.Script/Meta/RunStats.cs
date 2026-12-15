@@ -17,6 +17,8 @@ public class RunStats
     public int HpLeft;
     public float Duration;
     public readonly int[] KillsByKind = new int[EnemyKindCount];
+    public readonly bool[] SeenKinds = new bool[EnemyKindCount];   // 화면에 나타난 종류(도감 8.11)
+    public string BossName = string.Empty;                         // 이 판의 보스. 보스가 없으면 빈 문자열
 
     // 업적 판정용 스테이지 정보. StageManager가 판 시작 때 채운다.
     public bool IsToggleStage;   // 틀린 색 타격이 페널티가 되는 스테이지(토글)
@@ -44,6 +46,7 @@ public class RunStats
         if (_attached) return;
         _attached = true;
         Enemy.Killed += OnKilled;
+        Enemy.Appeared += OnAppeared;
         Enemy.WrongColorHit += OnWrongColorHit;
         EnemyBullet.Cancelled += OnCancelled;
         PlayerAttack.Fired += OnFired;
@@ -55,6 +58,7 @@ public class RunStats
         if (!_attached) return;
         _attached = false;
         Enemy.Killed -= OnKilled;
+        Enemy.Appeared -= OnAppeared;
         Enemy.WrongColorHit -= OnWrongColorHit;
         EnemyBullet.Cancelled -= OnCancelled;
         PlayerAttack.Fired -= OnFired;
@@ -66,6 +70,11 @@ public class RunStats
         Kills++;
         int kind = (int)enemy.Kind;
         if (kind >= 0 && kind < KillsByKind.Length) KillsByKind[kind]++;
+    }
+    private void OnAppeared(Enemy enemy)
+    {
+        int kind = (int)enemy.Kind;
+        if (kind >= 0 && kind < SeenKinds.Length) SeenKinds[kind] = true;
     }
     private void OnWrongColorHit(Enemy enemy) => WrongColorHits++;
     private void OnCancelled(EnemyBullet bullet) => BulletsCancelled++;

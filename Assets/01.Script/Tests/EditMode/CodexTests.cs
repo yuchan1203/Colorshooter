@@ -95,4 +95,72 @@ public class CodexTests
         Assert.IsNotNull(reward);
         Assert.AreEqual(100, reward.CodexReward);
     }
+
+    // ---- 기록 반영(CodexTracker.Apply) ----
+
+    private static RunStats Run(string bossName = "")
+    {
+        return new RunStats(0) { BossName = bossName };
+    }
+
+    private static int StateOf(List<CodexRecord> records, string id)
+    {
+        CodexRecord record = records.Find(r => r.Id == id);
+        return record != null ? record.State : 0;
+    }
+
+    [Test]
+    public void 만나기만_한_종류는_만남_처치한_종류는_처치가_된다()
+    {
+        RunStats run = Run();
+        run.SeenKinds[(int)EnemyKind.Normal] = true;
+        run.SeenKinds[(int)EnemyKind.ZigZag] = true;
+        run.KillsByKind[(int)EnemyKind.ZigZag] = 2;
+        List<CodexRecord> records = new List<CodexRecord>();
+
+        Assert.IsTrue(CodexTracker.Apply(records, LoadAsset().Pages, run));
+
+        Assert.AreEqual((int)CodexState.Met, StateOf(records, "Normal"));
+        Assert.AreEqual((int)CodexState.Killed, StateOf(records, "ZigZag"));
+        Assert.AreEqual(0, StateOf(records, "Elite"));
+    }
+
+    [Test]
+    public void 만남_표시가_꺼져_있어도_처치했으면_처치다()
+    {
+        RunStats run = Run();
+        run.KillsByKind[(int)EnemyKind.Shooter] = 1;
+        List<CodexRecord> records = new List<CodexRecord>();
+
+        CodexTracker.Apply(records, LoadAsset().Pages, run);
+
+        Assert.AreEqual((int)CodexState.Killed, StateOf(records, "Shooter"));
+    }
+
+    [Test]
+    public void 받음인_페이지는_다시_만나거나_처치해도_그대로다()
+    {
+        List<CodexRecord> records = new List<CodexRecord> { new CodexRecord { Id = "Normal", State = (int)CodexState.Claimed } };
+        RunStats run = Run();
+        run.SeenKinds[(int)EnemyKind.Normal] = true;
+        run.KillsByKind[(int)EnemyKind.Normal] = 3;
+
+        Assert.IsFalse(CodexTracker.Apply(records, LoadAsset().Pages, run));
+        Assert.AreEqual((int)CodexState.Claimed, StateOf(records, "Normal"));
+    }
+
+    [Test]
+    public void 처치한_보스는_이_판의_보스_페이지만_바꾼다()
+    {
+        RunStats run = Run("보스 2");
+        run.SeenKinds[(int)EnemyKind.Boss] = true;
+        run.KillsByKind[(int)EnemyKind.Boss] = 1;
+        List<CodexRecord> records = new List<CodexRecord>();
+
+        CodexTracker.Apply(records, LoadAsset().Pages, run);
+
+        Assert.AreEqual((int)CodexState.Killed, StateOf(records, "Boss10"));
+        foreach (string id in new[] { "Boss05", "Boss15", "Boss20", "Boss25" })
+            Assert.AreEqual(0, StateOf(records, id), id);
+    }
 }

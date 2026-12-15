@@ -74,6 +74,7 @@ public static class StageSettlement
         PlayerStats.Accumulate(run);
         CurrencyWallet.Add(gold.Total, save: false);
         List<GoalAchievement> newGoals = GoalTracker.Evaluate(run, save: false);
+        CodexTracker.Record(run);
         MetaProfile.Save();   // 프로필과 함께 캠페인 진행도 디스크에 쓴다(SaveStore.Save)
 
         Debug.Log($"[Settlement] {run} gold={gold.Total} (kill {gold.Kill}, clear {gold.Clear}, stars {gold.Stars})" +

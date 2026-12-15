@@ -40,6 +40,9 @@ public abstract class Enemy : MonoBehaviour
     public static event Action<Enemy> WrongColorHit;
     // 처치되지 않고 화면 아래로 빠져나갔을 때 (진행 속도 보정용)
     public static event Action<Enemy> Escaped;
+    // 게임 영역 안으로 처음 들어왔을 때 한 번 (도감의 만남 기록용)
+    public static event Action<Enemy> Appeared;
+    private bool _appeared;
 
     // 종류별 처치 기록(업적 A11)용. 스포너가 넘기는 종류는 프리팹 지정과 다를 수 있어 프리팹에 직접 둔다.
     [SerializeField] private EnemyKind _kind = EnemyKind.Normal;
@@ -316,6 +319,11 @@ public abstract class Enemy : MonoBehaviour
     private void Update()
     {
         Move();
+        if (!_appeared && transform.position.y <= PlayfieldCamera.FieldTop)
+        {
+            _appeared = true;
+            Appeared?.Invoke(this);
+        }
         if (HoverAge >= 0f) HoverAge += Dt;
         UpdateScale();
         UpdateFlash();

@@ -72,6 +72,7 @@ public class StageManager : MonoBehaviour
         {
             _run.IsToggleStage = _stage.HitMode == HitMode.Toggle;
             _run.IsBossStage = _stage.Kind == StageKind.Boss;
+            _run.BossName = _stage.HasBoss ? _stage.BossName : string.Empty;
         }
 
         _score = new StageScore(_scorePerColorBit, _stage != null ? _stage.ComboGoal : 0);
