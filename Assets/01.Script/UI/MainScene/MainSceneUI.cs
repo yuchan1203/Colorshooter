@@ -31,6 +31,7 @@ public class MainSceneUI : MonoBehaviour
     [SerializeField] private Button _upgradeButton;
     [SerializeField] private GameObject _achievementBadge;
     [SerializeField] private GameObject _questBadge;
+    [SerializeField] private GameObject _codexBadge;
 
     [Header("팝업")]
     [SerializeField] private PopupManager _popupManager;
@@ -86,6 +87,7 @@ public class MainSceneUI : MonoBehaviour
         if (_settingsPopup != null) _settingsPopup.ProgressChanged += RefreshStageSelectLabel;
         if (_ambient != null) _ambient.StreakCompleted += OnStreakCompleted;
         GoalTracker.Changed += RefreshBadges;
+        CodexTracker.Changed += RefreshBadges;
 
         // 이전 버전 저장이나 메인 화면 밖에서 바뀐 진행으로 이미 조건을 넘긴 목표를 맞춘다.
         GoalTracker.Evaluate();
@@ -147,6 +149,7 @@ public class MainSceneUI : MonoBehaviour
     private void OnDestroy()
     {
         GoalTracker.Changed -= RefreshBadges;
+        CodexTracker.Changed -= RefreshBadges;
         if (_ambient != null) _ambient.StreakCompleted -= OnStreakCompleted;
     }
 
@@ -182,6 +185,7 @@ public class MainSceneUI : MonoBehaviour
     {
         if (_achievementBadge != null) _achievementBadge.SetActive(GoalTracker.HasClaimable(GoalKind.Achievement));
         if (_questBadge != null) _questBadge.SetActive(GoalTracker.HasClaimable(GoalKind.Quest));
+        if (_codexBadge != null) _codexBadge.SetActive(CodexTracker.HasClaimable);
     }
 
     private void OpenPopup(PopupBase popup)
