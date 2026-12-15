@@ -72,6 +72,9 @@ public class DataTextTests
 
         foreach (UpgradeDefinition upgrade in GameAssets.Upgrades.Items) yield return ($"업그레이드 {upgrade.Type}", upgrade.Name);
 
+        yield return ("도감 문구", CodexPopup.UnknownName);
+        yield return ("도감 문구", CodexPopup.UnknownText);
+        yield return ("도감 문구", CodexPopup.MetText);
         foreach (CodexPage page in GameAssets.Codex.Pages)
         {
             yield return ($"도감 {page.Id} 이름", page.Name);
