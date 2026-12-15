@@ -1,5 +1,5 @@
 {
-    "SourceHash": "e2382a9ca663148994c537e543cfad0f22b6a83502289ea5c230db3480c48549",
+    "SourceHash": "0b9bbee8fdc9da7a6f70f73e2fde1f7afe7dac1f23bd6c3f3aec57198d342ea1",
     "Goals": [
         {
             "Id": "Q01",
@@ -305,13 +305,13 @@
             "Kind": "Achievement",
             "Group": "",
             "Title": "탄막 파괴자",
-            "Description": "한 판에 적 탄 50개 상쇄",
+            "Description": "한 판에 적 탄 20개 상쇄",
             "Reward": 400,
             "Hidden": false,
             "Condition": "Run",
             "Stat": "",
             "Target": 0,
-            "Detail": "상쇄>=50"
+            "Detail": "상쇄>=20"
         },
         {
             "Id": "A09",
