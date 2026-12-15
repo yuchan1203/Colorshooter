@@ -17,12 +17,16 @@ public class GoldRewardConfig : ScriptableObject
     [Header("별")]
     [SerializeField, FormerlySerializedAs("PerNewStar")] private int _perNewStar = 20;
 
+    [Header("도감")]
+    [SerializeField] private int _codexReward = 100;
+
     public int PerKill => _perKill;
     public int FirstClearBase => _firstClearBase;
     public int FirstClearPerStage => _firstClearPerStage;
     public int ReplayClearBase => _replayClearBase;
     public int ReplayClearPerStage => _replayClearPerStage;
     public int PerNewStar => _perNewStar;
+    public int CodexReward => _codexReward;
 
     private static GoldRewardConfig _instance;
 

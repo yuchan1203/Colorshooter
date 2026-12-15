@@ -40,6 +40,7 @@ public class UIPaletteTests
 
         AssertColor("FFFFFF", _palette.RowFill, "목록 줄 바탕");
         AssertColor("EED6B4", _palette.RowEdge, "목록 줄 윤곽");
+        AssertColor("0D0B1D", _palette.Silhouette, "도감 실루엣");
         AssertColor("3B3566", _palette.EmptyFill, "빈 칸 바탕");
         AssertColor("2A2450", _palette.EmptyEdge, "빈 칸 윤곽");
         AssertColor("B9B4CC", _palette.LockedFill, "잠긴 노드 바탕");

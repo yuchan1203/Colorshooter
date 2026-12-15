@@ -1,0 +1,75 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// 도감 페이지 목록(GameDesign 8.11). 03.Data/CodexConfig에서 조정하고 GameAssets에 연결한다. 목록 순서가 페이지 순서다.
+// 새 적이나 보스를 더하면 페이지도 더해야 한다(CodexTests가 확인한다). Id는 저장 키라 바꾸지 않는다.
+[CreateAssetMenu(menuName = "ColorShooter/Codex Config", fileName = "CodexConfig")]
+public class CodexConfig : ScriptableObject
+{
+    [SerializeField] private List<CodexPage> _pages = new List<CodexPage>
+    {
+        new CodexPage("Normal", EnemyKind.Normal, "일반 슬라임", ColorType.Red,
+            "색을 삼키고 곧장 내려오는 가장 흔한 슬라임. 몸과 같은 색을 맞히면 색이 빠져요."),
+        new CodexPage("ZigZag", EnemyKind.ZigZag, "지그재그 슬라임", ColorType.Blue,
+            "지느러미를 펄럭이며 양쪽 벽에 통통 튕겨 내려와요. 움직일 자리를 미리 보고 쏘세요."),
+        new CodexPage("Elite", EnemyKind.Elite, "흰색 엘리트", ColorType.White,
+            "세 가지 색을 모두 삼킨 갑옷 슬라임. 빨강, 초록, 파랑을 모두 맞혀야 하고 부딪히면 두 배로 아파요."),
+        new CodexPage("Shooter", EnemyKind.Shooter, "사격 슬라임", ColorType.Red,
+            "위쪽에 멈춰 서서 자기 몸 색의 탄을 쏴요. 날아오는 탄도 같은 색으로 맞히면 사라져요."),
+        new CodexPage("Absorber", EnemyKind.Absorber, "흡수 슬라임", ColorType.Magenta,
+            "입이 아주 큰 먹보 슬라임. 틀린 색을 맞으면 두 가지 색을 한꺼번에 삼켜요."),
+        new CodexPage("Splitter", EnemyKind.Splitter, "분열 슬라임", ColorType.Yellow,
+            "두 덩이가 붙어 있는 슬라임. 터지면 삼킨 색의 수만큼 작은 슬라임으로 쪼개져요."),
+        new CodexPage("Chameleon", EnemyKind.Chameleon, "카멜레온 슬라임", ColorType.Green,
+            "잠시 뒤면 몸 색이 바뀌는 변덕쟁이. 몸을 떨면 곧 색이 바뀐다는 신호예요."),
+        new CodexPage("Diver", EnemyKind.Diver, "돌진 슬라임", ColorType.Red,
+            "붉은 점선으로 겨눈 뒤 뿔을 앞세워 빠르게 돌진해요. 점선이 멈추면 옆으로 피하세요."),
+        new CodexPage("Twin", EnemyKind.Twin, "쌍둥이 슬라임", ColorType.Magenta,
+            "선으로 이어진 하트 반쪽 두 마리. 한쪽이 맞은 색은 다른 쪽에도 똑같이 전해져요."),
+        new CodexPage("Medic", EnemyKind.Medic, "힐러 슬라임", ColorType.Green,
+            "머리에 고리를 단 치료사. 가까운 슬라임에게 빠진 색을 되돌려 주니 먼저 잡으세요."),
+        new CodexPage("Boss05", EnemyKind.Boss, "해변의 수문장", ColorType.White,
+            "왕관을 쓴 커다란 슬라임. 흰 껍질 두 겹을 한 겹씩 벗겨야 쓰러져요. 일반 슬라임을 불러내요.",
+            "보스 1", 2, 0.8f),
+        new CodexPage("Boss10", EnemyKind.Boss, "초원의 수문장", ColorType.White,
+            "흰 껍질 두 겹을 두르고 여러 슬라임을 불러내요. 틀린 색을 쏘면 벗긴 색이 다시 차올라요.",
+            "보스 2", 2, 0.85f),
+        new CodexPage("Boss15", EnemyKind.Boss, "언덕의 수문장", ColorType.White,
+            "껍질이 세 겹으로 늘고 색 탄을 쏘기 시작해요. 껍질이 깨질수록 탄이 많아지니 같은 색으로 막으세요.",
+            "보스 3", 3, 0.92f),
+        new CodexPage("Boss20", EnemyKind.Boss, "밤하늘의 수문장", ColorType.White,
+            "한동안 맞지 않으면 벗겨진 색이 되살아나요. 쉬지 말고 몰아치세요.",
+            "보스 4", 3, 0.96f),
+        new CodexPage("Boss25", EnemyKind.Boss, "무지개의 주인", ColorType.White,
+            "무지개를 통째로 삼킨 슬라임 왕. 탄과 레이저를 피하며 색이 되살아나기 전에 세 겹의 껍질을 벗기세요.",
+            "최종 보스", 3, 1f),
+    };
+
+    private static CodexConfig _instance;
+
+    // 도메인 리로드가 꺼져 있어 플레이를 다시 시작할 때 캐시를 지운다.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => _instance = null;
+
+    public static CodexConfig Instance
+    {
+        get
+        {
+            if (_instance == null) _instance = GameAssets.Codex;
+            if (_instance == null) _instance = CreateInstance<CodexConfig>();
+            return _instance;
+        }
+    }
+
+    public IReadOnlyList<CodexPage> Pages => _pages;
+
+    // Id로 페이지를 찾는다. 없으면 null.
+    public CodexPage Find(string id)
+    {
+        foreach (CodexPage page in _pages)
+        {
+            if (page.Id == id) return page;
+        }
+        return null;
+    }
+}

@@ -40,6 +40,9 @@ public class UIPalette : ScriptableObject
     [SerializeField] private Color _rowFill = Color.white;
     [SerializeField] private Color _rowEdge = Rgb(0xEED6B4);
 
+    [Header("도감에서 아직 처치하지 못한 적의 실루엣")]
+    [SerializeField] private Color _silhouette = Rgb(0x0D0B1D);
+
     [Header("빈 칸 (얻지 못한 별, 잃은 하트)")]
     [SerializeField] private Color _emptyFill = Rgb(0x3B3566);
     [SerializeField] private Color _emptyEdge = Rgb(0x2A2450);
@@ -110,6 +113,7 @@ public class UIPalette : ScriptableObject
 
     public Color RowFill => _rowFill;
     public Color RowEdge => _rowEdge;
+    public Color Silhouette => _silhouette;
     public Color EmptyFill => _emptyFill;
     public Color EmptyEdge => _emptyEdge;
     public Color LockedFill => _lockedFill;

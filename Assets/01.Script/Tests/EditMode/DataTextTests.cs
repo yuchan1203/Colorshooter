@@ -71,6 +71,12 @@ public class DataTextTests
         foreach (string color in GameNames.Colors.Keys) yield return ("색 이름", color);
 
         foreach (UpgradeDefinition upgrade in GameAssets.Upgrades.Items) yield return ($"업그레이드 {upgrade.Type}", upgrade.Name);
+
+        foreach (CodexPage page in GameAssets.Codex.Pages)
+        {
+            yield return ($"도감 {page.Id} 이름", page.Name);
+            yield return ($"도감 {page.Id} 설명", page.Description);
+        }
     }
 
     [Test]

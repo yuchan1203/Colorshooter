@@ -18,3 +18,4 @@ MonoBehaviour:
   _replayClearBase: 10
   _replayClearPerStage: 2
   _perNewStar: 20
+  _codexReward: 100
