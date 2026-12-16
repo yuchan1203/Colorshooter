@@ -83,6 +83,8 @@ public class SettingsPopup : ListPopup
 
         Header("화면"),
         Switch("화면 흔들림", () => GameSettings.ScreenShake, v => GameSettings.ScreenShake = v),
+        Switch("키보드 키 가이드", () => GameSettings.ShowKeyCaps, v => GameSettings.ShowKeyCaps = v,
+            "PC 키보드 키캡 표시 (J K L, ESC R Q)"),
 
         // 개발용 항목은 여기에만 둔다. 하위 항목은 개발자 모드가 켜져 있을 때만 보이고, 저장된 값은 그대로 남는다.
         Header("개발자", "에디터·디버그 빌드 전용", DevAvailable),

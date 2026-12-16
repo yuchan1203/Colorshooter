@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 게임 화면 일시정지 팝업(계속, 다시 도전, 스테이지 선택). GameHUD가 코드로 만든다.
@@ -17,8 +16,7 @@ public class PausePanel : MonoBehaviour
     private const float PanelHeight = 680f;  // 마지막 버튼 아래에 여백만 남긴다
     // 제목 리본이 패널 위로 75 튀어나와 있으므로, 리본까지 합친 덩어리가 화면 가운데에 오도록 패널을 이만큼 내린다.
     private const float PanelBaseY = -37f;
-    private const float KeyCapWidth = 88f;
-    private const float KeyCapHeight = 64f;  // 두께를 뺀 몸 높이
+    private const float KeyCapBodyHeight = 64f;  // 두께를 뺀 몸 높이
     private const float KeyCapGap = 20f;     // 키캡과 버튼 사이
 
     public event Action ResumeRequested;
@@ -27,7 +25,6 @@ public class PausePanel : MonoBehaviour
 
     private CanvasGroup _group;
     private RectTransform _panel;
-    private readonly List<GameObject> _keyCaps = new List<GameObject>();
     private Coroutine _anim;
 
     public bool IsOpen { get; private set; }
@@ -79,16 +76,8 @@ public class PausePanel : MonoBehaviour
     // 버튼과 같은 높이(위 끝 기준 y)의 왼쪽에 키캡을 둔다. 키캡도 버튼처럼 두께만큼 위에 떠 있어 몸 높이가 맞는다.
     private void AddKeyCap(string key, TMP_FontAsset font, float y)
     {
-        JellyBoxGraphic cap = MapUi.New<JellyBoxGraphic>($"Key{key}", _panel);
-        cap.Role = UIRole.Dark;
-        cap.raycastTarget = false;
-        float x = -ButtonWidth * 0.5f - KeyCapGap - KeyCapWidth * 0.5f;
-        MapUi.Place(cap.rectTransform, new Vector2(0.5f, 1f), new Vector2(x, y), new Vector2(KeyCapWidth, KeyCapHeight + cap.Depth));
-        TMP_Text label = JellyStyle.CreateText(cap.rectTransform, "Label", key, font, UiText.Small, Color.white,
-            new Vector2(0.5f, 0.5f), new Vector2(0f, cap.Depth * 0.5f + 2f), new Vector2(KeyCapWidth - 8f, 56f));
-        label.fontStyle = FontStyles.Bold;
-        JellyStyle.Label(label, UIRole.Dark);
-        _keyCaps.Add(cap.gameObject);
+        float x = -ButtonWidth * 0.5f - KeyCapGap - KeyCapView.DefaultWidth * 0.5f;
+        KeyCapView.Create(_panel, key, font, new Vector2(0.5f, 1f), new Vector2(x, y), bodyHeight: KeyCapBodyHeight);
     }
 
     // 계속하기는 재개 소리가 따로 나므로 클릭음을 붙이지 않는다.
@@ -144,8 +133,6 @@ public class PausePanel : MonoBehaviour
         IsOpen = true;
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
-        bool keyboard = Keyboard.current != null;
-        foreach (GameObject cap in _keyCaps) cap.SetActive(keyboard);
         Play(OpenRoutine());
     }
 

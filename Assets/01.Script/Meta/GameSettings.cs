@@ -11,6 +11,7 @@ public static class GameSettings
     private const string DevClearButtonKey = "ColorShooter.Settings.DevClearButton";
     private const string DevPaceDisplayKey = "ColorShooter.Settings.DevPaceDisplay";
     private const string ScreenShakeKey = "ColorShooter.Settings.ScreenShake";
+    private const string ShowKeyCapsKey = "ColorShooter.Settings.ShowKeyCaps";
 
     // 볼륨은 5% 단위(20칸)로 맞춘다.
     public const int VolumeSteps = 20;
@@ -18,6 +19,7 @@ public static class GameSettings
     private static float? _sfxVolume;
     private static float? _bgmVolume;
     private static bool? _screenShake;
+    private static bool? _showKeyCaps;
 
     // 도메인 리로드가 꺼져 있어도 플레이를 시작할 때마다 저장에서 다시 읽는다.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -26,6 +28,7 @@ public static class GameSettings
         _sfxVolume = null;
         _bgmVolume = null;
         _screenShake = null;
+        _showKeyCaps = null;
     }
 
 #if UNITY_EDITOR
@@ -83,6 +86,22 @@ public static class GameSettings
         {
             _screenShake = value;
             SetBool(ScreenShakeKey, value);
+        }
+    }
+
+    // PC용 키보드 키 가이드(KeyCapView: 발사 버튼 옆 J/K/L, 일시정지 팝업의 ESC/R/Q)를 보일지. 기본은 꺼짐.
+    // 켜면 키보드가 없어도 보인다(켜고 끄는 것은 사용자가 정한다).
+    public static bool ShowKeyCaps
+    {
+        get
+        {
+            if (_showKeyCaps == null) _showKeyCaps = SaveStore.GetInt(ShowKeyCapsKey, 0) == 1;
+            return _showKeyCaps.Value;
+        }
+        set
+        {
+            _showKeyCaps = value;
+            SetBool(ShowKeyCapsKey, value);
         }
     }
 
