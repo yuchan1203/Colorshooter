@@ -35,6 +35,7 @@ public class MainSceneUI : MonoBehaviour
 
     [Header("팝업")]
     [SerializeField] private PopupManager _popupManager;
+    [SerializeField] private GoldDisplay _goldDisplay;   // 골드 연출 층(GoldFxLayer)의 숫자·도착 자리
     [SerializeField] private CodexPopup _codexPopup;
     [SerializeField] private SettingsPopup _settingsPopup;
     [SerializeField] private StatsPopup _statsPopup;
@@ -88,6 +89,9 @@ public class MainSceneUI : MonoBehaviour
         if (_ambient != null) _ambient.StreakCompleted += OnStreakCompleted;
         GoalTracker.Changed += RefreshBadges;
         CodexTracker.Changed += RefreshBadges;
+
+        // 골드 연출(GameDesign 8.12)의 그림 층. 메인 캔버스 위에 별도 정렬 순서로 코드로 만든다.
+        if (_goldDisplay != null) GoldFxLayer.Create(_goldDisplay.GetComponentInParent<Canvas>().rootCanvas.transform, _goldDisplay);
 
         // 이전 버전 저장이나 메인 화면 밖에서 바뀐 진행으로 이미 조건을 넘긴 목표를 맞춘다.
         GoalTracker.Evaluate();

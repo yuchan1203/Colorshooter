@@ -21,7 +21,7 @@
 
 | 이름 | 위치 | 역할 |
 |---|---|---|
-| `GoldFx` | `UI/Common` 정적 진입점 | `Gain(출발 RectTransform, 금액)`, `Spend(도착 RectTransform, 금액)`. 연출 예약과 소비, 소리 훅 이벤트 |
+| `GoldFx` | `UI/Common` 정적 진입점 | `Reserve(종류, RectTransform, onFinished)` 하나가 진입점이다(금액은 지갑 변화량에서 정한다). 예약과 소비, 소리 훅 이벤트 |
 | `GoldFxLayer` | `UI/MainScene`(MaskableGraphic) | 코인·꼬리·반짝이·고리를 메시 하나로 그린다. 입력은 받지 않는다. 메인 캔버스 아래 별도 캔버스(정렬 순서 6, 올린 칩 5보다 위)에 코드로 만든다 |
 | `GoldFxMath` | `UI/Common` 순수 함수 | 금액 → 강도(0~1), 강도에 따른 연출 수치(8.12 표의 개수·크기·간격·반짝이·파티클·튐 세기), 코인별 금액 몫(합이 정확히 금액), 곡선 경로(2차 베지에), 출발 지연. EditMode 시험 대상. 모든 수치 상수는 여기 한 곳에 둔다 |
 | `GoldDisplay`(고침, 1단계 완료) | `UI/MainScene` | 표시값 제어 `BeginHold`·`EndHold`·`AddShown`·`SetShown`·`SyncToWallet`(굴리기 보류와 직접 올리고 내리기), 코인이 오가는 자리 `CoinAnchor`(칩 안 동전 아이콘), 튐·움찔 `Pulse` |
@@ -60,8 +60,8 @@
 - `GoldFxMath` + `GoldFxTests`: 몫의 합 = 금액, 경로 양 끝점, 출발 지연이 줄지 않음. 강도는 기준 금액 이하에서 0, 이상에서 1, 사이에서 금액이 클수록 같거나 커짐(단조), 금액 0 이하는 연출 없음, 강도 0과 1에서 코인 개수·파티클 수가 8.12 표의 양 끝 값과 같고 그 사이 값이 범위 안에 있음, 몫 분배가 코인 상한(16개)에서도 합이 금액과 같음.
 - 커밋: `refactor`(올리기 일반화), `feat`(`GoldDisplay` 표시값 제어), `feat`(`GoldFxMath`·시험) 셋으로 나눴다.
 
-### 2단계 — 레이어와 그림 `[ ]`
-- `GoldFxLayer`(코인·꼬리·반짝이·고리 그리기, 이동 갱신)와 생성(`MainSceneUI`), `GoldFx.Reserve`·`Gain`·`Spend`.
+### 2단계 — 레이어와 그림 `[x]`
+- `GoldFxLayer`(코인·꼬리·반짝이·고리 그리기, 이동 갱신)와 생성(`MainSceneUI._goldDisplay`), `GoldFx.Reserve`(예약·소비). `Gain`·`Spend`를 따로 두지 않고 `Reserve` 뒤 `CurrencyWallet.Add`·`TrySpend`를 부르는 것으로 같은 연출을 건다. 코인 움직임 상수와 곡선은 `GoldFxMath`에 있다. 조절점은 직선에서 260px보다 멀어지지 않는다(경로가 화면 밖으로 나가지 않게).
 - 팝업 연결 없이 `script_eval`로 임의 위치에서 `Gain`·`Spend`를 불러 모양과 경로를 먼저 확인한다. 금액 100·500·2,500·5,000을 차례로 불러 강도에 따라 개수·크기·반짝이가 달라지는 것도 이때 본다.
 - 커밋: `feat`
 

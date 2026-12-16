@@ -34,6 +34,39 @@ public static class GoldFxMath
     // 화면에 동시에 있는 코인 상한. 넘치는 분량은 연출 없이 숫자만 바로 반영한다.
     public const int MaxLiveCoins = 120;
 
+    // 코인 한 개의 움직임(강도와 상관없다). 시간은 초, 길이는 캔버스 단위(1080×1920 기준 화면 px)다.
+    public const float PopDuration = 0.18f;        // 얻을 때 버튼 위에서 튀어나오는 시간
+    public const float HoldMin = 0.1f;             // 튀어나온 뒤 머무는 시간(코인마다 이 사이에서 고른다)
+    public const float HoldMax = 0.2f;
+    public const float GainFlightTime = 0.55f;
+    public const float SpendFlightTime = 0.5f;
+    public const float SpendAppearTime = 0.12f;    // 쓸 때 칩에서 코인이 커지며 나타나는 시간
+    public const float CoinRadius = 26f;           // 크기 배율 1일 때의 반지름
+    public const float PopRise = 34f;              // 튀어나오며 솟는 높이
+    public const float GainBend = -0.22f;          // 경로가 직선에서 휘는 정도(거리 대비). 부호가 휘는 쪽
+    public const float SpendBend = -0.2f;
+    public const float BendJitter = 0.07f;         // 코인마다 휘는 정도가 이만큼 다르다
+    public const float MaxBendOffset = 260f;       // 거리가 멀어도 조절점이 직선에서 이보다 멀어지지 않는다(경로가 화면 밖으로 나가지 않게)
+    public const float SpinSpeed = 9f;             // 도는 속도(라디안/초). 폭이 줄었다 늘며 돈다
+    public const float MinSpinWidth = 0.18f;       // 옆면일 때도 이만큼의 폭은 남긴다
+
+    // 얻을 때 날아가는 속도 곡선: 느리게 출발해 가속한다. t, 결과 모두 0 ~ 1.
+    public static float GainFlightEase(float t)
+    {
+        t = Mathf.Clamp01(t);
+        return t * t;
+    }
+
+    // 쓸 때 날아가는 속도 곡선: 처음과 끝이 느리다.
+    public static float SpendFlightEase(float t)
+    {
+        t = Mathf.Clamp01(t);
+        return t * t * (3f - 2f * t);
+    }
+
+    // 코인이 도는 각도에서 가로 폭 비율(1 = 정면, MinSpinWidth = 옆면)
+    public static float SpinWidth(float angle) => Mathf.Max(MinSpinWidth, Mathf.Abs(Mathf.Cos(angle)));
+
     private const int GainCoinsMin = 6;
     private const int GainCoinsMax = 16;
     private const int SpendCoinsMin = 5;
@@ -99,6 +132,7 @@ public static class GoldFxMath
     public static float StartDelay(int index, float interval) => Mathf.Max(0, index) * interval;
 
     // 출발점과 도착점을 잇는 곡선의 조절점. 가운데에서 직선에 수직으로 거리의 bend배만큼 벗어난다(부호가 휘는 쪽).
+    // 벗어나는 거리는 MaxBendOffset까지만이다.
     public static Vector2 ControlPoint(Vector2 from, Vector2 to, float bend)
     {
         Vector2 delta = to - from;
@@ -106,7 +140,8 @@ public static class GoldFxMath
         if (length < 0.0001f) return from;
 
         Vector2 side = new Vector2(-delta.y, delta.x) / length;
-        return (from + to) * 0.5f + side * (length * bend);
+        float offset = Mathf.Clamp(length * bend, -MaxBendOffset, MaxBendOffset);
+        return (from + to) * 0.5f + side * offset;
     }
 
     // 2차 베지에 곡선 위의 점. t는 0 ~ 1로 자른다.

@@ -218,6 +218,50 @@ public class GoldFxTests
     }
 
     [Test]
+    public void 거리가_멀어도_조절점은_최대_거리까지만_벗어난다()
+    {
+        Vector2 from = Vector2.zero;
+        Vector2 to = new Vector2(0f, 3000f);
+
+        Vector2 control = GoldFxMath.ControlPoint(from, to, 0.3f);
+        // 위로 향할 때 양의 bend는 왼쪽이다.
+        Assert.AreEqual(-GoldFxMath.MaxBendOffset, control.x, Tolerance);
+        Assert.AreEqual(1500f, control.y, Tolerance);
+        Assert.AreEqual(GoldFxMath.MaxBendOffset, GoldFxMath.ControlPoint(from, to, -0.3f).x, Tolerance);
+    }
+
+    [Test]
+    public void 코인_도는_폭은_옆면에서도_조금_남는다()
+    {
+        for (float angle = 0f; angle < Mathf.PI * 4f; angle += 0.05f)
+        {
+            float width = GoldFxMath.SpinWidth(angle);
+            Assert.That(width, Is.InRange(GoldFxMath.MinSpinWidth, 1f));
+        }
+        Assert.AreEqual(1f, GoldFxMath.SpinWidth(0f), Tolerance);
+    }
+
+    [Test]
+    public void 날아가는_속도_곡선은_0에서_1로_끝나고_줄지_않는다()
+    {
+        foreach (System.Func<float, float> ease in new System.Func<float, float>[] { GoldFxMath.GainFlightEase, GoldFxMath.SpendFlightEase })
+        {
+            Assert.AreEqual(0f, ease(0f), Tolerance);
+            Assert.AreEqual(1f, ease(1f), Tolerance);
+            Assert.AreEqual(0f, ease(-1f), Tolerance);
+            Assert.AreEqual(1f, ease(2f), Tolerance);
+
+            float previous = -1f;
+            for (float t = 0f; t <= 1f; t += 0.01f)
+            {
+                float v = ease(t);
+                Assert.GreaterOrEqual(v, previous);
+                previous = v;
+            }
+        }
+    }
+
+    [Test]
     public void 휜_곡선도_직선_거리보다_가운데가_벗어난다()
     {
         Vector2 from = Vector2.zero;

@@ -8084,6 +8084,7 @@ MonoBehaviour:
   _questBadge: {fileID: 610276245}
   _codexBadge: {fileID: 1931627874}
   _popupManager: {fileID: 694341837}
+  _goldDisplay: {fileID: 230450106}
   _codexPopup: {fileID: 1998085710}
   _settingsPopup: {fileID: 1296630636}
   _statsPopup: {fileID: 870779448}

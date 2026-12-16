@@ -63,6 +63,19 @@ public class GoldDisplay : MonoBehaviour
         SetShown(CurrencyWallet.Gold);
     }
 
+    // 보류 중이라 굴리지 못한 채 보류가 풀렸을 때(연출 없이 끝난 예약) 지금 보유 골드까지 굴린다.
+    public void RollToWallet()
+    {
+        if (_holds > 0 || !isActiveAndEnabled) return;
+
+        int gold = CurrencyWallet.Gold;
+        if (gold == _shown) return;
+
+        StopRoll();
+        transform.localScale = Vector3.one;
+        _anim = StartCoroutine(Count(_shown, gold, gold > _shown));
+    }
+
     // 칩이 튀거나(peakScale > 1) 움찔한다(peakScale < 1). 처음 크기에서 시작해 peakScale까지 갔다가 1로 돌아온다.
     public void Pulse(float peakScale)
     {
