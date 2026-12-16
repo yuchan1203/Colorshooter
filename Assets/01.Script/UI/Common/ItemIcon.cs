@@ -11,6 +11,9 @@ public class ItemIcon : MonoBehaviour
     private float _side;
     private int _sparkleCount;
     private float _alpha = 1f;
+    private bool _silhouette;
+
+    private const float SilhouetteScale = 0.87f;   // 윤곽 실루엣을 물체 크기로 줄이는 배율(등급 윤곽 띠만큼)
 
     public ItemType Type { get; private set; } = (ItemType)(-1);
 
@@ -42,18 +45,22 @@ public class ItemIcon : MonoBehaviour
         return image;
     }
 
-    public void Show(ItemType type)
+    // silhouette: 도감의 만남 페이지. 물체를 한 색(UIPalette.Silhouette)으로 칠하고 등급 윤곽·반짝임은 그리지 않는다(GameDesign 8.11.1).
+    public void Show(ItemType type, bool silhouette = false)
     {
-        if (Type == type) return;
+        if (Type == type && _silhouette == silhouette) return;
         Type = type;
+        _silhouette = silhouette;
 
+        // 실루엣은 흰 윤곽 실루엣을 그 색으로 칠해 쓴다. 물체 그림에 색을 곱하면 짙은 윤곽선이 더 검게 비친다.
         ItemArtSet art = ItemArtSet.Load();
-        ItemGradeDefinition grade = type.Grade();
+        ItemGradeDefinition grade = silhouette ? null : type.Grade();
         _body.sprite = art != null ? art.Get(type) : null;
         _edge.sprite = art != null ? art.GetEdge(type) : null;
-        _edge.color = grade != null ? grade.Color : Color.clear;
-        _body.enabled = _body.sprite != null;
-        _edge.enabled = _edge.sprite != null && grade != null;
+        _edge.color = silhouette ? GameAssets.UIPalette.Silhouette : grade != null ? grade.Color : Color.clear;
+        _body.enabled = _body.sprite != null && !silhouette;
+        _edge.enabled = _edge.sprite != null && (silhouette || grade != null);
+        _edge.rectTransform.localScale = Vector3.one * (silhouette ? SilhouetteScale : 1f);
 
         _sparkleCount = grade != null && art != null && art.Sparkle != null ? Mathf.Min(grade.Sparkles, _sparkles.Length) : 0;
         for (int i = 0; i < _sparkles.Length; i++)

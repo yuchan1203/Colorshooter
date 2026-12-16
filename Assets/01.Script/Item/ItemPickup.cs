@@ -11,6 +11,8 @@ public class ItemPickup : MonoBehaviour
     [SerializeField] private SpriteRenderer _shadow;
 
     public static event System.Action<ItemType> Collected;
+    // 떨어지거나 보급품으로 내려오기 시작할 때(아이템 도감의 만남, GameDesign 8.11.1)
+    public static event System.Action<ItemType> Appeared;
 
     private static readonly List<ItemPickup> _all = new List<ItemPickup>();
     private static StageBackground _background;
@@ -81,6 +83,7 @@ public class ItemPickup : MonoBehaviour
         _airHeight = fromSky ? SupplyHeight : PopHeight;
         _idlePhase = Random.value * 10f;
         Apply();
+        Appeared?.Invoke(type);
     }
 
     // 등급 윤곽(몸통 뒤)과 반짝임(몸통 앞)을 몸통의 자식으로 붙여 찌그러짐·높이를 함께 따른다.

@@ -6,12 +6,13 @@ public enum CodexState
 {
     Unknown = 0,   // 아직 못 만남
     Met = 1,       // 화면에 나타남: 실루엣
-    Killed = 2,    // 처치함: 전부 공개, 보상 받기 가능
+    Killed = 2,    // 처치함(아이템은 먹음): 전부 공개, 보상 받기 가능
     Claimed = 3    // 보상을 받음
 }
 
-// 도감 기록과 보상(GameDesign 8.11). 상태는 MetaProfile에 저장된다.
+// 도감 기록과 보상(GameDesign 8.11 슬라임, 8.11.1 아이템). 상태는 MetaProfile에 저장된다.
 // 누적 처치 통계(StatsData.KillsByKind)에는 도감이 생기기 전 기록이 섞여 있어 쓰지 않는다.
+// 아이템 페이지는 ItemConfig의 아이템 줄마다 하나이고(따로 페이지 목록을 두지 않는다), 같은 저장 목록에 ItemPageId로 들어간다.
 public static class CodexTracker
 {
     // 상태가 바뀌었을 때. 도감 팝업과 메인 화면 빨간 점이 구독한다.
@@ -23,7 +24,15 @@ public static class CodexTracker
         return record != null ? (CodexState)record.State : CodexState.Unknown;
     }
 
-    public static bool HasClaimable
+    // 아이템 페이지의 저장 키. 아이템 종류 값(숫자)으로 만들어 슬라임 페이지 Id와 겹치지 않고, 종류 이름을 바꿔도 그대로다.
+    public static string ItemPageId(ItemType type) => "Item" + (int)type;
+
+    public static CodexState ItemState(ItemType type) => State(ItemPageId(type));
+
+    // 메인 화면 도감 버튼의 빨간 점: 두 탭 중 하나라도 받을 보상이 있으면.
+    public static bool HasClaimable => HasClaimableSlimes || HasClaimableItems;
+
+    public static bool HasClaimableSlimes
     {
         get
         {
@@ -35,10 +44,39 @@ public static class CodexTracker
         }
     }
 
+    public static bool HasClaimableItems
+    {
+        get
+        {
+            foreach (ItemDefinition item in ItemConfig.Instance.Items)
+            {
+                if (ItemState(item.Type) == CodexState.Killed) return true;
+            }
+            return false;
+        }
+    }
+
     // 끝난 판의 기록을 반영한다. 저장은 호출한 쪽(StageSettlement)이 한 번에 한다.
     public static void Record(RunStats run)
     {
-        if (Apply(MetaProfile.Data.Codex, CodexConfig.Instance.Pages, run)) Changed?.Invoke();
+        bool slimes = Apply(MetaProfile.Data.Codex, CodexConfig.Instance.Pages, run);
+        bool items = ApplyItems(MetaProfile.Data.Codex, ItemConfig.Instance.Items, run);
+        if (slimes || items) Changed?.Invoke();
+    }
+
+    // 판에서 본 아이템은 만남, 먹은 아이템은 획득(Killed)으로 올린다. 내리지는 않는다. 바뀐 것이 있으면 true.
+    public static bool ApplyItems(List<CodexRecord> records, IReadOnlyList<ItemDefinition> items, RunStats run)
+    {
+        bool changed = false;
+        foreach (ItemDefinition item in items)
+        {
+            if (item == null) continue;
+            CodexState reached = run.CollectedItems.Contains(item.Type) ? CodexState.Killed
+                : run.SeenItems.Contains(item.Type) ? CodexState.Met
+                : CodexState.Unknown;
+            changed |= Raise(records, ItemPageId(item.Type), reached);
+        }
+        return changed;
     }
 
     // 판에서 만나고 처치한 종류로 상태를 올린다. 내리지는 않는다. 바뀐 것이 있으면 true. 저장소를 건드리지 않아 테스트가 바로 부른다.
@@ -54,32 +92,49 @@ public static class CodexTracker
             CodexState reached = run.KillsByKind[kind] > 0 ? CodexState.Killed
                 : run.SeenKinds[kind] ? CodexState.Met
                 : CodexState.Unknown;
-            if (reached == CodexState.Unknown) continue;
-
-            CodexRecord record = Find(records, page.Id);
-            if (record == null)
-            {
-                record = new CodexRecord { Id = page.Id };
-                records.Add(record);
-            }
-            if (record.State >= (int)reached) continue;
-
-            record.State = (int)reached;
-            changed = true;
+            changed |= Raise(records, page.Id, reached);
         }
         return changed;
+    }
+
+    private static bool Raise(List<CodexRecord> records, string id, CodexState reached)
+    {
+        if (reached == CodexState.Unknown) return false;
+
+        CodexRecord record = Find(records, id);
+        if (record == null)
+        {
+            record = new CodexRecord { Id = id };
+            records.Add(record);
+        }
+        if (record.State >= (int)reached) return false;
+
+        record.State = (int)reached;
+        return true;
     }
 
     // 처치한 페이지의 보상을 한 번 지급한다. 받았으면 true.
     public static bool Claim(string id)
     {
         if (CodexConfig.Instance.Find(id) == null) return false;
+        return Pay(id, GoldRewardConfig.Instance.CodexReward);
+    }
 
+    // 먹은 아이템 페이지의 보상(등급 줄의 도감 보상)을 한 번 지급한다. 받았으면 true.
+    public static bool ClaimItem(ItemType type)
+    {
+        ItemGradeDefinition grade = type.Grade();
+        if (grade == null) return false;
+        return Pay(ItemPageId(type), grade.CodexReward);
+    }
+
+    private static bool Pay(string id, int reward)
+    {
         CodexRecord record = Find(MetaProfile.Data.Codex, id);
         if (record == null || record.State != (int)CodexState.Killed) return false;
 
         record.State = (int)CodexState.Claimed;
-        CurrencyWallet.Add(GoldRewardConfig.Instance.CodexReward, save: false);
+        CurrencyWallet.Add(reward, save: false);
         MetaProfile.Save();
         Changed?.Invoke();
         return true;

@@ -163,4 +163,70 @@ public class CodexTests
         foreach (string id in new[] { "Boss05", "Boss15", "Boss20", "Boss25" })
             Assert.AreEqual(0, StateOf(records, id), id);
     }
+
+    // ── 아이템 도감(GameDesign 8.11.1) ──
+
+    [Test]
+    public void 아이템_페이지는_아이템마다_하나이고_슬라임_페이지와_Id가_겹치지_않는다()
+    {
+        IReadOnlyList<ItemDefinition> items = GameAssets.Items.Items;
+        List<string> itemIds = items.Select(i => CodexTracker.ItemPageId(i.Type)).ToList();
+        Assert.AreEqual(items.Count, itemIds.Distinct().Count(), "아이템 페이지 Id가 겹친다");
+        Assert.IsEmpty(itemIds.Intersect(LoadAsset().Pages.Select(p => p.Id)), "슬라임 페이지와 겹치는 Id");
+        Assert.AreEqual(12, new ItemCodexBook().Count);
+    }
+
+    [Test]
+    public void 아이템_도감은_등급마다_한_줄이고_윗줄이_일반이다()
+    {
+        ItemCodexBook book = new ItemCodexBook();
+        Assert.AreEqual(6, book.RowLength(0));
+        Assert.AreEqual(6, book.RowLength(1));
+        Assert.AreEqual(ItemType.Sponge, book.Type(0));
+        Assert.AreEqual(ItemType.BigSponge, book.Type(6));
+        for (int i = 0; i < book.Count; i++)
+            Assert.AreEqual(book.Row(i) == 0, book.Type(i).IsBaseGrade(), $"{i + 1}쪽 {book.Type(i)}");
+    }
+
+    [Test]
+    public void 아이템_보상은_일반_100_영웅_200이고_합이_1800이다()
+    {
+        ItemCodexBook book = new ItemCodexBook();
+        int total = 0;
+        for (int i = 0; i < book.Count; i++)
+        {
+            Assert.AreEqual(book.Type(i).IsBaseGrade() ? 100 : 200, book.Reward(i), book.Type(i).ToString());
+            total += book.Reward(i);
+        }
+        Assert.AreEqual(1800, total);
+    }
+
+    [Test]
+    public void 본_아이템은_만남_먹은_아이템은_획득이_된다()
+    {
+        RunStats run = Run();
+        run.SeenItems.Add(ItemType.Sponge);
+        run.SeenItems.Add(ItemType.Prism);
+        run.CollectedItems.Add(ItemType.Prism);
+        List<CodexRecord> records = new List<CodexRecord>();
+
+        Assert.IsTrue(CodexTracker.ApplyItems(records, GameAssets.Items.Items, run));
+
+        Assert.AreEqual((int)CodexState.Met, StateOf(records, CodexTracker.ItemPageId(ItemType.Sponge)));
+        Assert.AreEqual((int)CodexState.Killed, StateOf(records, CodexTracker.ItemPageId(ItemType.Prism)));
+        Assert.AreEqual(0, StateOf(records, CodexTracker.ItemPageId(ItemType.PotLid)));
+    }
+
+    [Test]
+    public void 받음인_아이템_페이지는_다시_먹어도_그대로다()
+    {
+        string id = CodexTracker.ItemPageId(ItemType.Bandage);
+        List<CodexRecord> records = new List<CodexRecord> { new CodexRecord { Id = id, State = (int)CodexState.Claimed } };
+        RunStats run = Run();
+        run.SeenItems.Add(ItemType.Bandage);
+        run.CollectedItems.Add(ItemType.Bandage);
+
+        Assert.IsFalse(CodexTracker.ApplyItems(records, GameAssets.Items.Items, run));
+        Assert.AreEqual((int)CodexState.Claimed, StateOf(records, id));
+    }
 }

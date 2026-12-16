@@ -80,6 +80,14 @@ public class DataTextTests
             yield return ($"도감 {page.Id} 이름", page.Name);
             yield return ($"도감 {page.Id} 설명", page.Description);
         }
+
+        // 아이템 도감(8.11.1): 탭 이름, 모름·만남 문구, 아이템 설명, 등급 판 글자
+        yield return ("도감 탭", new SlimeCodexBook().TabName);
+        yield return ("도감 탭", new ItemCodexBook().TabName);
+        yield return ("아이템 도감 문구", CodexPopup.ItemUnknownText);
+        yield return ("아이템 도감 문구", CodexPopup.ItemMetText);
+        foreach (ItemDefinition item in GameAssets.Items.Items) yield return ($"아이템 도감 {item.Type} 설명", item.Description);
+        foreach (ItemGradeDefinition grade in GameAssets.Items.Grades) yield return ($"등급 {grade.Id}", grade.Name);
     }
 
     [Test]
