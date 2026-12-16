@@ -7,7 +7,8 @@ using UnityEngine.UI;
 // 화살표는 UI 글꼴에 → 글자가 없어(폴백 글꼴에서 가져오면 ThirdParty 에셋이 바뀐다) 아이콘으로 그린다.
 // 카드는 처음 열 때 코드로 만들고, 열 때마다 보이는 항목(클리어 수 조건)을 다시 골라 늘어놓는다.
 // 버튼을 누르면 확인 없이 바로 산다. 골드가 모자라면 버튼이 흐려지고, 최대 레벨이면 버튼 자리에 MAX를 보인다.
-// 제목 아래 보유 골드(GoldDisplay)는 씬에 있고, 사면 굴러 내려간다.
+// 보유 골드는 팝업 안에 따로 두지 않는다. 메인 화면 왼쪽 위 골드(GoldDisplay)를 열려 있는 동안 어두운 막 위로 올려 보이고,
+// 사면 그 숫자가 굴러 내려간다. 막이 완전히 사라진 뒤(팝업이 꺼질 때)에 원래 자리로 내린다.
 public class UpgradePopup : ListPopup
 {
     private const float RowHeight = 150f;
@@ -37,6 +38,8 @@ public class UpgradePopup : ListPopup
         public GameObject MaxBox;
     }
 
+    [SerializeField] private GoldDisplay _headerGold;   // 메인 화면 왼쪽 위 보유 골드
+
     private readonly List<CardView> _cards = new List<CardView>();
 
     protected override string TitleText => "업그레이드";
@@ -45,12 +48,14 @@ public class UpgradePopup : ListPopup
     {
         UpgradeShop.Changed += OnUpgradeChanged;
         CurrencyWallet.Changed += OnGoldChanged;
+        if (_headerGold != null) _headerGold.SetRaised(true);
     }
 
     private void OnDisable()
     {
         UpgradeShop.Changed -= OnUpgradeChanged;
         CurrencyWallet.Changed -= OnGoldChanged;
+        if (_headerGold != null) _headerGold.SetRaised(false);
     }
 
     protected override void RefreshList()
