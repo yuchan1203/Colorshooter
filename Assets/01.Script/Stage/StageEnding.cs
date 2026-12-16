@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 판이 끝난 뒤의 연출(GameDesign 7). 클리어면 마지막 처치 자리에 피니시 히트스톱을 준 뒤 플레이어가 달려 나가고,
-// 게임오버면 시간을 멈추고 플레이어가 쓰러진 뒤 결과 팝업을 띄운다. 결과 팝업 연출이 끝나면 새로 이룬 목표를 알린다.
+// 게임오버면 시간을 멈추고 플레이어가 쓰러진 뒤 결과 팝업을 띄운다. 새로 이룬 목표는 클리어면 정산 직후 바로, 게임오버면 결과 팝업 연출이 끝난 뒤 알린다.
 // 언제 끝나는지와 판 상태·정산은 StageManager가 정하고, 코루틴은 StageManager에서 돈다.
 public class StageEnding
 {
@@ -43,13 +43,14 @@ public class StageEnding
         Juice.StageClear(campaignClear);
     }
 
-    // 클리어 정산 뒤 결과 팝업을 늦게 띄운다.
+    // 클리어 정산 직후 목표 알림을 바로 띄우고(결과 팝업의 별·골드 연출을 기다리지 않는다), 결과 팝업은 늦게 띄운다.
     public void ShowClear(StageSettlement.Result settlement, bool campaignClear, bool hasNext)
     {
+        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals);
+
         string title = campaignClear ? "CAMPAIGN CLEAR!" : "STAGE CLEAR!";
         string subtitle = campaignClear ? "모든 색을 되찾았습니다" : _stageTitle;
-        _host.StartCoroutine(ShowClearLater(title, subtitle, settlement.Stage, settlement.Gold.Total, hasNext,
-            settlement.NewGoals, _score.FinishBig));
+        _host.StartCoroutine(ShowClearLater(title, subtitle, settlement.Stage, settlement.Gold.Total, hasNext, _score.FinishBig));
     }
 
     // 게임오버 정산 뒤 시간을 멈추고 플레이어를 쓰러뜨린 다음 결과 팝업을 늦게 띄운다.
@@ -61,8 +62,7 @@ public class StageEnding
     }
 
     // 피니시 히트스톱 뒤 플레이어가 달려 나가기 시작하고, 달려 나가는 중에 결과 팝업을 띄운다(실제 시간으로 잰다).
-    private IEnumerator ShowClearLater(string title, string subtitle, StageResult result, int gold, bool hasNext,
-        IReadOnlyList<GoalAchievement> newGoals, bool boss)
+    private IEnumerator ShowClearLater(string title, string subtitle, StageResult result, int gold, bool hasNext, bool boss)
     {
         yield return new WaitForSecondsRealtime(FinishHold);
         if (_playerLook != null) _playerLook.RunOut(RunOutTime);
@@ -75,8 +75,6 @@ public class StageEnding
         {
             _hud.ShowCenter($"{title}\n점수 {_score.Score}\n\nR 다시 도전\nEsc 스테이지 선택");
         }
-
-        if (_goalToasts != null) _goalToasts.Enqueue(newGoals, ResultSequencePlaying);
     }
 
     // 시간이 멈춘 화면에서 플레이어가 쓰러지는 것을 보인 뒤 결과 팝업을 띄운다(실제 시간으로 기다린다).
@@ -88,6 +86,6 @@ public class StageEnding
         if (_goalToasts != null) _goalToasts.Enqueue(newGoals, ResultSequencePlaying);
     }
 
-    // 목표 알림은 결과 팝업의 별·골드·최고 기록 연출이 끝난 뒤 띄워 소리가 겹치지 않게 한다.
+    // 게임오버의 목표 알림은 결과 팝업의 별·골드 연출이 끝난 뒤 띄워 소리가 겹치지 않게 한다(클리어는 판이 끝나자마자 띄운다).
     private bool ResultSequencePlaying() => _resultPanel != null && _resultPanel.IsPlayingSequence;
 }

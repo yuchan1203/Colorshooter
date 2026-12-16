@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 // 스테이지 결과 팝업(클리어, 캠페인 클리어, 게임오버). 글 판에 메뉴 색 리본, 집·다시는 메뉴 색 원, 다음은 슬라임(GameDesign 7.3).
 // 판·버튼 그림은 씬에 저장되어 있고, 글자색·밑그림자·누름 출렁임은 여기서 입힌다. 게임오버 때는 timeScale이 0이므로 모든 연출은 unscaled 시간으로 돈다.
-// 소리는 클리어 징글(Juice) 위에 별 → 골드 → 최고 기록 순서로 겹치지 않게 낸다. 목표 알림은 이 연출이 끝난 뒤(IsPlayingSequence) 뜬다.
+// 소리는 클리어 징글(Juice) 위에 별 → 골드 → 최고 기록 순서로 겹치지 않게 낸다. 게임오버의 목표 알림은 이 연출이 끝난 뒤(IsPlayingSequence) 뜬다(클리어는 판이 끝나자마자 떠서 이 연출과 함께 난다).
 public class StageResultPanel : MonoBehaviour
 {
     private const float StarStartDelay = 0.3f;

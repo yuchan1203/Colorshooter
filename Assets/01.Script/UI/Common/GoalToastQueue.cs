@@ -9,7 +9,7 @@ using UnityEngine;
 // 게임오버 때는 timeScale이 0이므로 모든 연출은 unscaled 시간으로 돈다.
 public class GoalToastQueue : MonoBehaviour
 {
-    private const float StartDelay = 0.2f;      // 결과 팝업의 별·골드 연출이 끝난 뒤 시작
+    private const float StartDelay = 0.2f;      // 알림을 받은 뒤(필요하면 waitWhile이 끝난 뒤) 시작까지 기다리는 시간
     private const float Interval = 0.55f;       // 알림 사이 간격
     private const float Lifetime = 2.2f;
     private const float PopDuration = 0.25f;
