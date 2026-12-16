@@ -37,7 +37,7 @@ paths:
 - 새 적 종류나 보스를 더하면 페이지도 더해야 한다. `CodexTests`가 보스와 폐기 종류(`GameNames.RetiredEnemies`)를 뺀 모든 `EnemyKind`에 페이지가 하나씩 있는지, 캠페인의 보스 스테이지마다 `BossName`이 같은 보스 페이지(고리 수 = `Boss.Shells`, 크기 = `Boss.Scale`)가 있는지 확인한다.
 - 기록 흐름: `Enemy.Appeared`(게임 영역 안으로 처음 들어올 때)·`Enemy.Killed` → `RunStats`(`SeenKinds`, `KillsByKind`, `BossName`) → 판 종료 때 `StageSettlement`가 `CodexTracker.Record`로 `ProfileData.Codex`(`CodexRecord`: Id, State)에 올리고 기존 저장에 함께 쓴다. 상태(`CodexState`: 모름·만남·처치·받음)는 내려가지 않고 숫자로 저장되므로 값을 바꾸지 않는다. 보스는 종류가 모두 같아 이 판의 보스 이름(`RunStats.BossName`)으로 페이지를 가린다.
 - 누적 처치 통계(`StatsData.KillsByKind`)는 도감이 생기기 전 기록이 섞여 있어 도감 판정에 쓰지 않는다. 처음 저장은 모두 「모름」에서 시작하고 프로필 버전은 올리지 않았다(칸을 더하기만 했다). 진행 초기화(`MetaProfile.ResetAll`)가 지우고 `CodexTracker.NotifyReset`으로 화면을 갱신한다.
-- 보상은 `CodexTracker.Claim`이 처치한 페이지에서 한 번 지급한다(`GoldRewardConfig.CodexReward`, 100G). 상태가 바뀌면 `CodexTracker.Changed`로 도감 팝업과 메인 화면 빨간 점(`MainSceneUI._codexBadge`)이 갱신된다.
+- 보상은 `CodexTracker.Claim`이 처치한 페이지에서 한 번 지급한다(`GoldRewardConfig.CodexReward`, 100G). 상태가 바뀌면 `CodexTracker.Changed`로 도감 팝업과 메인 화면 빨간 점(메뉴 목록 `MainSceneUI.MenuEntries`의 `HasClaimableSlimes`·`HasClaimableItems`)이 갱신된다.
 - 시험은 `CodexTracker.Apply`(저장소를 건드리지 않음)로 판 기록 반영을 확인하고, 플레이 시험은 저장 백업 후 GameScene에서 `Enemy.All`·`BossEnemy.Current`에 `PopByItem()`을 불러 게임오버·클리어로 정산한다.
 
 ## 목표(퀘스트·업적) 시스템

@@ -17,11 +17,11 @@ public struct CodexTag
     }
 }
 
-// 도감 팝업의 탭 하나(GameDesign 8.11 슬라임, 8.11.1 아이템). 팝업(CodexPopup)은 틀만 그리고, 페이지 수·상태·글·그림·보상은 탭마다 여기서 꺼낸다.
-// 새 도감을 더하려면 이것을 잇는 클래스를 만들어 CodexPopup의 탭 목록에 더한다.
+// 도감 하나(GameDesign 8.11 슬라임, 8.11.1 아이템). 팝업(CodexPopup)은 틀만 그리고, 페이지 수·상태·글·그림·보상은 도감마다 여기서 꺼낸다.
+// 새 도감을 더하려면 이것을 잇는 클래스와 CodexKind 값을 더하고, 씬에 팝업을 하나 두어 메인 화면 메뉴 목록에 한 줄 더한다.
 public abstract class CodexBook
 {
-    public abstract string TabName { get; }
+    public abstract string Title { get; }          // 팝업 제목 리본·메뉴 이름
     public abstract int Count { get; }
     public abstract string UnknownText { get; }   // 모름 페이지의 설명
     public abstract string MetText { get; }       // 만남 페이지의 설명

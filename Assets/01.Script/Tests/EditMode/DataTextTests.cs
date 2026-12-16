@@ -81,9 +81,9 @@ public class DataTextTests
             yield return ($"도감 {page.Id} 설명", page.Description);
         }
 
-        // 아이템 도감(8.11.1): 탭 이름, 모름·만남 문구, 아이템 설명, 등급 판 글자
-        yield return ("도감 탭", new SlimeCodexBook().TabName);
-        yield return ("도감 탭", new ItemCodexBook().TabName);
+        // 도감 제목(메뉴 이름과 같다), 슬라임 분류, 아이템 도감(8.11.1)의 모름·만남 문구, 아이템 설명, 등급 판 글자
+        yield return ("도감 제목", new SlimeCodexBook().Title);
+        yield return ("도감 제목", new ItemCodexBook().Title);
         SlimeCodexBook slimes = new SlimeCodexBook();
         for (int i = 0; i < slimes.Count; i++) yield return ("슬라임 분류", slimes.GroupName(slimes.Group(i)));
         yield return ("아이템 도감 문구", CodexPopup.ItemUnknownText);

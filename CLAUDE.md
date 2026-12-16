@@ -48,11 +48,11 @@ Assets/
 │  ├─ UI/
 │  │  ├─ Common/     젤리 톤 스타일(색 역할 UIPalette·UIRole, 도우미 JellyStyle·UiText, 글자 뒤 판 TextBacking), 움직임(JellyMotion, 버튼 누름 JellyPress, 슬라임 출렁임 SlimeIdle, 슬라임 만들기 SlimeUi), 코드로 UI 만들기(MapUi, MapArt), 키보드 키캡(KeyCapView), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue), 골드 연출 계산·예약(GoldFxMath, GoldFx)
 │  │  ├─ Graphic/    벡터 그래픽(톤 윤곽 판 JellyBoxGraphic, 슬라임 SlimeGraphic·SlimeEyes, 배경 BackdropGraphic, 아이콘 IconGraphic, 로고 버블 글자 BubbleLetterGraphic·BubbleGlyphs, 그 밖의 *Graphic, 공용 도형 VectorShapes·JellyShapes)
-│  │  ├─ MainScene/  메인 화면(MainSceneUI, 로고 BubbleLogo, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay, 골드 연출 그림 층 GoldFxLayer)
+│  │  ├─ MainScene/  메인 화면(MainSceneUI, 메뉴 버튼 MainMenuButton·열 배치 MainMenuLayout, 로고 BubbleLogo, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay, 골드 연출 그림 층 GoldFxLayer)
 │  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, StarTwinkle)
 │  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, 발사 버튼(FireButtonColumn·FireButton), 결과 팝업(StageResultPanel), 조이스틱 그림(JoystickArt, 게임 중 표시 JoystickView)
 │  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)
-│  │  └─ Popup/      PopupBase, PopupManager, 목록 팝업 공용 틀(ListPopup), 도감(CodexPopup, 그림 CodexPicture)·환경설정·통계·목표 목록·업그레이드 팝업, ResetConfirmButton
+│  │  └─ Popup/      PopupBase, PopupManager, 목록 팝업 공용 틀(ListPopup), 도감(CodexPopup, 도감별 내용 CodexBook·SlimeCodexBook·ItemCodexBook, 미니 아이콘 묶음 CodexSheets, 그림 CodexPicture)·환경설정·통계·목표 목록·업그레이드 팝업, ResetConfirmButton
 │  ├─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 엑셀 읽기(XlsxReader)·파일 도구(SheetFiles)·반영 시점(SheetSource), 에디터 저장 백업·복원(PrefsBackup)
 │  └─ Tests/EditMode/ EditMode 테스트(색 규칙, 한 판 조건식, 시트 검증·생성 파일 일치, 이름 표와 목록 시트, 데이터 문구 글꼴·안내 카드 공식, 저장 데이터, 에셋 무결성)
 ├─ 02.Prefab/        적, 탄, 아이템

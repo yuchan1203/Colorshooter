@@ -4,13 +4,13 @@ using UnityEngine;
 // 슬라임 도감 탭(GameDesign 8.11). 페이지는 CodexConfig 순서이고, 분류는 일반 슬라임과 보스다.
 public sealed class SlimeCodexBook : CodexBook
 {
-    private const float PictureUnit = 250f;   // 1유닛의 화면 크기(px)
+    private const float PictureUnit = 280f;   // 1유닛의 화면 크기(px)
     private const float MiniArtRatio = 0.69f; // 미니 아이콘 판에 대한 그림의 긴 변
     private const int Boss = 1;
 
     private static IReadOnlyList<CodexPage> Pages => CodexConfig.Instance.Pages;
 
-    public override string TabName => "슬라임";
+    public override string Title => "슬라임 도감";
     public override int Count => Pages.Count;
     public override string UnknownText => CodexPopup.UnknownText;
     public override string MetText => CodexPopup.MetText;

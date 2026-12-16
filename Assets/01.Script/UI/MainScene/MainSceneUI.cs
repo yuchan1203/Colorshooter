@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -6,7 +7,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
-// 메인 화면: 로고, 양옆 서브 메뉴(왼쪽 도감·업적·퀘스트, 오른쪽 환경설정·통계·업그레이드), 가운데 슬라임 영역, 하단 게임 시작 버튼.
+// 메인 화면: 로고, 양옆 서브 메뉴(MenuEntries), 가운데 슬라임 영역, 하단 게임 시작 버튼.
 // 배경 도형 놀이(MainSceneAmbient)에서 같은 색 3연속이 나오면 로고 글자를 잠깐 그 색으로 물들인다.
 public class MainSceneUI : MonoBehaviour
 {
@@ -16,27 +17,25 @@ public class MainSceneUI : MonoBehaviour
     private const float TintPunchTime = 0.35f;
     private const float TintPunchScale = 0.06f;
     private const float TitleScale = 0.8f;          // 로고를 원래 크기에서 줄이는 비율
-    private const float TitleCenterY = -440f;       // 안전 영역 위 끝에서 잰 로고 가운데 높이
+    private const float TitleCenterY = -440f;       // 안전 영역 위 끝에서 잰 로고 가운데 높이(메뉴 3줄일 때)
 
     [FormerlySerializedAs("_startButton")]
     [SerializeField] private Button _stageSelectButton;
     [SerializeField] private RectTransform _titleRoot;
 
     [Header("서브 메뉴")]
-    [SerializeField] private Button _codexButton;
-    [SerializeField] private Button _settingsButton;
-    [SerializeField] private Button _statsButton;
-    [SerializeField] private Button _achievementButton;
-    [SerializeField] private Button _questButton;
-    [SerializeField] private Button _upgradeButton;
-    [SerializeField] private GameObject _achievementBadge;
-    [SerializeField] private GameObject _questBadge;
-    [SerializeField] private GameObject _codexBadge;
+    [Tooltip("메뉴 버튼을 코드로 만들어 넣는 양옆 열(안전 영역 위 끝 기준, pivot이 위 끝)")]
+    [SerializeField] private RectTransform _leftMenu;
+    [SerializeField] private RectTransform _rightMenu;
+    [Tooltip("메뉴 열이 길어지면 위 여백을 그만큼 늘리는 슬라임 놀이 영역")]
+    [SerializeField] private RectTransform _interactiveArea;
 
     [Header("팝업")]
     [SerializeField] private PopupManager _popupManager;
     [SerializeField] private GoldDisplay _goldDisplay;   // 골드 연출 층(GoldFxLayer)의 숫자·도착 자리
-    [SerializeField] private CodexPopup _codexPopup;
+    [FormerlySerializedAs("_codexPopup")]
+    [SerializeField] private CodexPopup _slimeCodexPopup;
+    [SerializeField] private CodexPopup _itemCodexPopup;
     [SerializeField] private SettingsPopup _settingsPopup;
     [SerializeField] private StatsPopup _statsPopup;
     [SerializeField] private GoalListPopup _questPopup;
@@ -48,19 +47,77 @@ public class MainSceneUI : MonoBehaviour
 
     private BubbleLogo _gameTitle;
     private Coroutine _tint;
+    private readonly List<MenuEntry> _menu = new List<MenuEntry>();
+    private int _menuRows;
 
-    // 양옆 메뉴 버튼과 그 버튼이 여는 팝업. 등장 연출은 이 순서(위 줄부터, 왼쪽 다음 오른쪽)로 한다.
-    // 왼쪽 열은 도감·업적·퀘스트, 오른쪽 열은 환경설정·통계·업그레이드다(씬의 LeftMenu·RightMenu).
-    // 새 메뉴는 여기에 한 줄 더한다.
-    private (Button Button, PopupBase Popup)[] MenuItems => new (Button, PopupBase)[]
+    private enum MenuSide { Left, Right }
+
+    private sealed class MenuEntry
     {
-        (_codexButton, _codexPopup),
-        (_settingsButton, _settingsPopup),
-        (_achievementButton, _achievementPopup),
-        (_statsButton, _statsPopup),
-        (_questButton, _questPopup),
-        (_upgradeButton, _upgradePopup),
-    };
+        public string Label;
+        public IconGraphic.Shape Icon;
+        public PopupBase Popup;
+        public MenuSide Side;
+        public Func<bool> HasBadge;     // 받을 보상이 있을 때 빨간 점. 없으면 점을 두지 않는다
+        public MainMenuButton View;
+        public int Row;
+    }
+
+    private static MenuEntry Menu(string label, IconGraphic.Shape icon, PopupBase popup, MenuSide side, Func<bool> hasBadge = null)
+    {
+        return new MenuEntry { Label = label, Icon = icon, Popup = popup, Side = side, HasBadge = hasBadge };
+    }
+
+    // 양옆 메뉴 버튼(GameDesign 8.1). 새 메뉴는 여기에 한 줄 더한다. 열 안에서는 위에서부터 이 순서로 쌓이고,
+    // 열이 길어지거나 줄어드는 것은 MainMenuLayout이 맞춘다. 업그레이드에는 빨간 점이 없다(8.10).
+    private IEnumerable<MenuEntry> MenuEntries()
+    {
+        yield return Menu("슬라임 도감", IconGraphic.Shape.Book, _slimeCodexPopup, MenuSide.Left, () => CodexTracker.HasClaimableSlimes);
+        yield return Menu("아이템 도감", IconGraphic.Shape.Crate, _itemCodexPopup, MenuSide.Left, () => CodexTracker.HasClaimableItems);
+        yield return Menu("업적", IconGraphic.Shape.Trophy, _achievementPopup, MenuSide.Left, () => GoalTracker.HasClaimable(GoalKind.Achievement));
+        yield return Menu("퀘스트", IconGraphic.Shape.Check, _questPopup, MenuSide.Left, () => GoalTracker.HasClaimable(GoalKind.Quest));
+        yield return Menu("환경설정", IconGraphic.Shape.Gear, _settingsPopup, MenuSide.Right);
+        yield return Menu("통계", IconGraphic.Shape.Bars, _statsPopup, MenuSide.Right);
+        yield return Menu("업그레이드", IconGraphic.Shape.ArrowUp, _upgradePopup, MenuSide.Right);
+    }
+
+    // 메뉴 버튼을 만들어 양옆 열에 쌓는다. 두 열은 긴 쪽의 줄 수에 맞춰 같은 배율을 쓴다.
+    private void BuildMenu()
+    {
+        TMP_FontAsset font = _stageSelectButton != null ? _stageSelectButton.GetComponentInChildren<TMP_Text>(true).font : null;
+        int left = 0;
+        int right = 0;
+        foreach (MenuEntry entry in MenuEntries())
+        {
+            RectTransform column = entry.Side == MenuSide.Left ? _leftMenu : _rightMenu;
+            if (column == null) continue;
+            entry.Row = entry.Side == MenuSide.Left ? left++ : right++;
+            entry.View = MainMenuButton.Create(column, entry.Label + "Button", entry.Label, entry.Icon, font);
+            MapUi.Place(entry.View.Root, new Vector2(0.5f, 1f), new Vector2(0f, MainMenuLayout.RowY(entry.Row)), MainMenuLayout.ButtonSize);
+            PopupBase popup = entry.Popup;
+            entry.View.Button.onClick.AddListener(() => OpenPopup(popup));
+            _menu.Add(entry);
+        }
+
+        int rows = Mathf.Max(left, right);
+        _menuRows = rows;
+        foreach (RectTransform column in new[] { _leftMenu, _rightMenu })
+        {
+            if (column == null) continue;
+            column.sizeDelta = new Vector2(MainMenuLayout.ButtonSize.x, MainMenuLayout.NaturalHeight(rows));
+            column.localScale = Vector3.one * MainMenuLayout.Scale(rows);
+        }
+
+        // 씬의 놀이 영역 위 여백은 기본 줄 수에 맞춰져 있다. 열이 길어진 만큼 더 비운다.
+        if (_interactiveArea != null)
+        {
+            Vector2 offset = _interactiveArea.offsetMax;
+            _interactiveArea.offsetMax = new Vector2(offset.x, offset.y - MainMenuLayout.ExtraHeight(rows));
+        }
+
+        // 등장 연출은 위 줄부터, 같은 줄은 왼쪽 다음 오른쪽이다.
+        _menu.Sort((a, b) => a.Row != b.Row ? a.Row.CompareTo(b.Row) : a.Side.CompareTo(b.Side));
+    }
 
     // 앱을 켜고 메인 화면에 처음 들어올 때 프롤로그를 아직 안 봤으면 먼저 보여 준다(GameDesign 8.9).
     // 등장 연출을 시작하지 않으므로 프롤로그 뒤 메인 화면에서 긴 등장 연출이 나온다. 씬이 바뀌기 전 한 프레임은 화면을 비워 둔다.
@@ -78,13 +135,9 @@ public class MainSceneUI : MonoBehaviour
     {
         if (OpenPrologueIfNeeded()) return;
 
-        // 서브 메뉴 버튼은 팝업 열기 소리만 내므로 클릭음을 붙이지 않는다.
         UiAudio.AddClick(_stageSelectButton);
         if (_stageSelectButton != null) _stageSelectButton.onClick.AddListener(OnStageSelectClicked);
-        foreach ((Button button, PopupBase popup) in MenuItems)
-        {
-            if (button != null) button.onClick.AddListener(() => OpenPopup(popup));
-        }
+        BuildMenu();
         if (_settingsPopup != null) _settingsPopup.ProgressChanged += RefreshStageSelectLabel;
         if (_ambient != null) _ambient.StreakCompleted += OnStreakCompleted;
         GoalTracker.Changed += RefreshBadges;
@@ -107,7 +160,7 @@ public class MainSceneUI : MonoBehaviour
     private void PlayEntrance()
     {
         List<Component> buttons = new List<Component>();
-        foreach ((Button button, PopupBase _) in MenuItems) buttons.Add(button);
+        foreach (MenuEntry entry in _menu) buttons.Add(entry.View.Root);
         buttons.Add(_stageSelectButton);
 
         MainSceneIntro intro = gameObject.AddComponent<MainSceneIntro>();
@@ -119,21 +172,15 @@ public class MainSceneUI : MonoBehaviour
     {
         JellyStyle.SetMenuBackground(Camera.main);
 
-        // 메뉴 이름은 배경 위 흰 글자라 메뉴 윤곽색 밑그림자를 깐다.
-        foreach ((Button button, PopupBase _) in MenuItems)
-        {
-            TMP_Text name = button != null ? button.GetComponentInChildren<TMP_Text>(true) : null;
-            if (name != null) JellyStyle.Label(name, UIRole.Menu);
-        }
-
         if (_stageSelectButton == null) return;
         TMP_Text label = _stageSelectButton.GetComponentInChildren<TMP_Text>(true);
         Transform root = _titleRoot != null ? _titleRoot : _stageSelectButton.transform.parent;
         if (label == null || root == null) return;
         JellyStyle.Label(label, UIRole.Primary);
 
-        // 양옆 메뉴 열(각 약 180px) 사이 가운데에 둔다. 메뉴 열 높이의 가운데 높이다. 크기는 TitleScale로 줄인다.
-        _gameTitle = BubbleLogo.Create(root, new Vector2(0.5f, 1f), new Vector2(0f, TitleCenterY), new Vector2(700f, 320f));
+        // 양옆 메뉴 열(각 약 180px) 사이 가운데에 둔다. 메뉴 열 높이의 가운데 높이라 열이 길어지면 그 절반만큼 내려간다. 크기는 TitleScale로 줄인다.
+        float titleY = TitleCenterY - MainMenuLayout.ExtraHeight(_menuRows) * 0.5f;
+        _gameTitle = BubbleLogo.Create(root, new Vector2(0.5f, 1f), new Vector2(0f, titleY), new Vector2(700f, 320f));
         _gameTitle.Rect.localScale = Vector3.one * TitleScale;
     }
 
@@ -184,12 +231,10 @@ public class MainSceneUI : MonoBehaviour
         _tint = null;
     }
 
-    // 받을 보상이 있을 때 빨간 점을 켠다. 업그레이드에는 빨간 점이 없다(GameDesign 8.10).
+    // 받을 보상이 있을 때 빨간 점을 켠다.
     private void RefreshBadges()
     {
-        if (_achievementBadge != null) _achievementBadge.SetActive(GoalTracker.HasClaimable(GoalKind.Achievement));
-        if (_questBadge != null) _questBadge.SetActive(GoalTracker.HasClaimable(GoalKind.Quest));
-        if (_codexBadge != null) _codexBadge.SetActive(CodexTracker.HasClaimable);
+        foreach (MenuEntry entry in _menu) entry.View.Badge.SetActive(entry.HasBadge != null && entry.HasBadge());
     }
 
     private void OpenPopup(PopupBase popup)

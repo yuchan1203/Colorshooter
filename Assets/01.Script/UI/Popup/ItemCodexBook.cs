@@ -5,7 +5,7 @@ using UnityEngine;
 // 분류는 등급이라 미니 아이콘 묶음이 등급마다 나뉜다. 아이템·등급 줄을 더하고 빼면 페이지도 따라 바뀐다.
 public sealed class ItemCodexBook : CodexBook
 {
-    private const float PictureSide = 400f;   // 큰 그림의 한 변(물체는 그 안에 여백을 두고 그려져 있다)
+    private const float PictureSide = 460f;   // 큰 그림의 한 변(물체는 그 안에 여백을 두고 그려져 있다)
     private const float MiniArtRatio = 1f;    // 미니 아이콘 판에 대한 그림 한 변
 
     private readonly List<ItemDefinition> _pages = new List<ItemDefinition>();
@@ -30,7 +30,7 @@ public sealed class ItemCodexBook : CodexBook
         }
     }
 
-    public override string TabName => "아이템";
+    public override string Title => "아이템 도감";
     public override int Count => _pages.Count;
     public override string UnknownText => CodexPopup.ItemUnknownText;
     public override string MetText => CodexPopup.ItemMetText;
