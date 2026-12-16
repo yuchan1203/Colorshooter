@@ -114,31 +114,31 @@ public class PlayerEffects : MonoBehaviour
 
         switch (type)
         {
-            case ItemType.PrismBomb:
+            case ItemType.WaterBalloon:
                 UsePrismBomb();
                 break;
-            case ItemType.SafeZone:
+            case ItemType.Sponge:
                 _safeZone.Remaining = _safeZoneDuration * _durationMultiplier;
                 Message?.Invoke("안전 구역!");
                 break;
-            case ItemType.Shield:
+            case ItemType.PotLid:
                 if (_health != null) _health.HasShield = true;
                 Message?.Invoke("방어막!");
                 break;
-            case ItemType.Heart:
+            case ItemType.Bandage:
                 int healed = _health != null ? _health.Heal(1) : 0;
                 Message?.Invoke(healed > 0 ? "회복!" : "체력이 가득해요");
                 break;
-            case ItemType.Slow:
+            case ItemType.Hourglass:
                 _slow.Remaining = _slowDuration * _durationMultiplier;
                 GameClock.SlowScale = _slowScale;
                 Message?.Invoke("감속!");
                 break;
-            case ItemType.Wild:
+            case ItemType.Eraser:
                 _wildCharges++;
                 Message?.Invoke("필살탄!");
                 break;
-            case ItemType.Spread:
+            case ItemType.Prism:
                 _spread.Remaining = _spreadDuration * _durationMultiplier;
                 Message?.Invoke("분광!");
                 break;

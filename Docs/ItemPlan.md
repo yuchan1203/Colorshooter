@@ -24,7 +24,7 @@
 | 단계 | 내용 | 확인 | 상태 |
 |---|---|---|---|
 | 1 | 기획서에 적기 | 문서 검토 | 완료 |
-| 2 | **데이터**: `ItemType`에 영웅 값을 맨 뒤에 더하고 등급·짝 정보를 둔다. `ToLabel`·`ToColor`, `GameNames.ItemElement`, `Stages.xlsx`의 `목록` 시트·소개 요소·드롭 목록·16번 보급, `IntroCards` 공식의 아이템 이름 | `GameNamesTests`, `StageSheetTests`, `DataTextTests` | 대기 |
+| 2 | **데이터**: `ItemType`에 영웅 값을 맨 뒤에 더하고 등급·짝 정보를 둔다. `ToLabel`·`ToColor`, `GameNames.ItemElement`, `Stages.xlsx`의 `목록` 시트·소개 요소·드롭 목록·16번 보급, `IntroCards` 공식의 아이템 이름 | `GameNamesTests`, `StageSheetTests`, `DataTextTests` | 완료 |
 | 3 | **효과**: `PlayerEffects`(물풍선 색 고르기, 효과 나눠 쓰기, 프리즘, 수정 테이프, 구급상자), 판 안의 최대 체력 증가(`HealthComponent`, `HudHealth` 6칸), 프리즘 발사(`PlayerAttack`), HUD 효과 칩 | 아이템마다 먹어 보고 남은 시간·발수·체력 칸 확인 | 대기 |
 | 4 | **드롭**: `ItemDropper`의 승급 굴림, 보급(영웅을 직접 적은 보급은 굴림 없음)·시작 보급(`StageUpgrades`), 영웅 알림 | 확률을 높여 영웅이 나오는지, 냄비 뚜껑은 바뀌지 않는지 | 대기 |
 | 5 | **그림**: `04.Image/Items` 12종 SVG와 등급 윤곽, `ItemArtSet`, `Item` 프리팹, 등급 색(`UIPalette`), HUD 칩 아이콘, 대포 표시(`PlayerLook`) | 바닥·날아가기·HUD 칩 캡처, 흑백 구분, 등급 색 확정 뒤 7.3에 값 적기 | 대기 |
@@ -40,7 +40,9 @@
 
 | 항목 | 메모 |
 |---|---|
-| 개편 전 값 | `ItemType` 값은 지우지 않는다. `PrismBomb`·`SafeZone`·`Shield`·`Heart`·`Slow`·`Wild`는 물풍선·스펀지·냄비 뚜껑·반창고·모래시계·지우개로 이어 쓰고, `Spread`는 프리즘으로 이어 쓸지 새 값을 쓸지 정한다 |
+| 개편 전 값 | (2단계에서 정함) 숫자는 그대로 두고 이름만 바꿨다: `PrismBomb`→`WaterBalloon`, `SafeZone`→`Sponge`, `Shield`→`PotLid`, `Heart`→`Bandage`, `Slow`→`Hourglass`, `Wild`→`Eraser`, `Spread`→`Prism`(세 갈래를 이어 쓴다). 영웅 5종은 맨 뒤에 더했다. 등급과 짝은 `ItemTypeExtensions`의 `Grade`·`Common`·`Heroics` |
+| 2단계 뒤 남은 것 | 효과·알림 문구·소리 분류는 아직 개편 전이다(`PlayerEffects`, `Juice.PickupSfx`). 새 영웅 5종은 효과가 없지만 3·4단계 전에는 떨어지지 않는다. 16번 보급의 프리즘은 지금 세 갈래만 한다 |
+| 시트 검사 | 드롭 목록에 영웅을 적으면 임포터가 막는다(`StageSheet.ReadPool`, 시험 `StageSheetTests`). 보급에는 적을 수 있다 |
 | 도감 페이지 정의 | 지금 `CodexConfig`에 아이템 페이지를 더할지, 아이템용 설정 에셋을 따로 둘지 정한다. 저장 키(`Id`)는 슬라임 페이지와 겹치지 않게 한다 |
 | HUD 하트 6칸 | 지금 `HudHealthTests`는 최대 체력 5칸까지 본다. 6칸을 더해 본다 |
 | 안전 효과 겹침 | 지금 `PlayerEffects`는 새로 먹으면 남은 시간을 덮어써 짧아질 수 있다. 6.2대로 긴 쪽을 남긴다 |

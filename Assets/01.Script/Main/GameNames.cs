@@ -25,8 +25,8 @@ public static class GameNames
 
     public static readonly string[] Elements =
     {
-        Primary, "연사", Secondary, "혼합탄", Toggle, "안전 구역", "흰색 엘리트", "지그재그", Shooter, "방어막·하트",
-        "흡수형", "폭탄", "분열형", "감속·분광", "카멜레온", "필살탄", "돌진형", Laser, "쌍둥이", "힐러"
+        Primary, "연사", Secondary, "혼합탄", Toggle, "스펀지", "흰색 엘리트", "지그재그", Shooter, "냄비 뚜껑·반창고",
+        "흡수형", "물풍선", "분열형", "모래시계", "카멜레온", "지우개", "돌진형", Laser, "쌍둥이", "힐러"
     };
 
     // 적 종류 → 그 적을 쓰려면 먼저 소개해야 하는 요소. 보스는 소개 요소 없이 보스 스테이지에만 나온다.
@@ -37,11 +37,8 @@ public static class GameNames
         { EnemyKind.Diver, "돌진형" }, { EnemyKind.Twin, "쌍둥이" }
     };
 
-    public static readonly Dictionary<ItemType, string> ItemElement = new Dictionary<ItemType, string>
-    {
-        { ItemType.SafeZone, "안전 구역" }, { ItemType.Shield, "방어막·하트" }, { ItemType.Heart, "방어막·하트" },
-        { ItemType.PrismBomb, "폭탄" }, { ItemType.Slow, "감속·분광" }, { ItemType.Spread, "감속·분광" }, { ItemType.Wild, "필살탄" }
-    };
+    // 아이템 → 그 아이템을 쓰려면 먼저 소개해야 하는 요소. 영웅은 짝인 일반의 요소를 따른다(GameDesign 6.2 등급).
+    public static readonly Dictionary<ItemType, string> ItemElement = BuildItemElements();
 
     // 색 이름 → 색(무색 제외)
     public static readonly Dictionary<string, ColorType> Colors = BuildColors();
@@ -81,9 +78,25 @@ public static class GameNames
         Dictionary<string, ItemType> items = new Dictionary<string, ItemType>();
         foreach (ItemType type in System.Enum.GetValues(typeof(ItemType)))
         {
-            if (type == ItemType.Pierce) continue;
+            if (type.IsRetired()) continue;
             items.Add(type.ToLabel(), type);
         }
         return items;
+    }
+
+    private static Dictionary<ItemType, string> BuildItemElements()
+    {
+        Dictionary<ItemType, string> commons = new Dictionary<ItemType, string>
+        {
+            { ItemType.Sponge, "스펀지" }, { ItemType.PotLid, "냄비 뚜껑·반창고" }, { ItemType.Bandage, "냄비 뚜껑·반창고" },
+            { ItemType.WaterBalloon, "물풍선" }, { ItemType.Hourglass, "모래시계" }, { ItemType.Eraser, "지우개" }
+        };
+
+        Dictionary<ItemType, string> elements = new Dictionary<ItemType, string>();
+        foreach (ItemType type in System.Enum.GetValues(typeof(ItemType)))
+        {
+            if (commons.TryGetValue(type.Common(), out string element)) elements.Add(type, element);
+        }
+        return elements;
     }
 }

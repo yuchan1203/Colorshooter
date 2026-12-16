@@ -137,8 +137,8 @@ public class HudHealth : MonoBehaviour
     {
         world = Vector3.zero;
         RectTransform rect;
-        if (type == ItemType.Shield) rect = _shield.Root;
-        else if (type == ItemType.Heart && _hearts.Length > 0)
+        if (type == ItemType.PotLid) rect = _shield.Root;
+        else if (type == ItemType.Bandage && _hearts.Length > 0)
         {
             int current = _health != null ? _health.CurrentHealth : _hearts.Length;
             rect = _hearts[Mathf.Clamp(_hearts.Length - current, 0, _hearts.Length - 1)].Root;

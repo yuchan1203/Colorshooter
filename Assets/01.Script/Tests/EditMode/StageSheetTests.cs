@@ -85,6 +85,19 @@ public class StageSheetTests
         Assert.IsTrue(errors.Any(e => e.Contains("없는적")), "받은 오류:\n- " + string.Join("\n- ", errors));
     }
 
+    // 영웅은 승급 굴림으로만 나온다(GameDesign 6.2). 보급에는 적을 수 있다(지금 시트의 16번 프리즘).
+    [Test]
+    public void 드롭_목록에_영웅_아이템을_적으면_막는다()
+    {
+        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(XlsxReader.Read(new MemoryStream(_bytes)));
+        List<string[]> stages = sheets[StageSheet.StageSheetName];
+        SheetTestData.Set(stages, SheetTestData.FirstDataRow(stages), "드롭 목록", "스펀지, 프리즘");
+
+        List<string> errors = new List<string>();
+        StageSheet.Parse(sheets, CampaignProgress.TotalStages, errors);
+        Assert.IsTrue(errors.Any(e => e.Contains("'프리즘'은 영웅 아이템")), "받은 오류:\n- " + string.Join("\n- ", errors));
+    }
+
     // 빈 칸이 기본값(콤보 목표 0 → 셋째 별 공짜 등)으로 조용히 바뀌지 않는다.
     [TestCase(StageSheet.StageSheetName, "콤보 목표")]
     [TestCase(StageSheet.StageSheetName, "번호")]

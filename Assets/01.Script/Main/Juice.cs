@@ -247,7 +247,7 @@ public class Juice : MonoBehaviour
 
     private void DoShieldBreak(Vector2 pos)
     {
-        Color c = ItemType.Shield.ToColor();
+        Color c = ItemType.PotLid.ToColor();
         _particles.Splat(pos, c, 1.3f, 0.45f);
         _particles.Drops(pos, c, 10, 1f, 0.5f);
         _shake.Add(0.35f);
@@ -259,7 +259,7 @@ public class Juice : MonoBehaviour
         Color c = type.ToColor();
         switch (type)
         {
-            case ItemType.PrismBomb:
+            case ItemType.WaterBalloon:
                 // 터진 물감이 화면으로 퍼진다: 플레이어 자리의 큰 덩이, 둘레의 덩이들, 멀리 튀는 큰 방울.
                 _particles.Splat(pos, c, 2.8f, 0.6f);
                 for (int i = 0; i < 6; i++) _particles.Splat(pos + Random.insideUnitCircle * 2.2f, c, Random.Range(0.8f, 1.4f), 0.55f);
@@ -268,7 +268,7 @@ public class Juice : MonoBehaviour
                 _shake.Add(0.45f);
                 PlaySfx(SfxId.ItemBomb, 1f, 1f);
                 break;
-            case ItemType.Heart:
+            case ItemType.Bandage:
                 _particles.Splat(pos, c, 0.9f, 0.4f);
                 _particles.Drops(pos, c, 7, 0.7f, 0.6f);
                 PlaySfx(SfxId.ItemHeal, 1f, 1f);
@@ -286,11 +286,11 @@ public class Juice : MonoBehaviour
     {
         switch (type)
         {
-            case ItemType.Spread:
-            case ItemType.Wild: return SfxId.PickupAttack;
-            case ItemType.Shield:
-            case ItemType.SafeZone: return SfxId.PickupGuard;
-            case ItemType.Slow: return SfxId.PickupSlow;
+            case ItemType.Prism:
+            case ItemType.Eraser: return SfxId.PickupAttack;
+            case ItemType.PotLid:
+            case ItemType.Sponge: return SfxId.PickupGuard;
+            case ItemType.Hourglass: return SfxId.PickupSlow;
             default: return SfxId.ItemPickup;
         }
     }

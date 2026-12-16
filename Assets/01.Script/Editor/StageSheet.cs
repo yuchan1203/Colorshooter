@@ -305,7 +305,7 @@ public static class StageSheet
         return stages;
     }
 
-    // "폭탄×2, 안전 구역" → 폭탄, 폭탄, 안전 구역
+    // "물풍선×2, 스펀지" → 물풍선, 물풍선, 스펀지
     private static List<ItemType> ReadPool(Row row)
     {
         List<ItemType> pool = new List<ItemType>();
@@ -322,6 +322,12 @@ public static class StageSheet
             if (!StageSheetNames.Items.TryGetValue(name, out ItemType item))
             {
                 row.Error($"드롭 목록의 아이템 '{name}'을 모릅니다.");
+                continue;
+            }
+            if (item.Grade() == ItemGrade.Heroic)
+            {
+                // 영웅은 승급 굴림으로만 나온다(GameDesign 6.2). 확정으로 보여 주려면 웨이브의 보급에 적는다.
+                row.Error($"드롭 목록에는 일반 아이템만 적습니다. '{name}'은 영웅 아이템입니다(보급에는 적을 수 있습니다).");
                 continue;
             }
             for (int i = 0; i < weight; i++) pool.Add(item);

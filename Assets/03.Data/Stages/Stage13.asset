@@ -17,7 +17,7 @@ MonoBehaviour:
   HitMode: 1
   IntroElements:
   - "\uD761\uC218\uD615"
-  - "\uD3ED\uD0C4"
+  - "\uBB3C\uD48D\uC120"
   Waves:
   - Hint: 
     Kind: 4

@@ -17,12 +17,12 @@ public class ItemFlyer : MonoBehaviour
 
     public static void Launch(ItemType type, Vector3 from, Sprite sprite)
     {
-        if (type == ItemType.PrismBomb || sprite == null) return;
+        if (type == ItemType.WaterBalloon || sprite == null) return;
         Camera camera = Camera.main;
         if (camera == null) return;
 
         Vector3 target = Vector3.zero;
-        bool toHealth = (type == ItemType.Heart || type == ItemType.Shield)
+        bool toHealth = (type == ItemType.Bandage || type == ItemType.PotLid)
                         && HudHealth.Current != null && HudHealth.Current.TryGetTarget(type, out target);
         if (!toHealth)
         {
