@@ -1070,6 +1070,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GoldDisplay
   _text: {fileID: 735773606}
+  _coinAnchor: {fileID: 854002090}
 --- !u!114 &230450107
 MonoBehaviour:
   m_ObjectHideFlags: 0
