@@ -26,11 +26,13 @@ public class SettingsPopup : ListPopup
     private const float SwitchHeight = 72f;
     private const float SliderHeight = 80f;
     private const float TrackHeight = 28f;
-    private const float HandleSize = 60f;
-    private const float SliderCenterY = -20f;   // 줄 가운데 기준. 손잡이 두께가 줄 판 아래 가장자리에 걸리지 않을 만큼 올린다
+    private const float HandleSize = 54f;
+    private const float SliderCenterY = -14f;   // 줄 가운데 기준. 위의 이름·값 글자와 줄 판 아래 가장자리 사이에 손잡이가 고르게 놓이는 높이
     private const float ResetButtonHeight = 130f;
-    private const float ActionButtonWidth = 150f;
-    private const float ActionButtonHeight = 72f;
+    private const float ActionButtonWidth = 116f;
+    private const float ActionButtonHeight = 52f;    // 두께를 뺀 몸 높이. 줄 판의 흰 영역 안에 사방 여백이 남는 크기
+    private const float ActionButtonRight = 19f;     // 줄 오른쪽 끝에서 버튼까지. 흰 영역 위·아래 여백과 비슷하게 맞춘다
+    private const float ActionButtonLift = 6f;       // 버튼 두께까지 합친 모양이 흰 영역의 세로 가운데에 오도록 올린다
     private const float VersionHeight = 70f;
 
     private enum ItemKind
@@ -83,17 +85,14 @@ public class SettingsPopup : ListPopup
 
         Header("화면"),
         Switch("화면 흔들림", () => GameSettings.ScreenShake, v => GameSettings.ScreenShake = v),
-        Switch("키보드 키 가이드", () => GameSettings.ShowKeyCaps, v => GameSettings.ShowKeyCaps = v,
-            "PC 키보드 키캡 표시 (J K L, ESC R Q)"),
+        Switch("키보드 키 가이드", () => GameSettings.ShowKeyCaps, v => GameSettings.ShowKeyCaps = v),
 
         // 개발용 항목은 여기에만 둔다. 하위 항목은 개발자 모드가 켜져 있을 때만 보이고, 저장된 값은 그대로 남는다.
-        Header("개발자", "에디터·디버그 빌드 전용", DevAvailable),
+        Header("개발자", visible: DevAvailable),
         Switch("개발자 모드", () => GameSettings.DevMode, OnDevModeChanged, visible: DevAvailable),
         Switch("스테이지 전체 해금", () => CampaignProgress.DevUnlockAll, OnDevUnlockChanged, indent: true, visible: DevOn),
-        Switch("즉시 클리어 버튼", () => GameSettings.DevClearButton, v => GameSettings.DevClearButton = v,
-            "게임 화면 오른쪽 위에 [DEV] 클리어 표시", indent: true, visible: DevOn),
-        Switch("진행 속도 표시", () => GameSettings.DevPaceDisplay, v => GameSettings.DevPaceDisplay = v,
-            "게임 화면에 [DEV] 속도·지표 표시", indent: true, visible: DevOn),
+        Switch("즉시 클리어 버튼", () => GameSettings.DevClearButton, v => GameSettings.DevClearButton = v, indent: true, visible: DevOn),
+        Switch("진행 속도 표시", () => GameSettings.DevPaceDisplay, v => GameSettings.DevPaceDisplay = v, indent: true, visible: DevOn),
 
         Header("진행"),
         ActionRow("프롤로그 다시 보기", "보기", PrologueDirector.Replay),
@@ -193,7 +192,7 @@ public class SettingsPopup : ListPopup
     }
 
     // 5% 단위 볼륨 슬라이더(0~20칸). 줄 아래쪽에 놓고, 투명한 바탕 전체(높이 80)가 누르는 영역이다.
-    // 홈은 어두운 판, 채움은 주 행동 색(둘 다 두께 없이 납작하게), 손잡이는 메뉴 색 톤 윤곽 원이다.
+    // 홈은 어두운 판, 채움은 주 행동 색, 손잡이는 메뉴 색 톤 윤곽 원이다(셋 다 두께 없이 납작하게).
     private ScrollAwareSlider CreateSlider(RectTransform row)
     {
         RectTransform root = MapUi.NewRect("Slider", row);
@@ -214,16 +213,16 @@ public class SettingsPopup : ListPopup
         fill.offsetMax = Vector2.zero;
         FlatBar(fill, UIRole.Primary);
 
-        // 손잡이: 몸(두께를 뺀 자리)이 막대 가운데에 오도록 아래로 두께만큼 늘린다. 슬라이더는 앵커만 바꾼다.
+        // 손잡이: 두께 없이 납작한 원(막대와 같은 납작한 모양). 슬라이더는 앵커만 바꾸고 세로는 손잡이 영역을 가득 채운다.
         RectTransform handleArea = StretchX(MapUi.NewRect("Handle Slide Area", root), HandleSize * 0.5f, HandleSize);
         RectTransform handleRect = MapUi.NewRect("Handle", handleArea);
         JellyBoxGraphic handle = handleRect.gameObject.AddComponent<JellyBoxGraphic>();
         handle.Role = UIRole.Menu;
+        handle.Flat = true;
         handle.Radius = 999f;
         handle.raycastTarget = false;
-        float depth = handle.Depth;
-        handleRect.sizeDelta = new Vector2(HandleSize, depth);
-        handleRect.anchoredPosition = new Vector2(0f, -depth * 0.5f);
+        handleRect.sizeDelta = new Vector2(HandleSize, 0f);
+        handleRect.anchoredPosition = Vector2.zero;
 
         ScrollAwareSlider slider = root.gameObject.AddComponent<ScrollAwareSlider>();
         slider.fillRect = fill;
@@ -276,7 +275,7 @@ public class SettingsPopup : ListPopup
         rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
         rect.pivot = new Vector2(1f, 0.5f);
         rect.sizeDelta = new Vector2(ActionButtonWidth, ActionButtonHeight + box.Depth);
-        rect.anchoredPosition = new Vector2(-RowPadding, RowLift(row) - box.Depth * 0.5f);
+        rect.anchoredPosition = new Vector2(-ActionButtonRight, RowLift(row) - box.Depth * 0.5f + ActionButtonLift);
 
         TMP_Text label = JellyStyle.CreateText(rect, "Label", item.ButtonLabel, _font, UiText.Small, Color.white,
             new Vector2(0.5f, 0.5f), new Vector2(0f, box.Depth * 0.5f), new Vector2(ActionButtonWidth, ActionButtonHeight));
