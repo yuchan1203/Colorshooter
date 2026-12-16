@@ -15,9 +15,13 @@ public class ItemFlyer : MonoBehaviour
     private Vector3 _target;
     private Vector3 _scale;
 
-    public static void Launch(ItemType type, Vector3 from, Sprite sprite)
+    private SpriteRenderer _edge;
+
+    public static void Launch(ItemType type, Vector3 from)
     {
         // 화면 전체가 터지는 아이템은 날지 않는다(GameDesign 6.2 먹기).
+        ItemArtSet art = ItemArtSet.Load();
+        Sprite sprite = art != null ? art.Get(type) : null;
         if (type.Has(ItemEffectKind.RemoveColors) || sprite == null) return;
         Camera camera = Camera.main;
         if (camera == null) return;
@@ -36,6 +40,19 @@ public class ItemFlyer : MonoBehaviour
         flyer._renderer = go.AddComponent<SpriteRenderer>();
         flyer._renderer.sprite = sprite;
         flyer._renderer.sortingOrder = SortingOrder;
+
+        // 등급 윤곽도 함께 난다.
+        Sprite edge = art.GetEdge(type);
+        ItemGradeDefinition grade = type.Grade();
+        if (edge != null && grade != null)
+        {
+            GameObject edgeObject = new GameObject("Edge");
+            edgeObject.transform.SetParent(go.transform, false);
+            flyer._edge = edgeObject.AddComponent<SpriteRenderer>();
+            flyer._edge.sprite = edge;
+            flyer._edge.color = grade.Color;
+            flyer._edge.sortingOrder = SortingOrder - 1;
+        }
         flyer._target = target;
         flyer._scale = Vector3.one * 0.8f;
         go.transform.localScale = flyer._scale;
@@ -62,7 +79,13 @@ public class ItemFlyer : MonoBehaviour
             Vector3 b = Vector3.Lerp(control, _target, e);
             transform.position = Vector3.Lerp(a, b, e);
             transform.localScale = _scale * Mathf.Lerp(1.15f, 0.45f, e);
-            _renderer.color = new Color(1f, 1f, 1f, k < 0.75f ? 1f : 1f - (k - 0.75f) / 0.25f);
+            float alpha = k < 0.75f ? 1f : 1f - (k - 0.75f) / 0.25f;
+            _renderer.color = new Color(1f, 1f, 1f, alpha);
+            if (_edge != null)
+            {
+                Color c = _edge.color;
+                _edge.color = new Color(c.r, c.g, c.b, alpha);
+            }
             yield return null;
         }
         Destroy(gameObject);

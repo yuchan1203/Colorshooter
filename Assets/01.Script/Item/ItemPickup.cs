@@ -41,6 +41,8 @@ public class ItemPickup : MonoBehaviour
     private float _idlePhase;
     private bool _vanishing;
     private Transform _player;
+    private SpriteRenderer _edge;
+    private SpriteRenderer[] _sparkles = new SpriteRenderer[0];
 
     public ItemType Type { get; private set; }
 
@@ -67,10 +69,9 @@ public class ItemPickup : MonoBehaviour
         ItemArtSet art = ItemArtSet.Load();
         if (_body != null && art != null)
         {
-            // 그림이 없는 아이템(아직 그리지 않은 영웅 등)은 짝인 기본 등급 아이템의 그림을 쓴다.
             Sprite sprite = art.Get(type);
-            if (sprite == null) sprite = art.Get(type.BaseItem());
             if (sprite != null) _body.sprite = sprite;
+            Dress(art, type);
         }
         if (_shadow != null && art != null && art.Shadow != null) _shadow.sprite = art.Shadow;
 
@@ -81,6 +82,44 @@ public class ItemPickup : MonoBehaviour
         _idlePhase = Random.value * 10f;
         Apply();
     }
+
+    // 등급 윤곽(몸통 뒤)과 반짝임(몸통 앞)을 몸통의 자식으로 붙여 찌그러짐·높이를 함께 따른다.
+    // 정렬은 몸통 기준으로 윤곽 −1, 그림자 −2라 적(0)보다 아래에 그대로 남는다.
+    private void Dress(ItemArtSet art, ItemType type)
+    {
+        ItemGradeDefinition grade = type.Grade();
+        Sprite edge = art.GetEdge(type);
+        if (edge != null && grade != null)
+        {
+            if (_edge == null) _edge = NewLayer("Edge", _body.sortingOrder - 1);
+            _edge.sprite = edge;
+            _edge.color = grade.Color;
+        }
+        if (_shadow != null) _shadow.sortingOrder = _body.sortingOrder - 2;
+
+        int count = grade != null && art.Sparkle != null ? Mathf.Min(grade.Sparkles, ItemSparkles.Max) : 0;
+        _sparkles = new SpriteRenderer[count];
+        for (int i = 0; i < count; i++)
+        {
+            SpriteRenderer sparkle = NewLayer($"Sparkle{i}", _body.sortingOrder);
+            sparkle.sprite = art.Sparkle;
+            sparkle.color = ItemSparkles.Tint(grade.Color);
+            sparkle.transform.localPosition = ItemSparkles.Spot(i) * SpriteSide;
+            _sparkles[i] = sparkle;
+        }
+    }
+
+    private SpriteRenderer NewLayer(string name, int order)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(_body.transform, false);
+        SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+        renderer.sortingLayerID = _body.sortingLayerID;
+        renderer.sortingOrder = order;
+        return renderer;
+    }
+
+    private const float SpriteSide = 1f;   // 아이템 그림 한 변(viewBox 94 = 1유닛)
 
     private void Update()
     {
@@ -183,9 +222,16 @@ public class ItemPickup : MonoBehaviour
             body.localScale = new Vector3(squashX, squashY, 1f);
         }
         if (_shadow != null) _shadow.transform.localScale = new Vector3(shadow, shadow, 1f);
+
+        for (int i = 0; i < _sparkles.Length; i++)
+        {
+            float size = ItemSparkles.Size(i) * ItemSparkles.Twinkle(Time.time + _idlePhase, i) / SparkleSpriteSide;
+            _sparkles[i].transform.localScale = new Vector3(size, size, 1f);
+        }
     }
 
-    private const float BodyLift = 0.46f;
+    private const float SparkleSpriteSide = 24f / 94f;   // 반짝임 그림 한 변(viewBox 24)
+    private const float BodyLift = 0.38f;
     private bool _collected;
 
     private void OnTriggerEnter2D(Collider2D other) => TryCollect(other);
@@ -203,7 +249,7 @@ public class ItemPickup : MonoBehaviour
         if (effects != null) effects.Apply(Type);
         Collected?.Invoke(Type);
 
-        ItemFlyer.Launch(Type, _body != null ? _body.transform.position : transform.position, _body != null ? _body.sprite : null);
+        ItemFlyer.Launch(Type, _body != null ? _body.transform.position : transform.position);
         Destroy(gameObject);
     }
 

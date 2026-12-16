@@ -13,18 +13,41 @@ MonoBehaviour:
   m_Name: ItemArtSet
   m_EditorClassIdentifier: Assembly-CSharp::ItemArtSet
   _entries:
-  - Type: 0
-    Sprite: {fileID: 3286163911610860551, guid: 968cb39e5137fb2428a40c646cf8053b, type: 3}
   - Type: 1
     Sprite: {fileID: 3286163911610860551, guid: c6c5058469bbdd6418064b26e5b32382, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: 3fa6bf688ad046ef82846b9bed20a7fa, type: 3}
   - Type: 2
     Sprite: {fileID: 3286163911610860551, guid: 3bfaa0e8d30257f4eb181ffeed81fd0d, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: 11b3a90a5c51491d93745fe3693ea241, type: 3}
   - Type: 3
     Sprite: {fileID: 3286163911610860551, guid: 7dd664fbcf13dd941978bada12cba270, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: c5943d94b1bf474a99bcce11640f784b, type: 3}
+  - Type: 0
+    Sprite: {fileID: 3286163911610860551, guid: 968cb39e5137fb2428a40c646cf8053b, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: f4c49864fbc940288e500cd0c7c337ef, type: 3}
   - Type: 5
     Sprite: {fileID: 3286163911610860551, guid: 2c0fa7b6e893c834f9a080e3191fbe8f, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: 5b2a7c8246b7470d84b400d057b643b7, type: 3}
   - Type: 6
     Sprite: {fileID: 3286163911610860551, guid: 7af8a058b42c7b54fb8dc81fcb2eb767, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: c799103bdb624fc6a69e138ef962dcca, type: 3}
+  - Type: 9
+    Sprite: {fileID: 3286163911610860551, guid: d0ad2af8821a4a72969abdc6c9d10d6a, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: d62afb376ef84ccab23c358b4a0fdcfe, type: 3}
   - Type: 7
     Sprite: {fileID: 3286163911610860551, guid: c50a67ac71f6b2c4595c8b54883c9a47, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: 21b42501dbc0492ba5173f71cfa52c41, type: 3}
+  - Type: 10
+    Sprite: {fileID: 3286163911610860551, guid: 9f763e5169d54af1a693b1fbcc6c3428, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: bb97ff04d54542c8911b08cc3c8f3ae1, type: 3}
+  - Type: 8
+    Sprite: {fileID: 3286163911610860551, guid: d49e676c1a6149028a36db75035c9cb1, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: 04a2371ac96e4982bc64ef47cd802a96, type: 3}
+  - Type: 12
+    Sprite: {fileID: 3286163911610860551, guid: 2b9d1ef72cf840a4954933bb2e934b7f, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: 83ac228979d94999aa1cc9810cc10ed2, type: 3}
+  - Type: 11
+    Sprite: {fileID: 3286163911610860551, guid: d43601305e574d318bcf9bbe7ebb4a2a, type: 3}
+    Edge: {fileID: 3286163911610860551, guid: 173b39f4ccc34885be13d5060dd439cf, type: 3}
   _shadow: {fileID: 3286163911610860551, guid: 57292bdaab8bb27419a4659f6ab3d72b, type: 3}
+  _sparkle: {fileID: 3286163911610860551, guid: 2ed254fb5b084139b4f90cde67d5334f, type: 3}

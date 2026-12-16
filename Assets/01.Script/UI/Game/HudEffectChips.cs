@@ -3,10 +3,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 게임 화면 HUD의 효과 칩. 켜진 아이템 효과·보스 껍질을 아이콘 칩으로 스테이지 카드 아래에 늘어놓는다.
+// 아이템 효과 칩은 그 효과의 남은 시간을 정한 아이템 그림(등급 윤곽 포함, GameDesign 7장)이다.
 // 시간이 정해진 효과는 칩 테두리 고리가 남은 시간만큼 줄어들고, 끝나기 직전에는 깜빡인다. 방어막은 하트 옆에 따로 보인다.
 public class HudEffectChips : MonoBehaviour
 {
     private const float ChipSize = 92f;
+    private const float ItemSide = 84f;   // 아이템 그림 한 변(물체는 그 안에 여백을 두고 그려져 있다)
     private const float Gap = 12f;
     private const int PerRow = 4;
     private const float PopDuration = 0.3f;
@@ -25,7 +27,8 @@ public class HudEffectChips : MonoBehaviour
     {
         public RectTransform Rect;
         public RingGraphic Ring;
-        public IconGraphic Icon;
+        public IconGraphic Icon;    // 보스 칩
+        public ItemIcon Item;       // 아이템 효과 칩
         public TMP_Text Badge;
         public bool Active;
         public float Total;
@@ -47,15 +50,16 @@ public class HudEffectChips : MonoBehaviour
         UIPalette palette = GameAssets.UIPalette;
         Color ring = palette.Shield;
         _chips[(int)Kind.Boss] = NewChip("Boss", IconGraphic.Shape.Crown, font, palette.BossChip);
-        _chips[(int)Kind.SafeZone] = NewChip("SafeZone", IconGraphic.Shape.SafeZone, font, ring);
-        _chips[(int)Kind.Spread] = NewChip("Spread", IconGraphic.Shape.Spread, font, ring);
-        _chips[(int)Kind.Slow] = NewChip("Slow", IconGraphic.Shape.Slow, font, ring);
-        _chips[(int)Kind.Wild] = NewChip("Wild", IconGraphic.Shape.Wild, font, ring);
+        _chips[(int)Kind.SafeZone] = NewChip("SafeZone", null, font, ring);
+        _chips[(int)Kind.Spread] = NewChip("Spread", null, font, ring);
+        _chips[(int)Kind.Slow] = NewChip("Slow", null, font, ring);
+        _chips[(int)Kind.Wild] = NewChip("Wild", null, font, ring);
         Layout();
     }
 
     // 칩은 어두운 판 원(아래 두께 포함)이다. 자리(anchoredPosition)는 두께를 뺀 원 가운데라 pivot을 그만큼 올린다.
-    private Chip NewChip(string name, IconGraphic.Shape shape, TMP_FontAsset font, Color ringColor)
+    // shape가 없으면 아이템 그림 칩이다.
+    private Chip NewChip(string name, IconGraphic.Shape? shape, TMP_FontAsset font, Color ringColor)
     {
         JellyBoxGraphic back = HudUi.Card(_root, name);
         float depth = back.Depth;
@@ -71,11 +75,20 @@ public class HudEffectChips : MonoBehaviour
         ring.Thickness = 7f;
         MapUi.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), center, new Vector2(ChipSize - 20f, ChipSize - 20f));
 
-        IconGraphic icon = MapUi.New<IconGraphic>("Icon", rect);
-        icon.IconShape = shape;
-        icon.color = shape == IconGraphic.Shape.Crown ? GameAssets.UIPalette.BossChip : GameAssets.UIPalette.ChipIcon;
-        icon.raycastTarget = false;
-        MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), center, new Vector2(44f, 44f));
+        IconGraphic icon = null;
+        ItemIcon item = null;
+        if (shape.HasValue)
+        {
+            icon = MapUi.New<IconGraphic>("Icon", rect);
+            icon.IconShape = shape.Value;
+            icon.color = shape.Value == IconGraphic.Shape.Crown ? GameAssets.UIPalette.BossChip : GameAssets.UIPalette.ChipIcon;
+            icon.raycastTarget = false;
+            MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), center, new Vector2(44f, 44f));
+        }
+        else
+        {
+            item = ItemIcon.Create(rect, "Item", center, ItemSide);
+        }
 
         TMP_Text badge = JellyStyle.CreateText(rect, "Badge", string.Empty, font, UiText.Small, Color.white,
             new Vector2(1f, 0f), new Vector2(-6f, depth + 8f), new Vector2(80f, 34f));
@@ -85,7 +98,7 @@ public class HudEffectChips : MonoBehaviour
         badge.rectTransform.pivot = new Vector2(1f, 0f);
 
         rect.gameObject.SetActive(false);
-        return new Chip { Rect = rect, Ring = ring, Icon = icon, Badge = badge };
+        return new Chip { Rect = rect, Ring = ring, Icon = icon, Item = item, Badge = badge };
     }
 
     private void Update()
@@ -95,11 +108,12 @@ public class HudEffectChips : MonoBehaviour
         BossEnemy boss = BossEnemy.Current;
         int count = 0;
         count += Counted(SetCount(Kind.Boss, boss != null, boss != null ? boss.ShellsLeft : 0, boss != null ? boss.ShellCount : 0));
-        count += Counted(SetTimed(Kind.SafeZone, _effects.SafeZoneRemaining));
-        count += Counted(SetTimed(Kind.Spread, _effects.SpreadRemaining));
-        count += Counted(SetTimed(Kind.Slow, _effects.SlowRemaining));
+        count += Counted(SetTimed(Kind.SafeZone, _effects.SafeZoneRemaining, ItemEffectKind.Safe));
+        count += Counted(SetTimed(Kind.Spread, _effects.SpreadRemaining, ItemEffectKind.Spread));
+        count += Counted(SetTimed(Kind.Slow, _effects.SlowRemaining, ItemEffectKind.Slow));
         int wild = PlayerEffects.WildCharges;
         count += Counted(SetCount(Kind.Wild, wild > 0, wild, 0));
+        if (wild > 0) _chips[(int)Kind.Wild].Item.Show(_effects.SourceOf(ItemEffectKind.Wild));
 
         if (count != _activeCount) Layout();
         Animate(Time.unscaledDeltaTime);
@@ -107,18 +121,19 @@ public class HudEffectChips : MonoBehaviour
 
     private static int Counted(bool active) => active ? 1 : 0;
 
-    private bool SetTimed(Kind kind, float remaining)
+    private bool SetTimed(Kind kind, float remaining, ItemEffectKind effect)
     {
         Chip chip = _chips[(int)kind];
         bool active = remaining > 0f;
         if (!SetActive(chip, active)) return false;
+        chip.Item.Show(_effects.SourceOf(effect));
 
         // 새로 켜지거나 다시 먹어 남은 시간이 늘면 그 값을 전체 시간으로 본다.
         if (remaining > chip.Total) chip.Total = remaining;
         chip.Ring.Fill = chip.Total > 0f ? remaining / chip.Total : 1f;
 
         bool blink = remaining < BlinkTime && Mathf.Repeat(Time.unscaledTime * 4f, 1f) < 0.5f;
-        chip.Icon.canvasRenderer.SetAlpha(blink ? 0.35f : 1f);
+        chip.Item.SetAlpha(blink ? 0.35f : 1f);
         return true;
     }
 

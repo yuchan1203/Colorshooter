@@ -16,12 +16,14 @@ MonoBehaviour:
   - _id: Common
     _name: "\uC77C\uBC18"
     _color: {r: 0.55, g: 0.78, b: 0.92, a: 1}
+    _sparkles: 0
     _upgradeChance: 0
     _codexReward: 100
     _pickupPrefix: 
   - _id: Heroic
     _name: "\uC601\uC6C5"
     _color: {r: 0.72, g: 0.6, b: 0.92, a: 1}
+    _sparkles: 3
     _upgradeChance: 0.15
     _codexReward: 200
     _pickupPrefix: "\uC601\uC6C5!"

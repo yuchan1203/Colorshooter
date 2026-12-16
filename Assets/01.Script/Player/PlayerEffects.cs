@@ -9,6 +9,7 @@ public class PlayerEffects : MonoBehaviour
         public readonly string EndMessage;
         public readonly Action OnEnd;
         public float Remaining;
+        public ItemType Source;   // 남은 시간을 정한 아이템(HUD 효과 칩 그림)
 
         public TimedEffect(string endMessage, Action onEnd = null)
         {
@@ -32,6 +33,7 @@ public class PlayerEffects : MonoBehaviour
 
     private HealthComponent _health;
     private int _wildCharges;
+    private ItemType _wildSource;
     private float _durationMultiplier = 1f;
 
     public static bool SafeZoneActive => _current != null && _current._safeZone.Active;
@@ -42,6 +44,19 @@ public class PlayerEffects : MonoBehaviour
     public float SlowRemaining => _slow.Remaining;
     public float SpreadRemaining => _spread.Remaining;
     public bool HasShield => _health != null && _health.HasShield;
+
+    // 효과 칩에 보일 아이템: 시간 효과는 남은 시간을 정한 아이템, 지우개 탄은 마지막으로 발수를 더한 아이템(GameDesign 7장 효과 칩).
+    public ItemType SourceOf(ItemEffectKind kind)
+    {
+        switch (kind)
+        {
+            case ItemEffectKind.Safe: return _safeZone.Source;
+            case ItemEffectKind.Spread: return _spread.Source;
+            case ItemEffectKind.Slow: return _slow.Source;
+            case ItemEffectKind.Wild: return _wildSource;
+            default: return (ItemType)(-1);
+        }
+    }
 
     public event Action<string> Message;
 
@@ -133,13 +148,13 @@ public class PlayerEffects : MonoBehaviour
             case ItemEffectKind.RemoveColors:
                 return RemoveColors(item, effect.Amount);
             case ItemEffectKind.Safe:
-                _safeZone.Remaining = ItemEffectRules.Extend(_safeZone.Remaining, effect.Duration * _durationMultiplier);
+                Extend(_safeZone, item.Type, effect.Duration);
                 return null;
             case ItemEffectKind.Spread:
-                _spread.Remaining = ItemEffectRules.Extend(_spread.Remaining, effect.Duration * _durationMultiplier);
+                Extend(_spread, item.Type, effect.Duration);
                 return null;
             case ItemEffectKind.Slow:
-                _slow.Remaining = ItemEffectRules.Extend(_slow.Remaining, effect.Duration * _durationMultiplier);
+                Extend(_slow, item.Type, effect.Duration);
                 GameClock.SlowScale = ItemConfig.Instance.SlowScale;
                 return null;
             case ItemEffectKind.Shield:
@@ -153,10 +168,19 @@ public class PlayerEffects : MonoBehaviour
                 return _health != null && _health.GrowMaxHealth(effect.Amount, ItemConfig.Instance.MaxHealthLimit) ? null : "체력이 가득해요";
             case ItemEffectKind.Wild:
                 _wildCharges += effect.Amount;
+                _wildSource = item.Type;
                 return null;
             default:
                 return null;
         }
+    }
+
+    // 남은 시간이 긴 쪽을 따르고, 새 아이템이 시간을 늘렸을 때만 칩 그림을 그 아이템으로 바꾼다.
+    private void Extend(TimedEffect effect, ItemType source, float duration)
+    {
+        float next = ItemEffectRules.Extend(effect.Remaining, duration * _durationMultiplier);
+        if (next > effect.Remaining || !effect.Active) effect.Source = source;
+        effect.Remaining = next;
     }
 
     // 화면의 적에게 있는 원색 중 amount가지를 골라 모든 적에서 지운다.

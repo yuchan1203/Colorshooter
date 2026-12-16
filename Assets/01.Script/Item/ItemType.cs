@@ -36,6 +36,13 @@ public static class ItemTypeExtensions
 
     public static bool IsBaseGrade(this ItemType type) => ItemConfig.Instance.IsBaseGrade(type.Definition());
 
+    // 등급 줄. 정의가 없으면 null
+    public static ItemGradeDefinition Grade(this ItemType type)
+    {
+        ItemDefinition item = type.Definition();
+        return item != null ? ItemConfig.Instance.FindGrade(item.Grade) : null;
+    }
+
     public static bool Has(this ItemType type, ItemEffectKind kind) => type.Definition()?.Has(kind) ?? false;
 
     // 없앤 값(관통탄, ItemConfig에서 지운 줄)은 이름 표·시트·도감에서 뺀다.

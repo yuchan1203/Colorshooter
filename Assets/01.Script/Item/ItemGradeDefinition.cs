@@ -10,6 +10,8 @@ public class ItemGradeDefinition
     [SerializeField] private string _name;
     [Tooltip("바닥 아이템·HUD 효과 칩·도감 그림의 윤곽과 도감 등급 판의 색")]
     [SerializeField] private Color _color = Color.white;
+    [Tooltip("바닥 아이템·HUD 효과 칩·도감 그림 둘레에 깜빡이는 반짝임 수(0이면 없음)")]
+    [Range(0, 3)] [SerializeField] private int _sparkles;
     [Tooltip("드롭 목록에서 고른 기본 등급 아이템이 이 등급의 짝으로 바뀔 확률(0~1). 기본 등급은 0")]
     [Range(0f, 1f)] [SerializeField] private float _upgradeChance;
     [Tooltip("아이템 도감에서 처음 먹은 페이지의 보상 골드")]
@@ -30,6 +32,7 @@ public class ItemGradeDefinition
     public string Id => _id;
     public string Name => _name;
     public Color Color => _color;
+    public int Sparkles => _sparkles;
     public float UpgradeChance => _upgradeChance;
     public int CodexReward => _codexReward;
     public string PickupPrefix => _pickupPrefix;

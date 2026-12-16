@@ -303,12 +303,7 @@ public class IntroCardView : MonoBehaviour
     private static void Item(RectTransform cell, string typeName, float size)
     {
         if (!EnumNames.TryParse(typeName, out ItemType type)) return;
-        ItemArtSet art = ItemArtSet.Load();
-        Sprite sprite = art != null ? art.Get(type) : null;
-        if (sprite == null) return;
-        Image image = MapUi.NewImage("Item", cell, sprite, Color.white);
-        image.preserveAspect = true;
-        MapUi.Place(image, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.95f);
+        ItemIcon.Create(cell, "Item", Vector2.zero, size * 1.15f).Show(type);
     }
 
     private static IconGraphic Icon(RectTransform cell, IconGraphic.Shape shape, Color color, float size)

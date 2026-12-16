@@ -117,6 +117,21 @@ public class ItemConfigTests
         Assert.AreEqual(ItemType.PotLid, config.Roll(ItemType.PotLid, Sequence(0f)));
     }
 
+    // 그림이 빠지면 짝의 그림으로 대신 보여서 놓치기 쉽다(ItemArtSet.Get). 줄마다 물체와 등급 윤곽 실루엣이 있어야 한다.
+    [Test]
+    public void 모든_아이템에_그림과_등급_윤곽이_있다()
+    {
+        ItemArtSet art = GameAssets.ItemArt;
+        Assert.IsNotNull(art, "GameAssets에 ItemArtSet이 연결돼 있어야 합니다");
+        Assert.IsNotNull(art.Sparkle, "반짝임 그림");
+        foreach (ItemDefinition item in LoadAsset().Items)
+        {
+            ItemArtSet.Entry entry = art.Find(item.Type);
+            Assert.IsNotNull(entry, $"{item.Name}의 그림 줄");
+            Assert.IsNotNull(entry.Edge, $"{item.Name}의 윤곽 실루엣");
+        }
+    }
+
     // 실제 확률로 여러 번 굴려 6.2의 비율이 나오는지 본다(시드 고정이라 결과가 늘 같다).
     [Test]
     public void 굴림은_15퍼센트가_영웅이고_스펀지는_두_짝이_반반이다()

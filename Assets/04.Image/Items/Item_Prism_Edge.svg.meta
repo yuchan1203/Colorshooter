@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 968cb39e5137fb2428a40c646cf8053b
+guid: 21b42501dbc0492ba5173f71cfa52c41
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -39,7 +39,7 @@ ScriptedImporter:
   useSVGPixelsPerUnit: 1
   spriteData:
     TessellationDetail: 0
-    SpriteName: Item_PrismBomb
+    SpriteName: Item_Prism_Edge
     SpritePivot: {x: 0.5, y: 0.5}
     SpriteAlignment: 0
     SpriteBorder: {x: 0, y: 0, z: 0, w: 0}
@@ -49,5 +49,5 @@ ScriptedImporter:
       y: 0
       width: 256
       height: 256
-    SpriteID: c7fe9b0e8649cd84f8f2b70a0d88b26c
+    SpriteID: 674b2c183198463d82103d32cef92ae9
     PhysicsOutlines: []

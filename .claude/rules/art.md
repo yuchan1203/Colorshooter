@@ -41,5 +41,7 @@ paths:
 - `Sprite-Unlit-Default` 재질로 그린다(`StageBackground._material`). 씬의 Global Light 2D는 `Default` 레이어만 비춰서, 새 정렬 레이어에 조명 재질(`Sprite-Lit-Default`)로 그리면 검게 나온다. 정렬 레이어를 추가한 직후의 에디터에서는 조명이 새 레이어를 비추는 것처럼 보일 수 있으니 확인은 에디터를 다시 불러온 뒤 메인 화면부터 들어가서 한다.
 
 ## 아이템 그림 (GameDesign 6.2)
-- `04.Image/Items`의 SVG(종류마다 몸통과 아이콘을 한 장에, 그림자 한 장)다. 가져오기 설정은 적 그림과 같다. `03.Data/ItemArtSet`(GameAssets에서 참조)에 종류마다 한 줄 두고 `ItemPickup.Init`이 바꿔 끼운다.
-- `Item` 프리팹은 루트가 땅의 자리(판정은 몸통 높이로 올림)이고 `Shadow`는 루트에, `Body`는 높이만큼 띄워 그린다. 정렬 순서는 몸통 −1·그림자 −2로 적(0)보다 아래다. 흐름 속도는 `StageBackground.Speed` × 길 속도(`StageBackground.RoadSpeed`)다.
+- `04.Image/Items`의 SVG다. 종류마다 물체 그림 `Item_{종류}`와 같은 모양을 조금 크게 칠한 흰 실루엣 `Item_{종류}_Edge`, 그리고 그림자·반짝임(`Item_Sparkle`) 한 장씩이다. 실루엣에 등급 색(`ItemConfig` 등급 줄)을 곱해 물체 뒤에 깔면 등급 윤곽이 된다. 가져오기 설정은 적 그림과 같다(반짝임은 `textureSize` 64).
+- SVG는 직접 고치지 않고 `Tools/item-svg.py`에서 물체의 윤곽 도형을 고친 뒤 다시 만든다(실루엣이 같은 도형에서 나와야 한다). 새 파일의 `.meta`는 만들지 않으므로 처음 가져온 뒤 위 설정을 맞춘다.
+- `03.Data/ItemArtSet`(GameAssets에서 참조)에 종류마다 한 줄(그림, 실루엣) 두고, 바닥 아이템은 `ItemPickup.Init`이, UI(HUD 효과 칩·안내 카드·도감)는 `ItemIcon`이 윤곽·물체·반짝임을 겹쳐 그린다. 줄이 없으면 짝인 기본 등급 그림을 쓰고, `ItemConfigTests`가 모든 아이템에 줄이 있는지 본다.
+- `Item` 프리팹은 루트가 땅의 자리(판정은 몸통 높이로 올림)이고 `Shadow`는 루트에, `Body`는 높이만큼 띄워 그린다. 정렬 순서는 몸통 −1·등급 윤곽 −2·그림자 −3으로 적(0)보다 아래다(윤곽·그림자 순서는 `ItemPickup.Dress`가 몸통 기준으로 정한다). 흐름 속도는 `StageBackground.Speed` × 길 속도(`StageBackground.RoadSpeed`)다.
