@@ -82,7 +82,13 @@ public class EnemyLook : MonoBehaviour
 
         Collider2D old = GetComponent<Collider2D>();
         bool trigger = old == null || old.isTrigger;
-        if (old != null) DestroyImmediate(old);
+        if (old != null)
+        {
+            // 총알 트리거 콜백 안에서 조각을 만들 때(분열형)는 즉시 삭제가 금지라 Destroy로 미룬다.
+            // 삭제 전 한 프레임 동안 새 판정과 겹쳐 맞지 않게 먼저 끈다.
+            old.enabled = false;
+            Destroy(old);
+        }
 
         _hitCenter = entry.HitCenter;
         Vector2 radius = entry.HitRadius;
