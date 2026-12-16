@@ -21,6 +21,8 @@ paths:
 - 환경설정 항목은 `SettingsPopup.CreateItems`의 정의 한 줄(`Header`·`Volume`·`Switch`, 버튼 하나짜리 줄은 `ActionRow`)로 추가하고, 값은 `GameSettings`에 키를 더해 저장한다. 켜기/끄기는 `ToggleSwitch`(그림은 `SwitchGraphic`)로 만든다. 스크롤 목록 안의 슬라이더는 `ScrollAwareSlider`를 쓴다(기본 `Slider`는 세로 끌기를 가로채 그 위에서 목록이 스크롤되지 않는다).
 
 - 도감(`CodexPopup`, GameDesign 8.11)은 스크롤 없이 한 쪽씩 보인다. 씬에서 `Viewport`의 `ScrollRect`·마스크를 빼고 `_scroll`을 비워 두었고(`ListPopup`이 스크롤 도우미를 건너뛴다), 부품은 모두 `_content` 아래에 코드로 만든다. 적 그림은 `CodexPicture`가 `EnemyArtSet`의 몸통·무늬·부품(보스는 껍질 고리)을 UI `Image`로 겹쳐 그린다(큰 그림과 미니 아이콘이 함께 쓴다). 실루엣은 같은 그림을 `UIPalette.Silhouette` 한 색으로 칠하되 몸통을 맨 위에 그려 눈과 윤곽선을 덮는다(색만 곱하면 짙은 윤곽이 더 검게 비친다). 한글 설명은 TMP가 낱자 단위로 끊으므로 단어마다 `<nobr>`로 묶어 띄어쓰기에서만 줄을 바꾼다(`CodexPopup.Wrapped`).
+  - 탭마다 내용(페이지 수·상태·글·그림·보상·분류와 태그)은 `CodexBook`을 잇는 클래스(`SlimeCodexBook`, `ItemCodexBook`)가 정하고, `CodexPopup`은 틀만 그린다. 미니 아이콘은 분류마다 묶음(6 × 최대 3줄)으로 나누며, 나누기와 자리 계산은 UI 없이 `CodexSheets`에 있다(시험 `CodexTests`). 한 분류의 페이지는 이어져 있어야 한 묶음이 된다.
+  - 페이지가 많을 때의 배치는 플레이 중 `CodexConfig._pages`를 늘린 복사본으로 바꿔 끼운 뒤 도감을 처음 열어 본다(`BuildList`가 처음 열 때 한 번 돈다). 도메인 리로드가 꺼져 있어 바꾼 목록이 플레이를 끈 뒤에도 메모리에 남으므로, 끝나면 원래 목록을 다시 넣는다.
 
 - 골드 연출(코인이 칩으로 날아오고 칩에서 날아가는 연출, GameDesign 8.12)은 세 부분이다. 계산(`GoldFxMath`, 금액→강도·코인 수·몫·곡선, 시험 `GoldFxTests`), 예약·진입점(`GoldFx`), 그림 층(`GoldFxLayer`, 메인 화면에서만 `MainSceneUI.Start`가 만든다. 층이 없으면 `GoldFx.IsReady`가 거짓이라 연출 없이 숫자만 바뀐다).
   - 얻거나 쓰는 쪽은 지갑을 바꾸기 **전에** `GoldFx.Reserve(GoldFxKind.Gain|Spend, 버튼 RectTransform, [끝났을 때 부를 출렁임 콜백])`을 건다. 같은 프레임에 `CurrencyWallet.Changed`가 부호가 맞게 오면 그 금액으로 연출하고, 오지 않으면(받기·구매 실패) `GoldFxLayer.LateUpdate`가 그 프레임 끝에 예약을 거둬 숫자만 굴린다. 호출 쪽은 성공 여부를 따로 알릴 필요가 없다.
@@ -44,6 +46,7 @@ paths:
 - 릴리스 빌드 화면(개발자 묶음 없음)은 에디터에서 `GameSettings.EditorSimulateRelease = true`로 확인한다. 저장되지 않지만 도메인을 다시 불러오기 전까지는 플레이를 다시 시작해도 남으므로, 확인한 뒤 끈다.
 
 ## 시험
+- 플레이 모드가 비정상으로 끝나면(에디터가 멈췄다 풀림) 실행 때 코드로 만든 UI가 편집 씬에 남을 수 있다. 다음 플레이에서 부품이 두 벌로 겹쳐 보이면 씬을 저장하지 말고 `EditorSceneManager.OpenScene`으로 다시 연다.
 - `runtime_simulate_pointer` 클릭은 에디터에 전달되지 않는 경우가 있다. 버튼 동작은 `ExecuteEvents.pointerClickHandler`로 확인하고, 입력 차단 여부는 `EventSystem.RaycastAll`로 확인한다.
 - 조이스틱은 에디터 도구로 누름을 넣어도 게임 프레임의 "이번 프레임에 눌림"이 잡히지 않아 시작되지 않는다. `PlayerMovement.Stick`의 `Press`·`Drag`·`Release`를 직접 불러 이동 속도와 그림을 확인한다.
 - 다른 화면비는 Game 뷰 해상도를 바꿔 본다. `UnityEditor.GameViewSizes`(리플렉션)에 고정 해상도를 더하고 `GameView.SizeSelectionCallback`으로 고르면 플레이 중에도 바뀌고 `PlayfieldCamera`가 다시 맞춘다. 캡처 크기도 같은 해상도로 준다. 적에게 맞아 쓰러지지 않게 하려면 `EditorApplication.update`에서 `HealthComponent.HasShield`를 계속 켜고, 끝나면 콜백을 뺀다.

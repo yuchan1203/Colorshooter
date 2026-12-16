@@ -1,5 +1,22 @@
 using UnityEngine;
 
+// 이름 왼쪽의 분류 태그(GameDesign 8.11): 글자와 판 색.
+public struct CodexTag
+{
+    public string Text;
+    public Color Fill;
+    public Color Edge;
+    public Color TextColor;
+
+    public CodexTag(string text, Color fill, Color edge, Color textColor)
+    {
+        Text = text;
+        Fill = fill;
+        Edge = edge;
+        TextColor = textColor;
+    }
+}
+
 // 도감 팝업의 탭 하나(GameDesign 8.11 슬라임, 8.11.1 아이템). 팝업(CodexPopup)은 틀만 그리고, 페이지 수·상태·글·그림·보상은 탭마다 여기서 꺼낸다.
 // 새 도감을 더하려면 이것을 잇는 클래스를 만들어 CodexPopup의 탭 목록에 더한다.
 public abstract class CodexBook
@@ -14,19 +31,16 @@ public abstract class CodexBook
     public abstract string Description(int page);
     public abstract int Reward(int page);
 
-    // 이름 옆 등급 판. 등급이 없는 도감은 null
-    public virtual ItemGradeDefinition Grade(int page) => null;
+    // 분류: 미니 아이콘 묶음과 이름 왼쪽 태그가 이것을 따른다. 같은 분류의 페이지는 이어져 있어야 한 묶음이 된다.
+    public abstract int Group(int page);
+    public abstract string GroupName(int group);
+    public abstract CodexTag Tag(int page);
 
     // 큰 그림. parent 가운데에 맞춰 그린다.
     public abstract void BuildPicture(RectTransform parent, int page, bool silhouette);
 
     // 미니 아이콘 그림. size는 미니 아이콘 판 한 변이다.
     public abstract void BuildMiniPicture(RectTransform parent, int page, bool silhouette, float size);
-
-    // 미니 아이콘의 줄과 그 줄에서의 자리
-    public abstract int Row(int page);
-    public abstract int Column(int page);
-    public abstract int RowLength(int row);
 
     public abstract bool Claim(int page);
 

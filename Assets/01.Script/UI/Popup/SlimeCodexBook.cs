@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 슬라임 도감 탭(GameDesign 8.11). 페이지는 CodexConfig 순서, 미니 아이콘은 두 줄(8개 + 나머지)이다.
+// 슬라임 도감 탭(GameDesign 8.11). 페이지는 CodexConfig 순서이고, 분류는 일반 슬라임과 보스다.
 public sealed class SlimeCodexBook : CodexBook
 {
     private const float PictureUnit = 250f;   // 1유닛의 화면 크기(px)
     private const float MiniArtRatio = 0.69f; // 미니 아이콘 판에 대한 그림의 긴 변
-    private const int FirstRow = 8;
+    private const int Boss = 1;
 
     private static IReadOnlyList<CodexPage> Pages => CodexConfig.Instance.Pages;
 
@@ -32,9 +32,15 @@ public sealed class SlimeCodexBook : CodexBook
         CodexPicture.Build(parent, codexPage, size * MiniArtRatio / CodexPicture.Extent(codexPage, rings: false), silhouette, rings: false);
     }
 
-    public override int Row(int page) => page < FirstRow ? 0 : 1;
-    public override int Column(int page) => page < FirstRow ? page : page - FirstRow;
-    public override int RowLength(int row) => row == 0 ? Mathf.Min(Count, FirstRow) : Mathf.Max(0, Count - FirstRow);
+    public override int Group(int page) => Pages[page].Kind == EnemyKind.Boss ? Boss : 0;
+    public override string GroupName(int group) => group == Boss ? "보스" : "일반";
+
+    // 일반은 메뉴 색, 보스는 위험 색 판(GameDesign 7.3 색 역할)
+    public override CodexTag Tag(int page)
+    {
+        UIRoleColors colors = GameAssets.UIPalette.Get(Group(page) == Boss ? UIRole.Danger : UIRole.Menu);
+        return new CodexTag(GroupName(Group(page)), colors.Fill, colors.Edge, colors.Text);
+    }
 
     public override bool Claim(int page) => CodexTracker.Claim(Pages[page].Id);
 }

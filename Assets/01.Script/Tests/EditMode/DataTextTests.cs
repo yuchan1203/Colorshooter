@@ -84,6 +84,8 @@ public class DataTextTests
         // 아이템 도감(8.11.1): 탭 이름, 모름·만남 문구, 아이템 설명, 등급 판 글자
         yield return ("도감 탭", new SlimeCodexBook().TabName);
         yield return ("도감 탭", new ItemCodexBook().TabName);
+        SlimeCodexBook slimes = new SlimeCodexBook();
+        for (int i = 0; i < slimes.Count; i++) yield return ("슬라임 분류", slimes.GroupName(slimes.Group(i)));
         yield return ("아이템 도감 문구", CodexPopup.ItemUnknownText);
         yield return ("아이템 도감 문구", CodexPopup.ItemMetText);
         foreach (ItemDefinition item in GameAssets.Items.Items) yield return ($"아이템 도감 {item.Type} 설명", item.Description);

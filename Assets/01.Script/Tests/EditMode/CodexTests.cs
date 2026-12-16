@@ -177,15 +177,71 @@ public class CodexTests
     }
 
     [Test]
-    public void 아이템_도감은_등급마다_한_줄이고_윗줄이_일반이다()
+    public void 아이템_도감은_등급이_분류이고_일반이_먼저다()
     {
         ItemCodexBook book = new ItemCodexBook();
-        Assert.AreEqual(6, book.RowLength(0));
-        Assert.AreEqual(6, book.RowLength(1));
         Assert.AreEqual(ItemType.Sponge, book.Type(0));
         Assert.AreEqual(ItemType.BigSponge, book.Type(6));
         for (int i = 0; i < book.Count; i++)
-            Assert.AreEqual(book.Row(i) == 0, book.Type(i).IsBaseGrade(), $"{i + 1}쪽 {book.Type(i)}");
+            Assert.AreEqual(book.Group(i) == 0, book.Type(i).IsBaseGrade(), $"{i + 1}쪽 {book.Type(i)}");
+        Assert.AreEqual(2, CodexSheets.Split(Groups(book)).Count, "일반, 영웅 두 묶음");
+    }
+
+    [Test]
+    public void 슬라임_도감은_일반과_보스_두_묶음이다()
+    {
+        SlimeCodexBook book = new SlimeCodexBook();
+        List<CodexSheets.Sheet> sheets = CodexSheets.Split(Groups(book));
+        Assert.AreEqual(2, sheets.Count);
+        Assert.AreEqual(10, sheets[0].Count);
+        Assert.AreEqual(5, sheets[1].Count);
+        Assert.AreEqual("보스", book.GroupName(sheets[1].Group));
+    }
+
+    // ── 미니 아이콘 묶음(CodexSheets): 종류·등급이 늘어도 한 묶음이 6 × 3칸을 넘지 않는다 ──
+
+    [Test]
+    public void 한_분류가_18개를_넘으면_여러_묶음으로_자른다()
+    {
+        List<int> groups = Enumerable.Repeat(0, 40).Concat(Enumerable.Repeat(1, 5)).ToList();
+        List<CodexSheets.Sheet> sheets = CodexSheets.Split(groups);
+
+        Assert.AreEqual(new[] { 18, 18, 4, 5 }, sheets.Select(s => s.Count).ToArray());
+        Assert.AreEqual(new[] { 0, 1, 2, 0 }, sheets.Select(s => s.Part).ToArray());
+        Assert.AreEqual(new[] { 3, 3, 3, 1 }, sheets.Select(s => s.Parts).ToArray());
+        Assert.AreEqual(2, CodexSheets.SheetOf(sheets, 36));
+        Assert.AreEqual(3, CodexSheets.SheetOf(sheets, 40));
+    }
+
+    [Test]
+    public void 등급을_더하면_묶음이_하나_더_생긴다()
+    {
+        List<CodexSheets.Sheet> sheets = CodexSheets.Split(new[] { 0, 0, 0, 1, 1, 2 });
+        Assert.AreEqual(3, sheets.Count);
+        Assert.AreEqual(2, sheets[2].Group);
+    }
+
+    [Test]
+    public void 묶음_안의_자리는_6칸_3줄을_넘지_않는다([Values(1, 5, 6, 7, 12, 13, 18)] int count)
+    {
+        const float gap = 96f;
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 position = CodexSheets.Position(i, count, gap);
+            Assert.LessOrEqual(Mathf.Abs(position.x), (CodexSheets.Columns - 1) * 0.5f * gap + 0.01f, $"{i}번 x");
+            Assert.LessOrEqual(Mathf.Abs(position.y), (CodexSheets.Rows - 1) * 0.5f * gap + 0.01f, $"{i}번 y");
+        }
+        // 첫 아이콘은 늘 맨 윗줄이다(묶음을 넘겨도 줄 자리가 같다). 화살표 높이는 쓰는 줄들의 가운데다.
+        Assert.AreEqual(gap, CodexSheets.Position(0, count, gap).y, 0.01f);
+        float last = CodexSheets.Position(count - 1, count, gap).y;
+        Assert.AreEqual((gap + last) * 0.5f, CodexSheets.UsedRowsCenter(count, gap), 0.01f);
+    }
+
+    private static List<int> Groups(CodexBook book)
+    {
+        List<int> groups = new List<int>();
+        for (int i = 0; i < book.Count; i++) groups.Add(book.Group(i));
+        return groups;
     }
 
     [Test]
