@@ -283,9 +283,10 @@ public class CodexPopup : ListPopup
         }
     }
 
-    // 받기와 같은 소리를 낸다. 버튼 클릭음은 붙이지 않는다.
+    // 받기와 같은 소리를 낸다. 버튼 클릭음은 붙이지 않는다. 코인이 버튼에서 골드 칩으로 날아간다(GameDesign 8.12).
     private void Claim()
     {
+        GoldFx.Reserve(GoldFxKind.Gain, (RectTransform)_claimButton.transform);
         if (CodexTracker.Claim(Pages[_page].Id)) UiAudio.Play(SfxId.UiClaim);
     }
 }

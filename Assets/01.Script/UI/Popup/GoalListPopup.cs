@@ -141,7 +141,7 @@ public class GoalListPopup : ListPopup
         RectTransform rect = slime.Root;
         rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
         rect.anchoredPosition = new Vector2(ButtonLeft + ButtonSize.x * 0.5f, ClaimBottomY + lift);
-        button.onClick.AddListener(() => Claim(row.Goal.Id));
+        button.onClick.AddListener(() => Claim(row.Goal.Id, rect));
         return rect.gameObject;
     }
 
@@ -164,14 +164,18 @@ public class GoalListPopup : ListPopup
         row.StateLabel = label;
     }
 
-    // 받기 버튼은 클릭음 대신 동전 소리만 낸다. 메인 화면 골드 칩이 함께 올라가지만 그 숫자에는 소리를 따로 내지 않는다.
-    private static void Claim(string id)
+    // 받기 버튼은 클릭음 대신 동전 소리만 낸다. 코인이 버튼에서 골드 칩으로 날아간다(GameDesign 8.12).
+    // 예약은 지갑이 바뀌기 전에 걸어야 하고, 받기가 되지 않으면 GoldFx가 알아서 거둔다.
+    private static void Claim(string id, RectTransform button)
     {
+        GoldFx.Reserve(GoldFxKind.Gain, button);
         if (GoalTracker.Claim(id)) UiAudio.Play(SfxId.UiClaim);
     }
 
+    // 모두 받기는 합계로 한 번 연출한다.
     private void ClaimAll()
     {
+        GoldFx.Reserve(GoldFxKind.Gain, (RectTransform)_claimAllButton.transform);
         if (GoalTracker.ClaimAll(_kind) > 0) UiAudio.Play(SfxId.UiClaimAll);
     }
 
