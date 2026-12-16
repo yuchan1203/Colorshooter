@@ -195,6 +195,8 @@ public class MainSceneAmbient : MonoBehaviour
     {
         Vector2 half = HalfSize;
         float margin = size * 0.5f;
+        // 위·아래는 가장자리 구간(AmbientShape.EdgeZone)보다 안쪽에서 시작한다. 구간 안에서 시작하면 세로로 거의 안 움직이는 슬라임이 흐린 채 머문다.
+        float marginY = margin + AmbientShape.EdgeZone + AmbientShape.MaxWobble;
         Vector2 best = Vector2.zero;
         float bestScore = float.MinValue;
 
@@ -202,7 +204,7 @@ public class MainSceneAmbient : MonoBehaviour
         {
             Vector2 candidate = new Vector2(
                 Random.Range(-half.x + margin, half.x - margin),
-                Random.Range(-half.y + margin, half.y - margin));
+                Random.Range(-half.y + marginY, half.y - marginY));
 
             float score = float.MaxValue;
             foreach (AmbientShape other in _shapes)
