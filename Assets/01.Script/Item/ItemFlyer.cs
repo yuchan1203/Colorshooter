@@ -17,13 +17,13 @@ public class ItemFlyer : MonoBehaviour
 
     public static void Launch(ItemType type, Vector3 from, Sprite sprite)
     {
-        if (type == ItemType.WaterBalloon || sprite == null) return;
+        // 화면 전체가 터지는 아이템은 날지 않는다(GameDesign 6.2 먹기).
+        if (type.Has(ItemEffectKind.RemoveColors) || sprite == null) return;
         Camera camera = Camera.main;
         if (camera == null) return;
 
         Vector3 target = Vector3.zero;
-        bool toHealth = (type == ItemType.Bandage || type == ItemType.PotLid)
-                        && HudHealth.Current != null && HudHealth.Current.TryGetTarget(type, out target);
+        bool toHealth = HudHealth.Current != null && HudHealth.Current.TryGetTarget(type, out target);
         if (!toHealth)
         {
             target = camera.ViewportToWorldPoint(new Vector3(ChipViewport.x, ChipViewport.y, -camera.transform.position.z));

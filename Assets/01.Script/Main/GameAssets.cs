@@ -10,6 +10,7 @@ public class GameAssets : ScriptableObject
     [SerializeField] private UIPalette _uiPalette;
     [SerializeField] private EnemyArtSet _enemyArt;
     [SerializeField] private ItemArtSet _itemArt;
+    [SerializeField] private ItemConfig _items;
     [SerializeField] private IntroCards _introCards;
     [SerializeField] private GoldRewardConfig _goldReward;
     [SerializeField] private StagePacingConfig _stagePacing;
@@ -52,6 +53,7 @@ public class GameAssets : ScriptableObject
 
     public static EnemyArtSet EnemyArt => Instance != null ? Instance._enemyArt : null;
     public static ItemArtSet ItemArt => Instance != null ? Instance._itemArt : null;
+    public static ItemConfig Items => Instance != null ? Instance._items : null;
     public static IntroCards IntroCards => Instance != null ? Instance._introCards : null;
     public static GoldRewardConfig GoldReward => Instance != null ? Instance._goldReward : null;
     public static StagePacingConfig StagePacing => Instance != null ? Instance._stagePacing : null;

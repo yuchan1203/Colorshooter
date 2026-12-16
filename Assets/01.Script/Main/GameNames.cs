@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 // 적·색·아이템·소개 요소의 한국어 이름 한 벌. Docs/Stages.xlsx '목록' 시트(드롭다운 출처)와 같게 유지한다(GameNamesTests가 비교한다).
 // 스테이지 시트 임포터(StageSheetNames), 안내 카드 공식(IntroCardView), 첫 만남 표시(FirstEncounter)가 함께 쓴다.
-// 색 이름은 ColorType.ToKoreanName, 아이템 이름은 ItemType.ToLabel이 원본이다. 새 적은 Enemies와 EnemyElement에 한 줄씩 더한다.
+// 색 이름은 ColorType.ToKoreanName, 아이템 이름·소개 요소는 ItemConfig(03.Data/ItemConfig)가 원본이다. 새 적은 Enemies와 EnemyElement에 한 줄씩 더한다.
 public static class GameNames
 {
     // 소개 요소(GameDesign 5.4 규칙 6) 중 코드가 이름으로 가리키는 것
@@ -37,14 +37,15 @@ public static class GameNames
         { EnemyKind.Diver, "돌진형" }, { EnemyKind.Twin, "쌍둥이" }
     };
 
-    // 아이템 → 그 아이템을 쓰려면 먼저 소개해야 하는 요소. 영웅은 짝인 일반의 요소를 따른다(GameDesign 6.2 등급).
-    public static readonly Dictionary<ItemType, string> ItemElement = BuildItemElements();
+    // 아이템 → 그 아이템을 쓰려면 먼저 소개해야 하는 요소. 기본 등급이 아닌 아이템은 짝의 요소를 따른다(GameDesign 6.2 등급).
+    // 아이템 이름과 함께 ItemConfig에서 읽으므로, 플레이 중에 설정을 고쳐도 다음에 부를 때 반영된다.
+    public static Dictionary<ItemType, string> ItemElement => BuildItemElements();
 
     // 색 이름 → 색(무색 제외)
     public static readonly Dictionary<string, ColorType> Colors = BuildColors();
 
     // 아이템 이름 → 종류(없앤 값 제외)
-    public static readonly Dictionary<string, ItemType> Items = BuildItems();
+    public static Dictionary<string, ItemType> Items => BuildItems();
 
     public static string EnemyName(EnemyKind kind)
     {
@@ -75,27 +76,24 @@ public static class GameNames
 
     private static Dictionary<string, ItemType> BuildItems()
     {
+        // 이름이 겹치는 줄은 ItemConfig.Errors가 알리므로 여기서는 먼저 나온 줄을 쓴다.
         Dictionary<string, ItemType> items = new Dictionary<string, ItemType>();
-        foreach (ItemType type in System.Enum.GetValues(typeof(ItemType)))
+        foreach (ItemDefinition item in ItemConfig.Instance.Items)
         {
-            if (type.IsRetired()) continue;
-            items.Add(type.ToLabel(), type);
+            if (item != null && !string.IsNullOrEmpty(item.Name) && !items.ContainsKey(item.Name)) items.Add(item.Name, item.Type);
         }
         return items;
     }
 
     private static Dictionary<ItemType, string> BuildItemElements()
     {
-        Dictionary<ItemType, string> commons = new Dictionary<ItemType, string>
-        {
-            { ItemType.Sponge, "스펀지" }, { ItemType.PotLid, "냄비 뚜껑·반창고" }, { ItemType.Bandage, "냄비 뚜껑·반창고" },
-            { ItemType.WaterBalloon, "물풍선" }, { ItemType.Hourglass, "모래시계" }, { ItemType.Eraser, "지우개" }
-        };
-
+        ItemConfig config = ItemConfig.Instance;
         Dictionary<ItemType, string> elements = new Dictionary<ItemType, string>();
-        foreach (ItemType type in System.Enum.GetValues(typeof(ItemType)))
+        foreach (ItemDefinition item in config.Items)
         {
-            if (commons.TryGetValue(type.Common(), out string element)) elements.Add(type, element);
+            if (item == null || elements.ContainsKey(item.Type)) continue;
+            string element = config.Find(item.Base)?.Element;
+            if (!string.IsNullOrEmpty(element)) elements.Add(item.Type, element);
         }
         return elements;
     }

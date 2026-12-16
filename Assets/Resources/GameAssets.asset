@@ -15,6 +15,7 @@ MonoBehaviour:
   _uiPalette: {fileID: 11400000, guid: 4062bc121fc14fd4a90af392bbb52c00, type: 2}
   _enemyArt: {fileID: 11400000, guid: be46d6376ac52e6459d466cbb07c38bf, type: 2}
   _itemArt: {fileID: 11400000, guid: 6fb1a8c6e04d267478b2be5388f57574, type: 2}
+  _items: {fileID: 11400000, guid: 102c9f7a5dde5c64f8f50e9c00a4c1ca, type: 2}
   _introCards: {fileID: 11400000, guid: d5ceb2ee4cbb53a4a983c7c9052a902b, type: 2}
   _goldReward: {fileID: 11400000, guid: 10c2354d6f1142941bcfea9dfb7ece83, type: 2}
   _stagePacing: {fileID: 11400000, guid: 8e065a429cbcf224786ab2ea38b73ad7, type: 2}

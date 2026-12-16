@@ -131,14 +131,14 @@ public class HudHealth : MonoBehaviour
         _card.sizeDelta = new Vector2(CardWidth(max), _card.sizeDelta.y);
     }
 
-    // 아이템이 날아갈 월드 자리: 방어막은 방패 칸, 하트는 방금 찬(없으면 맨 왼쪽의 찬) 하트 칸.
-    // 아이템 효과는 날리기 전에 적용되므로 지금 체력으로 고른다.
+    // 아이템이 날아갈 월드 자리: 방어막 효과는 방패 칸, 회복·최대 체력 효과는 방금 찬(없으면 맨 왼쪽의 찬) 하트 칸.
+    // 그 밖의 아이템은 false(효과 칩으로 난다). 아이템 효과는 날리기 전에 적용되므로 지금 체력으로 고른다.
     public bool TryGetTarget(ItemType type, out Vector3 world)
     {
         world = Vector3.zero;
         RectTransform rect;
-        if (type == ItemType.PotLid) rect = _shield.Root;
-        else if (type == ItemType.Bandage && _hearts.Length > 0)
+        if (type.Has(ItemEffectKind.Shield)) rect = _shield.Root;
+        else if ((type.Has(ItemEffectKind.Heal) || type.Has(ItemEffectKind.MaxHealth)) && _hearts.Length > 0)
         {
             int current = _health != null ? _health.CurrentHealth : _hearts.Length;
             rect = _hearts[Mathf.Clamp(_hearts.Length - current, 0, _hearts.Length - 1)].Root;

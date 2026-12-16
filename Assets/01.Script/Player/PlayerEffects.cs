@@ -18,11 +18,8 @@ public class PlayerEffects : MonoBehaviour
         public bool Active => Remaining > 0f;
     }
 
+    // 효과의 시간·수·감속 배속은 ItemConfig(아이템 줄의 효과)에 있다.
     [SerializeField] private PlayerColor _playerColor;
-    [SerializeField] private float _safeZoneDuration = 5f;
-    [SerializeField] private float _slowDuration = 5f;
-    [SerializeField] private float _slowScale = 0.5f;
-    [SerializeField] private float _spreadDuration = 8f;
 
     private static PlayerEffects _current;
 
@@ -108,39 +105,55 @@ public class PlayerEffects : MonoBehaviour
         }
     }
 
+    // 아이템 줄(ItemConfig)의 효과를 차례로 적용한다. 아이템이 아니라 효과 종류로 나뉘므로,
+    // 기존 효과의 조합인 새 아이템은 여기를 고치지 않아도 된다. 정의가 없는(없앤) 아이템은 무시한다.
     public void Apply(ItemType type)
     {
-        Juice.ItemPickup(type, transform.position);
+        ItemDefinition item = type.Definition();
+        if (item == null) return;
 
-        switch (type)
+        Juice.ItemPickup(type, transform.position);
+        foreach (ItemEffect effect in item.Effects)
         {
-            case ItemType.WaterBalloon:
+            if (effect != null) ApplyEffect(effect);
+        }
+    }
+
+    // 효과별 동작. 알림 문구와 효과 세부(색 고르기, 겹침 규칙, 최대 체력)는 아이템 개편 3단계에서 6.2에 맞춘다.
+    private void ApplyEffect(ItemEffect effect)
+    {
+        switch (effect.Kind)
+        {
+            case ItemEffectKind.RemoveColors:
                 UsePrismBomb();
                 break;
-            case ItemType.Sponge:
-                _safeZone.Remaining = _safeZoneDuration * _durationMultiplier;
+            case ItemEffectKind.Safe:
+                _safeZone.Remaining = effect.Duration * _durationMultiplier;
                 Message?.Invoke("안전 구역!");
                 break;
-            case ItemType.PotLid:
+            case ItemEffectKind.Shield:
                 if (_health != null) _health.HasShield = true;
                 Message?.Invoke("방어막!");
                 break;
-            case ItemType.Bandage:
-                int healed = _health != null ? _health.Heal(1) : 0;
+            case ItemEffectKind.Heal:
+                int healed = _health != null ? _health.Heal(effect.Amount) : 0;
                 Message?.Invoke(healed > 0 ? "회복!" : "체력이 가득해요");
                 break;
-            case ItemType.Hourglass:
-                _slow.Remaining = _slowDuration * _durationMultiplier;
-                GameClock.SlowScale = _slowScale;
+            case ItemEffectKind.Slow:
+                _slow.Remaining = effect.Duration * _durationMultiplier;
+                GameClock.SlowScale = ItemConfig.Instance.SlowScale;
                 Message?.Invoke("감속!");
                 break;
-            case ItemType.Eraser:
-                _wildCharges++;
+            case ItemEffectKind.Wild:
+                _wildCharges += effect.Amount;
                 Message?.Invoke("필살탄!");
                 break;
-            case ItemType.Prism:
-                _spread.Remaining = _spreadDuration * _durationMultiplier;
+            case ItemEffectKind.Spread:
+                _spread.Remaining = effect.Duration * _durationMultiplier;
                 Message?.Invoke("분광!");
+                break;
+            case ItemEffectKind.MaxHealth:
+                // 3단계에서 구현한다. 영웅은 승급 굴림(4단계) 전에는 떨어지지 않는다.
                 break;
         }
     }

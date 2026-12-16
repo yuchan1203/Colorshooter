@@ -164,7 +164,7 @@ public class IntroCardView : MonoBehaviour
             case "버튼":
                 return arg == null || (arg.Length > 0 && arg.Trim('R', 'G', 'B').Length == 0) ? null : "버튼은 R·G·B 글자만 씁니다.";
             case "아이템":
-                return EnumNames.TryParse(arg, out ItemType type) && type != ItemType.Pierce ? null : $"모르는 아이템 '{arg}'(ItemType 이름)";
+                return EnumNames.TryParse(arg, out ItemType type) && !type.IsRetired() ? null : $"모르는 아이템 '{arg}'(ItemType 이름)";
             case "글":
                 return string.IsNullOrEmpty(arg) ? "글:<짧은 말>에 말이 없습니다." : null;
             case "별탄":

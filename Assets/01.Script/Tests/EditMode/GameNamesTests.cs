@@ -71,8 +71,8 @@ public class GameNamesTests
 
         foreach (ItemType type in Enum.GetValues(typeof(ItemType)))
         {
-            if (type == ItemType.Pierce) continue;
-            Assert.IsTrue(GameNames.ItemElement.ContainsKey(type), $"{type}의 소개 요소가 GameNames.ItemElement에 없습니다.");
+            if (type.IsRetired()) continue;
+            Assert.IsTrue(GameNames.ItemElement.ContainsKey(type), $"{type}의 소개 요소가 없습니다(ItemConfig에서 기본 등급 짝의 소개 요소를 적으세요).");
         }
     }
 

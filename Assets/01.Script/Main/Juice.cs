@@ -247,7 +247,7 @@ public class Juice : MonoBehaviour
 
     private void DoShieldBreak(Vector2 pos)
     {
-        Color c = ItemType.PotLid.ToColor();
+        Color c = ItemConfig.Instance.ColorOf(ItemEffectKind.Shield);
         _particles.Splat(pos, c, 1.3f, 0.45f);
         _particles.Drops(pos, c, 10, 1f, 0.5f);
         _shake.Add(0.35f);
@@ -256,43 +256,30 @@ public class Juice : MonoBehaviour
 
     private void DoItemPickup(ItemType type, Vector2 pos)
     {
+        // 연출 색과 획득음은 아이템 줄(ItemConfig)에서, 연출 모양은 효과 종류로 정한다.
+        ItemDefinition item = type.Definition();
         Color c = type.ToColor();
-        switch (type)
+        SfxId sfx = item != null ? item.PickupSfx : SfxId.ItemPickup;
+        if (type.Has(ItemEffectKind.RemoveColors))
         {
-            case ItemType.WaterBalloon:
-                // 터진 물감이 화면으로 퍼진다: 플레이어 자리의 큰 덩이, 둘레의 덩이들, 멀리 튀는 큰 방울.
-                _particles.Splat(pos, c, 2.8f, 0.6f);
-                for (int i = 0; i < 6; i++) _particles.Splat(pos + Random.insideUnitCircle * 2.2f, c, Random.Range(0.8f, 1.4f), 0.55f);
-                _particles.Drops(pos, c, 22, 2.6f, 0.6f);
-                _overlay.Flash(new Color(1f, 0.95f, 0.8f, 0.3f), 0.3f);
-                _shake.Add(0.45f);
-                PlaySfx(SfxId.ItemBomb, 1f, 1f);
-                break;
-            case ItemType.Bandage:
-                _particles.Splat(pos, c, 0.9f, 0.4f);
-                _particles.Drops(pos, c, 7, 0.7f, 0.6f);
-                PlaySfx(SfxId.ItemHeal, 1f, 1f);
-                break;
-            default:
-                _particles.Splat(pos, c, 0.9f, 0.4f);
-                _particles.Drops(pos, c, 7, 0.75f, 0.5f);
-                PlaySfx(PickupSfx(type), 1f, 1f);
-                break;
+            // 터진 물감이 화면으로 퍼진다: 플레이어 자리의 큰 덩이, 둘레의 덩이들, 멀리 튀는 큰 방울.
+            _particles.Splat(pos, c, 2.8f, 0.6f);
+            for (int i = 0; i < 6; i++) _particles.Splat(pos + Random.insideUnitCircle * 2.2f, c, Random.Range(0.8f, 1.4f), 0.55f);
+            _particles.Drops(pos, c, 22, 2.6f, 0.6f);
+            _overlay.Flash(new Color(1f, 0.95f, 0.8f, 0.3f), 0.3f);
+            _shake.Add(0.45f);
         }
-    }
-
-    // 획득음은 쓰임별로 나눈다: 공격(분광·필살탄), 보호(방어막·안전 구역), 감속.
-    private static SfxId PickupSfx(ItemType type)
-    {
-        switch (type)
+        else if (type.Has(ItemEffectKind.Heal) || type.Has(ItemEffectKind.MaxHealth))
         {
-            case ItemType.Prism:
-            case ItemType.Eraser: return SfxId.PickupAttack;
-            case ItemType.PotLid:
-            case ItemType.Sponge: return SfxId.PickupGuard;
-            case ItemType.Hourglass: return SfxId.PickupSlow;
-            default: return SfxId.ItemPickup;
+            _particles.Splat(pos, c, 0.9f, 0.4f);
+            _particles.Drops(pos, c, 7, 0.7f, 0.6f);
         }
+        else
+        {
+            _particles.Splat(pos, c, 0.9f, 0.4f);
+            _particles.Drops(pos, c, 7, 0.75f, 0.5f);
+        }
+        PlaySfx(sfx, 1f, 1f);
     }
 
     private void DoSplit(Vector2 pos, ColorType color)

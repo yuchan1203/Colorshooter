@@ -324,10 +324,13 @@ public static class StageSheet
                 row.Error($"드롭 목록의 아이템 '{name}'을 모릅니다.");
                 continue;
             }
-            if (item.Grade() == ItemGrade.Heroic)
+            if (!item.IsBaseGrade())
             {
-                // 영웅은 승급 굴림으로만 나온다(GameDesign 6.2). 확정으로 보여 주려면 웨이브의 보급에 적는다.
-                row.Error($"드롭 목록에는 일반 아이템만 적습니다. '{name}'은 영웅 아이템입니다(보급에는 적을 수 있습니다).");
+                // 기본 등급 밖의 아이템은 승급 굴림으로만 나온다(GameDesign 6.2). 확정으로 보여 주려면 웨이브의 보급에 적는다.
+                ItemConfig config = ItemConfig.Instance;
+                string baseGrade = config.BaseGrade?.Name;
+                string grade = config.FindGrade(item.Definition()?.Grade)?.Name;
+                row.Error($"드롭 목록에는 {baseGrade} 아이템만 적습니다. '{name}'은 {grade} 아이템입니다(보급에는 적을 수 있습니다).");
                 continue;
             }
             for (int i = 0; i < weight; i++) pool.Add(item);

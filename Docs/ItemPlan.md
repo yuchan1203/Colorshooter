@@ -8,6 +8,16 @@
 - 아이템을 효과 이름 대신 뜻이 있는 물체로 부르고 그 그림을 새로 그린다.
 - 아이템 등급(일반·영웅)과 아이템 도감을 더한다. 아이템 도감은 슬라임 도감과 같은 틀이다.
 
+## 1.1 코드 원칙: 아이템과 등급을 쉽게 더하고 빼기 (2026-12-16 요청)
+
+- 아이템·등급의 데이터는 `03.Data/ItemConfig`(GameAssets에서 참조) **한 곳**에 둔다: 등급 목록(이름, 윤곽색, 승급 확률, 도감 보상, 알림 머리말)과 아이템 목록(이름, 등급, 짝, 소개 요소, 효과, 연출 색, 획득 소리, 도감 설명).
+- 코드는 아이템 종류(`ItemType`)로 분기하지 않고 **효과 종류**(`ItemEffectKind`: 색 지우기, 안전, 세 갈래, 감속, 방어막, 회복, 최대 체력, 지우개 탄)로만 분기한다. 아이템 하나는 효과 여러 개를 가질 수 있다(프리즘 = 안전 + 세 갈래).
+- 아이템 더하기: 기존 효과의 조합이면 `ItemType` 맨 뒤에 값 하나와 `ItemConfig`에 한 줄(+ 그림)이면 된다. 새 효과가 필요할 때만 `ItemEffectKind` 맨 뒤에 값을 더하고 그 효과의 코드를 짠다.
+- 아이템 빼기: `ItemConfig`에서 줄을 지운다. `ItemType` 값은 지우지 않는다(데이터에 숫자로 저장). 줄이 없는 값은 없앤 아이템으로 보고 이름 표·시트·도감에서 빠진다(관통탄 `Pierce`도 같다).
+- 등급 더하기·빼기: `ItemConfig`의 등급 목록에 줄을 더하거나 지운다. 첫 줄이 기본 등급(드롭 목록에 적는 등급)이고, 승급 굴림은 뒤 등급부터 그 등급의 확률로 차례로 굴려 처음 걸린 등급의 짝 아이템이 된다. 코드에 등급 이름을 쓰지 않는다.
+- `ItemConfig`가 스스로 규칙(이름·종류 중복, 없는 등급, 짝이 기본 등급인지, 소개 요소 등)을 검사하고 시험(`ItemConfigTests`)이 부른다.
+- 슬라임 도감·업그레이드 설정과 달리 코드 기본값을 두지 않는다. 에셋 하나만 고치면 되게 하려는 것이다. 에셋 연결이 빠지면 `AssetIntegrityTests`가 잡는다.
+
 ## 2. 기획 위치
 
 | 내용 | GameDesign |
@@ -27,7 +37,7 @@
 | 2 | **데이터**: `ItemType`에 영웅 값을 맨 뒤에 더하고 등급·짝 정보를 둔다. `ToLabel`·`ToColor`, `GameNames.ItemElement`, `Stages.xlsx`의 `목록` 시트·소개 요소·드롭 목록·16번 보급, `IntroCards` 공식의 아이템 이름 | `GameNamesTests`, `StageSheetTests`, `DataTextTests` | 완료 |
 | 3 | **효과**: `PlayerEffects`(물풍선 색 고르기, 효과 나눠 쓰기, 프리즘, 수정 테이프, 구급상자), 판 안의 최대 체력 증가(`HealthComponent`, `HudHealth` 6칸), 프리즘 발사(`PlayerAttack`), HUD 효과 칩 | 아이템마다 먹어 보고 남은 시간·발수·체력 칸 확인 | 대기 |
 | 4 | **드롭**: `ItemDropper`의 승급 굴림, 보급(영웅을 직접 적은 보급은 굴림 없음)·시작 보급(`StageUpgrades`), 영웅 알림 | 확률을 높여 영웅이 나오는지, 냄비 뚜껑은 바뀌지 않는지 | 대기 |
-| 5 | **그림**: `04.Image/Items` 12종 SVG와 등급 윤곽, `ItemArtSet`, `Item` 프리팹, 등급 색(`UIPalette`), HUD 칩 아이콘, 대포 표시(`PlayerLook`) | 바닥·날아가기·HUD 칩 캡처, 흑백 구분, 등급 색 확정 뒤 7.3에 값 적기 | 대기 |
+| 5 | **그림**: `04.Image/Items` 12종 SVG와 등급 윤곽, `ItemArtSet`, `Item` 프리팹, 등급 색(`ItemConfig` 등급 줄), HUD 칩 아이콘, 대포 표시(`PlayerLook`) | 바닥·날아가기·HUD 칩 캡처, 흑백 구분, 등급 색 확정 뒤 7.3에 값 적기 | 대기 |
 | 6 | **아이템 도감**: 페이지 정의, 판 기록(`RunStats`에 본 아이템·먹은 아이템), `CodexTracker`, `CodexPopup` 탭과 미니 아이콘, `CodexPicture`의 아이템 그림, 빨간 점 | `CodexTests`에 아이템 페이지 검사, 12쪽 상태별 캡처, 보상이 한 번만 들어오는지 | 대기 |
 | 7 | **마무리**: 6.2·8.11.1 등의 「구현 전」 표시 정리, 규칙 파일(`art.md`, `ui.md`, `meta-goals.md`, `stage.md`)과 `CLAUDE.md` 코드 지도 갱신, 이 문서 삭제 | 전체 EditMode 테스트 | 대기 |
 
@@ -40,8 +50,10 @@
 
 | 항목 | 메모 |
 |---|---|
-| 개편 전 값 | (2단계에서 정함) 숫자는 그대로 두고 이름만 바꿨다: `PrismBomb`→`WaterBalloon`, `SafeZone`→`Sponge`, `Shield`→`PotLid`, `Heart`→`Bandage`, `Slow`→`Hourglass`, `Wild`→`Eraser`, `Spread`→`Prism`(세 갈래를 이어 쓴다). 영웅 5종은 맨 뒤에 더했다. 등급과 짝은 `ItemTypeExtensions`의 `Grade`·`Common`·`Heroics` |
-| 2단계 뒤 남은 것 | 효과·알림 문구·소리 분류는 아직 개편 전이다(`PlayerEffects`, `Juice.PickupSfx`). 새 영웅 5종은 효과가 없지만 3·4단계 전에는 떨어지지 않는다. 16번 보급의 프리즘은 지금 세 갈래만 한다 |
+| 개편 전 값 | (2단계에서 정함) 숫자는 그대로 두고 이름만 바꿨다: `PrismBomb`→`WaterBalloon`, `SafeZone`→`Sponge`, `Shield`→`PotLid`, `Heart`→`Bandage`, `Slow`→`Hourglass`, `Wild`→`Eraser`, `Spread`→`Prism`(세 갈래를 이어 쓴다). 영웅 5종은 맨 뒤에 더했다. 이름·등급·짝·효과·색·획득음·도감 설명은 `ItemConfig`(1.1) |
+| 1.1 구조 개편 뒤 남은 것 | `PlayerEffects`는 효과 종류로 나뉘지만 각 효과는 개편 전 동작이다. 3단계에서 고칠 것: 색 지우기(마지막 쏜 색 → 있는 원색 중 무작위, `Amount`개), 같은 효과 겹침(남은 시간이 긴 쪽), 최대 체력 효과(지금 아무것도 안 함), 알림 문구(`ItemConfig.PickupLabel`, 끝 문구). 효과 시간은 설정에서 읽으므로 프리즘은 이미 5초 동안 안전 + 세 갈래다 |
+| 등급 색 | 등급 윤곽색은 `UIPalette`가 아니라 `ItemConfig`의 등급 줄에 둔다(등급을 줄 하나로 더하고 빼기 위해). 지금 값(일반 하늘색, 영웅 보라색)은 임시이고 5단계에서 화면을 보고 정한다. 7장·7.3의 "팔레트에 더한다" 문구는 7단계에서 맞춘다 |
+| 승급 굴림 | `ItemConfig.Roll`(뒤 등급부터 그 등급의 확률, 짝이 여럿이면 고르게)은 만들고 시험했다. 4단계에서 드롭·보급·시작 보급에 연결한다 |
 | 시트 검사 | 드롭 목록에 영웅을 적으면 임포터가 막는다(`StageSheet.ReadPool`, 시험 `StageSheetTests`). 보급에는 적을 수 있다 |
 | 도감 페이지 정의 | 지금 `CodexConfig`에 아이템 페이지를 더할지, 아이템용 설정 에셋을 따로 둘지 정한다. 저장 키(`Id`)는 슬라임 페이지와 겹치지 않게 한다 |
 | HUD 하트 6칸 | 지금 `HudHealthTests`는 최대 체력 5칸까지 본다. 6칸을 더해 본다 |

@@ -41,7 +41,7 @@ Assets/
 │  ├─ Player/        이동(PlayerMovement, 조이스틱 계산 VirtualStick), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(EnemyArtSet, EnemyLook, EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
-│  ├─ Item/          아이템 종류, 드롭, 획득·동작(ItemPickup), 그림(ItemArtSet), 획득 연출(ItemFlyer)
+│  ├─ Item/          아이템 종류(ItemType 번호표), 정의(ItemConfig: 등급 ItemGradeDefinition·아이템 ItemDefinition·효과 ItemEffect), 드롭, 획득·동작(ItemPickup), 그림(ItemArtSet), 획득 연출(ItemFlyer)
 │  ├─ Prologue/      프롤로그 장면(PrologueDirector), 5막→1막 배경(PrologueBackground), 그림만 있는 슬라임(PrologueSlime)
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 점수(StageScore), 끝 연출(StageEnding), 일시정지·단축키(StagePause), 씬 이동(StageNavigation), DEV 창(StageDevTools), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress), 업그레이드 효과 적용(StageUpgrades)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장 창구(SaveStore), 프로필 저장(MetaProfile), 설정(GameSettings), 업그레이드(UpgradeShop, 정의 UpgradeConfig·UpgradeDefinition), 도감(페이지 CodexConfig·CodexPage, 기록·보상 CodexTracker)
@@ -56,7 +56,7 @@ Assets/
 │  ├─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 엑셀 읽기(XlsxReader)·파일 도구(SheetFiles)·반영 시점(SheetSource), 에디터 저장 백업·복원(PrefsBackup)
 │  └─ Tests/EditMode/ EditMode 테스트(색 규칙, 한 판 조건식, 시트 검증·생성 파일 일치, 이름 표와 목록 시트, 데이터 문구 글꼴·안내 카드 공식, 저장 데이터, 에셋 무결성)
 ├─ 02.Prefab/        적, 탄, 아이템
-├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, UpgradeConfig, CodexConfig, StagePacingConfig, EnemyArtSet, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
+├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, UpgradeConfig, CodexConfig, StagePacingConfig, EnemyArtSet, ItemConfig, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
 ├─ 04.Image/         Enemies/ (적 종류별 하위 폴더 + Common) Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
 ├─ 05.Sound/         Sfx/ (효과음, Combat·Enemy·Item·Stage·UI·MainScene 묶음), Bgm (배경음악 OGG)
 ├─ Plugins/WebGL/    웹 빌드 전용 JS 플러그인(SaveStore.jslib: localStorage 저장)
@@ -72,7 +72,8 @@ Assets/
 - 클래스는 네임스페이스 없이 파일 하나에 하나가 기본이다. 작은 enum, 직렬화 데이터 클래스, 확장 메서드는 그것을 쓰는 주인 클래스 파일에 함께 둘 수 있다(MonoBehaviour·ScriptableObject는 파일 이름과 같은 클래스 하나만). private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`. 예외로 시트 임포터가 채우는 데이터(`StageConfig`와 그 안의 `WaveData`·`BossSettings`·`LaserData` 등)는 에디터 어셈블리가 쓰므로 공개 필드로 둔다.
 - 주석은 한국어로, "왜"가 필요한 곳에만 짧게 단다.
 - 직렬화 필드 이름을 바꿀 때는 `[FormerlySerializedAs]`로 씬 연결을 보존한다.
-- enum(`EnemyKind`, `ItemType`, `StatKey` 등)은 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다. 없앤 값(`ItemType.Pierce` 등)도 지우지 않고 남겨 둔 채 쓰지 않는다(적 종류를 없애면 `GameNames.RetiredEnemies`에 더한다).
+- 아이템과 등급은 `03.Data/ItemConfig` 한 곳에서 정의한다. 코드는 아이템 종류가 아니라 효과 종류(`ItemEffectKind`)로 나뉘므로 `ItemType`으로 분기하지 않는다. 기존 효과의 조합인 아이템은 `ItemType` 값 하나와 설정 한 줄(+ 그림)로 더하고, 줄을 지우면 없앤 아이템이 된다. 등급은 설정의 등급 목록 줄로 더하고 뺀다. 규칙은 `ItemConfig.Errors`와 `ItemConfigTests`가 본다.
+- enum(`EnemyKind`, `ItemType`, `ItemEffectKind`, `StatKey` 등)은 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다. 없앤 값(`ItemType.Pierce` 등)도 지우지 않고 남겨 둔 채 쓰지 않는다(적 종류를 없애면 `GameNames.RetiredEnemies`에 더한다).
 - 발사 입력은 `FireInput`으로 읽는다(키보드 J/K/L + 화면 발사 버튼). 키보드를 직접 읽지 않는다. 화면 버튼의 새로 누름은 읽을 때까지 남는 표시라 한 프레임에 한 곳(`PlayerAttack`)에서만 `ConsumeNewPress`를 부른다.
 - 카메라는 `PlayfieldCamera`가 게임 영역(y −5~5)을 안전 영역 높이에 맞추되 보이는 폭이 `MinWidth`(5.2)보다 좁으면 폭에 맞춘다(남는 세로는 아래, `VisibleBottom`). 화면 아래로 사라지는 높이는 `VisibleBottom` 아래로 잡는다. 게임 수치는 카메라가 아니라 게임 영역(`PlayfieldCamera.FieldTop/FieldBottom`)을 기준으로 잡는다. 카메라를 옮기는 연출은 `CameraShake`처럼 상대적으로 더하고 뺀다.
 - 시간은 세 가지로 나눠 쓴다(GameDesign 5.5). 적의 이동·타이머는 `Enemy.Dt`(= `Time.deltaTime × GameClock.EnemyScale`)로, 적 탄·레이저도 `GameClock.EnemyScale`을 곱한다. 웨이브·룰 반전처럼 스테이지 진행에 속하는 대기는 `StageClock.Wait`로 기다린다. 플레이어·아이템 지속 시간·연출은 실제 시간을 쓴다. 감속 아이템은 `GameClock.SlowScale`, 진행 속도 보정은 `GameClock.PaceScale`만 바꾼다.
