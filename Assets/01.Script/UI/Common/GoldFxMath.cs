@@ -1,0 +1,119 @@
+using UnityEngine;
+
+public enum GoldFxKind
+{
+    Gain,    // 얻을 때: 받기 버튼에서 골드 칩으로
+    Spend    // 쓸 때: 골드 칩에서 구매 버튼으로
+}
+
+// 금액에서 정한 연출 수치(GameDesign 8.12 표). 강도가 0이면 약한 값, 1이면 강한 값이다.
+public struct GoldFxProfile
+{
+    public float Intensity;          // 0 ~ 1
+    public int Coins;                // 0이면 연출하지 않는다
+    public float CoinScale;          // 코인 크기 배율
+    public float SpawnInterval;      // 코인 출발(생성) 간격(초)
+    public int ArrivalSparks;        // 칩 도착 반짝이 개수(얻을 때)
+    public float ArrivalSparkScale;  // 칩 도착 반짝이 크기 배율(얻을 때)
+    public float ChipPunch;          // 코인이 도착할 때마다 칩이 튀는 배율(얻을 때)
+    public float FinalPunch;         // 마지막 코인이 도착할 때 마무리로 튀는 배율(얻을 때)
+    public float ChipNudge;          // 코인이 출발할 때마다 칩이 움찔하는 배율(쓸 때, 1보다 작다)
+    public int BurstFragments;       // 구매 버튼 도착 파티클 조각 수(쓸 때)
+    public float BurstRingScale;     // 구매 버튼 고리·섬광 크기 배율(쓸 때)
+    public float ButtonWobble;       // 구매 버튼 눌림 출렁임 세기 0 ~ 1(쓸 때)
+}
+
+// 골드 연출(GameDesign 8.12)의 계산만 모은 순수 함수. 화면·시간에 의존하지 않아 EditMode로 시험한다.
+// 연출 수치는 모두 여기 상수 한 곳에서 고친다(고치면 8.12도 함께 고친다).
+public static class GoldFxMath
+{
+    // 강도 기준 금액. 이 이하는 가장 약하고 이상은 가장 강하다. 사이는 금액의 로그로 편다.
+    public const int IntensityMinGold = 100;
+    public const int IntensityMaxGold = 5000;
+
+    // 화면에 동시에 있는 코인 상한. 넘치는 분량은 연출 없이 숫자만 바로 반영한다.
+    public const int MaxLiveCoins = 120;
+
+    private const int GainCoinsMin = 6;
+    private const int GainCoinsMax = 16;
+    private const int SpendCoinsMin = 5;
+    private const int SpendCoinsMax = 10;
+
+    // 금액 → 강도 0 ~ 1. 100 → 500 → 2,500처럼 곱으로 커질 때 일정하게 세진다.
+    public static float Intensity(int amount)
+    {
+        if (amount <= IntensityMinGold) return 0f;
+        if (amount >= IntensityMaxGold) return 1f;
+
+        float min = Mathf.Log(IntensityMinGold);
+        float max = Mathf.Log(IntensityMaxGold);
+        return Mathf.Clamp01((Mathf.Log(amount) - min) / (max - min));
+    }
+
+    // 금액이 0 이하면 연출하지 않는다.
+    public static bool Plays(int amount) => amount > 0;
+
+    // 금액과 종류에서 연출 수치를 정한다. 금액이 0 이하면 코인이 0개다.
+    public static GoldFxProfile Profile(GoldFxKind kind, int amount)
+    {
+        float s = Intensity(amount);
+        bool gain = kind == GoldFxKind.Gain;
+
+        int coins = Mathf.RoundToInt(Mathf.Lerp(gain ? GainCoinsMin : SpendCoinsMin, gain ? GainCoinsMax : SpendCoinsMax, s));
+        // 코인 하나는 최소 1 G다. 금액이 코인 수보다 작으면 코인을 줄인다.
+        coins = Plays(amount) ? Mathf.Min(coins, amount) : 0;
+
+        return new GoldFxProfile
+        {
+            Intensity = s,
+            Coins = coins,
+            CoinScale = Mathf.Lerp(0.85f, 1.2f, s),
+            SpawnInterval = Mathf.Lerp(0.05f, 0.035f, s),
+            ArrivalSparks = Mathf.RoundToInt(Mathf.Lerp(2f, 5f, s)),
+            ArrivalSparkScale = Mathf.Lerp(0.7f, 1.3f, s),
+            ChipPunch = Mathf.Lerp(1.03f, 1.08f, s),
+            FinalPunch = Mathf.Lerp(1.06f, 1.16f, s),
+            ChipNudge = Mathf.Lerp(0.98f, 0.94f, s),
+            BurstFragments = Mathf.RoundToInt(Mathf.Lerp(6f, 14f, s)),
+            BurstRingScale = Mathf.Lerp(0.9f, 1.4f, s),
+            ButtonWobble = Mathf.Lerp(0.5f, 1f, s)
+        };
+    }
+
+    // 금액을 코인 몫으로 나눈다. 합이 늘 금액과 정확히 같다(나머지는 앞 코인부터 1씩 더 받는다).
+    // 코인이 금액보다 많으면 금액만큼만 만든다(몫이 0인 코인은 없다).
+    public static int[] SplitAmount(int amount, int coins)
+    {
+        if (amount <= 0 || coins <= 0) return new int[0];
+
+        int count = Mathf.Min(coins, amount);
+        int share = amount / count;
+        int remainder = amount % count;
+
+        int[] result = new int[count];
+        for (int i = 0; i < count; i++) result[i] = share + (i < remainder ? 1 : 0);
+        return result;
+    }
+
+    // n번째 코인이 출발하기까지 기다리는 시간. 번호가 클수록 같거나 늦다.
+    public static float StartDelay(int index, float interval) => Mathf.Max(0, index) * interval;
+
+    // 출발점과 도착점을 잇는 곡선의 조절점. 가운데에서 직선에 수직으로 거리의 bend배만큼 벗어난다(부호가 휘는 쪽).
+    public static Vector2 ControlPoint(Vector2 from, Vector2 to, float bend)
+    {
+        Vector2 delta = to - from;
+        float length = delta.magnitude;
+        if (length < 0.0001f) return from;
+
+        Vector2 side = new Vector2(-delta.y, delta.x) / length;
+        return (from + to) * 0.5f + side * (length * bend);
+    }
+
+    // 2차 베지에 곡선 위의 점. t는 0 ~ 1로 자른다.
+    public static Vector2 Bezier(Vector2 from, Vector2 control, Vector2 to, float t)
+    {
+        t = Mathf.Clamp01(t);
+        float u = 1f - t;
+        return u * u * from + 2f * u * t * control + t * t * to;
+    }
+}

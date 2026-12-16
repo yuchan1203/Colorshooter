@@ -24,14 +24,14 @@
 | `GoldFx` | `UI/Common` 정적 진입점 | `Gain(출발 RectTransform, 금액)`, `Spend(도착 RectTransform, 금액)`. 연출 예약과 소비, 소리 훅 이벤트 |
 | `GoldFxLayer` | `UI/MainScene`(MaskableGraphic) | 코인·꼬리·반짝이·고리를 메시 하나로 그린다. 입력은 받지 않는다. 메인 캔버스 아래 별도 캔버스(정렬 순서 6, 올린 칩 5보다 위)에 코드로 만든다 |
 | `GoldFxMath` | `UI/Common` 순수 함수 | 금액 → 강도(0~1), 강도에 따른 연출 수치(8.12 표의 개수·크기·간격·반짝이·파티클·튐 세기), 코인별 금액 몫(합이 정확히 금액), 곡선 경로(2차 베지에), 출발 지연. EditMode 시험 대상. 모든 수치 상수는 여기 한 곳에 둔다 |
-| `GoldDisplay`(고침) | `UI/MainScene` | 표시값을 직접 올리고 내리는 API(`AddShown`), 연출 중 굴리기 보류, 코인 도착 지점(칩 안 동전 아이콘) 노출, 튐·움찔 |
+| `GoldDisplay`(고침, 1단계 완료) | `UI/MainScene` | 표시값 제어 `BeginHold`·`EndHold`·`AddShown`·`SetShown`·`SyncToWallet`(굴리기 보류와 직접 올리고 내리기), 코인이 오가는 자리 `CoinAnchor`(칩 안 동전 아이콘), 튐·움찔 `Pulse` |
 | `PopupBase`·`PopupManager`(고침) | `UI/Popup` | 칩 올리기를 `UpgradePopup`에서 빼 공통으로. `RaisesGold`가 참인 팝업(도감·업적·퀘스트·업그레이드)이 열려 있는 동안 올린다 |
 
 `GoldFxLayer`는 `MainSceneUI`가 시작할 때 `MapUi`로 만든다(씬에 저장되지 않는다). `GoldDisplay`와 `PopupManager`는 직접 참조로 연결한다.
 
 ### 2.2 연출을 거는 방식(예약)
 1. 호출부(받기·구매)가 지갑을 바꾸기 직전에 `GoldFx.Reserve(종류, RectTransform)`로 위치를 알린다.
-2. 지갑이 `Changed`를 알리면 `GoldFx`가 예약을 소비해 연출을 시작한다. `GoldDisplay`는 예약이 있으면 굴리지 않고 기다린다.
+2. `Reserve`는 `GoldDisplay.BeginHold()`도 부른다(보류는 정적 표시가 아니라 `GoldDisplay` 쪽 개수로 센다. 부르는 순간의 지갑 값으로 표시값을 맞추고 굴리기를 멈춘다). 지갑이 `Changed`를 알리면 `GoldFx`가 예약을 소비해 연출을 시작하고, 코인마다 `AddShown`으로 몫을 올리거나 내린 뒤 끝나면 `EndHold`한다. `Changed`가 오지 않으면 그 프레임 끝에 `EndHold`한다.
 3. 예약은 그 프레임이 끝날 때 지운다(소비할 때가 아니라). 구독 순서와 상관없이 `GoldDisplay`가 같은 프레임에 예약을 볼 수 있게 하기 위해서다.
 4. 예약이 없는 골드 변화(스테이지 정산, 진행 초기화 등)는 지금 그대로 숫자가 굴러 올라간다. 연출을 못 틀어도 숫자는 항상 맞는 안전한 기본값이다.
 
@@ -54,11 +54,11 @@
 - GameDesign 8.12 "골드 연출"을 새로 썼다(적용 범위, 얻을 때·쓸 때 흐름, 숫자와 상태, 금액에 따른 강도와 수치 표, 결정 사항). 8.1·8.2·8.3·8.4·8.10·8.11에서 8.12를 가리키고, 8.10의 칩 올리기 설명과 목차를 고쳤다. 이 문서에서는 같은 내용을 지웠다.
 - 커밋: `docs`
 
-### 1단계 — 토대 `[ ]`
-- `GoldDisplay`: 표시값 API(`AddShown`·`SetShown`·`Release`), 연출 중 굴리기 보류, 도착 지점 노출, 튐·움찔.
+### 1단계 — 토대 `[x]`
+- `GoldDisplay`: 표시값 API(`BeginHold`·`EndHold`·`AddShown`·`SetShown`·`SyncToWallet`), 연출 중 굴리기 보류, `CoinAnchor`, `Pulse`. 변화량 0(진행 초기화)은 연출 중에도 바로 맞춘다.
 - 칩 올리기 일반화: `PopupBase.RaisesGold`(도감·업적·퀘스트·업그레이드는 참), `PopupManager`가 `GoldDisplay`를 직접 참조해 올리고 내린다. `UpgradePopup`의 `_headerGold`와 올리기 코드를 지우고 씬 연결을 옮긴다.
 - `GoldFxMath` + `GoldFxTests`: 몫의 합 = 금액, 경로 양 끝점, 출발 지연이 줄지 않음. 강도는 기준 금액 이하에서 0, 이상에서 1, 사이에서 금액이 클수록 같거나 커짐(단조), 금액 0 이하는 연출 없음, 강도 0과 1에서 코인 개수·파티클 수가 8.12 표의 양 끝 값과 같고 그 사이 값이 범위 안에 있음, 몫 분배가 코인 상한(16개)에서도 합이 금액과 같음.
-- 커밋: `refactor`(올리기 일반화) 하나, `feat`(`GoldFxMath`·시험) 하나
+- 커밋: `refactor`(올리기 일반화), `feat`(`GoldDisplay` 표시값 제어), `feat`(`GoldFxMath`·시험) 셋으로 나눴다.
 
 ### 2단계 — 레이어와 그림 `[ ]`
 - `GoldFxLayer`(코인·꼬리·반짝이·고리 그리기, 이동 갱신)와 생성(`MainSceneUI`), `GoldFx.Reserve`·`Gain`·`Spend`.
