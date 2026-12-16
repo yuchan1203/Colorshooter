@@ -3,12 +3,15 @@ using UnityEngine;
 // 게임 화면 HUD의 체력 칸(GameDesign 7장 HUD): [방패 칸][하트 × 최대 체력]. 방패 칸은 늘 있고 방어막이 없으면 빈 칸 색이다.
 // 하트·방패는 같은 모양 두 겹(뒤 겹은 윤곽색으로 조금 크게)으로 톤 윤곽을 낸다(GameDesign 7.3).
 // 피해는 방패 → 왼쪽 하트 순으로 빠지고, 잃은 칸은 빈 칸 색으로 남는다. 잃으면 깨지듯 흔들리고, 얻으면 차오른다.
-// 카드는 오른쪽 끝에 붙어 있고 폭은 내용에 꼭 맞다. 히트스톱·일시정지와 무관하게 연출은 실제 시간으로 돈다.
+// 카드는 오른쪽 끝에 붙어 있고 폭은 내용에 꼭 맞다. 칸이 한 줄(PerRow)을 넘으면 아래로 줄이 늘고 카드도 그만큼 길어진다.
+// 히트스톱·일시정지와 무관하게 연출은 실제 시간으로 돈다.
 public class HudHealth : MonoBehaviour
 {
     public const float HeartSize = 70f;
     public const float Gap = 10f;
     public const float Padding = 22f;
+    public const float RowGap = 10f;
+    public const int PerRow = 6;             // 한 줄의 칸 수(방패 + 하트 5). 넘치면 다음 줄로 넘어간다
     private const float BreakDuration = 0.45f;
     private const float FillDuration = 0.35f;
     private const float EdgeScale = 1.18f;   // 뒤 겹(윤곽) 크기 / 앞 겹
@@ -37,34 +40,35 @@ public class HudHealth : MonoBehaviour
     private RectTransform _card;
     private Camera _camera;
     private float _depth;
+    private float _baseHeight;   // 한 줄일 때 카드 높이(두께 포함)
     private Color _emptyFill, _emptyEdge;
     private Slot _shield;
     private Slot[] _hearts;
     private int _shownHealth = -1;
     private bool _shownShield;
 
-    // 이 하트 수까지는 제 크기로 그린다. 구급상자(GameDesign 6.2)로 더 늘면 카드가 왼쪽의 일시정지 버튼에 닿지 않도록
-    // 카드 폭은 그대로 두고 칸·여백·간격을 함께 줄인다.
-    public const int FullSizeMax = 5;
+    // 칸은 0이 방패, 1~max가 하트이고 왼쪽 위부터 읽는 순서로 놓는다(한 줄에 PerRow칸, 마지막 줄은 왼쪽부터 채운다).
+    // 피해도 이 순서로 빠진다: 방패 → 맨 위 줄 왼쪽 하트.
+    public static int Columns(int maxHealth) => Mathf.Min(maxHealth + 1, PerRow);
+    public static int Rows(int maxHealth) => (maxHealth + PerRow) / PerRow;
+    public static int SlotRow(int slot) => slot / PerRow;
 
-    // 칸·여백·간격에 곱하는 배율(FullSizeMax까지 1)
-    public static float SlotScale(int maxHealth) => Mathf.Min(1f, NaturalWidth(FullSizeMax) / NaturalWidth(maxHealth));
-
-    // 칸 0은 방패, 1~max는 하트(왼쪽부터). 오른쪽 끝(카드 오른쪽 안쪽 여백)에서 잰 칸 가운데의 x(음수).
+    // 오른쪽 끝(카드 오른쪽 안쪽 여백)에서 잰 칸 가운데의 x(음수)
     public static float SlotX(int slot, int maxHealth)
     {
-        int count = maxHealth + 1;
-        return (-Padding - HeartSize * 0.5f - (count - 1 - slot) * (HeartSize + Gap)) * SlotScale(maxHealth);
+        int column = slot % PerRow;
+        return -Padding - HeartSize * 0.5f - (Columns(maxHealth) - 1 - column) * (HeartSize + Gap);
     }
 
-    // 방패 칸과 하트 max개가 꼭 들어가는 카드 폭(FullSizeMax의 폭을 넘지 않는다)
-    public static float CardWidth(int maxHealth) => NaturalWidth(maxHealth) * SlotScale(maxHealth);
-
-    private static float NaturalWidth(int maxHealth)
+    // 한 줄에 가장 많이 들어간 칸 수에 꼭 맞는 카드 폭
+    public static float CardWidth(int maxHealth)
     {
-        int count = maxHealth + 1;
-        return Padding * 2f + count * HeartSize + (count - 1) * Gap;
+        int columns = Columns(maxHealth);
+        return Padding * 2f + columns * HeartSize + (columns - 1) * Gap;
     }
+
+    // 한 줄일 때보다 길어지는 카드 높이
+    public static float ExtraHeight(int maxHealth) => (Rows(maxHealth) - 1) * (HeartSize + RowGap);
 
     // 하트(0 = 맨 왼쪽)가 차 있는지. 왼쪽 하트가 먼저 빈다.
     public static bool HeartFull(int heart, int maxHealth, int currentHealth) => heart >= maxHealth - currentHealth;
@@ -75,6 +79,7 @@ public class HudHealth : MonoBehaviour
         _health = health;
         _card = card;
         _depth = depth;
+        _baseHeight = card.sizeDelta.y;
         Canvas canvas = card.GetComponentInParent<Canvas>();
         _camera = canvas != null && canvas.rootCanvas.worldCamera != null ? canvas.rootCanvas.worldCamera : Camera.main;
 
@@ -110,7 +115,7 @@ public class HudHealth : MonoBehaviour
     private Slot NewSlot(string name, IconGraphic.Shape shape, Color fill, Color edge)
     {
         RectTransform rect = MapUi.NewRect(name, _card);
-        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = new Vector2(HeartSize, HeartSize);
         return new Slot
@@ -135,18 +140,16 @@ public class HudHealth : MonoBehaviour
     private void Layout()
     {
         int max = _hearts.Length;
-        float size = HeartSize * SlotScale(max);
-        Place(_shield, SlotX(0, max), size);
-        for (int i = 0; i < max; i++) Place(_hearts[i], SlotX(i + 1, max), size);
-        _card.sizeDelta = new Vector2(CardWidth(max), _card.sizeDelta.y);
+        Place(_shield, 0, max);
+        for (int i = 0; i < max; i++) Place(_hearts[i], i + 1, max);
+        _card.sizeDelta = new Vector2(CardWidth(max), _baseHeight + ExtraHeight(max));
     }
 
-    private void Place(Slot slot, float x, float size)
+    // 첫 줄은 한 줄 카드에서처럼 두께를 뺀 몸 가운데, 다음 줄은 그 아래로 한 칸씩 내려간다.
+    private void Place(Slot slot, int index, int max)
     {
-        slot.Root.anchoredPosition = new Vector2(x, _depth * 0.5f);
-        slot.Root.sizeDelta = new Vector2(size, size);
-        slot.Edge.rectTransform.sizeDelta = Vector2.one * size * EdgeScale;
-        slot.Fill.rectTransform.sizeDelta = Vector2.one * size;
+        float firstRow = -(_baseHeight - _depth) * 0.5f;
+        slot.Root.anchoredPosition = new Vector2(SlotX(index, max), firstRow - SlotRow(index) * (HeartSize + RowGap));
     }
 
     // 아이템이 날아갈 월드 자리: 방어막 효과는 방패 칸, 회복·최대 체력 효과는 방금 찬(없으면 맨 왼쪽의 찬) 하트 칸.

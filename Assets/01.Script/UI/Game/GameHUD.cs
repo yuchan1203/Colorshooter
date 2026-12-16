@@ -38,6 +38,8 @@ public class GameHUD : MonoBehaviour
     private Button _pauseButton;
     private HudScore _score;
     private RectTransform _devCard;
+    private RectTransform _healthCard;
+    private RectTransform _scoreCard;
     private TMP_Text _devPaceText;
     private PausePanel _pausePanel;
     private StageIntro _intro;
@@ -75,8 +77,8 @@ public class GameHUD : MonoBehaviour
         _stageCard = BuildStageCard();
         occlusion.Add(_stageCard);
         occlusion.Add(BuildPauseButton());
-        occlusion.Add(BuildHealthCard());
-        occlusion.Add(BuildScoreCard());
+        occlusion.Add(_healthCard = BuildHealthCard());
+        occlusion.Add(_scoreCard = BuildScoreCard());
         occlusion.Add(BuildDevCard());
         occlusion.Add(BuildEffectChips());
         MoveToast();
@@ -280,7 +282,19 @@ public class GameHUD : MonoBehaviour
 
     private void Update()
     {
+        StackRightCards();
         UpdateToast();
+    }
+
+    // 체력 카드는 하트가 많으면 줄이 늘어 길어지므로(HudHealth), 점수 카드와 DEV 창을 늘 그 바로 아래에 둔다.
+    private void StackRightCards()
+    {
+        if (_healthCard == null || _scoreCard == null) return;
+
+        float top = Margin + _healthCard.sizeDelta.y + CardGap * 0.75f;
+        _scoreCard.anchoredPosition = new Vector2(_scoreCard.anchoredPosition.x, -top);
+        if (_devCard != null)
+            _devCard.anchoredPosition = new Vector2(_devCard.anchoredPosition.x, -(top + ScoreCardHeight + CardGap * 0.75f));
     }
 
     // 개발 창은 버튼이나 속도 표시 중 하나라도 보이면 보인다.
