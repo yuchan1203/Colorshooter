@@ -46,9 +46,9 @@ Assets/
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 점수(StageScore), 끝 연출(StageEnding), 일시정지·단축키(StagePause), 씬 이동(StageNavigation), DEV 창(StageDevTools), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress), 업그레이드 효과 적용(StageUpgrades)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장 창구(SaveStore), 프로필 저장(MetaProfile), 설정(GameSettings), 업그레이드(UpgradeShop, 정의 UpgradeConfig·UpgradeDefinition), 도감(페이지 CodexConfig·CodexPage, 기록·보상 CodexTracker)
 │  ├─ UI/
-│  │  ├─ Common/     젤리 톤 스타일(색 역할 UIPalette·UIRole, 도우미 JellyStyle·UiText, 글자 뒤 판 TextBacking), 움직임(JellyMotion, 버튼 누름 JellyPress, 슬라임 출렁임 SlimeIdle, 슬라임 만들기 SlimeUi), 코드로 UI 만들기(MapUi, MapArt), 키보드 키캡(KeyCapView), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue)
+│  │  ├─ Common/     젤리 톤 스타일(색 역할 UIPalette·UIRole, 도우미 JellyStyle·UiText, 글자 뒤 판 TextBacking), 움직임(JellyMotion, 버튼 누름 JellyPress, 슬라임 출렁임 SlimeIdle, 슬라임 만들기 SlimeUi), 코드로 UI 만들기(MapUi, MapArt), 키보드 키캡(KeyCapView), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue), 골드 연출 계산·예약(GoldFxMath, GoldFx)
 │  │  ├─ Graphic/    벡터 그래픽(톤 윤곽 판 JellyBoxGraphic, 슬라임 SlimeGraphic·SlimeEyes, 배경 BackdropGraphic, 아이콘 IconGraphic, 로고 버블 글자 BubbleLetterGraphic·BubbleGlyphs, 그 밖의 *Graphic, 공용 도형 VectorShapes·JellyShapes)
-│  │  ├─ MainScene/  메인 화면(MainSceneUI, 로고 BubbleLogo, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay)
+│  │  ├─ MainScene/  메인 화면(MainSceneUI, 로고 BubbleLogo, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay, 골드 연출 그림 층 GoldFxLayer)
 │  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, StarTwinkle)
 │  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, 발사 버튼(FireButtonColumn·FireButton), 결과 팝업(StageResultPanel), 조이스틱 그림(JoystickArt, 게임 중 표시 JoystickView)
 │  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)

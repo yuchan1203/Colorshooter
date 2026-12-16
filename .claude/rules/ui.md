@@ -22,6 +22,13 @@ paths:
 
 - 도감(`CodexPopup`, GameDesign 8.11)은 스크롤 없이 한 쪽씩 보인다. 씬에서 `Viewport`의 `ScrollRect`·마스크를 빼고 `_scroll`을 비워 두었고(`ListPopup`이 스크롤 도우미를 건너뛴다), 부품은 모두 `_content` 아래에 코드로 만든다. 적 그림은 `CodexPicture`가 `EnemyArtSet`의 몸통·무늬·부품(보스는 껍질 고리)을 UI `Image`로 겹쳐 그린다(큰 그림과 미니 아이콘이 함께 쓴다). 실루엣은 같은 그림을 `UIPalette.Silhouette` 한 색으로 칠하되 몸통을 맨 위에 그려 눈과 윤곽선을 덮는다(색만 곱하면 짙은 윤곽이 더 검게 비친다). 한글 설명은 TMP가 낱자 단위로 끊으므로 단어마다 `<nobr>`로 묶어 띄어쓰기에서만 줄을 바꾼다(`CodexPopup.Wrapped`).
 
+- 골드 연출(코인이 칩으로 날아오고 칩에서 날아가는 연출, GameDesign 8.12)은 세 부분이다. 계산(`GoldFxMath`, 금액→강도·코인 수·몫·곡선, 시험 `GoldFxTests`), 예약·진입점(`GoldFx`), 그림 층(`GoldFxLayer`, 메인 화면에서만 `MainSceneUI.Start`가 만든다. 층이 없으면 `GoldFx.IsReady`가 거짓이라 연출 없이 숫자만 바뀐다).
+  - 얻거나 쓰는 쪽은 지갑을 바꾸기 **전에** `GoldFx.Reserve(GoldFxKind.Gain|Spend, 버튼 RectTransform, [끝났을 때 부를 출렁임 콜백])`을 건다. 같은 프레임에 `CurrencyWallet.Changed`가 부호가 맞게 오면 그 금액으로 연출하고, 오지 않으면(받기·구매 실패) `GoldFxLayer.LateUpdate`가 그 프레임 끝에 예약을 거둬 숫자만 굴린다. 호출 쪽은 성공 여부를 따로 알릴 필요가 없다.
+  - 숫자는 `GoldDisplay`가 코인이 오가는 동안 직접 맡는다(`BeginHold`로 굴리기를 멈추고 `AddShown`·`Pulse`로 코인 몫만큼 바꾼다). 끝나면 지갑 값으로 맞추므로 중간에 진행 초기화(`Changed` delta 0)가 와도 `CancelAll` 뒤 `SyncToWallet`으로 어긋나지 않는다.
+  - 정렬 순서: 층(6) > 올린 칩(5) > 팝업 층(0). 층은 루트 캔버스 아래 중첩 `Canvas`(overrideSorting)이고 코인은 팝업이 닫혀도 끝까지 난다. 칩 올리기는 `PopupBase.RaisesGold`가 참인 팝업(도감·업적·퀘스트·업그레이드)이 `PopupManager`를 통해 한다.
+  - 새 곳에 붙일 때는 `Reserve` 한 줄이면 된다(버튼은 `JellyPress`가 붙은 것, 출렁임이 필요하면 `JellyPress.Bump(세기)`). 소리는 아직 없고 `GoldFx.CoinSpawned/CoinDeparted/CoinArrived` 이벤트에 붙인다. 코인 수·크기·간격 같은 수치는 8.12 표와 `GoldFxMath`의 상수·`Profile`이 같아야 한다(`GoldFxTests`가 표와 비교한다).
+  - 시험: 저장을 백업하고, 플레이 모드에서 `GoldFx.Reserve` 뒤 `CurrencyWallet.Add`/`TrySpend`를 `script eval`로 부른 다음, `runInBackground`를 켜고 `EditorApplication.update` 콜백으로 원하는 시각에 `isPaused`를 걸어 `capture_game_view`를 본다(멈춘 직후 첫 캡처는 낡은 화면일 수 있어 한 번 더 본다). 끝난 뒤 칩 글자와 `CurrencyWallet.Gold`가 같은지, `GoldDisplay.IsHeld`가 거짓인지 확인한다.
+
 ## 게임 화면 캔버스
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 상단 HUD `TopHud` 150, 인트로 안내·일시정지 `Overlay` 180, 결과 팝업 200, 목표 알림 210) 준다.
 - HUD 스테이지 카드와 인트로 카드는 크기·글자 배치를 `HudUi` 한 곳에서 정한다(인트로 카드가 HUD 카드 자리로 날아가 그대로 HUD 카드가 되므로 둘이 같아야 한다).
