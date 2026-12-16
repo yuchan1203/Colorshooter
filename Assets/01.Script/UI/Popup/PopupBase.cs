@@ -18,6 +18,9 @@ public class PopupBase : MonoBehaviour
 
     public bool IsOpen { get; private set; }
 
+    // 골드가 오가는 팝업(받기·구매)은 참으로 둔다. 열려 있는 동안 메인 화면 왼쪽 위 골드 칩을 어두운 막 위로 올린다(GameDesign 8.12).
+    protected virtual bool RaisesGold => false;
+
     public void Bind(PopupManager manager)
     {
         _manager = manager;
@@ -40,6 +43,7 @@ public class PopupBase : MonoBehaviour
         IsOpen = true;
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
+        SetGoldRaised(true);
         OnOpened();
         UiAudio.Play(SfxId.UiPopupOpen);
         Play(OpenRoutine());
@@ -51,6 +55,13 @@ public class PopupBase : MonoBehaviour
         OnClosed();
         UiAudio.Play(SfxId.UiPopupClose);
         if (gameObject.activeInHierarchy) Play(CloseRoutine());
+        else SetGoldRaised(false);
+    }
+
+    // 닫는 연출이 끝나 막이 완전히 사라진 뒤에 내린다(닫는 동안 칩만 어두워졌다 밝아지는 깜빡임을 막는다).
+    private void SetGoldRaised(bool raised)
+    {
+        if (RaisesGold && _manager != null) _manager.SetGoldRaised(this, raised);
     }
 
     protected virtual void OnOpened() { }
@@ -98,6 +109,7 @@ public class PopupBase : MonoBehaviour
         target.localScale = Vector3.one;
         SetGroup(1f, true);
         _anim = null;
+        SetGoldRaised(false);
         gameObject.SetActive(false);
     }
 

@@ -4432,6 +4432,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec16ebd173660cb4a9821a080563b874, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PopupManager
+  _gold: {fileID: 230450106}
 --- !u!1 &702243314
 GameObject:
   m_ObjectHideFlags: 0
@@ -5076,7 +5077,6 @@ MonoBehaviour:
   _title: {fileID: 1537090191}
   _scroll: {fileID: 1280005254}
   _content: {fileID: 736545475}
-  _headerGold: {fileID: 230450106}
 --- !u!1 &850575645
 GameObject:
   m_ObjectHideFlags: 0

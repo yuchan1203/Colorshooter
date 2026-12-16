@@ -47,6 +47,8 @@ public class CodexPopup : ListPopup
 
     protected override string TitleText => "도감";
 
+    protected override bool RaisesGold => true;
+
     private void OnEnable() => CodexTracker.Changed += Refresh;
 
     private void OnDisable() => CodexTracker.Changed -= Refresh;

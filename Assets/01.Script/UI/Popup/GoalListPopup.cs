@@ -48,6 +48,8 @@ public class GoalListPopup : ListPopup
 
     protected override string TitleText => _kind == GoalKind.Quest ? "퀘스트" : "업적";
 
+    protected override bool RaisesGold => true;
+
     private void Awake()
     {
         if (_claimAllButton != null) _claimAllButton.onClick.AddListener(ClaimAll);
