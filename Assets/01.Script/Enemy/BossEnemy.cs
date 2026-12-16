@@ -175,16 +175,16 @@ public class BossEnemy : Enemy
         return base.ResolveHit(bulletColor, mode);
     }
 
-    // 폭탄도 마지막으로 쏜 색이 혼합색이면 통하지 않고, 껍질 직후 무적도 뚫지 못한다.
+    // 물풍선·물 양동이는 원색만 지우므로 보스에게도 통하지만(두 색을 함께 지워도), 껍질 직후 무적은 뚫지 못한다(GameDesign 6.1).
     protected override ColorType ResolveBomb(ColorType color)
     {
-        if (_invulnerableTimer > 0f || color.BitCount() > 1) return CurrentColor;
+        if (_invulnerableTimer > 0f) return CurrentColor;
 
         _sinceLastHit = 0f;
         return base.ResolveBomb(color);
     }
 
-    // 필살탄도 새 껍질 직후의 무적은 뚫지 못하고, 껍질 1겹만 깬다.
+    // 지우개 효과도 새 껍질 직후의 무적은 뚫지 못하고, 껍질 1겹만 깬다.
     protected override ColorType ResolveWild()
     {
         if (_invulnerableTimer > 0f) return CurrentColor;

@@ -49,6 +49,18 @@ public class HealthComponent : MonoBehaviour
         }
     }
 
+    // 최대 체력 효과(구급상자, GameDesign 6.2). 그 판에만 남는다. 최대 체력이나 체력이 바뀌었으면 true.
+    public bool GrowMaxHealth(int amount, int limit)
+    {
+        if (_currentHealth <= 0) return false;
+
+        ItemEffectRules.GrowMaxHealth(_maxHealth, _currentHealth, amount, limit, out int max, out int current);
+        bool changed = max != _maxHealth || current != _currentHealth;
+        _maxHealth = max;
+        _currentHealth = current;
+        return changed;
+    }
+
     // 실제로 회복된 양을 돌려준다.
     public int Heal(int amount)
     {

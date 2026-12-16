@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerEffects : MonoBehaviour
@@ -19,15 +20,14 @@ public class PlayerEffects : MonoBehaviour
     }
 
     // 효과의 시간·수·감속 배속은 ItemConfig(아이템 줄의 효과)에 있다.
-    [SerializeField] private PlayerColor _playerColor;
-
     private static PlayerEffects _current;
 
     private const float TickFrom = 1.5f;   // 끝나기 이만큼 전부터 0.5초마다 틱 소리
 
-    private readonly TimedEffect _safeZone = new TimedEffect("안전 구역 종료");
-    private readonly TimedEffect _spread = new TimedEffect("분광 종료");
-    private readonly TimedEffect _slow = new TimedEffect("감속 종료", () => GameClock.SlowScale = 1f);
+    // 시간 효과는 효과마다 하나다. 같은 효과를 주는 아이템(스펀지·대왕 스펀지·프리즘의 안전 효과 등)이 나눠 쓴다(GameDesign 6.2).
+    private readonly TimedEffect _safeZone = new TimedEffect("안전 효과 끝");
+    private readonly TimedEffect _spread = new TimedEffect("세 갈래 끝");
+    private readonly TimedEffect _slow = new TimedEffect("감속 효과 끝", () => GameClock.SlowScale = 1f);
     private TimedEffect[] _timedEffects;
 
     private HealthComponent _health;
@@ -45,7 +45,7 @@ public class PlayerEffects : MonoBehaviour
 
     public event Action<string> Message;
 
-    // 아이템 지속 시간 업그레이드(GameDesign 8.10): 안전 구역·감속·분광에 곱한다.
+    // 아이템 지속 시간 업그레이드(GameDesign 8.10): 안전·감속·세 갈래 효과에 곱한다.
     public void SetDurationMultiplier(float multiplier) => _durationMultiplier = Mathf.Max(0f, multiplier);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -113,56 +113,62 @@ public class PlayerEffects : MonoBehaviour
         if (item == null) return;
 
         Juice.ItemPickup(type, transform.position);
+
+        // 알림은 이름(영웅이면 등급 머리말)이고, 효과가 결과를 알려야 하면 그 문구로 바꾼다(GameDesign 6.2 먹기).
+        string message = ItemConfig.Instance.PickupLabel(item);
         foreach (ItemEffect effect in item.Effects)
         {
-            if (effect != null) ApplyEffect(effect);
+            if (effect == null) continue;
+            string result = ApplyEffect(item, effect);
+            if (result != null) message = result;
         }
+        Message?.Invoke(message);
     }
 
-    // 효과별 동작. 알림 문구와 효과 세부(색 고르기, 겹침 규칙, 최대 체력)는 아이템 개편 3단계에서 6.2에 맞춘다.
-    private void ApplyEffect(ItemEffect effect)
+    // 효과별 동작(GameDesign 6.2 효과 세부). 알림을 바꿀 때만 문구를 돌려준다.
+    private string ApplyEffect(ItemDefinition item, ItemEffect effect)
     {
         switch (effect.Kind)
         {
             case ItemEffectKind.RemoveColors:
-                UsePrismBomb();
-                break;
+                return RemoveColors(item, effect.Amount);
             case ItemEffectKind.Safe:
-                _safeZone.Remaining = effect.Duration * _durationMultiplier;
-                Message?.Invoke("안전 구역!");
-                break;
-            case ItemEffectKind.Shield:
-                if (_health != null) _health.HasShield = true;
-                Message?.Invoke("방어막!");
-                break;
-            case ItemEffectKind.Heal:
-                int healed = _health != null ? _health.Heal(effect.Amount) : 0;
-                Message?.Invoke(healed > 0 ? "회복!" : "체력이 가득해요");
-                break;
+                _safeZone.Remaining = ItemEffectRules.Extend(_safeZone.Remaining, effect.Duration * _durationMultiplier);
+                return null;
+            case ItemEffectKind.Spread:
+                _spread.Remaining = ItemEffectRules.Extend(_spread.Remaining, effect.Duration * _durationMultiplier);
+                return null;
             case ItemEffectKind.Slow:
-                _slow.Remaining = effect.Duration * _durationMultiplier;
+                _slow.Remaining = ItemEffectRules.Extend(_slow.Remaining, effect.Duration * _durationMultiplier);
                 GameClock.SlowScale = ItemConfig.Instance.SlowScale;
-                Message?.Invoke("감속!");
-                break;
+                return null;
+            case ItemEffectKind.Shield:
+                if (_health == null) return null;
+                if (_health.HasShield) return "이미 들고 있어요";
+                _health.HasShield = true;
+                return null;
+            case ItemEffectKind.Heal:
+                return _health != null && _health.Heal(effect.Amount) > 0 ? null : "체력이 가득해요";
+            case ItemEffectKind.MaxHealth:
+                return _health != null && _health.GrowMaxHealth(effect.Amount, ItemConfig.Instance.MaxHealthLimit) ? null : "체력이 가득해요";
             case ItemEffectKind.Wild:
                 _wildCharges += effect.Amount;
-                Message?.Invoke("필살탄!");
-                break;
-            case ItemEffectKind.Spread:
-                _spread.Remaining = effect.Duration * _durationMultiplier;
-                Message?.Invoke("분광!");
-                break;
-            case ItemEffectKind.MaxHealth:
-                // 3단계에서 구현한다. 영웅은 승급 굴림(4단계) 전에는 떨어지지 않는다.
-                break;
+                return null;
+            default:
+                return null;
         }
     }
 
-    private void UsePrismBomb()
+    // 화면의 적에게 있는 원색 중 amount가지를 골라 모든 적에서 지운다.
+    private string RemoveColors(ItemDefinition item, int amount)
     {
-        ColorType color = _playerColor != null ? _playerColor.CurrentColor : ColorType.Red;
+        List<ColorType> present = new List<ColorType>();
+        foreach (Enemy enemy in Enemy.All) present.Add(enemy.CurrentColor);
+        List<ColorType> colors = ItemEffectRules.PickColors(present, amount, n => UnityEngine.Random.Range(0, n));
 
-        for (int i = Enemy.All.Count - 1; i >= 0; i--) Enemy.All[i].ApplyBomb(color);
-        Message?.Invoke($"폭탄! {color.ToKoreanName()} 제거");
+        ColorType mask = ColorType.None;
+        foreach (ColorType color in colors) mask |= color;
+        for (int i = Enemy.All.Count - 1; i >= 0; i--) Enemy.All[i].ApplyBomb(mask);
+        return $"{item.Name}! {ItemEffectRules.ColorNames(colors)} 제거";
     }
 }

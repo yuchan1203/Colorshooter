@@ -43,15 +43,24 @@ public class HudHealth : MonoBehaviour
     private int _shownHealth = -1;
     private bool _shownShield;
 
+    // 이 하트 수까지는 제 크기로 그린다. 구급상자(GameDesign 6.2)로 더 늘면 카드가 왼쪽의 일시정지 버튼에 닿지 않도록
+    // 카드 폭은 그대로 두고 칸·여백·간격을 함께 줄인다.
+    public const int FullSizeMax = 5;
+
+    // 칸·여백·간격에 곱하는 배율(FullSizeMax까지 1)
+    public static float SlotScale(int maxHealth) => Mathf.Min(1f, NaturalWidth(FullSizeMax) / NaturalWidth(maxHealth));
+
     // 칸 0은 방패, 1~max는 하트(왼쪽부터). 오른쪽 끝(카드 오른쪽 안쪽 여백)에서 잰 칸 가운데의 x(음수).
     public static float SlotX(int slot, int maxHealth)
     {
         int count = maxHealth + 1;
-        return -Padding - HeartSize * 0.5f - (count - 1 - slot) * (HeartSize + Gap);
+        return (-Padding - HeartSize * 0.5f - (count - 1 - slot) * (HeartSize + Gap)) * SlotScale(maxHealth);
     }
 
-    // 방패 칸과 하트 max개가 꼭 들어가는 카드 폭
-    public static float CardWidth(int maxHealth)
+    // 방패 칸과 하트 max개가 꼭 들어가는 카드 폭(FullSizeMax의 폭을 넘지 않는다)
+    public static float CardWidth(int maxHealth) => NaturalWidth(maxHealth) * SlotScale(maxHealth);
+
+    private static float NaturalWidth(int maxHealth)
     {
         int count = maxHealth + 1;
         return Padding * 2f + count * HeartSize + (count - 1) * Gap;
@@ -126,9 +135,18 @@ public class HudHealth : MonoBehaviour
     private void Layout()
     {
         int max = _hearts.Length;
-        _shield.Root.anchoredPosition = new Vector2(SlotX(0, max), _depth * 0.5f);
-        for (int i = 0; i < max; i++) _hearts[i].Root.anchoredPosition = new Vector2(SlotX(i + 1, max), _depth * 0.5f);
+        float size = HeartSize * SlotScale(max);
+        Place(_shield, SlotX(0, max), size);
+        for (int i = 0; i < max; i++) Place(_hearts[i], SlotX(i + 1, max), size);
         _card.sizeDelta = new Vector2(CardWidth(max), _card.sizeDelta.y);
+    }
+
+    private void Place(Slot slot, float x, float size)
+    {
+        slot.Root.anchoredPosition = new Vector2(x, _depth * 0.5f);
+        slot.Root.sizeDelta = new Vector2(size, size);
+        slot.Edge.rectTransform.sizeDelta = Vector2.one * size * EdgeScale;
+        slot.Fill.rectTransform.sizeDelta = Vector2.one * size;
     }
 
     // 아이템이 날아갈 월드 자리: 방어막 효과는 방패 칸, 회복·최대 체력 효과는 방금 찬(없으면 맨 왼쪽의 찬) 하트 칸.
