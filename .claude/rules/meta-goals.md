@@ -16,7 +16,7 @@ paths:
 # 메타(정산·저장·퀘스트·업적)
 
 ## 판 하나의 기록 흐름
-게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.SettleClear`(캠페인 진행·최고 점수·별 저장) 또는 `SettleGameOver` → 골드·통계 반영, `GoalTracker.Evaluate`로 목표 판정, 저장. 판이 끝나면(`State`가 `Playing`이 아니면) 다시 정산하지 않는다.
+게임 이벤트(`Enemy.Killed`/`WrongColorHit`, `EnemyBullet.Cancelled`, `PlayerAttack.Fired`, `ItemPickup.Appeared`/`Collected`) → `RunStats` → 판 종료 시 `StageManager.SettleRun` → `StageSettlement.SettleClear`(캠페인 진행·최고 점수·별 저장) 또는 `SettleGameOver` → 골드·통계 반영, `GoalTracker.Evaluate`로 목표 판정, 저장. 판이 끝나면(`State`가 `Playing`이 아니면) 다시 정산하지 않는다.
 
 ## 저장
 - 모든 읽기·쓰기는 `SaveStore`를 거친다(키 접두사 `ColorShooter.`, 키 이름과 값 형식은 PlayerPrefs 시절 그대로). 에디터·데스크톱은 `PlayerPrefs` 그대로라 에디터 저장은 `PrefsBackup`(CLAUDE.md)으로 백업·복원한다. 웹 빌드(`UNITY_WEBGL && !UNITY_EDITOR`)는 `Plugins/WebGL/SaveStore.jslib`로 localStorage에 문자열로 쓴다. itch.io는 업로드마다 경로가 바뀌어 경로별 IndexedDB인 PlayerPrefs가 이어지지 않지만 localStorage는 출처 단위라 이어진다(GameDesign 8.7). 웹에서는 이번 실행의 값을 메모리에 먼저 두어 저장소가 막혀도(시크릿 창 등) 판이 이어지고, localStorage에 없는 키는 같은 경로의 옛 PlayerPrefs에서 한 번 읽는다.
@@ -32,13 +32,14 @@ paths:
 - `UpgradeType`은 저장에 숫자로 들어가므로 새 항목은 맨 뒤에 더한다. 효과는 판에서 `StageUpgrades`가 적용한다(능력치는 `StageManager.Awake`, 드롭·시작 방어막·시작 보급은 플레이 시작 때). 새 효과도 여기에 더한다.
 - 시험은 `script eval`로 `MetaProfile.Data.Upgrades`·`Gold`와 `ColorShooter.ClearedStages`를 바꾸고 `MetaProfile.Save()`한 뒤 플레이 모드에 들어간다(플레이를 시작하면 저장에서 다시 읽으므로 저장하지 않은 값은 사라진다. 저장 백업·복원 필수).
 
-## 도감(GameDesign 8.11)
+## 도감(GameDesign 8.11·8.11.1)
 - 페이지 정의(Id·종류·이름·색·설명·보스 이름·고리 수·크기)는 `03.Data/CodexConfig`(GameAssets에서 참조) 하나에서 고친다. 코드 기본값(`CodexConfig._pages`)과 에셋은 `CodexTests`가 같은지 본다. `Id`는 저장 키라 정한 뒤 바꾸거나 재사용하지 않는다.
 - 새 적 종류나 보스를 더하면 페이지도 더해야 한다. `CodexTests`가 보스와 폐기 종류(`GameNames.RetiredEnemies`)를 뺀 모든 `EnemyKind`에 페이지가 하나씩 있는지, 캠페인의 보스 스테이지마다 `BossName`이 같은 보스 페이지(고리 수 = `Boss.Shells`, 크기 = `Boss.Scale`)가 있는지 확인한다.
 - 기록 흐름: `Enemy.Appeared`(게임 영역 안으로 처음 들어올 때)·`Enemy.Killed` → `RunStats`(`SeenKinds`, `KillsByKind`, `BossName`) → 판 종료 때 `StageSettlement`가 `CodexTracker.Record`로 `ProfileData.Codex`(`CodexRecord`: Id, State)에 올리고 기존 저장에 함께 쓴다. 상태(`CodexState`: 모름·만남·처치·받음)는 내려가지 않고 숫자로 저장되므로 값을 바꾸지 않는다. 보스는 종류가 모두 같아 이 판의 보스 이름(`RunStats.BossName`)으로 페이지를 가린다.
 - 누적 처치 통계(`StatsData.KillsByKind`)는 도감이 생기기 전 기록이 섞여 있어 도감 판정에 쓰지 않는다. 처음 저장은 모두 「모름」에서 시작하고 프로필 버전은 올리지 않았다(칸을 더하기만 했다). 진행 초기화(`MetaProfile.ResetAll`)가 지우고 `CodexTracker.NotifyReset`으로 화면을 갱신한다.
 - 보상은 `CodexTracker.Claim`이 처치한 페이지에서 한 번 지급한다(`GoldRewardConfig.CodexReward`, 100G). 상태가 바뀌면 `CodexTracker.Changed`로 도감 팝업과 메인 화면 빨간 점(메뉴 목록 `MainSceneUI.MenuEntries`의 `HasClaimableSlimes`·`HasClaimableItems`)이 갱신된다.
-- 시험은 `CodexTracker.Apply`(저장소를 건드리지 않음)로 판 기록 반영을 확인하고, 플레이 시험은 저장 백업 후 GameScene에서 `Enemy.All`·`BossEnemy.Current`에 `PopByItem()`을 불러 게임오버·클리어로 정산한다.
+- 아이템 도감(8.11.1)은 따로 페이지 목록을 두지 않고 `ItemConfig`의 아이템 줄이 곧 페이지다(순서는 등급 줄, 등급 안에서는 아이템 줄 순서). 기록은 `ItemPickup.Appeared`(떨어지기 시작할 때)·`Collected` → `RunStats.SeenItems`·`CollectedItems` → 판 종료 때 같은 `CodexTracker.Record`가 `CodexTracker.ItemPageId`(`Item` + 종류 숫자, 슬라임 Id와 겹치지 않고 종류 이름을 바꿔도 남는다)로 같은 `ProfileData.Codex`에 쓴다. `Killed`가 획득이고, 보상은 그 아이템 등급 줄의 도감 보상이다(`CodexTracker.ClaimItem`). 아이템 줄을 지우면 페이지도 빠지고 저장 기록만 남는다.
+- 시험은 `CodexTracker.Apply`·`ApplyItems`(저장소를 건드리지 않음)로 판 기록 반영을 확인하고, 플레이 시험은 저장 백업 후 GameScene에서 `Enemy.All`·`BossEnemy.Current`에 `PopByItem()`을 불러 게임오버·클리어로 정산한다.
 
 ## 목표(퀘스트·업적) 시스템
 - 목록의 원본은 `Docs/Goals.xlsx`다. `GoalSheetImporter`가 에디터 포커스 복귀·플레이 시작·스크립트 리로드 때 파일 해시를 비교해, 바뀌었으면 검증한 뒤 `03.Data/GoalTable.json`(GameAssets에서 참조, 같은 경로에 덮어써 GUID 유지)과 `Docs/Goals.md`를 만든다(메뉴 `ColorShooter/Import Goals (Goals.xlsx)`로 강제 실행). 시트 읽기·검증은 `GoalSheet`, 문서는 `GoalSheetMarkdown`, 원본 읽기·해시·파일 쓰기는 스테이지 임포터와 함께 쓰는 `SheetFiles`, 반영 시점 훅·실패 해시 기억·메뉴 대화상자는 `SheetSource`가 맡는다. 오류가 있으면 아무것도 쓰지 않는다. 두 생성 파일은 엑셀과 함께 커밋한다(엑셀은 diff가 안 보여서 JSON·md로 변경을 본다).

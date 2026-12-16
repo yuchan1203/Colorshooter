@@ -41,12 +41,12 @@ Assets/
 │  ├─ Player/        이동(PlayerMovement, 조이스틱 계산 VirtualStick), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         적 종류별 클래스, 스포너, 적 탄, 적 그림(EnemyArtSet, EnemyLook, EnemyDebris)
 │  ├─ Bullet/        플레이어 탄
-│  ├─ Item/          아이템 종류(ItemType 번호표), 정의(ItemConfig: 등급 ItemGradeDefinition·아이템 ItemDefinition·효과 ItemEffect), 드롭, 획득·동작(ItemPickup), 그림(ItemArtSet), 획득 연출(ItemFlyer)
+│  ├─ Item/          아이템 종류(ItemType 번호표, 등급 찾기 Grade()), 정의(ItemConfig: 등급 ItemGradeDefinition·아이템 ItemDefinition·효과 ItemEffect, 승급 굴림 Roll), 효과 계산(ItemEffectRules), 드롭(ItemDropper), 획득·동작(ItemPickup), 그림(ItemArtSet, 영웅 반짝임 ItemSparkles), 획득 연출(ItemFlyer)
 │  ├─ Prologue/      프롤로그 장면(PrologueDirector), 5막→1막 배경(PrologueBackground), 그림만 있는 슬라임(PrologueSlime)
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 점수(StageScore), 끝 연출(StageEnding), 일시정지·단축키(StagePause), 씬 이동(StageNavigation), DEV 창(StageDevTools), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress), 업그레이드 효과 적용(StageUpgrades)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장 창구(SaveStore), 프로필 저장(MetaProfile), 설정(GameSettings), 업그레이드(UpgradeShop, 정의 UpgradeConfig·UpgradeDefinition), 도감(페이지 CodexConfig·CodexPage, 기록·보상 CodexTracker)
 │  ├─ UI/
-│  │  ├─ Common/     젤리 톤 스타일(색 역할 UIPalette·UIRole, 도우미 JellyStyle·UiText, 글자 뒤 판 TextBacking), 움직임(JellyMotion, 버튼 누름 JellyPress, 슬라임 출렁임 SlimeIdle, 슬라임 만들기 SlimeUi), 코드로 UI 만들기(MapUi, MapArt), 키보드 키캡(KeyCapView), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue), 골드 연출 계산·예약(GoldFxMath, GoldFx)
+│  │  ├─ Common/     젤리 톤 스타일(색 역할 UIPalette·UIRole, 도우미 JellyStyle·UiText, 글자 뒤 판 TextBacking), 움직임(JellyMotion, 버튼 누름 JellyPress, 슬라임 출렁임 SlimeIdle, 슬라임 만들기 SlimeUi), 코드로 UI 만들기(MapUi, MapArt), 키보드 키캡(KeyCapView), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue), 골드 연출 계산·예약(GoldFxMath, GoldFx), UI용 아이템 그림(ItemIcon: 그림·등급 윤곽·반짝임·실루엣)
 │  │  ├─ Graphic/    벡터 그래픽(톤 윤곽 판 JellyBoxGraphic, 슬라임 SlimeGraphic·SlimeEyes, 배경 BackdropGraphic, 아이콘 IconGraphic, 로고 버블 글자 BubbleLetterGraphic·BubbleGlyphs, 그 밖의 *Graphic, 공용 도형 VectorShapes·JellyShapes)
 │  │  ├─ MainScene/  메인 화면(MainSceneUI, 메뉴 버튼 MainMenuButton·열 배치 MainMenuLayout, 로고 BubbleLogo, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay, 골드 연출 그림 층 GoldFxLayer)
 │  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, StarTwinkle)
@@ -64,7 +64,7 @@ Assets/
 └─ Resources/        GameAssets (전역 에셋 루트, 이것 하나만 둔다)
 ```
 - 저장소 루트의 `Builds/`(빌드 폴더, 버전별 ZIP, 썸네일)는 `.gitignore`라 커밋되지 않는다. 절차는 `release.md`.
-- 저장소 루트의 `Tools/`는 유니티 밖에서 쓰는 도구 스크립트다(`serve-webgl.py`: `.br` WebGL 빌드를 로컬에서 여는 서버).
+- 저장소 루트의 `Tools/`는 유니티 밖에서 쓰는 도구 스크립트다(`serve-webgl.py`: `.br` WebGL 빌드를 로컬에서 여는 서버, `item-svg.py`: 아이템 그림 SVG 생성, `art.md`).
 - `ThirdParty/`(TextMesh Pro, vFolders)는 외부 에셋이다. 수정하지 않는다. UI 글꼴 `BMJUA_ttf SDF 2`도 `ThirdParty/TextMesh Pro/Fonts`에 있다.
 
 ## 코드 규칙
@@ -72,7 +72,7 @@ Assets/
 - 클래스는 네임스페이스 없이 파일 하나에 하나가 기본이다. 작은 enum, 직렬화 데이터 클래스, 확장 메서드는 그것을 쓰는 주인 클래스 파일에 함께 둘 수 있다(MonoBehaviour·ScriptableObject는 파일 이름과 같은 클래스 하나만). private 필드는 `_camelCase`, 인스펙터 노출은 `[SerializeField] private`. 예외로 시트 임포터가 채우는 데이터(`StageConfig`와 그 안의 `WaveData`·`BossSettings`·`LaserData` 등)는 에디터 어셈블리가 쓰므로 공개 필드로 둔다.
 - 주석은 한국어로, "왜"가 필요한 곳에만 짧게 단다.
 - 직렬화 필드 이름을 바꿀 때는 `[FormerlySerializedAs]`로 씬 연결을 보존한다.
-- 아이템과 등급은 `03.Data/ItemConfig` 한 곳에서 정의한다. 코드는 아이템 종류가 아니라 효과 종류(`ItemEffectKind`)로 나뉘므로 `ItemType`으로 분기하지 않는다. 기존 효과의 조합인 아이템은 `ItemType` 값 하나와 설정 한 줄(+ 그림)로 더하고, 줄을 지우면 없앤 아이템이 된다. 등급은 설정의 등급 목록 줄로 더하고 뺀다. 규칙은 `ItemConfig.Errors`와 `ItemConfigTests`가 본다.
+- 아이템과 등급은 `03.Data/ItemConfig` 한 곳에서 정의한다. 코드는 아이템 종류가 아니라 효과 종류(`ItemEffectKind`)로 나뉘므로 `ItemType`으로 분기하지 않는다. 기존 효과의 조합인 아이템은 `ItemType` 값 하나와 설정 한 줄(+ 그림)로 더하고, 줄을 지우면 없앤 아이템이 된다. 등급은 설정의 등급 목록 줄로 더하고 뺀다(등급 색·반짝임 수·승급 확률·도감 보상도 그 줄에 있다). 규칙은 `ItemConfig.Errors`와 `ItemConfigTests`가 본다. 효과를 나눠 쓰는 계산(색 고르기, 긴 쪽 따르기, 최대 체력)은 `ItemEffectRules`(시험 `ItemEffectTests`), 판 안의 효과 상태와 HUD 칩 그림이 어느 아이템인지(`SourceOf`)는 `PlayerEffects`가 맡는다.
 - enum(`EnemyKind`, `ItemType`, `ItemEffectKind`, `StatKey` 등)은 데이터에 숫자로 저장된다. 새 값은 **맨 뒤에만** 추가한다. 없앤 값(`ItemType.Pierce` 등)도 지우지 않고 남겨 둔 채 쓰지 않는다(적 종류를 없애면 `GameNames.RetiredEnemies`에 더한다).
 - 발사 입력은 `FireInput`으로 읽는다(키보드 J/K/L + 화면 발사 버튼). 키보드를 직접 읽지 않는다. 화면 버튼의 새로 누름은 읽을 때까지 남는 표시라 한 프레임에 한 곳(`PlayerAttack`)에서만 `ConsumeNewPress`를 부른다.
 - 카메라는 `PlayfieldCamera`가 게임 영역(y −5~5)을 안전 영역 높이에 맞추되 보이는 폭이 `MinWidth`(5.2)보다 좁으면 폭에 맞춘다(남는 세로는 아래, `VisibleBottom`). 화면 아래로 사라지는 높이는 `VisibleBottom` 아래로 잡는다. 게임 수치는 카메라가 아니라 게임 영역(`PlayfieldCamera.FieldTop/FieldBottom`)을 기준으로 잡는다. 카메라를 옮기는 연출은 `CameraShake`처럼 상대적으로 더하고 뺀다.
