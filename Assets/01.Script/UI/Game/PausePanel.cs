@@ -13,15 +13,13 @@ public class PausePanel : MonoBehaviour
     private const float RibbonHeight = 170f;
     private const float ButtonWidth = 560f;
     private const float ButtonHeight = 140f;
-    private const float HintFade = 0.35f;    // 단축키 안내 글자는 글 판 글자색을 바탕 쪽으로 이만큼 섞는다
-    private const float PanelHeight = 860f;
-    private const float KeyHintY = 85f;      // 패널 아래 끝에서 단축키 안내 줄 가운데까지
-    private const float KeyHintMaxWidth = 720f;
-    private const float KeyCapHeight = 68f;
-    private const float KeyCapWide = 104f;   // Esc
-    private const float KeyCapNarrow = 68f;  // 한 글자 키
-    private const float KeyLabelGap = 14f;   // 키캡과 동작 이름 사이
-    private const float KeyGroupGap = 30f;   // 키 묶음 사이
+    private const float PanelWidth = 860f;   // 버튼 왼쪽 키캡 자리까지 들어가게 버튼 폭(560)보다 넉넉하다
+    private const float PanelHeight = 680f;  // 마지막 버튼 아래에 여백만 남긴다
+    // 제목 리본이 패널 위로 75 튀어나와 있으므로, 리본까지 합친 덩어리가 화면 가운데에 오도록 패널을 이만큼 내린다.
+    private const float PanelBaseY = -37f;
+    private const float KeyCapWidth = 88f;
+    private const float KeyCapHeight = 64f;  // 두께를 뺀 몸 높이
+    private const float KeyCapGap = 20f;     // 키캡과 버튼 사이
 
     public event Action ResumeRequested;
     public event Action RetryRequested;
@@ -29,7 +27,7 @@ public class PausePanel : MonoBehaviour
 
     private CanvasGroup _group;
     private RectTransform _panel;
-    private RectTransform _keyHint;
+    private readonly List<GameObject> _keyCaps = new List<GameObject>();
     private Coroutine _anim;
 
     public bool IsOpen { get; private set; }
@@ -45,7 +43,6 @@ public class PausePanel : MonoBehaviour
     {
         _font = font;
         UIPalette palette = GameAssets.UIPalette;
-        UIRoleColors paper = palette.Get(UIRole.Paper);
         RectTransform root = (RectTransform)transform;
         MapUi.Stretch(root);
         _group = gameObject.AddComponent<CanvasGroup>();
@@ -59,7 +56,7 @@ public class PausePanel : MonoBehaviour
         panel.Role = UIRole.Paper;
         panel.Large = true;
         _panel = panel.rectTransform;
-        MapUi.Place(_panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, PanelHeight));
+        MapUi.Place(_panel, new Vector2(0.5f, 0.5f), new Vector2(0f, PanelBaseY), new Vector2(PanelWidth, PanelHeight));
 
         JellyBoxGraphic ribbon = MapUi.New<JellyBoxGraphic>("TitleRibbon", _panel);
         ribbon.Role = UIRole.Menu;
@@ -71,69 +68,33 @@ public class PausePanel : MonoBehaviour
         title.fontStyle = FontStyles.Bold;
         JellyStyle.Label(title, UIRole.Menu);
 
-        AddButton("ResumeButton", "계속하기", UIRole.Primary, font, -210f, false, () => ResumeRequested?.Invoke());
-        AddButton("RetryButton", "다시 도전", UIRole.Menu, font, -380f, true, () => RetryRequested?.Invoke());
-        AddButton("HomeButton", "스테이지 선택", UIRole.Back, font, -550f, true, () => HomeRequested?.Invoke());
-
-        BuildKeyHint(font, paper, panel.Depth);
+        // 단축키는 버튼 왼쪽에 키캡 그림으로 보인다(인게임 발사 버튼 옆 J/K/L과 같은 어두운 판 + 흰 글자).
+        AddButton("ResumeButton", "계속하기", UIRole.Primary, font, -210f, false, "ESC", () => ResumeRequested?.Invoke());
+        AddButton("RetryButton", "다시 도전", UIRole.Menu, font, -380f, true, "R", () => RetryRequested?.Invoke());
+        AddButton("HomeButton", "스테이지 선택", UIRole.Back, font, -550f, true, "Q", () => HomeRequested?.Invoke());
 
         gameObject.SetActive(false);
     }
 
-    // 단축키 안내: 인게임 발사 버튼 옆 J/K/L처럼 눌러야 할 키를 키캡(어두운 판 + 흰 글자)으로 보이고, 옆에 동작 이름을 적는다.
-    // 키캡과 글자의 폭은 글자 길이에 맞춰 한 줄로 가운데 모은다. 줄이 패널 폭보다 길면 통째로 줄인다.
-    private void BuildKeyHint(TMP_FontAsset font, UIRoleColors paper, float panelDepth)
+    // 버튼과 같은 높이(위 끝 기준 y)의 왼쪽에 키캡을 둔다. 키캡도 버튼처럼 두께만큼 위에 떠 있어 몸 높이가 맞는다.
+    private void AddKeyCap(string key, TMP_FontAsset font, float y)
     {
-        _keyHint = MapUi.NewRect("KeyHint", _panel);
-        MapUi.Place(_keyHint, new Vector2(0.5f, 0f), new Vector2(0f, KeyHintY + panelDepth * 0.5f), new Vector2(KeyHintMaxWidth, KeyCapHeight));
-
-        Color labelColor = Color.Lerp(paper.Text, paper.Fill, HintFade);
-        (string key, string action)[] entries = { ("Esc", "계속"), ("R", "다시 도전"), ("Q", "스테이지 선택") };
-        float[] capWidths = new float[entries.Length];
-        TMP_Text[] labels = new TMP_Text[entries.Length];
-        float[] labelWidths = new float[entries.Length];
-
-        float total = KeyGroupGap * (entries.Length - 1);
-        for (int i = 0; i < entries.Length; i++)
-        {
-            labels[i] = JellyStyle.CreateText(_keyHint, $"Action{entries[i].key}", entries[i].action, font, UiText.Small, labelColor,
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, KeyCapHeight));
-            labels[i].textWrappingMode = TextWrappingModes.NoWrap;
-            labelWidths[i] = labels[i].GetPreferredValues(entries[i].action).x;
-            capWidths[i] = entries[i].key.Length > 1 ? KeyCapWide : KeyCapNarrow;
-            total += capWidths[i] + KeyLabelGap + labelWidths[i];
-        }
-
-        float x = -total * 0.5f;
-        for (int i = 0; i < entries.Length; i++)
-        {
-            CreateKeyCap(entries[i].key, font, x + capWidths[i] * 0.5f, capWidths[i]);
-            x += capWidths[i] + KeyLabelGap;
-
-            RectTransform label = labels[i].rectTransform;
-            label.sizeDelta = new Vector2(labelWidths[i] + 4f, KeyCapHeight);
-            label.anchoredPosition = new Vector2(x + labelWidths[i] * 0.5f, 0f);
-            x += labelWidths[i] + KeyGroupGap;
-        }
-
-        if (total > KeyHintMaxWidth) _keyHint.localScale = Vector3.one * (KeyHintMaxWidth / total);
-    }
-
-    private void CreateKeyCap(string key, TMP_FontAsset font, float x, float width)
-    {
-        JellyBoxGraphic cap = MapUi.New<JellyBoxGraphic>($"Key{key}", _keyHint);
+        JellyBoxGraphic cap = MapUi.New<JellyBoxGraphic>($"Key{key}", _panel);
         cap.Role = UIRole.Dark;
         cap.raycastTarget = false;
-        MapUi.Place(cap.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(width, KeyCapHeight - 8f + cap.Depth));
+        float x = -ButtonWidth * 0.5f - KeyCapGap - KeyCapWidth * 0.5f;
+        MapUi.Place(cap.rectTransform, new Vector2(0.5f, 1f), new Vector2(x, y), new Vector2(KeyCapWidth, KeyCapHeight + cap.Depth));
         TMP_Text label = JellyStyle.CreateText(cap.rectTransform, "Label", key, font, UiText.Small, Color.white,
-            new Vector2(0.5f, 0.5f), new Vector2(0f, cap.Depth * 0.5f + 2f), new Vector2(width - 8f, 56f));
+            new Vector2(0.5f, 0.5f), new Vector2(0f, cap.Depth * 0.5f + 2f), new Vector2(KeyCapWidth - 8f, 56f));
         label.fontStyle = FontStyles.Bold;
         JellyStyle.Label(label, UIRole.Dark);
+        _keyCaps.Add(cap.gameObject);
     }
 
     // 계속하기는 재개 소리가 따로 나므로 클릭음을 붙이지 않는다.
-    private void AddButton(string name, string label, UIRole role, TMP_FontAsset font, float y, bool click, Action onClick)
+    private void AddButton(string name, string label, UIRole role, TMP_FontAsset font, float y, bool click, string key, Action onClick)
     {
+        AddKeyCap(key, font, y);
         JellyBoxGraphic box = MapUi.New<JellyBoxGraphic>(name, _panel);
         box.Role = role;
         MapUi.Place(box.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(ButtonWidth, ButtonHeight));
@@ -174,8 +135,8 @@ public class PausePanel : MonoBehaviour
             }
         }
         float shift = Mathf.Max(0f, -y - CardRoom);
-        _panel.anchoredPosition = new Vector2(0f, shift);
-        _cards.anchoredPosition = new Vector2(0f, shift - _panel.sizeDelta.y * 0.5f - 56f);
+        _panel.anchoredPosition = new Vector2(0f, PanelBaseY + shift);
+        _cards.anchoredPosition = new Vector2(0f, PanelBaseY + shift - _panel.sizeDelta.y * 0.5f - 56f);
     }
 
     public void Show()
@@ -183,7 +144,8 @@ public class PausePanel : MonoBehaviour
         IsOpen = true;
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
-        _keyHint.gameObject.SetActive(Keyboard.current != null);
+        bool keyboard = Keyboard.current != null;
+        foreach (GameObject cap in _keyCaps) cap.SetActive(keyboard);
         Play(OpenRoutine());
     }
 
