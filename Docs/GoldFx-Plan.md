@@ -69,7 +69,7 @@
 - `GoalListPopup`의 `Claim`·`ClaimAll`(버튼 위치 붙잡기, 모두 받기는 그 버튼에서 합계로 한 번), `CodexPopup`의 `Claim`에 예약을 건다.
 - 커밋: `feat`
 
-### 4단계 — 쓸 때 `[ ]`
+### 4단계 — 쓸 때 `[x]`
 - `UpgradePopup.Buy`에 예약을 건다. 도착 파티클과 버튼 출렁임, 최대 레벨로 버튼이 꺼지는 경우.
 - 커밋: `feat`
 

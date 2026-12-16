@@ -22,6 +22,9 @@ public class JellyPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
     private float _pressed;          // 지금 들어간 정도(0~1)
     private float _shift;            // _content를 내려 둔 거리(px)
     private float _squishTime = -1f; // 손을 뗀 뒤 지난 시간. 출렁이는 중이 아니면 음수
+    private float _squishStrength = 1f; // 출렁임 세기(1 = 손을 뗄 때와 같음)
+    private float _bump;             // 코드가 눌러 둔 남은 시간(Bump)
+    private float _bumpStrength;
     private Vector3 _restScale = Vector3.one;
     private bool _hasRestScale;
 
@@ -57,9 +60,22 @@ public class JellyPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
         RememberRestScale();
     }
 
+    // 손이 아니라 코드가 한 번 눌렀다 놓는다(골드 코인이 구매 버튼에 도착했을 때, GameDesign 8.12).
+    // strength는 출렁임 세기 0~1(1이면 손을 뗄 때와 같다). 꺼진 오브젝트는 반응하지 않는다.
+    // 구매 직후 골드가 모자라 잠긴 색이 된 버튼도 출렁이므로 Selectable은 보지 않는다.
+    public void Bump(float strength)
+    {
+        if (!isActiveAndEnabled) return;
+
+        RememberRestScale();
+        _bump = PressTime * 1.5f;
+        _bumpStrength = Mathf.Clamp01(strength);
+    }
+
     private void OnDisable()
     {
         _held = false;
+        _bump = 0f;
         if (_pressed > 0f)
         {
             _pressed = 0f;
@@ -101,13 +117,28 @@ public class JellyPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
     {
         if (!_held || pointerId != _pointerId) return;
         _held = false;
-        if (_squish) _squishTime = 0f;
+        if (_squish)
+        {
+            _squishTime = 0f;
+            _squishStrength = 1f;
+        }
     }
 
     private void Update()
     {
         float dt = Time.unscaledDeltaTime;
-        float goal = _held ? 1f : 0f;
+        if (_bump > 0f)
+        {
+            _bump -= dt;
+            // 코드가 누른 시간이 끝나면 놓은 것처럼 출렁인다. 그 사이 손으로 누르고 있으면 손이 우선이다.
+            if (_bump <= 0f && !_held && _squish)
+            {
+                _squishTime = 0f;
+                _squishStrength = _bumpStrength;
+            }
+        }
+
+        float goal = _held || _bump > 0f ? 1f : 0f;
         if (_pressed != goal)
         {
             _pressed = Mathf.MoveTowards(_pressed, goal, dt / PressTime);
@@ -123,7 +154,7 @@ public class JellyPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
             transform.localScale = _restScale;
             return;
         }
-        Vector2 scale = JellyMotion.Release(p);
+        Vector2 scale = Vector2.Lerp(Vector2.one, JellyMotion.Release(p), _squishStrength);
         transform.localScale = new Vector3(_restScale.x * scale.x, _restScale.y * scale.y, _restScale.z);
     }
 
