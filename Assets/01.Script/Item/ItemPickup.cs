@@ -67,7 +67,9 @@ public class ItemPickup : MonoBehaviour
         ItemArtSet art = ItemArtSet.Load();
         if (_body != null && art != null)
         {
+            // 그림이 없는 아이템(아직 그리지 않은 영웅 등)은 짝인 기본 등급 아이템의 그림을 쓴다.
             Sprite sprite = art.Get(type);
+            if (sprite == null) sprite = art.Get(type.BaseItem());
             if (sprite != null) _body.sprite = sprite;
         }
         if (_shadow != null && art != null && art.Shadow != null) _shadow.sprite = art.Shadow;

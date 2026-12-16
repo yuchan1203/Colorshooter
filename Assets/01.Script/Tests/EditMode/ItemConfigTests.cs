@@ -117,6 +117,43 @@ public class ItemConfigTests
         Assert.AreEqual(ItemType.PotLid, config.Roll(ItemType.PotLid, Sequence(0f)));
     }
 
+    // 실제 확률로 여러 번 굴려 6.2의 비율이 나오는지 본다(시드 고정이라 결과가 늘 같다).
+    [Test]
+    public void 굴림은_15퍼센트가_영웅이고_스펀지는_두_짝이_반반이다()
+    {
+        ItemConfig config = LoadAsset();
+        System.Random random = new System.Random(1234);
+        Func<float> next = () => (float)random.NextDouble();
+        const int count = 40000;
+
+        int bucket = 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (config.Roll(ItemType.WaterBalloon, next) == ItemType.WaterBucket) bucket++;
+        }
+        Assert.AreEqual(0.15, bucket / (double)count, 0.01, "물풍선 → 물 양동이");
+
+        int big = 0, prism = 0;
+        for (int i = 0; i < count; i++)
+        {
+            ItemType rolled = config.Roll(ItemType.Sponge, next);
+            if (rolled == ItemType.BigSponge) big++;
+            else if (rolled == ItemType.Prism) prism++;
+        }
+        Assert.AreEqual(0.15, (big + prism) / (double)count, 0.01, "스펀지 → 영웅");
+        Assert.AreEqual(0.5, big / (double)(big + prism), 0.05, "대왕 스펀지와 프리즘은 반반");
+
+        for (int i = 0; i < 1000; i++) Assert.AreEqual(ItemType.PotLid, config.Roll(ItemType.PotLid, next));
+    }
+
+    [Test]
+    public void 영웅을_직접_적은_보급은_굴림_없이_그대로다()
+    {
+        ItemConfig config = LoadAsset();
+        Assert.AreEqual(ItemType.Prism, config.Roll(ItemType.Prism, Sequence(0f)));
+        Assert.AreEqual(ItemType.WaterBucket, config.Roll(ItemType.WaterBucket, Sequence(0f)));
+    }
+
     [Test]
     public void 등급을_더하면_그_등급부터_먼저_굴린다()
     {

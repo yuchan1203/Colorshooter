@@ -37,7 +37,7 @@ public static class StageUpgrades
         if (dropper != null && pool != null && pool.Length > 0 && IsOn(UpgradeType.StartSupply))
         {
             ItemType type = pool[Random.Range(0, pool.Length)];
-            dropper.Spawn(type, ItemDropper.SupplyGround(Random.Range(-supplyLimitX, supplyLimitX)), true);
+            dropper.SpawnRolled(type, ItemDropper.SupplyGround(Random.Range(-supplyLimitX, supplyLimitX)), true);
         }
     }
 

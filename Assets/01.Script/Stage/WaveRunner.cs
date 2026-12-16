@@ -81,7 +81,7 @@ public sealed class WaveRunner
         for (int i = 0; i < count; i++)
         {
             float x = count == 1 ? Random.Range(-limit, limit) : Mathf.Lerp(-limit, limit, (i + Random.Range(0.2f, 0.8f)) / count);
-            _itemDropper.Spawn(wave.SupplyItems[i], ItemDropper.SupplyGround(x), true);
+            _itemDropper.SpawnRolled(wave.SupplyItems[i], ItemDropper.SupplyGround(x), true);
         }
     }
 
