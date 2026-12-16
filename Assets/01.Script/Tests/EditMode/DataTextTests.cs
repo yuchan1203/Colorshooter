@@ -64,7 +64,7 @@ public class DataTextTests
 
         foreach (string line in PrologueDirector.Lines) yield return ("프롤로그", line);
 
-        // 첫 만남 표시(NEW + 적 소개 요소 이름), 아이템 획득 알림, 폭탄 알림의 색 이름. 아이템 소개 요소 이름은 시트 키로만 쓰여 화면에 나오지 않는다.
+        // 첫 만남 표시(NEW + 적 소개 요소 이름), 아이템 획득 알림, 물풍선 알림의 색 이름. 아이템 소개 요소 이름은 시트 키로만 쓰여 화면에 나오지 않는다.
         yield return ("첫 만남 표시", "NEW");
         foreach (string element in GameNames.Elements.Where(e => GameNames.TryElementEnemy(e, out _))) yield return ("첫 만남 표시", element);
         foreach (string item in GameNames.Items.Keys) yield return ("아이템 이름", item);

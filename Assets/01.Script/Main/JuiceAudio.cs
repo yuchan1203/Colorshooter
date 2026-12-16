@@ -50,8 +50,8 @@ public enum SfxId
     ComboGoal,      // 별 3개 콤보 조건을 채움
     BulletCancel,   // 적 탄 상쇄
     RunOut,         // 클리어 뒤 달려 나가기
-    PickupAttack,   // 분광·필살탄 획득
-    PickupGuard,    // 방어막·안전 구역 획득
+    PickupAttack,   // 프리즘·지우개·수정 테이프 획득
+    PickupGuard,    // 냄비 뚜껑·스펀지·대왕 스펀지 획득
     PickupSlow,     // 감속 획득
     EffectTick,     // 효과가 곧 끝남
     EffectEnd,      // 효과 끝
@@ -185,7 +185,7 @@ public sealed class JuiceAudio
         AudioClip clip = _clips[index];
         if (clip == null) return;
 
-        // 같은 소리가 한 프레임에 겹치지 않게 한다. (폭탄 연쇄 등) 자주 나는 적 소리는 간격을 더 둔다.
+        // 같은 소리가 한 프레임에 겹치지 않게 한다. (물풍선 연쇄 등) 자주 나는 적 소리는 간격을 더 둔다.
         float gap = MinGap(id);
         if (Time.unscaledTime - _lastPlay[index] < gap) return;
         _lastPlay[index] = Time.unscaledTime;

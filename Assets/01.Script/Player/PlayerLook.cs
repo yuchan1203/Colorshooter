@@ -296,7 +296,7 @@ public class PlayerLook : MonoBehaviour
         _figure.localRotation = Quaternion.Euler(0f, 0f, -TiltDegrees * _tilt + hurtAngle);
     }
 
-    // 아이템 효과 중 대포: 분광은 포구 3갈래, 필살탄은 포구의 별빛.
+    // 아이템 효과 중 대포: 세 갈래는 포구 3갈래, 지우개 효과는 포구의 별빛.
     private void UpdateItems()
     {
         bool spread = PlayerEffects.SpreadActive;

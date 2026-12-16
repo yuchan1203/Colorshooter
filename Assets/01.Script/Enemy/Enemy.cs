@@ -134,10 +134,10 @@ public abstract class Enemy : MonoBehaviour
         RefreshVisual();
     }
 
-    // 감속 아이템이 반영된 시간 간격. 적의 이동과 타이머는 Time.deltaTime 대신 이것을 쓴다.
+    // 감속 효과가 반영된 시간 간격. 적의 이동과 타이머는 Time.deltaTime 대신 이것을 쓴다.
     protected float Dt => Time.deltaTime * GameClock.EnemyScale;
 
-    // wild(필살탄)는 색 규칙과 무관하게 마스크를 비운다.
+    // wild(지우개 효과)는 색 규칙과 무관하게 마스크를 비운다.
     public void ApplyHit(ColorType bulletColor, bool wild = false)
     {
         if (_isDead) return;

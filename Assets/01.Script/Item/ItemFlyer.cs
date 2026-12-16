@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // 먹은 아이템이 눌렸다 터지며 HUD 쪽으로 날아가는 연출(GameDesign 6.2). 효과 아이템은 효과 칩(왼쪽 위),
-// 하트와 방어막은 오른쪽 위 체력 카드의 그 칸으로 간다. 폭탄은 화면 전체가 터지므로 날리지 않는다. 실제 시간으로 움직인다.
+// 회복·최대 체력·방어막 효과 아이템은 오른쪽 위 체력 카드의 그 칸으로 간다. 색 지우기 아이템(물풍선·물 양동이)은 화면 전체가 터지므로 날리지 않는다. 실제 시간으로 움직인다.
 public class ItemFlyer : MonoBehaviour
 {
     private const float SquashTime = 0.08f;

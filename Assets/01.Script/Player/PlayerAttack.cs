@@ -14,7 +14,7 @@ public class PlayerAttack : MonoBehaviour
     // 혼합탄일 때만: 손가락으로 "동시에" 눌러도 몇 ms씩 어긋나므로, 이 시간 동안 다른 키를 기다렸다가 발사한다.
     [SerializeField] private float _combineWindow = 0.04f;
 
-    // 발사 1회(분광의 추가 탄은 세지 않는다). 색으로 혼합탄 여부를 판별한다.
+    // 발사 1회(세 갈래의 추가 탄은 세지 않는다). 색으로 혼합탄 여부를 판별한다.
     public static event System.Action<ColorType> Fired;
 
     private const float SpreadAngle = 15f;
@@ -57,7 +57,7 @@ public class PlayerAttack : MonoBehaviour
         if (color == ColorType.None) return;
 
         Vector3 spawnPosition = _firePoint != null ? _firePoint.position : transform.position;
-        // 필살탄이 남아 있으면 이번 발(분광이면 가운데 탄)이 필살탄이 된다.
+        // 지우개 효과가 남아 있으면 이번 발(세 갈래면 가운데 탄)이 지우개 탄이 된다.
         bool wild = PlayerEffects.ConsumeWild();
         SpawnBullet(spawnPosition, color, 0f, wild);
 

@@ -98,7 +98,7 @@ public class Juice : MonoBehaviour
         _shake.Apply(Time.unscaledDeltaTime);
     }
 
-    // 피격 비네트가 없을 때 까는 상황 색: 안전 구역(청록). 아니면 없음.
+    // 피격 비네트가 없을 때 까는 상황 색: 안전 효과(청록). 아니면 없음.
     private static Color AmbientVignette()
     {
         if (PlayerEffects.SafeZoneActive)
@@ -163,7 +163,7 @@ public class Juice : MonoBehaviour
         PlaySfx(SfxId.Deflect, 1f, 1f);
     }
 
-    // combo가 0이면 아이템(폭탄 연쇄) 처치: 콤보, 히트스톱 없이 연출만
+    // combo가 0이면 아이템(물풍선 연쇄) 처치: 콤보, 히트스톱 없이 연출만
     private void DoKilled(Vector2 pos, ColorType color, bool big, int combo)
     {
         Color c = color.ToColor();
