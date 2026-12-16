@@ -37,5 +37,5 @@ paths:
 
 ## 진행 속도 보정 조정·시험
 - 수치를 조정할 때는 판마다 정산 로그 `[Pacing]`의 평균·최저·최고 속도와 신호 요약을 보고, 1.2배에 닿기까지 너무 오래 걸리면 `StagePacingConfig`의 반응 시간(`ResponseTime`, 8초)을 줄인다.
-- 몇십 초짜리 시험은 `EditorApplication.update` 콜백으로 매 프레임 일을 하고, 결과는 `AppDomain` 데이터로 넘긴다(`script_run`마다 새 어셈블리라 정적 필드를 나눌 수 없다).
+- 몇십 초짜리 시험은 `EditorApplication.update` 콜백으로 매 프레임 일을 하고, 결과는 `AppDomain` 데이터로 넘긴다(`script run`마다 새 어셈블리라 정적 필드를 나눌 수 없다).
 - 스폰 즉시 처치는 화면에 들어온 적에 `ApplyHit(색, true)`, 판이 끝나지 않게 하려면 `HealthComponent.HasShield`를 계속 켠다(방어막으로 막은 피격도 보정에는 피격으로 센다). 판이 끝나면 정산 로그 `[Pacing]`에 요약이 남는다.

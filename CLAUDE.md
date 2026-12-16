@@ -82,11 +82,13 @@ Assets/
 - 저장은 `SaveStore`로만 한다(키 접두사 `ColorShooter.`). 에디터·데스크톱은 `PlayerPrefs`, 웹 빌드는 localStorage다. 게임 코드에서 `PlayerPrefs`를 직접 쓰지 않는다. 구조와 마이그레이션은 `meta-goals.md`.
 
 ## Unity 에디터 작업
-- 에디터가 열려 있으면 unity-editor MCP 도구를 쓴다. MCP 도구가 없으면 `unity` CLI의 같은 명령(`unity command script run|eval|recompile`, `capture game_view`, `editor.playmode start|stop`, `console get`)을 `--project-path`와 함께 쓴다.
+- 에디터는 `unity` CLI(Pipeline 방식, `unity command <그룹> <명령>`)로만 조작한다. MCP(`unity mcp` 등)는 쓰지 않는다(이 프로젝트에는 MCP 설정도 없다). 모든 명령에 `--project-path <프로젝트 절대 경로>`를 붙이고(프로젝트 폴더 안이면 생략 가능), 명령과 인자는 `unity command --query <단어>`, `unity command <명령> --help`로 찾는다.
+- 작업 시작 때 에디터 연결부터 확인한다(`unity-connect` 스킬 6단계): `unity command editor status`가 `status: ready`, `projectPath`가 이 프로젝트인지 본다. 연결이 안 되면 `unity-connect` 절차를 따른다. 빌드·임포트·컴파일 중이면 에디터가 응답하지 않으므로 `unity status --until-ready`로 기다린다. 시간 초과를 조용히 되풀이하거나 파일을 손으로 고치는 방식으로 우회하지 않는다.
+- 자주 쓰는 명령: `script run|eval|recompile`(+`recompile_status`), `console status|get`, `editor.playmode start|stop`, `capture game_view`, `test run`, `settings.player get|set`, `build run|status`. 에디터 안 도구 이름은 `settings.player`처럼 점이 들어가는 것도 있다.
 - 에셋 이름 변경·이동은 반드시 에디터(AssetDatabase)로 해서 `.meta` GUID를 유지한다. 셸에서 `mv` 하지 않는다.
-- 씬 구성은 일회용 빌더 스크립트를 `script_run`으로 실행해 만들고 저장한다. 빌더 파일은 `Assets/` 밖(스크래치)에 둔다.
-- 스크립트 수정 후 `script_recompile` → 콘솔 에러 확인 → EditMode 테스트(`test_run`, filter-type `Assembly`, filter `ColorShooter.Tests.EditMode`) → 플레이 모드에서 `capture_game_view`로 화면 확인까지 한다. 에셋 이동·이름 변경, 엑셀 변환 뒤에도 테스트를 돌린다. 테스트는 엑셀·에셋을 메모리에서만 고쳐 보고 저장 데이터(`PlayerPrefs`)는 쓰지 않는다. 저장소를 쓰는 정산·목표 판정은 테스트하지 않고, 저장 문자열 변환(`MetaProfile.Parse`)과 정산 계산(별, 클리어 골드)만 테스트한다(`SaveDataTests`). 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
-- `capture_game_view`의 크기가 Game 뷰 해상도와 다르면 그림이 늘어난다. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 보거나 수치(카메라 크기, 게임 영역 픽셀)로 확인한다.
+- 씬 구성은 일회용 빌더 스크립트를 `script run`(`--file`, `--entry`)으로 실행해 만들고 저장한다. 빌더 파일은 `Assets/` 밖(스크래치)에 둔다.
+- 스크립트 수정 후 `script recompile` → 콘솔 에러 확인(`console get`) → EditMode 테스트(`test run --filter-type Assembly --filter ColorShooter.Tests.EditMode`) → 플레이 모드에서 `capture game_view`로 화면 확인까지 한다. 에셋 이동·이름 변경, 엑셀 변환 뒤에도 테스트를 돌린다. 테스트는 엑셀·에셋을 메모리에서만 고쳐 보고 저장 데이터(`PlayerPrefs`)는 쓰지 않는다. 저장소를 쓰는 정산·목표 판정은 테스트하지 않고, 저장 문자열 변환(`MetaProfile.Parse`)과 정산 계산(별, 클리어 골드)만 테스트한다(`SaveDataTests`). 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
+- `capture game_view`의 크기(`--width`·`--height`)가 Game 뷰 해상도와 다르면 그림이 늘어난다. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 보거나 수치(카메라 크기, 게임 영역 픽셀)로 확인한다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
 - 에디터 저장(PlayerPrefs) 백업·복원은 에디터 도구 `PrefsBackup`으로 한다. `script eval`로 `PrefsBackup.Backup()` → 시험 → 플레이 모드를 끈 뒤 `PrefsBackup.Restore()`(지금 키를 지우고 백업을 넣은 뒤 비교 결과를 돌려주고, 같으면 백업 파일 `Library/ColorShooter.PrefsBackup.tsv`를 지운다). 비교만 할 때는 `PrefsBackup.Compare()`. 백업 파일이 남아 있으면 `Backup`은 덮어쓰지 않는다(복원하지 않은 백업일 수 있다). 레지스트리 경로·형식과 `reg.exe`를 쓰지 않는 이유는 도구 머리 주석에 있다.
 - 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기, GameScene에 적을 세워 보는 그림 확인도 플레이어가 맞아 쓰러지면 게임오버 정산이 된다) 전에는 `PrefsBackup`으로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 도메인 리로드가 꺼져 있지만 저장 캐시(`MetaProfile`, `GameSettings`, `GoalCatalog`, 설정 에셋)는 플레이를 시작할 때마다(`SubsystemRegistration`) 저장에서 다시 읽으므로, 복원한 뒤 도메인을 다시 불러오지 않아도 된다. 새 정적 캐시를 만들면 같은 초기화를 단다.

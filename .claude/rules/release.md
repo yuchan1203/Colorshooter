@@ -19,7 +19,7 @@ paths:
 
 | 위치 | 형식 | 고치는 때·방법 |
 |---|---|---|
-| `PlayerSettings` 버전(`ProjectSettings.asset`의 `bundleVersion`) | `0.13` | 새 버전마다 빌드 전에. `settings_player_set`의 `bundle-version`. 환경설정 팝업이 `"v" + Application.version`으로, `index.html`이 `productVersion`으로 그대로 쓴다. `chore: 앱 버전을 0.13으로 변경`처럼 따로 커밋한다 |
+| `PlayerSettings` 버전(`ProjectSettings.asset`의 `bundleVersion`) | `0.13` | 새 버전마다 빌드 전에. `unity command settings.player set`의 `bundle-version`(저장은 `editor save_project`). 환경설정 팝업이 `"v" + Application.version`으로, `index.html`이 `productVersion`으로 그대로 쓴다. `chore: 앱 버전을 0.13으로 변경`처럼 따로 커밋한다 |
 | ZIP `Builds/Zip Files/ColorShooter v0.13.zip` | `v0.13` | 빌드마다. 안의 맨 위 폴더도 `ColorShooter v0.13/` |
 | 태그 `v0.13` | `v0.13` | 빌드한 커밋에. 원격에도 올린다 |
 | 썸네일 `Builds/Thumnail/ColorShooter 0.13.png` | `0.13`(v 없음) | 썸네일을 새로 만들었을 때만. 폴더 이름 `Thumnail`은 사용자가 정한 철자 그대로 둔다 |
