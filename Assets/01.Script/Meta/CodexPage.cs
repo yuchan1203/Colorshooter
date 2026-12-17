@@ -13,6 +13,7 @@ public class CodexPage
     [SerializeField] private string _bossName;
     [SerializeField] private int _rings;
     [SerializeField] private float _scale = 1f;
+    [SerializeField] private BossType _bossType;
 
     // 저장 키. 정한 뒤 바꾸지 않는다.
     public string Id => _id;
@@ -26,8 +27,10 @@ public class CodexPage
     public int Rings => _rings;
     // 그림 크기 배율. 보스만 다르다
     public float Scale => _scale;
+    // 보스만: 보스 종류(그림을 고른다). StageConfig.Boss.Type과 같은 값
+    public BossType BossType => _bossType;
 
-    public CodexPage(string id, EnemyKind kind, string name, ColorType color, string description, string bossName = "", int rings = 0, float scale = 1f)
+    public CodexPage(string id, EnemyKind kind, string name, ColorType color, string description, string bossName = "", int rings = 0, float scale = 1f, BossType bossType = BossType.BigSlime)
     {
         _id = id;
         _kind = kind;
@@ -37,5 +40,6 @@ public class CodexPage
         _bossName = bossName;
         _rings = rings;
         _scale = scale;
+        _bossType = bossType;
     }
 }

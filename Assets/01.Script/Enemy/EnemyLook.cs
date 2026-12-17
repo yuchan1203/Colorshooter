@@ -66,13 +66,43 @@ public class EnemyLook : MonoBehaviour
             if (entry.ShadowScale > 0f) _shadow.transform.localScale = Vector3.one * entry.ShadowScale;
         }
 
+        AttachParts(entry);
+        ApplyHitbox(entry);
+        _nextBlink = Random.Range(1.5f, 4.5f);
+    }
+
+    private void AttachParts(EnemyArtSet.Entry entry)
+    {
         foreach (EnemyArtSet.Part part in entry.Parts)
         {
             if (part.AutoAttach && part.Sprite != null) _parts[part.Name] = NewPart(part.Name);
         }
+    }
 
+    // 나온 뒤 그림 줄을 바꾼다(보스는 Configure에서 보스 종류의 그림으로 바꾼다). 늘 붙는 부품과 판정도 새 줄을 따른다.
+    public void Restyle(EnemyArtSet.Entry entry)
+    {
+        if (entry == null || entry == _entry) return;
+
+        foreach (SpriteRenderer part in _parts.Values)
+        {
+            if (part != null) Destroy(part.gameObject);
+        }
+        _parts.Clear();
+
+        _entry = entry;
+        _body.sprite = entry.Body;
+        if (_pattern != null) _pattern.sprite = entry.Pattern;
+        if (_shadow != null)
+        {
+            EnemyArtSet set = EnemyArtSet.Instance;
+            float offset = entry.ShadowOffset > 0f ? entry.ShadowOffset : set.ShadowOffset;
+            _shadowOffset = new Vector3(0f, -offset, 0f);
+            _shadow.transform.localPosition = _shadowOffset;
+            _shadow.transform.localScale = Vector3.one * (entry.ShadowScale > 0f ? entry.ShadowScale : 1f);
+        }
+        AttachParts(entry);
         ApplyHitbox(entry);
-        _nextBlink = Random.Range(1.5f, 4.5f);
     }
 
     // 그림에 맞춘 판정. 프리팹의 사각형 판정을 같은 트리거 설정의 원·캡슐로 바꾼다.

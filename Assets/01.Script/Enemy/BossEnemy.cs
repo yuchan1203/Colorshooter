@@ -109,6 +109,7 @@ public class BossEnemy : Enemy
         _type = settings.Type;
         _shellColors = settings.ShellColors;
         _shot = settings.Shot;
+        if (Look != null && EnemyArtSet.Instance != null) Look.Restyle(EnemyArtSet.Instance.FindBoss(_type));
         ForceColor(ShellColor);
         if (settings.Scale > 0f && !Mathf.Approximately(settings.Scale, 1f)) ScaleBase(settings.Scale);
         CreateRings();

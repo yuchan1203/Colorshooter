@@ -49,7 +49,8 @@ public static class CodexPicture
     private static List<Layer> Layers(CodexPage page, bool rings)
     {
         List<Layer> layers = new List<Layer>();
-        EnemyArtSet.Entry entry = EnemyArtSet.Instance != null ? EnemyArtSet.Instance.Find(page.Kind) : null;
+        EnemyArtSet.Entry entry = EnemyArtSet.Instance == null ? null
+            : page.Kind == EnemyKind.Boss ? EnemyArtSet.Instance.FindBoss(page.BossType) : EnemyArtSet.Instance.Find(page.Kind);
         if (entry == null) return layers;
 
         if (page.Kind == EnemyKind.Twin)

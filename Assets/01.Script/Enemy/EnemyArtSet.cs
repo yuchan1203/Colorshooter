@@ -25,6 +25,9 @@ public class EnemyArtSet : ScriptableObject
     public class Entry
     {
         public EnemyKind Kind;
+        [Tooltip("보스 종류 하나의 그림(GameDesign 6.1.1). 끄면 그 종류의 기본 그림이고, 자기 그림이 없는 보스가 쓴다.")]
+        public bool ForBoss;
+        public BossType Boss;
         [Tooltip("현재 색을 곱하는 몸통. 흰 바탕에 음영은 회색으로 그린다.")]
         public Sprite Body;
         [Tooltip("색이 바뀌지 않는 무늬(윤곽선, 눈, 반사광).")]
@@ -67,8 +70,18 @@ public class EnemyArtSet : ScriptableObject
     {
         foreach (Entry entry in _entries)
         {
-            if (entry.Kind == kind && entry.Body != null) return entry;
+            if (entry.Kind == kind && !entry.ForBoss && entry.Body != null) return entry;
         }
         return null;
+    }
+
+    // 보스 종류의 그림. 없으면 보스 기본 그림이다.
+    public Entry FindBoss(BossType type)
+    {
+        foreach (Entry entry in _entries)
+        {
+            if (entry.Kind == EnemyKind.Boss && entry.ForBoss && entry.Boss == type && entry.Body != null) return entry;
+        }
+        return Find(EnemyKind.Boss);
     }
 }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="36" viewBox="-24 -18 48 36">
+  <!-- 대왕 슬라임의 작은 왕관(색이 바뀌지 않는다). 원점이 왕관 가운데, 머리 위에 살짝 기울여 얹는다. -->
+  <g transform="rotate(-8)">
+    <path d="M -17 10 L -20 -7 L -9 1 L 0 -12 L 9 1 L 20 -7 L 17 10 Z" fill="#ffd34d" stroke="#151c30" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="-17.5" y="4" width="35" height="7" rx="2" fill="#f2a93b" stroke="#151c30" stroke-width="2.5"/>
+    <circle cx="0" cy="-12" r="3.2" fill="#ff6b8a" stroke="#151c30" stroke-width="2"/>
+    <circle cx="-20" cy="-7" r="2.6" fill="#6bd1ff" stroke="#151c30" stroke-width="2"/>
+    <circle cx="20" cy="-7" r="2.6" fill="#6bd1ff" stroke="#151c30" stroke-width="2"/>
+    <path d="M -12 -1 L -9 3" stroke="#fff6c8" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

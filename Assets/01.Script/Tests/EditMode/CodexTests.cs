@@ -84,6 +84,8 @@ public class CodexTests
             Assert.AreEqual(1, matches.Count, $"스테이지 {i + 1} 보스 '{stage.BossName}' 페이지 수");
             Assert.AreEqual(stage.Boss.Shells, matches[0].Rings, $"{matches[0].Id} 고리 수");
             Assert.AreEqual(stage.Boss.Scale, matches[0].Scale, 0.0001f, $"{matches[0].Id} 크기");
+            Assert.AreEqual(stage.Boss.Type, matches[0].BossType, $"{matches[0].Id} 보스 종류");
+            Assert.AreEqual(stage.Boss.ShellColors[0], matches[0].Color, $"{matches[0].Id} 그림 색(첫 껍질)");
         }
         Assert.AreEqual(bossNames.Count, pages.Count(p => p.Kind == EnemyKind.Boss), "보스 페이지 수");
     }

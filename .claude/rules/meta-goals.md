@@ -34,7 +34,7 @@ paths:
 
 ## 도감(GameDesign 8.11·8.11.1)
 - 페이지 정의(Id·종류·이름·색·설명·보스 이름·고리 수·크기)는 `03.Data/CodexConfig`(GameAssets에서 참조) 하나에서 고친다. 코드 기본값(`CodexConfig._pages`)과 에셋은 `CodexTests`가 같은지 본다. `Id`는 저장 키라 정한 뒤 바꾸거나 재사용하지 않는다.
-- 새 적 종류나 보스를 더하면 페이지도 더해야 한다. `CodexTests`가 보스와 폐기 종류(`GameNames.RetiredEnemies`)를 뺀 모든 `EnemyKind`에 페이지가 하나씩 있는지, 캠페인의 보스 스테이지마다 `BossName`이 같은 보스 페이지(고리 수 = `Boss.Shells`, 크기 = `Boss.Scale`)가 있는지 확인한다.
+- 새 적 종류나 보스를 더하면 페이지도 더해야 한다. `CodexTests`가 보스와 폐기 종류(`GameNames.RetiredEnemies`)를 뺀 모든 `EnemyKind`에 페이지가 하나씩 있는지, 캠페인의 보스 스테이지마다 `BossName`이 같은 보스 페이지(고리 수 = `Boss.Shells`, 크기 = `Boss.Scale`, 보스 종류 = `Boss.Type`, 그림 색 = 첫 껍질 색)가 있는지 확인한다.
 - 기록 흐름: `Enemy.Appeared`(게임 영역 안으로 처음 들어올 때)·`Enemy.Killed` → `RunStats`(`SeenKinds`, `KillsByKind`, `BossName`) → 판 종료 때 `StageSettlement`가 `CodexTracker.Record`로 `ProfileData.Codex`(`CodexRecord`: Id, State)에 올리고 기존 저장에 함께 쓴다. 상태(`CodexState`: 모름·만남·처치·받음)는 내려가지 않고 숫자로 저장되므로 값을 바꾸지 않는다. 보스는 종류가 모두 같아 이 판의 보스 이름(`RunStats.BossName`)으로 페이지를 가린다.
 - 누적 처치 통계(`StatsData.KillsByKind`)는 도감이 생기기 전 기록이 섞여 있어 도감 판정에 쓰지 않는다. 처음 저장은 모두 「모름」에서 시작하고 프로필 버전은 올리지 않았다(칸을 더하기만 했다). 진행 초기화(`MetaProfile.ResetAll`)가 지우고 `CodexTracker.NotifyReset`으로 화면을 갱신한다.
 - 보상은 `CodexTracker.Claim`이 처치한 페이지에서 한 번 지급한다(`GoldRewardConfig.CodexReward`, 100G). 상태가 바뀌면 `CodexTracker.Changed`로 도감 팝업과 메인 화면 빨간 점(메뉴 목록 `MainSceneUI.MenuEntries`의 `HasClaimableSlimes`·`HasClaimableItems`)이 갱신된다.

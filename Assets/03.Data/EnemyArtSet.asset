@@ -16,6 +16,8 @@ MonoBehaviour:
   _shadowOffset: 0.72
   _entries:
   - Kind: 0
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: 2d361a659e70ec1449289031b3e99d9a, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 6beeee1c6db5f7b41bc7773988854e69, type: 3}
     Hit: {fileID: 3286163911610860551, guid: f67e5f470cb60da4fa5d023c46b6ce91, type: 3}
@@ -26,6 +28,8 @@ MonoBehaviour:
     ShadowScale: 0
     Parts: []
   - Kind: 1
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: 31f096c40cc90424cbd7ab9ff03914ec, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 34a2382b679b8e54da845873eaeea9cb, type: 3}
     Hit: {fileID: 3286163911610860551, guid: 8bd6472dd96641741bb7af05a1d3d10d, type: 3}
@@ -36,6 +40,8 @@ MonoBehaviour:
     ShadowScale: 0
     Parts: []
   - Kind: 2
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: 9b4712c049fc69f408eaff8bbeed7c49, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 27fa4b951604af44991bf7b507124311, type: 3}
     Hit: {fileID: 3286163911610860551, guid: aaee3379148919640b906cd610ddb727, type: 3}
@@ -46,6 +52,8 @@ MonoBehaviour:
     ShadowScale: 0
     Parts: []
   - Kind: 3
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: 38c2e8dbfa1cba8439b48f1ff33afa33, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 307940906d4f3cb4abab177fc7de1efb, type: 3}
     Hit: {fileID: 3286163911610860551, guid: 5cd62b06776f40345ae5dbab1e38b105, type: 3}
@@ -61,6 +69,8 @@ MonoBehaviour:
       Order: -2
       AutoAttach: 1
   - Kind: 4
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: b487f52d1402e4349b2e3633d516cf23, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 395f7a9e1b18d704b88e6a6cf1466331, type: 3}
     Hit: {fileID: 3286163911610860551, guid: 39b690b9a271c834d996a2d6dc23beff, type: 3}
@@ -86,6 +96,8 @@ MonoBehaviour:
       Order: 1
       AutoAttach: 0
   - Kind: 11
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: b487f52d1402e4349b2e3633d516cf23, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 395f7a9e1b18d704b88e6a6cf1466331, type: 3}
     Hit: {fileID: 3286163911610860551, guid: 39b690b9a271c834d996a2d6dc23beff, type: 3}
@@ -111,6 +123,8 @@ MonoBehaviour:
       Order: 1
       AutoAttach: 0
   - Kind: 6
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: e0ccbc62d119b514a86ca37e2dea758e, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 5fde18e08d0af7840a3ff8df2bba7022, type: 3}
     Hit: {fileID: 3286163911610860551, guid: 1e87eab5129e45946a003526b387f361, type: 3}
@@ -141,6 +155,8 @@ MonoBehaviour:
       Order: 2
       AutoAttach: 0
   - Kind: 7
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: de64c8f5f776be94f9a1e13a178db748, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 947bc1e7f1723e442af5192874945e4f, type: 3}
     Hit: {fileID: 3286163911610860551, guid: 95e4b8ece4faf3b49baabd034ff75e35, type: 3}
@@ -156,6 +172,8 @@ MonoBehaviour:
       Order: 1
       AutoAttach: 1
   - Kind: 8
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: 2745a3b6b5406444daf24e2fcedaf8a7, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 3b86a36ed97dfbd4fa9d49f190a534bd, type: 3}
     Hit: {fileID: 3286163911610860551, guid: fdc9086e34b8c4f45a1917690b47bf5b, type: 3}
@@ -171,6 +189,8 @@ MonoBehaviour:
       Order: -2
       AutoAttach: 1
   - Kind: 9
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: 9bebf17465c561847b95dc8a963604b3, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 6d6cda6ed3d9bfa4596faa8f6bf173c3, type: 3}
     Hit: {fileID: 3286163911610860551, guid: 2010aad5d44de73468745e8e863c5e4c, type: 3}
@@ -191,6 +211,8 @@ MonoBehaviour:
       Order: 0
       AutoAttach: 0
   - Kind: 10
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: 0e3a953f9673cd3489180162d4415cb5, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 18fe9d7d46e903f4882f795ca9f050a2, type: 3}
     Hit: {fileID: 3286163911610860551, guid: 8b195e6b5c2389940921320d4b487146, type: 3}
@@ -206,6 +228,8 @@ MonoBehaviour:
       Order: 0
       AutoAttach: 0
   - Kind: 5
+    ForBoss: 0
+    Boss: 0
     Body: {fileID: 3286163911610860551, guid: 04e422f35a788e74d99436251b3a4c7b, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: c6ff4e891ee52454e915f054fd423a3c, type: 3}
     Hit: {fileID: 3286163911610860551, guid: df5608c7a3d65e044b0aa9ab792fbed3, type: 3}
@@ -235,3 +259,40 @@ MonoBehaviour:
       Offset: {x: 0, y: 0}
       Order: 3
       AutoAttach: 0
+  - Kind: 5
+    ForBoss: 1
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: 848295725b569a74996d1d47330a92cd, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: c1e34009350813f4cab357f4b62a524a, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 2810772f6e7996640ae9d80a8d25300e, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: af432dc183c872b46adf17b29cf17d9f, type: 3}
+    HitCenter: {x: 0, y: 0.01}
+    HitRadius: {x: 0.44, y: 0.44}
+    ShadowOffset: 0.89
+    ShadowScale: 1.07
+    Parts:
+    - Name: Ring1
+      Sprite: {fileID: 3286163911610860551, guid: f3462ef3e6cfbcb408a88f8066eec237, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring2
+      Sprite: {fileID: 3286163911610860551, guid: 6c5bd4c0fe42d6e459407b48ea0e600e, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring3
+      Sprite: {fileID: 3286163911610860551, guid: a85971dd78085a24b823619a21cbd57d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Spark
+      Sprite: {fileID: 3286163911610860551, guid: 8eed97e8b90580949a3312cc4941460d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 0
+    - Name: Crown
+      Sprite: {fileID: 3286163911610860551, guid: 25dc6c12a273a354ea21aad6f58f80e2, type: 3}
+      Offset: {x: 0.04, y: 0.5}
+      Order: 3
+      AutoAttach: 1

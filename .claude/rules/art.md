@@ -21,6 +21,7 @@ paths:
 - 몸통은 흰 바탕(음영은 회색)이라 현재 색과 페널티 플래시가 곱해지고, 무늬(윤곽·눈·반사광)는 색이 바뀌지 않는다. 짙은 선은 색을 곱해도 짙게 남으므로, 몸통 밑에 깔리는 부품의 윤곽(엘리트 어깨, 돌진형 지느러미, 카멜레온 꼬리)은 몸통 그림에 함께 둔다.
 - 줄마다 맞은 무늬(`Hit`, `> <`)와 깜빡임 무늬(`Blink`, 없으면 깜빡이지 않음)를 둔다. `Enemy`가 색이 바뀌거나 헛탄을 맞을 때 `Look.Hit()`을 부른다.
 - 흡수형·먹보는 입을 무늬에 그리지 않고 부품 `Mouth`(벌린 입)·`MouthShut`(다문 입)으로 둔다. 게임에서는 `AbsorberEnemy`가 둘을 켜고 끄고, 도감(`CodexPicture`)과 안내 카드(`IntroCardView`)는 `AbsorberEnemy.MouthPart(종류, 색)`로 색에 맞는 입을 골라 무늬 위에 그린다. 먹보는 흡수형의 몸통·무늬를 함께 쓰고 입만 `Glutton` 폴더에 따로 있다.
+- 보스는 종류가 하나(`EnemyKind.Boss`)라 보스 종류(`BossType`)마다 `ForBoss`를 켠 줄을 따로 둔다. `EnemyArtSet.FindBoss(종류)`가 찾고(없으면 `ForBoss`가 꺼진 기본 보스 줄), 보스는 `Configure`에서 `Look.Restyle`로 그 줄로 바꾼다. 보스 줄도 껍질 고리(`Ring1~3`)·별빛(`Spark`) 부품을 가져야 한다. 도감 보스 쪽은 `CodexPage.BossType`으로 그림을 고른다(시트의 보스 종류와 같아야 하고 `CodexTests`가 본다).
 - 종류별 장식은 줄의 `Parts`(이름·자리·정렬 순서)에 둔다. `AutoAttach`인 것(포신·줄무늬·고리·뿔)은 `EnemyLook`이 바로 붙여 `Look.Part(이름)`으로 찾고, 상태에 따라 만드는 것(보스 고리 `Ring1~3`·별빛 `Spark`, 분열 반쪽, 점선 `Dash`)은 적 클래스가 `Look.NewPart(이름)`로 만든다. 상태가 필요한 동작(포신 조준, 줄무늬 번쩍임, 껍질 고리 수)은 해당 적 클래스가 맡고, 모양 변형은 `Enemy.ShapeScale`·`Pulse`로 크기에 더한다.
 
 ## SVG 가져오기

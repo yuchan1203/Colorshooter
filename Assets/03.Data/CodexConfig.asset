@@ -23,6 +23,7 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: ZigZag
     _kind: 1
     _name: "\uC9C0\uADF8\uC7AC\uADF8 \uC2AC\uB77C\uC784"
@@ -33,6 +34,7 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: Absorber
     _kind: 4
     _name: "\uD761\uC218 \uC2AC\uB77C\uC784"
@@ -45,6 +47,7 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: Glutton
     _kind: 11
     _name: "\uBA39\uBCF4 \uC2AC\uB77C\uC784"
@@ -56,6 +59,7 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: Splitter
     _kind: 6
     _name: "\uBD84\uC5F4 \uC2AC\uB77C\uC784"
@@ -66,6 +70,7 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: Chameleon
     _kind: 7
     _name: "\uCE74\uBA5C\uB808\uC628 \uC2AC\uB77C\uC784"
@@ -76,6 +81,7 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: Diver
     _kind: 9
     _name: "\uB3CC\uC9C4 \uC2AC\uB77C\uC784"
@@ -86,6 +92,7 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: Elite
     _kind: 2
     _name: "\uAC11\uC637 \uC2AC\uB77C\uC784"
@@ -97,6 +104,7 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: Shooter
     _kind: 3
     _name: "\uC0AC\uACA9 \uC2AC\uB77C\uC784"
@@ -107,6 +115,7 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: Twin
     _kind: 10
     _name: "\uC30D\uB465\uC774 \uC2AC\uB77C\uC784"
@@ -117,6 +126,7 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: Medic
     _kind: 8
     _name: "\uD790\uB7EC \uC2AC\uB77C\uC784"
@@ -127,45 +137,50 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
+    _bossType: 0
   - _id: Boss05
     _kind: 5
     _name: "\uD574\uBCC0\uC758 \uC218\uBB38\uC7A5"
-    _color: 7
+    _color: 3
     _description: "\uC655\uAD00\uC744 \uC4F4 \uCEE4\uB2E4\uB780 \uC2AC\uB77C\uC784.
-      \uD770 \uAECD\uC9C8 \uB450 \uACB9\uC744 \uD55C \uACB9\uC529 \uBC97\uACA8\uC57C
-      \uC4F0\uB7EC\uC838\uC694. \uC77C\uBC18 \uC2AC\uB77C\uC784\uC744 \uBD88\uB7EC\uB0B4\uC694."
+      \uAECD\uC9C8 \uB450 \uACB9\uC744 \uD55C \uACB9\uC529 \uBC97\uACA8\uC57C \uC4F0\uB7EC\uC838\uC694.
+      \uC77C\uBC18 \uC2AC\uB77C\uC784\uC744 \uBD88\uB7EC\uB0B4\uC694."
     _bossName: "\uBCF4\uC2A4 1"
     _rings: 2
     _scale: 0.8
+    _bossType: 1
   - _id: Boss10
     _kind: 5
     _name: "\uCD08\uC6D0\uC758 \uC218\uBB38\uC7A5"
-    _color: 7
-    _description: "\uD770 \uAECD\uC9C8 \uB450 \uACB9\uC744 \uB450\uB974\uACE0 \uC5EC\uB7EC
+    _color: 3
+    _description: "\uAECD\uC9C8 \uB450 \uACB9\uC744 \uB450\uB974\uACE0 \uC5EC\uB7EC
       \uC2AC\uB77C\uC784\uC744 \uBD88\uB7EC\uB0B4\uC694. \uD2C0\uB9B0 \uC0C9\uC744
       \uC3D8\uBA74 \uBC97\uAE34 \uC0C9\uC774 \uB2E4\uC2DC \uCC28\uC62C\uB77C\uC694."
     _bossName: "\uBCF4\uC2A4 2"
     _rings: 2
     _scale: 0.85
+    _bossType: 3
   - _id: Boss15
     _kind: 5
     _name: "\uC5B8\uB355\uC758 \uC218\uBB38\uC7A5"
-    _color: 7
+    _color: 6
     _description: "\uAECD\uC9C8\uC774 \uC138 \uACB9\uC73C\uB85C \uB298\uACE0 \uC0C9
       \uD0C4\uC744 \uC3D8\uAE30 \uC2DC\uC791\uD574\uC694. \uAECD\uC9C8\uC774 \uAE68\uC9C8\uC218\uB85D
       \uD0C4\uC774 \uB9CE\uC544\uC9C0\uB2C8 \uAC19\uC740 \uC0C9\uC73C\uB85C \uB9C9\uC73C\uC138\uC694."
     _bossName: "\uBCF4\uC2A4 3"
     _rings: 3
     _scale: 0.92
+    _bossType: 5
   - _id: Boss20
     _kind: 5
     _name: "\uBC24\uD558\uB298\uC758 \uC218\uBB38\uC7A5"
-    _color: 7
+    _color: 3
     _description: "\uD55C\uB3D9\uC548 \uB9DE\uC9C0 \uC54A\uC73C\uBA74 \uBC97\uACA8\uC9C4
       \uC0C9\uC774 \uB418\uC0B4\uC544\uB098\uC694. \uC26C\uC9C0 \uB9D0\uACE0 \uBAB0\uC544\uCE58\uC138\uC694."
     _bossName: "\uBCF4\uC2A4 4"
     _rings: 3
     _scale: 0.96
+    _bossType: 7
   - _id: Boss25
     _kind: 5
     _name: "\uBB34\uC9C0\uAC1C\uC758 \uC8FC\uC778"
@@ -177,3 +192,4 @@ MonoBehaviour:
     _bossName: "\uCD5C\uC885 \uBCF4\uC2A4"
     _rings: 3
     _scale: 1
+    _bossType: 9

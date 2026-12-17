@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 대왕 슬라임(보스): 일반 슬라임 그림을 그대로 크게 쓴다.  맞았을 때의 무늬: 눈을 질끈 감는다(> <). -->
+  <path d="M -42 6 C -42 -30 -20 -44 0 -44 C 20 -44 42 -30 42 6 C 42 32 24 42 0 42 C -24 42 -42 32 -42 6 Z" fill="none" stroke="#151c30" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="-19" cy="-25" rx="11" ry="6" fill="#ffffff" fill-opacity="0.6" transform="rotate(-30 -19 -25)"/>
+  <path d="M -19.5 -14.5 L -8.45 -8 L -19.5 -1.5" fill="none" stroke="#151c30" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 19.5 -14.5 L 8.45 -8 L 19.5 -1.5" fill="none" stroke="#151c30" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
