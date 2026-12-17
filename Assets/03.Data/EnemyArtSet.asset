@@ -432,3 +432,55 @@ MonoBehaviour:
       Offset: {x: 0, y: 0}
       Order: 2
       AutoAttach: 0
+  - Kind: 5
+    ForBoss: 1
+    Boss: 5
+    Body: {fileID: 3286163911610860551, guid: 848295725b569a74996d1d47330a92cd, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: c1e34009350813f4cab357f4b62a524a, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 2810772f6e7996640ae9d80a8d25300e, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: af432dc183c872b46adf17b29cf17d9f, type: 3}
+    HitCenter: {x: 0, y: 0.01}
+    HitRadius: {x: 0.44, y: 0.44}
+    ShadowOffset: 0.89
+    ShadowScale: 1.07
+    Parts:
+    - Name: Ring1
+      Sprite: {fileID: 3286163911610860551, guid: f3462ef3e6cfbcb408a88f8066eec237, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring2
+      Sprite: {fileID: 3286163911610860551, guid: 6c5bd4c0fe42d6e459407b48ea0e600e, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring3
+      Sprite: {fileID: 3286163911610860551, guid: a85971dd78085a24b823619a21cbd57d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Spark
+      Sprite: {fileID: 3286163911610860551, guid: 8eed97e8b90580949a3312cc4941460d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 0
+    - Name: Antenna
+      Sprite: {fileID: 3286163911610860551, guid: e3098c050c8f5634b85b956258f31da3, type: 3}
+      Offset: {x: 0, y: 0.52}
+      Order: -1
+      AutoAttach: 1
+    - Name: Comb
+      Sprite: {fileID: 3286163911610860551, guid: bbf7865961f49e14eabf30df1e7476b9, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 1
+    - Name: HoneyBody
+      Sprite: {fileID: 3286163911610860551, guid: 8ebd0604e333017409ada5bceb509059, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 0
+      AutoAttach: 0
+    - Name: HoneyPattern
+      Sprite: {fileID: 3286163911610860551, guid: fc0afb7d8efbaa747bdbb1123e8241ba, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 2
+      AutoAttach: 0

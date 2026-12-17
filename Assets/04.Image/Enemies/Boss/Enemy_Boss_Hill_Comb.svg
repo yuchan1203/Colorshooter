@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 언덕의 수문장의 벌집 갑옷(색이 바뀌지 않는다). 몸통과 같은 자리·크기. 얼굴 아래 몸을 육각 판이 덮는다. -->
+  <g stroke="#151c30" stroke-width="2.4" stroke-linejoin="round" fill="#ffc23a">
+    <path d="M -30 14 l 7 -4 l 7 4 l 0 8 l -7 4 l -7 -4 Z"/>
+    <path d="M -16 14 l 7 -4 l 7 4 l 0 8 l -7 4 l -7 -4 Z"/>
+    <path d="M -2 14 l 7 -4 l 7 4 l 0 8 l -7 4 l -7 -4 Z"/>
+    <path d="M 12 14 l 7 -4 l 7 4 l 0 8 l -7 4 l -7 -4 Z"/>
+    <path d="M -23 26 l 7 -4 l 7 4 l 0 8 l -7 4 l -7 -4 Z"/>
+    <path d="M -9 26 l 7 -4 l 7 4 l 0 8 l -7 4 l -7 -4 Z"/>
+    <path d="M 5 26 l 7 -4 l 7 4 l 0 8 l -7 4 l -7 -4 Z"/>
+    <path d="M 26 14 l 7 -4 l 6 4 l -1 8 l -5 4 l -7 -4 Z"/>
+  </g>
+  <g fill="#ffe38a"><circle cx="-26" cy="15" r="1.6"/><circle cx="-12" cy="15" r="1.6"/><circle cx="2" cy="15" r="1.6"/><circle cx="16" cy="15" r="1.6"/><circle cx="-19" cy="27" r="1.6"/><circle cx="-5" cy="27" r="1.6"/><circle cx="9" cy="27" r="1.6"/></g>
+  <path d="M -10 -46 l 0 -0" fill="none"/>
+</svg>

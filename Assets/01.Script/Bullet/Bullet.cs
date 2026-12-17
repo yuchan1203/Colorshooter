@@ -105,6 +105,15 @@ public class Bullet : MonoBehaviour
             return;
         }
 
+        // 꿀방울 방패(언덕의 수문장)는 탄을 막는다.
+        if (other.TryGetComponent<HoneyDrop>(out var drop))
+        {
+            _consumed = true;
+            drop.Hit(CurrentColor, IsWild);
+            Destroy(gameObject);
+            return;
+        }
+
         if (!other.CompareTag("Enemy")) return;
         if (!other.TryGetComponent<Enemy>(out var enemy)) return;
 

@@ -11,6 +11,7 @@ public abstract class BossPattern
             BossType.Beach => new BeachRollPattern(),
             BossType.BigShooter => new TwinBarrelPattern(),
             BossType.Meadow => new SeedPlantPattern(),
+            BossType.Hill => new HoneyShieldPattern(),
             _ => null
         };
         if (pattern != null) pattern.Boss = boss;

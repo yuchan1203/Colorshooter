@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="40" viewBox="-32 -20 64 40">
+  <!-- 언덕의 수문장 머리 위 더듬이 둘(색이 바뀌지 않는다). 원점이 머리 꼭대기. -->
+  <path d="M -6 16 C -10 4 -16 -4 -22 -8" fill="none" stroke="#151c30" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 6 16 C 10 4 16 -4 22 -8" fill="none" stroke="#151c30" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="-23" cy="-10" r="6" fill="#ffc23a" stroke="#151c30" stroke-width="2.6"/>
+  <circle cx="23" cy="-10" r="6" fill="#ffc23a" stroke="#151c30" stroke-width="2.6"/>
+</svg>
