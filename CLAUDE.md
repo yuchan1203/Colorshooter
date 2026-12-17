@@ -83,7 +83,7 @@ Assets/
 
 ## Unity 에디터 작업
 - 에디터는 `unity` CLI(Pipeline 방식, `unity command <그룹> <명령>`)로만 조작한다. MCP(`unity mcp` 등)는 쓰지 않는다(이 프로젝트에는 MCP 설정도 없다). 모든 명령에 `--project-path <프로젝트 절대 경로>`를 붙이고(프로젝트 폴더 안이면 생략 가능), 명령과 인자는 `unity command --query <단어>`, `unity command <명령> --help`로 찾는다.
-- 작업 시작 때 에디터 연결부터 확인한다(`unity-connect` 스킬 6단계): `unity command editor status`가 `status: ready`, `projectPath`가 이 프로젝트인지 본다. 연결이 안 되면 `unity-connect` 절차를 따른다. 빌드·임포트·컴파일 중이면 에디터가 응답하지 않으므로 `unity status --until-ready`로 기다린다. 시간 초과를 조용히 되풀이하거나 파일을 손으로 고치는 방식으로 우회하지 않는다.
+- 작업 시작 때 에디터 연결부터 확인한다: `unity command editor status`가 `status: ready`, `projectPath`가 이 프로젝트인지 본다. 연결이 안 되면 `unity-connect` 스킬을 따른다. 빌드·임포트·컴파일 중이면 에디터가 응답하지 않으므로 `unity status --until-ready`로 기다린다. 시간 초과를 조용히 되풀이하거나 파일을 손으로 고치는 방식으로 우회하지 않는다.
 - 자주 쓰는 명령: `script run|eval|recompile`(+`recompile_status`), `console status|get`, `editor.playmode start|stop`, `capture game_view`, `test run`, `settings.player get|set`, `build run|status`. 에디터 안 도구 이름은 `settings.player`처럼 점이 들어가는 것도 있다.
 - 에셋 이름 변경·이동은 반드시 에디터(AssetDatabase)로 해서 `.meta` GUID를 유지한다. 셸에서 `mv` 하지 않는다.
 - 씬 구성은 일회용 빌더 스크립트를 `script run`(`--file`, `--entry`)으로 실행해 만들고 저장한다. 빌더 파일은 `Assets/` 밖(스크래치)에 둔다.
