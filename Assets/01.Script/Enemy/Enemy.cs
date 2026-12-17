@@ -212,6 +212,19 @@ public abstract class Enemy : MonoBehaviour
         SetColor(next);
     }
 
+    // 폭죽이 터져 원색을 지울 때(GameDesign 6.1). 물풍선과 같은 규칙이지만 이렇게 처치된 적은 점수·콤보를 주고 아이템만 떨어뜨리지 않는다.
+    public bool NoDrop { get; private set; }
+
+    public void ApplyBlast(ColorType color)
+    {
+        if (_isDead) return;
+
+        ColorType next = ResolveBomb(color);
+        if (next == CurrentColor) return;
+        if (next == ColorType.None) NoDrop = true;
+        SetColor(next);
+    }
+
     protected virtual ColorType ResolveBomb(ColorType color)
     {
         return CurrentColor & ~color & ColorType.White;

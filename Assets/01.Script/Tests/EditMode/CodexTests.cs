@@ -18,11 +18,11 @@ public class CodexTests
     }
 
     [Test]
-    public void 에셋이_GameAssets에_연결되어_있고_19쪽이다()
+    public void 에셋이_GameAssets에_연결되어_있고_20쪽이다()
     {
         CodexConfig asset = LoadAsset();
         Assert.AreSame(asset, GameAssets.Codex);
-        Assert.AreEqual(19, asset.Pages.Count);
+        Assert.AreEqual(20, asset.Pages.Count);
     }
 
     [Test]

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 맞았을 때의 무늬: 눈을 질끈 감는다(> <). -->
+  <path d="M -34 10 C -34 -18 -24 -40 0 -42 C 24 -40 34 -18 34 10 C 34 30 22 40 0 40 C -22 40 -34 30 -34 10 Z" fill="none" stroke="#151c30" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="-16" cy="-24" rx="8" ry="5" fill="#ffffff" fill-opacity="0.6" transform="rotate(-30 -16 -24)"/>
+  <path d="M -33 -4 C -12 -12 12 -22 30 -30" fill="none" stroke="#151c30" stroke-width="3" stroke-linecap="round" stroke-opacity="0.55"/>
+  <path d="M -34 20 C -10 12 14 2 34 -6" fill="none" stroke="#151c30" stroke-width="3" stroke-linecap="round" stroke-opacity="0.55"/>
+  <path d="M -17 -4.0 L -6.8 2 L -17 8.0" fill="none" stroke="#151c30" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 17 -4.0 L 6.8 2 L 17 8.0" fill="none" stroke="#151c30" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

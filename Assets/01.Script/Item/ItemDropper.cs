@@ -31,7 +31,7 @@ public class ItemDropper : MonoBehaviour
 
     private void HandleEnemyKilled(Enemy enemy)
     {
-        if (enemy.KilledByItem) return;
+        if (enemy.KilledByItem || enemy.NoDrop) return;
         if (_pool == null || _pool.Length == 0 || _dropChance <= 0f) return;
         if (Random.value >= _dropChance) return;
 

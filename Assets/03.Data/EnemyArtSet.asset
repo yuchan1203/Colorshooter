@@ -649,3 +649,25 @@ MonoBehaviour:
       Offset: {x: 0, y: -0.66}
       Order: -1
       AutoAttach: 1
+  - Kind: 15
+    ForBoss: 0
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: a82b76b0c4b0e3740bc3617aacd03c8f, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 5c1fa245a47ec024fbab952e58cf4c46, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 695b4c810f594574d9645c6548081028, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 1b1acbb2402cc5745a839fd171ca03b4, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.37, y: 0.44}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Fuse
+      Sprite: {fileID: 3286163911610860551, guid: 21653c7c445f03b46bb65af3f15b7ea5, type: 3}
+      Offset: {x: 0.02, y: 0.58}
+      Order: -1
+      AutoAttach: 1
+    - Name: Spark
+      Sprite: {fileID: 3286163911610860551, guid: 2dfa793df790f7a4eb5a85eb4b2f2fc8, type: 3}
+      Offset: {x: 0.1, y: 0.73}
+      Order: 4
+      AutoAttach: 1

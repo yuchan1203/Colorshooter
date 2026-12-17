@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32">
+  <!-- 폭죽 심지 끝 불꽃(색이 바뀌지 않는다, FireworkEnemy가 흔든다). 원점이 불꽃 가운데. -->
+  <path d="M 0 -14 L 3 -4 L 13 -6 L 5 1 L 10 11 L 0 5 L -10 11 L -5 1 L -13 -6 L -3 -4 Z" fill="#ffd23a" stroke="#151c30" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="0" cy="0" r="4" fill="#fff6c2"/>
+</svg>

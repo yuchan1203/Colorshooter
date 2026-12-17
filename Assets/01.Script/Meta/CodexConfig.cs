@@ -27,6 +27,8 @@ public class CodexConfig : ScriptableObject
             "두 덩이가 붙어 있는 슬라임. 터지면 삼킨 색의 수만큼 작은 슬라임으로 쪼개져요."),
         new CodexPage("Chameleon", EnemyKind.Chameleon, "카멜레온 슬라임", ColorType.Green,
             "잠시 뒤면 몸 색이 바뀌는 변덕쟁이. 몸을 떨면 곧 색이 바뀐다는 신호예요."),
+        new CodexPage("Firework", EnemyKind.Firework, "폭죽 슬라임", ColorType.Magenta,
+            "심지에 불이 붙은 슬라임. 터지면 둘레의 슬라임에게서 자기 몸의 색을 지워요. 폭죽끼리는 이어서 터져요."),
         new CodexPage("Diver", EnemyKind.Diver, "돌진 슬라임", ColorType.Red,
             "붉은 점선으로 겨눈 뒤 뿔을 앞세워 빠르게 돌진해요. 점선이 멈추면 옆으로 피하세요."),
         new CodexPage("Elite", EnemyKind.Elite, "갑옷 슬라임", ColorType.White,
