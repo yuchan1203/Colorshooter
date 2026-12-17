@@ -47,6 +47,8 @@ public class CodexConfig : ScriptableObject
             "선으로 이어진 하트 반쪽 두 마리. 한쪽이 맞은 색은 다른 쪽에도 똑같이 전해져요."),
         new CodexPage("Medic", EnemyKind.Medic, "힐러 슬라임", ColorType.Green,
             "머리에 고리를 단 치료사. 가까운 슬라임에게 빠진 색을 되돌려 주니 먼저 잡으세요."),
+        new CodexPage("Caterpillar", EnemyKind.Caterpillar, "애벌레 슬라임", ColorType.Green,
+            "마디마다 색이 다른 긴 애벌레. 머리만 맞힐 수 있고, 머리가 터지면 바로 뒤 마디가 새 머리가 돼요."),
         new CodexPage("Boss05", EnemyKind.Boss, "해변의 수문장", ColorType.Yellow,
             "왕관을 쓴 커다란 슬라임. 껍질 두 겹을 한 겹씩 벗겨야 쓰러져요. 일반 슬라임을 불러내요.",
             "보스 1", 2, 0.8f, BossType.Beach),

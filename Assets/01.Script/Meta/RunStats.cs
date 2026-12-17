@@ -72,6 +72,7 @@ public class RunStats
 
     private void OnKilled(Enemy enemy)
     {
+        if (!enemy.CountsAsKill) return;
         Kills++;
         int kind = (int)enemy.Kind;
         if (kind >= 0 && kind < KillsByKind.Length) KillsByKind[kind]++;

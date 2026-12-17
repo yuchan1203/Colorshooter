@@ -46,7 +46,7 @@ public class WaveData
     public float DelayAfter = 2f;
     public GameObject PrefabOverride;              // 스폰 테이블 대신 쓸 프리팹
     public ItemType[] SupplyItems;                 // 웨이브 시작 때 떨어뜨릴 보급 아이템
-    public ColorType[] InnerColors;                // 양파의 속 색(무작위로 하나). 시트의 "속 색"
+    public ColorType[] InnerColors;                // 시트의 "속 색": 양파의 속 색(무작위로 하나), 애벌레의 머리 뒤 마디 색(차례대로)
     public bool StartWithPrevious;                 // 앞 웨이브와 같이 시작한다(동시 시작). 다음 웨이브는 함께 시작한 웨이브가 모두 끝난 뒤 시작
 }
 

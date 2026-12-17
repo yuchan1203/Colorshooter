@@ -21,7 +21,8 @@ public enum EnemyKind
     Teleport = 16,  // 순간이동: 맞아 색이 줄면 다른 자리로 옮긴다
     Onion = 17,     // 양파: 겉 색을 지우면 속 색이 드러난다
     Fog = 18,       // 안개: 잠깐씩 흐려져 탄이 지나간다
-    Mirror = 19     // 거울: 틀린 색 탄을 플레이어에게 튕겨 보낸다
+    Mirror = 19,    // 거울: 틀린 색 탄을 플레이어에게 튕겨 보낸다
+    Caterpillar = 20 // 애벌레: 이어진 마디 중 머리만 맞는다
 }
 
 // 적 등급(GameDesign 6.1). 종류마다 하나로 정해져 따로 저장하지 않는다.
@@ -48,6 +49,7 @@ public static class EnemyKindExtensions
             case EnemyKind.Onion:
             case EnemyKind.Fog:
             case EnemyKind.Mirror:
+            case EnemyKind.Caterpillar:
                 return EnemyGrade.Elite;
             default:
                 return EnemyGrade.Normal;

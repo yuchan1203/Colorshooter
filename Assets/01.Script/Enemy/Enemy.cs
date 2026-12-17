@@ -70,6 +70,12 @@ public abstract class Enemy : MonoBehaviour
     // 엘리트는 점수 2배(GameDesign 6.1). 보스는 따로 정한다.
     public virtual int ScoreMultiplier => Kind.Grade() == EnemyGrade.Elite ? 2 : 1;
 
+    // 이 적을 낸 프리팹(EnemySpawner가 넣는다). 애벌레가 뒤 마디를 같은 프리팹으로 낸다.
+    public GameObject SourcePrefab { get; set; }
+
+    // 처치 통계·도감에 한 마리로 셀지. 애벌레는 마지막 마디만 센다(점수·콤보는 마디마다).
+    public virtual bool CountsAsKill => true;
+
     // 점수를 셀 색 비트 수. 양파는 두 겹을 더한다.
     public virtual int ScoreBits => InitialColor.BitCount();
 

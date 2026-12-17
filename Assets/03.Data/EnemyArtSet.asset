@@ -863,3 +863,20 @@ MonoBehaviour:
       Offset: {x: 0, y: -0.15}
       Order: 3
       AutoAttach: 1
+  - Kind: 20
+    ForBoss: 0
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: d5a27a25fde3f314fb3db8d029ce967e, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 0e7994931865a94479d4ffe950b2161f, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 8fd20a58195d90743b17404f9b429671, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 91e44ce21e796cd40b30328c604fdfb3, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.4, y: 0.4}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Face
+      Sprite: {fileID: 3286163911610860551, guid: 2e724b0d391830742886c4c48ea44700, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 1

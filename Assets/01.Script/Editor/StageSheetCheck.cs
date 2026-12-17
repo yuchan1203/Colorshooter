@@ -133,8 +133,17 @@ public static class StageSheetCheck
         else need("(없음)", item.ToString());
     }
 
-    // 양파는 속 색도 맞혀야 한다(가장 많은 쪽으로 어림한다).
-    private static int InnerBits(StageSheet.Wave wave) => wave.Inner.Count > 0 ? wave.Inner.Max(c => c.BitCount()) : 0;
+    // 양파는 속 색도 맞혀야 한다(가장 많은 쪽으로 어림한다). 애벌레는 뒤 마디를 모두 맞힌다.
+    private static int InnerBits(StageSheet.Wave wave)
+    {
+        if (wave.Inner.Count == 0) return 0;
+        return IsCaterpillar(wave) ? wave.Inner.Sum(c => c.BitCount()) : wave.Inner.Max(c => c.BitCount());
+    }
+
+    private static bool IsCaterpillar(StageSheet.Wave wave) => wave.Enemy == "애벌레";
+
+    // 애벌레는 마디마다 한 마리로 센다(규칙 1).
+    private static int Segments(StageSheet.Wave wave) => IsCaterpillar(wave) ? 1 + wave.Inner.Count : 1;
 
     private static IEnumerable<ColorType> WaveColors(StageSheet.Wave wave)
     {
@@ -292,11 +301,11 @@ public static class StageSheetCheck
                         else
                         {
                             ColorType color = wave.Colors[rng.Next(wave.Colors.Count)];
-                            enemies++;
+                            enemies += Segments(wave);
                             targets.Add(new Target
                             {
                                 Visible = t + Mathf.Max(0f, SpawnY - PlayfieldCamera.FieldTop) / speed,
-                                Hits = color.BitCount() + InnerBits(wave), Kills = 1, Group = g,
+                                Hits = color.BitCount() + InnerBits(wave), Kills = Segments(wave), Group = g,
                                 SplitBits = split ? color.BitCount() : 0
                             });
                         }

@@ -58,6 +58,7 @@ public static class StageSheetNames
         { EnemyKind.Onion, new EnemyEntry { Prefab = "Enemy_Onion", Override = true } },
         { EnemyKind.Fog, new EnemyEntry { Prefab = "Enemy_Fog", Override = true } },
         { EnemyKind.Mirror, new EnemyEntry { Prefab = "Enemy_Mirror", Override = true } },
+        { EnemyKind.Caterpillar, new EnemyEntry { Prefab = "Enemy_Caterpillar", Override = true } },
         { EnemyKind.Boss, new EnemyEntry { Prefab = "Enemy_Boss", Override = true, Slow = true } },
     };
 

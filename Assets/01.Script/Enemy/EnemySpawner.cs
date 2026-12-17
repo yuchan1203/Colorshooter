@@ -34,6 +34,7 @@ public class EnemySpawner : MonoBehaviour
 
         enemy.SpeedMultiplier = speedMultiplier;
         enemy.Spawner = this;
+        enemy.SourcePrefab = prefab;
         enemy.Init(_playerTransform, color, hitMode);
         return enemy;
     }

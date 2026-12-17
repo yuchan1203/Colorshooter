@@ -231,6 +231,17 @@ MonoBehaviour:
     _rings: 0
     _scale: 1
     _bossType: 0
+  - _id: Caterpillar
+    _kind: 20
+    _name: "\uC560\uBC8C\uB808 \uC2AC\uB77C\uC784"
+    _color: 2
+    _description: "\uB9C8\uB514\uB9C8\uB2E4 \uC0C9\uC774 \uB2E4\uB978 \uAE34 \uC560\uBC8C\uB808.
+      \uBA38\uB9AC\uB9CC \uB9DE\uD790 \uC218 \uC788\uACE0, \uBA38\uB9AC\uAC00 \uD130\uC9C0\uBA74
+      \uBC14\uB85C \uB4A4 \uB9C8\uB514\uAC00 \uC0C8 \uBA38\uB9AC\uAC00 \uB3FC\uC694."
+    _bossName: 
+    _rings: 0
+    _scale: 1
+    _bossType: 0
   - _id: Boss05
     _kind: 5
     _name: "\uD574\uBCC0\uC758 \uC218\uBB38\uC7A5"
