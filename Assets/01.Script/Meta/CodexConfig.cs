@@ -31,6 +31,8 @@ public class CodexConfig : ScriptableObject
             "심지에 불이 붙은 슬라임. 터지면 둘레의 슬라임에게서 자기 몸의 색을 지워요. 폭죽끼리는 이어서 터져요."),
         new CodexPage("Diver", EnemyKind.Diver, "돌진 슬라임", ColorType.Red,
             "붉은 점선으로 겨눈 뒤 뿔을 앞세워 빠르게 돌진해요. 점선이 멈추면 옆으로 피하세요."),
+        new CodexPage("Teleport", EnemyKind.Teleport, "순간이동 슬라임", ColorType.Cyan,
+            "빙글빙글 고리를 두른 마법 슬라임. 맞는 색에 맞아도 색이 남으면 뿅 하고 근처 다른 자리로 옮겨 가요."),
         new CodexPage("Elite", EnemyKind.Elite, "갑옷 슬라임", ColorType.White,
             "세 가지 색을 모두 삼킨 갑옷 슬라임. 빨강, 초록, 파랑을 모두 맞혀야 하고 부딪히면 두 배로 아파요."),
         new CodexPage("Shooter", EnemyKind.Shooter, "사격 슬라임", ColorType.Red,

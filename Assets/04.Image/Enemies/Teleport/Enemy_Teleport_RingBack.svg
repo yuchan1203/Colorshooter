@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="-60 -30 120 60">
+  <!-- 순간이동 슬라임 고리의 뒤쪽 반(몸 뒤에 그린다, 색이 바뀌지 않는다). 원점이 몸 가운데. -->
+  <ellipse cx="0" cy="0" rx="54" ry="15" fill="none" stroke="#151c30" stroke-width="7" transform="rotate(-14)"/>
+  <ellipse cx="0" cy="0" rx="54" ry="15" fill="none" stroke="#c9b6ff" stroke-width="3.5" stroke-dasharray="10 6" transform="rotate(-14)"/>
+</svg>

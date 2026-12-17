@@ -139,6 +139,18 @@ MonoBehaviour:
     _rings: 0
     _scale: 1
     _bossType: 0
+  - _id: Teleport
+    _kind: 16
+    _name: "\uC21C\uAC04\uC774\uB3D9 \uC2AC\uB77C\uC784"
+    _color: 6
+    _description: "\uBE59\uAE00\uBE59\uAE00 \uACE0\uB9AC\uB97C \uB450\uB978 \uB9C8\uBC95
+      \uC2AC\uB77C\uC784. \uB9DE\uB294 \uC0C9\uC5D0 \uB9DE\uC544\uB3C4 \uC0C9\uC774
+      \uB0A8\uC73C\uBA74 \uBFC5 \uD558\uACE0 \uADFC\uCC98 \uB2E4\uB978 \uC790\uB9AC\uB85C
+      \uC62E\uACA8 \uAC00\uC694."
+    _bossName: 
+    _rings: 0
+    _scale: 1
+    _bossType: 0
   - _id: Elite
     _kind: 2
     _name: "\uAC11\uC637 \uC2AC\uB77C\uC784"

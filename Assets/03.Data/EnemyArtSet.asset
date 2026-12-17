@@ -671,3 +671,25 @@ MonoBehaviour:
       Offset: {x: 0.1, y: 0.73}
       Order: 4
       AutoAttach: 1
+  - Kind: 16
+    ForBoss: 0
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: d56bfd7e5abbc0f418f0a4bddaa0857d, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: c36493860d1bb8d448c85c2186be0ee1, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 934325f4d940f544eb5062e8a5d80319, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: c85802d44dddb6a4e8a00c4f8067c6cb, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.41, y: 0.43}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: RingBack
+      Sprite: {fileID: 3286163911610860551, guid: f49e22d97ac5efe45aae44b07465f961, type: 3}
+      Offset: {x: 0, y: -0.16}
+      Order: -1
+      AutoAttach: 1
+    - Name: RingFront
+      Sprite: {fileID: 3286163911610860551, guid: b0758ecc5415831489a5462a972ef3de, type: 3}
+      Offset: {x: 0, y: -0.16}
+      Order: 3
+      AutoAttach: 1
