@@ -197,6 +197,18 @@ MonoBehaviour:
     _rings: 0
     _scale: 1
     _bossType: 0
+  - _id: Mirror
+    _kind: 19
+    _name: "\uAC70\uC6B8 \uC2AC\uB77C\uC784"
+    _color: 3
+    _description: "\uBC30\uC5D0 \uAC70\uC6B8\uC744 \uB2E8 \uC2AC\uB77C\uC784. \uD2C0\uB9B0
+      \uC0C9\uC744 \uC3D8\uBA74 \uADF8 \uD0C4\uC744 \uADF8\uB300\uB85C \uB418\uB3CC\uB824
+      \uBCF4\uB0B4\uC694. \uB418\uB3CC\uC544\uC628 \uD0C4\uC740 \uAC19\uC740 \uC0C9\uC73C\uB85C
+      \uB9DE\uD600 \uC9C0\uC6B0\uC138\uC694."
+    _bossName: 
+    _rings: 0
+    _scale: 1
+    _bossType: 0
   - _id: Twin
     _kind: 10
     _name: "\uC30D\uB465\uC774 \uC2AC\uB77C\uC784"

@@ -846,3 +846,20 @@ MonoBehaviour:
       Offset: {x: 0, y: 0.05}
       Order: -1
       AutoAttach: 1
+  - Kind: 19
+    ForBoss: 0
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: ff95591905d28984fb603465f4159602, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 8a0cdf7542386df4ebf8ba0f4c66099c, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: e62c043e920949b428356ef0c722a349, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 82f05c39acbfe134ea8e1155947008e1, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.42, y: 0.43}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Mirror
+      Sprite: {fileID: 3286163911610860551, guid: 0da4c686caeaf5c48ae570cf94c21f29, type: 3}
+      Offset: {x: 0, y: -0.15}
+      Order: 3
+      AutoAttach: 1

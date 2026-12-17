@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="-26 -26 52 52">
+  <!-- 거울 슬라임 배의 금테 거울(색이 바뀌지 않는다, 튕길 때 번쩍인다). 원점이 거울 가운데. -->
+  <ellipse cx="0" cy="0" rx="21" ry="19" fill="#ffd23a" stroke="#151c30" stroke-width="4"/>
+  <ellipse cx="0" cy="0" rx="14" ry="12.5" fill="#cfe9ff" stroke="#151c30" stroke-width="2.4"/>
+  <path d="M -8 6 L 4 -9 M -2 9 L 8 -3" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="0" cy="-19" r="3" fill="#ffd23a" stroke="#151c30" stroke-width="2"/>
+</svg>
