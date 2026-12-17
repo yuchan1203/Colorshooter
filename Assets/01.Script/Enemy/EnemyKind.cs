@@ -12,7 +12,8 @@ public enum EnemyKind
     Chameleon = 7,
     Medic = 8,
     Diver = 9,
-    Twin = 10
+    Twin = 10,
+    Glutton = 11    // 먹보: 늘 입을 벌린 흡수형(2026-12-17)
 }
 
 // 적 등급(GameDesign 6.1). 종류마다 하나로 정해져 따로 저장하지 않는다.

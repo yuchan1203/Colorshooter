@@ -16,7 +16,7 @@ public static class GameNames
     {
         { "일반", EnemyKind.Normal }, { "지그재그", EnemyKind.ZigZag }, { "갑옷", EnemyKind.Elite }, { "사격", EnemyKind.Shooter },
         { "흡수", EnemyKind.Absorber }, { "분열", EnemyKind.Splitter }, { "카멜레온", EnemyKind.Chameleon }, { "힐러", EnemyKind.Medic },
-        { "돌진", EnemyKind.Diver }, { "쌍둥이", EnemyKind.Twin }, { "보스", EnemyKind.Boss }
+        { "돌진", EnemyKind.Diver }, { "쌍둥이", EnemyKind.Twin }, { "보스", EnemyKind.Boss }, { "먹보", EnemyKind.Glutton }
     };
 
     // 폐기해 더 나오지 않는 적 종류. enum 값은 지우지 않고(데이터에 숫자로 저장된다) 여기 더하며, 이름 표와 목록 시트에서는 뺀다.
@@ -26,7 +26,7 @@ public static class GameNames
     public static readonly string[] Elements =
     {
         Primary, "연사", Secondary, "혼합탄", Toggle, "스펀지", "갑옷", "지그재그", Shooter, "냄비 뚜껑·반창고",
-        "흡수형", "물풍선", "분열형", "모래시계", "카멜레온", "지우개", "돌진형", Laser, "쌍둥이", "힐러"
+        "흡수형", "물풍선", "분열형", "모래시계", "카멜레온", "지우개", "돌진형", Laser, "쌍둥이", "힐러", "먹보"
     };
 
     // 적 종류 → 그 적을 쓰려면 먼저 소개해야 하는 요소. 보스는 소개 요소 없이 보스 스테이지에만 나온다.
@@ -34,7 +34,7 @@ public static class GameNames
     {
         { EnemyKind.Normal, Primary }, { EnemyKind.ZigZag, "지그재그" }, { EnemyKind.Elite, "갑옷" }, { EnemyKind.Shooter, Shooter },
         { EnemyKind.Absorber, "흡수형" }, { EnemyKind.Splitter, "분열형" }, { EnemyKind.Chameleon, "카멜레온" }, { EnemyKind.Medic, "힐러" },
-        { EnemyKind.Diver, "돌진형" }, { EnemyKind.Twin, "쌍둥이" }
+        { EnemyKind.Diver, "돌진형" }, { EnemyKind.Twin, "쌍둥이" }, { EnemyKind.Glutton, "먹보" }
     };
 
     // 아이템 → 그 아이템을 쓰려면 먼저 소개해야 하는 요소. 기본 등급이 아닌 아이템은 짝의 요소를 따른다(GameDesign 6.2 등급).

@@ -50,6 +50,7 @@ public class Juice : MonoBehaviour
     public static void BulletFizzle(Vector2 pos, ColorType color) => Instance?.DoBulletFizzle(pos, color);
     public static void Split(Vector2 pos, ColorType color) => Instance?.DoSplit(pos, color);
     public static void Chameleon(Vector2 pos, ColorType color) => Instance?.DoChameleon(pos, color);
+    public static void Swallow(Vector2 mouth, ColorType absorbed) => Instance?.DoSwallow(mouth, absorbed);
     public static void MedicHeal(Vector2 from, Vector2 to) => Instance?.DoMedicHeal(from, to);
     public static void LaserFire(float x) => Instance?.DoLaserFire(x);
 
@@ -295,6 +296,17 @@ public class Juice : MonoBehaviour
         _particles.Splat(pos, color.ToColor(), 0.5f, 0.22f);
         _particles.Drops(pos, color.ToColor(), 3, 0.4f, 0.25f);
         PlaySfx(SfxId.ChameleonShift, 1f, 1f);
+    }
+
+    // 흡수형·먹보가 틀린 색을 삼킴: 삼킨 색 물감이 사방에서 입으로 빨려 들고, 짧게 흔들리며 낮은 "꿀꺽" 소리를 낸다.
+    private void DoSwallow(Vector2 mouth, ColorType absorbed)
+    {
+        foreach (ColorType primary in ColorTypeExtensions.Primaries)
+        {
+            if (absorbed.Has(primary)) _particles.Suck(mouth, primary.ToColor(), 5, 0.9f, 0.32f, 0.16f);
+        }
+        _shake.Add(0.07f);
+        PlaySfx(SfxId.Hit, 0.55f, 1f);
     }
 
     private void DoMedicHeal(Vector2 from, Vector2 to)

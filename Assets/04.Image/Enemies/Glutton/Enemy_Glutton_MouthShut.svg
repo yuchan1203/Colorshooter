@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="20" viewBox="-22 -10 44 20">
+  <!-- 먹보의 다문 입: 가는 물결 선, 송곳니 끝, 삐져나온 혀끝. 원점이 입 가운데. -->
+  <polygon points="-16,-1 -13,5 -10,-1" fill="#ffffff" stroke="#151c30" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="10,-1 13,5 16,-1" fill="#ffffff" stroke="#151c30" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M -6 0 Q -6 9 0 9 Q 6 9 6 0 Z" fill="#ff86b0" stroke="#151c30" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M -18 -2 Q -9 2 0 -1 Q 9 2 18 -2" fill="none" stroke="#151c30" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

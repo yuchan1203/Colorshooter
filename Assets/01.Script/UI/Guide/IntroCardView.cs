@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // 그림 공식 카드(GameDesign 7): 요소의 규칙을 "그림 → 그림" 한 줄로 보인다. 글자는 이름 하나와 아주 짧은 말뿐이다.
 // 공식 문법: 칸을 띄어쓰기로, 장면을 ' / '로 나눈다. 장면은 칸이 하나씩 튀어나오며 차례로 바뀌고 반복한다.
-//   적:<적 이름>:<색>   적 그림(이름·색은 GameNames, 이름의 띄어쓰기는 _)
+//   적:<적 이름>:<색>[:다묾]   적 그림(이름·색은 GameNames, 이름의 띄어쓰기는 _). 다묾은 흡수형의 입을 다문 모습
 //   탄:<색>  내 탄       적탄:<색>  적 탄       별탄  지우개 탄       버튼:R / 버튼:RG  조작 버튼(함께 누름)
 //   아이템:<ItemType>   = + <- ->  기호       ok / no  맞음·틀림       펑  터짐       점선 · 빔 · 지그재그  선
 //   글:<짧은 말>  (밑줄 _는 띄어쓰기)
@@ -155,7 +155,7 @@ public class IntroCardView : MonoBehaviour
         switch (parts[0])
         {
             case "적":
-                if (parts.Length != 3) return "적:<이름>:<색> 모양이어야 합니다.";
+                if (parts.Length != 3 && !(parts.Length == 4 && parts[3] == "다묾")) return "적:<이름>:<색>[:다묾] 모양이어야 합니다.";
                 if (!GameNames.Enemies.ContainsKey(arg.Replace('_', ' '))) return $"모르는 적 '{arg}'";
                 return GameNames.Colors.ContainsKey(parts[2]) ? null : $"모르는 색 '{parts[2]}'";
             case "탄":
@@ -200,7 +200,7 @@ public class IntroCardView : MonoBehaviour
         switch (parts[0])
         {
             case "적":
-                if (parts.Length >= 3) Enemy(cell, parts[1], parts[2], size);
+                if (parts.Length >= 3) Enemy(cell, parts[1], parts[2], size, parts.Length > 3);
                 break;
             case "탄":
                 Bullet(cell, parts.Length > 1 ? parts[1] : "흰색", size * 0.34f, false);
@@ -247,7 +247,7 @@ public class IntroCardView : MonoBehaviour
         }
     }
 
-    private static void Enemy(RectTransform cell, string kindName, string colorName, float size)
+    private static void Enemy(RectTransform cell, string kindName, string colorName, float size, bool shut)
     {
         if (!GameNames.Enemies.TryGetValue(kindName.Replace('_', ' '), out EnemyKind kind)) return;
         ColorType color = GameNames.Colors.TryGetValue(colorName, out ColorType c) ? c : ColorType.White;
@@ -261,6 +261,12 @@ public class IntroCardView : MonoBehaviour
         Image pattern = MapUi.NewImage("Pattern", cell, entry.Pattern, Color.white);
         pattern.preserveAspect = true;
         MapUi.Place(pattern, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * s);
+
+        // 흡수형·먹보는 입을 따로 그린다(색에 따라 벌리거나 다문다). 몸통 1유닛 = s.
+        EnemyArtSet.Part mouth = entry.FindPart(AbsorberEnemy.MouthPart(kind, color, shut));
+        if (mouth == null || mouth.Sprite == null) return;
+        Image mouthImage = MapUi.NewImage("Mouth", cell, mouth.Sprite, Color.white);
+        MapUi.Place(mouthImage, new Vector2(0.5f, 0.5f), mouth.Offset * s, (Vector2)mouth.Sprite.bounds.size * s);
     }
 
     private static void Bullet(RectTransform cell, string colorName, float size, bool enemy)

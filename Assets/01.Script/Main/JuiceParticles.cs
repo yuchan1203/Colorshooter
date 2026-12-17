@@ -163,6 +163,18 @@ public sealed class JuiceParticles
         }
     }
 
+    // 둘레에서 target으로 빨려 들며 줄어드는 물감 방울(흡수형이 색을 삼킬 때). life 끝에 target에 닿는다.
+    public void Suck(Vector2 target, Color color, int count, float radius, float size, float life)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            float angle = (i + Random.value * 0.6f) / count * Mathf.PI * 2f;
+            Vector2 start = target + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius * Random.Range(0.75f, 1f);
+            float t = life * Random.Range(0.8f, 1f);
+            Spawn(_drop, start, color, size, size * 0.25f, t, (target - start) / t, 0f, 61, Kind.Shrink);
+        }
+    }
+
     // 사방으로 흩어지며 줄어드는 원 조각들(작은 부스러기)
     public void Burst(Vector2 pos, Color color, int count, float speed, float size, float life)
     {

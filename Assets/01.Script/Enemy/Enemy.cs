@@ -155,9 +155,14 @@ public abstract class Enemy : MonoBehaviour
 
         bool wrongColor = !wild && next.BitCount() > CurrentColor.BitCount();
         SetColor(next);
+        _ownPenaltyFx = false;
         if (wrongColor) WrongColorHit?.Invoke(this);
         OnHitApplied(bulletColor, wild);
     }
+
+    // 다음 색 변화의 페널티 연출(회색 플래시·물감)을 적이 직접 낸다(흡수형의 삼킴). 한 번 쓰면 꺼진다.
+    private bool _ownPenaltyFx;
+    protected void UseOwnPenaltyFx() => _ownPenaltyFx = true;
 
     // 흡수형처럼 규칙이 다른 적이 재정의한다.
     protected virtual ColorType ResolveHit(ColorType bulletColor, HitMode mode)
@@ -235,9 +240,13 @@ public abstract class Enemy : MonoBehaviour
             if (Look != null) Look.Hit();
             if (penalty)
             {
-                _flashTimer = FlashDuration;
                 ComboTracker.Break();
-                Juice.EnemyPenalty(transform.position);
+                // 흡수형이 삼킨 경우는 자기 연출(Juice.Swallow)이 대신한다.
+                if (!_ownPenaltyFx)
+                {
+                    _flashTimer = FlashDuration;
+                    Juice.EnemyPenalty(transform.position);
+                }
             }
             else
             {

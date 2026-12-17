@@ -74,6 +74,8 @@ public static class CodexPicture
             Color color = part.Name == "Stripes" ? new Color(1f, 1f, 1f, StripeAlpha) : Color.white;
             Add(own, part.Sprite, new Vector2(x + (flip ? -part.Offset.x : part.Offset.x), part.Offset.y), part.Order, color, flip);
         }
+        EnemyArtSet.Part mouth = entry.FindPart(AbsorberEnemy.MouthPart(page.Kind, page.Color));
+        if (mouth != null) Add(own, mouth.Sprite, new Vector2(x + mouth.Offset.x, mouth.Offset.y), mouth.Order, Color.white, flip);
         for (int i = 1; rings && i <= page.Rings; i++)
         {
             EnemyArtSet.Part ring = entry.FindPart("Ring" + i);

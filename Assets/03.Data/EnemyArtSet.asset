@@ -70,35 +70,45 @@ MonoBehaviour:
     ShadowOffset: 0
     ShadowScale: 0
     Parts:
-    - Name: FacePattern
-      Sprite: {fileID: 3286163911610860551, guid: 7bed09133cb1c5e40857ddb2c8a0f2b5, type: 3}
-      Offset: {x: 0, y: 0}
-      Order: 2
-      AutoAttach: 0
-    - Name: FaceHit
-      Sprite: {fileID: 3286163911610860551, guid: 2c9e2e37f37cfcb48b1efa7d57ec5ea2, type: 3}
-      Offset: {x: 0, y: 0}
-      Order: 2
-      AutoAttach: 0
-    - Name: FaceBlink
-      Sprite: {fileID: 3286163911610860551, guid: dc3d109002f349942a34d18bce8d8a58, type: 3}
-      Offset: {x: 0, y: 0}
-      Order: 2
-      AutoAttach: 0
     - Name: Mouth
       Sprite: {fileID: 3286163911610860551, guid: e38a76f5170c99d4e975fe33de4df657, type: 3}
       Offset: {x: 0, y: -0.14893617}
       Order: 3
       AutoAttach: 0
-    - Name: Swirl
-      Sprite: {fileID: 3286163911610860551, guid: 8353345be5a93e5408c2c642896f5720, type: 3}
-      Offset: {x: 0, y: -0.14893617}
-      Order: 4
-      AutoAttach: 0
     - Name: MouthShut
       Sprite: {fileID: 3286163911610860551, guid: ff0418fe13437254c8d6a6a3285bdd10, type: 3}
       Offset: {x: 0, y: -0.14893617}
       Order: 3
+      AutoAttach: 0
+    - Name: Gulp
+      Sprite: {fileID: 3286163911610860551, guid: eaefae4a54a7ca644ab2e9f163b61f6d, type: 3}
+      Offset: {x: 0, y: -0.14893617}
+      Order: 1
+      AutoAttach: 0
+  - Kind: 11
+    Body: {fileID: 3286163911610860551, guid: b487f52d1402e4349b2e3633d516cf23, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 395f7a9e1b18d704b88e6a6cf1466331, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 39b690b9a271c834d996a2d6dc23beff, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 5eee87bb28d7a8a44af30dbd57c105ad, type: 3}
+    HitCenter: {x: 0, y: -0.01}
+    HitRadius: {x: 0.46, y: 0.45}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Mouth
+      Sprite: {fileID: 3286163911610860551, guid: 14817d31eb3ae684d9e334304139281a, type: 3}
+      Offset: {x: 0, y: -0.14893617}
+      Order: 3
+      AutoAttach: 0
+    - Name: MouthShut
+      Sprite: {fileID: 3286163911610860551, guid: ddf5357ca4534f040aa35476fb6f29ee, type: 3}
+      Offset: {x: 0, y: -0.14893617}
+      Order: 3
+      AutoAttach: 0
+    - Name: Gulp
+      Sprite: {fileID: 3286163911610860551, guid: eaefae4a54a7ca644ab2e9f163b61f6d, type: 3}
+      Offset: {x: 0, y: -0.14893617}
+      Order: 1
       AutoAttach: 0
   - Kind: 6
     Body: {fileID: 3286163911610860551, guid: e0ccbc62d119b514a86ca37e2dea758e, type: 3}

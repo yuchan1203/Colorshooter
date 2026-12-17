@@ -39,6 +39,7 @@ public static class StageSheetNames
         { EnemyKind.Elite, new EnemyEntry { Prefab = "Enemy_Elite", Slow = true } },
         { EnemyKind.Shooter, new EnemyEntry { Prefab = "Enemy_Shooter", Slow = true } },
         { EnemyKind.Absorber, new EnemyEntry { Prefab = "Enemy_Absorber", Override = true } },
+        { EnemyKind.Glutton, new EnemyEntry { Prefab = "Enemy_Glutton", Override = true } },
         { EnemyKind.Splitter, new EnemyEntry { Prefab = "Enemy_Splitter", Override = true } },
         { EnemyKind.Chameleon, new EnemyEntry { Prefab = "Enemy_Chameleon", Override = true } },
         { EnemyKind.Medic, new EnemyEntry { Prefab = "Enemy_Medic", Override = true, Slow = true } },

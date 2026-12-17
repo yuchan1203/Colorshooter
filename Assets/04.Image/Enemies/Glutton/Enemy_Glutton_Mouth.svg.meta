@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 2c9e2e37f37cfcb48b1efa7d57ec5ea2
+guid: 14817d31eb3ae684d9e334304139281a
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -39,7 +39,7 @@ ScriptedImporter:
   useSVGPixelsPerUnit: 1
   spriteData:
     TessellationDetail: 0
-    SpriteName: Enemy_Absorber_FaceHit
+    SpriteName: Enemy_Glutton_Mouth
     SpritePivot: {x: 0.5, y: 0.5}
     SpriteAlignment: 0
     SpriteBorder: {x: 0, y: 0, z: 0, w: 0}
@@ -47,7 +47,7 @@ ScriptedImporter:
       serializedVersion: 2
       x: 0
       y: 0
-      width: 256
+      width: 238
       height: 256
-    SpriteID: 87f006a52330aa448a2aec1c9b556ef3
+    SpriteID: 4dc1e453af6bc514cbf884df26280ada
     PhysicsOutlines: []

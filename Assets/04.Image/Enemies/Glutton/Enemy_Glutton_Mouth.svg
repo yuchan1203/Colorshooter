@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="56" viewBox="-26 -28 52 56">
+  <!-- 먹보의 늘 벌린 입: 송곳니, 늘어뜨린 혀, 입가의 침. 원점이 입 가운데(몸통 기준 아래 14). -->
+  <ellipse cx="0" cy="0" rx="24" ry="18" fill="#0b0f1c" stroke="#151c30" stroke-width="3"/>
+  <polygon points="-12,-17 -8,-7 -4,-17" fill="#ffffff" stroke="#151c30" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="4,-17 8,-7 12,-17" fill="#ffffff" stroke="#151c30" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M -12 4 Q -13 26 0 26 Q 13 26 12 4 Q 0 0 -12 4 Z" fill="#ff86b0" stroke="#151c30" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M 0 7 L 0 17" fill="none" stroke="#c94a7a" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 19 9 Q 23 17 20 21 Q 16 17 19 9 Z" fill="#d6efff" stroke="#151c30" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
