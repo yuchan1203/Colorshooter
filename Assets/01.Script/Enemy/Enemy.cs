@@ -316,11 +316,13 @@ public abstract class Enemy : MonoBehaviour
         return toTarget.sqrMagnitude > 0.01f ? toTarget.normalized : fallback;
     }
 
-    protected void FireBullet(GameObject prefab, ColorType color, Vector2 velocity)
+    protected void FireBullet(GameObject prefab, ColorType color, Vector2 velocity) => FireBullet(prefab, color, velocity, transform.position);
+
+    protected void FireBullet(GameObject prefab, ColorType color, Vector2 velocity, Vector2 origin)
     {
         if (prefab == null) return;
 
-        GameObject bulletObj = Instantiate(prefab, transform.position, Quaternion.identity);
+        GameObject bulletObj = Instantiate(prefab, origin, Quaternion.identity);
         if (bulletObj.TryGetComponent<EnemyBullet>(out var bullet)) bullet.Init(color, velocity, HitMode);
     }
 

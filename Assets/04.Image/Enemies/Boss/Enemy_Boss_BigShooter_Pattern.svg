@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="86" height="86" viewBox="-43 -43 86 86">
+  <!-- 대왕 사격 슬라임(보스): 사격 슬라임 그림을 그대로 크게 쓴다(포신은 둘).  무늬: 윤곽선, 반사광, 눈. 색이 바뀌지 않는다. -->
+  <path d="M -40 0 C -40 -28 -20 -40 0 -40 C 20 -40 40 -28 40 0 C 40 24 22 34 0 34 C -22 34 -40 24 -40 0 Z" fill="none" stroke="#151c30" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="-18" cy="-22" rx="11" ry="6" fill="#ffffff" fill-opacity="0.6" transform="rotate(-30 -18 -22)"/>
+  <ellipse cx="-13" cy="-6" rx="6" ry="7.08" fill="#ffffff" stroke="#151c30" stroke-width="2.5"/>
+  <circle cx="-12.2" cy="-4.5" r="3.12" fill="#151c30"/>
+  <ellipse cx="13" cy="-6" rx="6" ry="7.08" fill="#ffffff" stroke="#151c30" stroke-width="2.5"/>
+  <circle cx="13.8" cy="-4.5" r="3.12" fill="#151c30"/>
+  <path d="M -23.15 -17.54 L -8.38 -12" stroke="#151c30" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 23.15 -17.54 L 8.38 -12" stroke="#151c30" stroke-width="4" stroke-linecap="round"/>
+</svg>

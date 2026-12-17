@@ -9,6 +9,7 @@ public abstract class BossPattern
         BossPattern pattern = type switch
         {
             BossType.Beach => new BeachRollPattern(),
+            BossType.BigShooter => new TwinBarrelPattern(),
             _ => null
         };
         if (pattern != null) pattern.Boss = boss;
@@ -20,4 +21,7 @@ public abstract class BossPattern
 
     // 이번 프레임의 움직임을 패턴이 맡으면 true(그동안 흔들기·색 재생·탄·소환을 쉰다). dt는 적 시계.
     public virtual bool Move(float dt) => false;
+
+    // 탄이 나가는 자리(월드). 기본은 보스 가운데다.
+    public virtual UnityEngine.Vector2 FireOrigin() => Boss.transform.position;
 }

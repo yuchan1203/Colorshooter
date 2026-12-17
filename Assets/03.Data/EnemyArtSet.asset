@@ -333,3 +333,50 @@ MonoBehaviour:
       Offset: {x: 0.1, y: 0.5}
       Order: 3
       AutoAttach: 1
+  - Kind: 5
+    ForBoss: 1
+    Boss: 2
+    Body: {fileID: 3286163911610860551, guid: d88b788c11a3afb499cb05a55f34c231, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: d9bb8c9e780cd6542890815ed1ed11b0, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 3e77cc152432eac469e04d6cad19ee98, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 0a62be268cf0d6f48bdda03abe2f0f36, type: 3}
+    HitCenter: {x: 0, y: 0.03}
+    HitRadius: {x: 0.43, y: 0.39}
+    ShadowOffset: 0.89
+    ShadowScale: 1.07
+    Parts:
+    - Name: Ring1
+      Sprite: {fileID: 3286163911610860551, guid: f3462ef3e6cfbcb408a88f8066eec237, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring2
+      Sprite: {fileID: 3286163911610860551, guid: 6c5bd4c0fe42d6e459407b48ea0e600e, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring3
+      Sprite: {fileID: 3286163911610860551, guid: a85971dd78085a24b823619a21cbd57d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Spark
+      Sprite: {fileID: 3286163911610860551, guid: 8eed97e8b90580949a3312cc4941460d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 0
+    - Name: BarrelL
+      Sprite: {fileID: 3286163911610860551, guid: ef42226641b4cb545a3a84edbae53ac6, type: 3}
+      Offset: {x: -0.22, y: -0.12}
+      Order: -2
+      AutoAttach: 1
+    - Name: BarrelR
+      Sprite: {fileID: 3286163911610860551, guid: ef42226641b4cb545a3a84edbae53ac6, type: 3}
+      Offset: {x: 0.22, y: -0.12}
+      Order: -2
+      AutoAttach: 1
+    - Name: Crown
+      Sprite: {fileID: 3286163911610860551, guid: 25dc6c12a273a354ea21aad6f58f80e2, type: 3}
+      Offset: {x: 0.04, y: 0.46}
+      Order: 3
+      AutoAttach: 1

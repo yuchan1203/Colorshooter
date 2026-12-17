@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="96" viewBox="-18 -48 36 96">
+  <!-- 대왕 사격 슬라임(보스): 사격 슬라임 그림을 그대로 크게 쓴다(포신은 둘).  부품 Barrel. 원점이 붙는 자리다. -->
+  <g transform="translate(0 -14)">
+  <rect x="-11" y="18" width="22" height="34" rx="6" fill="#4a5470" stroke="#151c30" stroke-width="4"/>
+  <rect x="-15" y="48" width="30" height="11" rx="4" fill="#2c3448" stroke="#151c30" stroke-width="4"/>
+  </g>
+</svg>

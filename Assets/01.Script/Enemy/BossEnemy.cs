@@ -185,6 +185,11 @@ public class BossEnemy : Enemy
         }
     }
 
+    // 그림 부품(포신 등). 패턴이 움직인다.
+    public SpriteRenderer Part(string name) => Look != null ? Look.Part(name) : null;
+
+    public Transform Target => _target;
+
     // 눈을 질끈 감은 얼굴을 이어 보인다(패턴이 숨거나 구를 때 매 프레임 부른다).
     public void Squint()
     {
@@ -310,7 +315,9 @@ public class BossEnemy : Enemy
         _fireTimer = _fireInterval * (1f - 0.2f * phase);
 
         int bulletCount = _shot == BossShot.Aimed ? 1 : 1 + phase * 2;
-        Vector2 aim = DirectionTo(_target, Vector2.down);
+        Vector2 origin = _pattern != null ? _pattern.FireOrigin() : (Vector2)transform.position;
+        Vector2 aim = _target != null && ((Vector2)_target.position - origin).sqrMagnitude > 0.01f
+            ? ((Vector2)_target.position - origin).normalized : Vector2.down;
         float baseAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
 
         for (int i = 0; i < bulletCount; i++)
@@ -318,7 +325,7 @@ public class BossEnemy : Enemy
             float offset = (i - (bulletCount - 1) * 0.5f) * _fanAngle;
             float rad = (baseAngle + offset) * Mathf.Deg2Rad;
             Vector2 velocity = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * _bulletSpeed;
-            FireBullet(_bulletPrefab, ShotColors[Random.Range(0, ShotColors.Length)], velocity);
+            FireBullet(_bulletPrefab, ShotColors[Random.Range(0, ShotColors.Length)], velocity, origin);
         }
         Juice.Sfx(SfxId.EnemyShot, 0.85f);
     }
