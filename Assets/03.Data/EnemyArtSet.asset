@@ -380,3 +380,55 @@ MonoBehaviour:
       Offset: {x: 0.04, y: 0.46}
       Order: 3
       AutoAttach: 1
+  - Kind: 5
+    ForBoss: 1
+    Boss: 3
+    Body: {fileID: 3286163911610860551, guid: 848295725b569a74996d1d47330a92cd, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: c1e34009350813f4cab357f4b62a524a, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 2810772f6e7996640ae9d80a8d25300e, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: af432dc183c872b46adf17b29cf17d9f, type: 3}
+    HitCenter: {x: 0, y: 0.01}
+    HitRadius: {x: 0.44, y: 0.44}
+    ShadowOffset: 0.89
+    ShadowScale: 1.07
+    Parts:
+    - Name: Ring1
+      Sprite: {fileID: 3286163911610860551, guid: f3462ef3e6cfbcb408a88f8066eec237, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring2
+      Sprite: {fileID: 3286163911610860551, guid: 6c5bd4c0fe42d6e459407b48ea0e600e, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring3
+      Sprite: {fileID: 3286163911610860551, guid: a85971dd78085a24b823619a21cbd57d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Spark
+      Sprite: {fileID: 3286163911610860551, guid: 8eed97e8b90580949a3312cc4941460d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 0
+    - Name: Leaves
+      Sprite: {fileID: 3286163911610860551, guid: ad00c2fa3fb3a68478ff9eae831fab31, type: 3}
+      Offset: {x: 0, y: 0.5}
+      Order: 3
+      AutoAttach: 1
+    - Name: Vines
+      Sprite: {fileID: 3286163911610860551, guid: d9dc7d79c57c7ac4ca3c864f2cd2605b, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 1
+    - Name: SeedBody
+      Sprite: {fileID: 3286163911610860551, guid: 141acd72e75c470498645f293c46fbd6, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 0
+      AutoAttach: 0
+    - Name: SeedPattern
+      Sprite: {fileID: 3286163911610860551, guid: 4e64d20e265828748a72d995ea2237be, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 2
+      AutoAttach: 0

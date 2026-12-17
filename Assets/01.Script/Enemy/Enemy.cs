@@ -330,7 +330,7 @@ public abstract class Enemy : MonoBehaviour
 
     private void Update()
     {
-        Move();
+        if (!UpdateSeed()) Move();
         if (!_appeared && transform.position.y <= PlayfieldCamera.FieldTop)
         {
             _appeared = true;
@@ -343,6 +343,63 @@ public abstract class Enemy : MonoBehaviour
         // 스테이지 클리어가 막히지 않도록 화면 아래로 빠진 적은 제거한다.
         // 게임 영역 아래로 화면이 남는 길쭉한 화면(PlayfieldCamera.VisibleBottom)에서는 보이는 곳 밖에서 지운다.
         if (!_isDead && DespawnBelowScreen && transform.position.y < Mathf.Min(_despawnY, PlayfieldCamera.VisibleBottom - 1f)) Escape();
+    }
+
+    // 씨앗(초원의 수문장, GameDesign 6.1.1): 정한 시간(적 시계) 동안 움직이지 않고 씨앗 그림으로만 보이다가 제 모습으로 자란다.
+    // 씨앗도 보통 규칙대로 맞으므로 원색 씨앗은 같은 색 한 발에 터진다.
+    private float _seedTimer;
+    private SpriteRenderer _seedBody;
+    private SpriteRenderer _seedPattern;
+    private readonly List<SpriteRenderer> _hiddenForSeed = new List<SpriteRenderer>();
+
+    public bool IsSeed => _seedTimer > 0f;
+
+    public void HoldAsSeed(float seconds, Sprite body, Sprite pattern)
+    {
+        if (seconds <= 0f || body == null) return;
+        _seedTimer = seconds;
+        _hiddenForSeed.Clear();
+        foreach (SpriteRenderer r in GetComponentsInChildren<SpriteRenderer>())
+        {
+            if (!r.enabled) continue;
+            r.enabled = false;
+            _hiddenForSeed.Add(r);
+        }
+        _seedBody = NewSeedLayer("SeedBody", body, 0);
+        _seedPattern = NewSeedLayer("SeedPattern", pattern, 2);
+    }
+
+    private SpriteRenderer NewSeedLayer(string name, Sprite sprite, int order)
+    {
+        if (sprite == null) return null;
+        GameObject obj = new GameObject(name);
+        obj.transform.SetParent(transform, false);
+        SpriteRenderer r = obj.AddComponent<SpriteRenderer>();
+        r.sprite = sprite;
+        r.sortingLayerID = _spriteRenderer.sortingLayerID;
+        r.sortingOrder = order;
+        r.sharedMaterial = _spriteRenderer.sharedMaterial;
+        return r;
+    }
+
+    // 씨앗이면 true(이번 프레임 움직이지 않는다).
+    private bool UpdateSeed()
+    {
+        if (_seedTimer <= 0f) return false;
+        _seedTimer -= Dt;
+        if (_seedBody != null) _seedBody.color = CurrentColor.ToColor();
+        if (_seedTimer > 0f) return true;
+
+        if (_seedBody != null) Destroy(_seedBody.gameObject);
+        if (_seedPattern != null) Destroy(_seedPattern.gameObject);
+        foreach (SpriteRenderer r in _hiddenForSeed)
+        {
+            if (r != null) r.enabled = true;
+        }
+        _hiddenForSeed.Clear();
+        _spawnTimer = SpawnPopDuration;
+        Juice.EnemyHit(transform.position, CurrentColor);
+        return true;
     }
 
     // 처치되지 않고 화면 밖으로 빠졌을 때 지운다. 아래가 아닌 쪽으로 빠지는 적(돌진형)도 이것을 부른다.

@@ -10,6 +10,7 @@ public abstract class BossPattern
         {
             BossType.Beach => new BeachRollPattern(),
             BossType.BigShooter => new TwinBarrelPattern(),
+            BossType.Meadow => new SeedPlantPattern(),
             _ => null
         };
         if (pattern != null) pattern.Boss = boss;
@@ -21,6 +22,12 @@ public abstract class BossPattern
 
     // 이번 프레임의 움직임을 패턴이 맡으면 true(그동안 흔들기·색 재생·탄·소환을 쉰다). dt는 적 시계.
     public virtual bool Move(float dt) => false;
+
+    // 졸개의 색을 바꾼다(씨앗은 원색). planned는 기본 규칙이 고른 색이다.
+    public virtual ColorType MinionColor(EnemyKind kind, ColorType planned) => planned;
+
+    // 졸개를 부른 직후(자리·씨앗 등).
+    public virtual void OnMinionSpawned(Enemy minion, int index) { }
 
     // 탄이 나가는 자리(월드). 기본은 보스 가운데다.
     public virtual UnityEngine.Vector2 FireOrigin() => Boss.transform.position;

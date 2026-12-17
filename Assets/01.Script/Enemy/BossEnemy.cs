@@ -190,6 +190,9 @@ public class BossEnemy : Enemy
 
     public Transform Target => _target;
 
+    // 그림 줄의 부품 스프라이트(씨앗 등 다른 적에게 입힐 그림).
+    public Sprite PartSprite(string name) => Look != null && Look.Entry != null ? Look.Entry.FindPart(name)?.Sprite : null;
+
     // 눈을 질끈 감은 얼굴을 이어 보인다(패턴이 숨거나 구를 때 매 프레임 부른다).
     public void Squint()
     {
@@ -350,7 +353,9 @@ public class BossEnemy : Enemy
             ColorType color = kind == EnemyKind.Elite ? ColorType.White
                 : kind == EnemyKind.Twin ? shared
                 : ShotColors[Random.Range(0, ShotColors.Length)];
-            Spawner.Spawn(kind, color, HitMode, 1f, prefab);
+            if (_pattern != null) color = _pattern.MinionColor(kind, color);
+            Enemy spawned = Spawner.Spawn(kind, color, HitMode, 1f, prefab);
+            if (spawned != null && _pattern != null) _pattern.OnMinionSpawned(spawned, i);
         }
     }
 }
