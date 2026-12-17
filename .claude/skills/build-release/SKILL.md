@@ -1,33 +1,181 @@
 ---
 name: build-release
-description: Color Shooter를 현재 PlayerSettings 버전으로 WebGL 빌드하고 Builds/Zip Files에 ZIP까지 만든 뒤 버전 태그를 달아 푸시한다. "빌드해줘", "빌드하고 압축해줘", "배포용 빌드 만들어줘", "ZIP 만들어줘"처럼 빌드·배포 파일을 만들라는 말이 나올 때 쓴다. 새 버전 번호를 말하면서 빌드를 시키면 먼저 set-version 스킬로 번호를 맞춘 뒤 이어서 한다.
+description: Color Shooter를 WebGL로 빌드하고 Builds/Zip Files에 ZIP을 만든 뒤 버전 태그를 달아 푸시한다. "빌드해줘", "0.25로 빌드해줘", "빌드하고 압축해줘", "배포용 빌드 만들어줘", "ZIP 만들어줘"처럼 빌드·배포 파일을 만들라는 말이 나올 때 쓴다.
 ---
 
 # 빌드와 ZIP
 
-현재 버전(`PlayerSettings`의 `bundleVersion`)으로 고정 빌드 폴더 `Builds/ColorShooter`에 WebGL 빌드를 만들고, `Builds/Zip Files/ColorShooter v<버전>.zip`으로 묶고, `v<버전>` 태그를 달아 푸시한다. 배경과 이유는 `.claude/rules/release.md`에 있다. 사용자가 버전을 따로 말하지 않았으면 묻지 않고 지금 값으로 한다.
+WebGL 빌드(`Builds/ColorShooter`) → ZIP(`Builds/Zip Files/ColorShooter v<버전>.zip`) → 태그 `v<버전>` 푸시까지 한 번에 한다. 1~8단계를 순서대로 끝까지 진행하고, 중간에 승인을 기다리지 않는다. 마지막 답변은 **「마지막 답변」의 형식만** 쓴다. 폴더 구조와 이유는 `.claude/rules/release.md`에 있다.
 
-## 에디터 조작 방식
-에디터는 `unity` CLI(Pipeline 방식, `unity command ...`)로만 조작한다. MCP는 쓰지 않는다. 모든 명령에 `--project-path "C:\Unity\Colorshooter"`를 붙인다. 이 스킬은 어떤 에이전트(Claude Code, Codex/GPT 등)에서 불러도 같은 순서로 한다. 명령 인자는 `unity command <명령> --help`로 확인한다.
+## 지킬 것
 
-## 절차
-0. **에디터 연결 확인.** 다른 일보다 먼저 한다(`unity-connect` 스킬 6단계와 같다).
-   - `unity command editor status --project-path "<프로젝트>"`가 값을 돌려주고 `status: ready`, `projectPath`가 이 프로젝트, `compiling: false`, `playMode: stopped`인지 본다.
-   - 닿지 않으면(`no instances`, 연결 거부, 종료 코드 12, `unreachable`, 시간 초과) 먼저 에디터가 지금 빌드·임포트·컴파일 중인지 사용자에게 묻고, 그렇다면 `unity status --until-ready --project-path "<프로젝트>"`로 기다린다. 에디터가 열려 있다고 하는데도 안 닿으면 샌드박스가 가렸을 수 있다. 샌드박스를 끄라고 하지 말고 막힌 명령만 샌드박스 밖에서 실행하게 한다.
-   - 패키지가 없거나 세이프 모드 같은 그 밖의 문제는 `unity-connect` 스킬의 절차와 「문제 해결」을 따른다. 같은 명령을 조용히 되풀이하거나, 다른 에디터로 바꾸거나, 파일을 손으로 고치는 방식으로 우회하지 않는다. 연결되지 않으면 빌드를 시작하지 않고 어디서 막혔는지 알린다.
-1. **버전.** `unity command settings.player get`으로 `bundle-version`(예: `0.13`)을 읽는다. 사용자가 새 번호를 같이 말했으면 먼저 `set-version` 절차로 값부터 바꾼다.
-2. **빌드 전 확인.** 하나라도 아니면 빌드하지 않고 무엇이 걸렸는지 알린다(고치지 않는다).
-   - 0단계의 `editor status`가 `ready`(컴파일·플레이 모드 아님)다.
-   - 빌드 타깃이 WebGL이고, Development Build가 꺼져 있고(`EditorUserBuildSettings.development`), 템플릿이 `PROJECT:ColorShooter`다(`PlayerSettings.WebGL.template`). `unity command script eval --code "..."`로 읽는다(`settings.player get`의 `build-target`은 플랫폼 그룹 이름만 보여 줄 수 있어 `EditorUserBuildSettings.activeBuildTarget`을 읽는다).
-   - `git status --porcelain -- Assets ProjectSettings Packages`가 비어 있다. 커밋 안 된 게임 변경이 있으면 빌드와 태그가 다른 내용이 된다.
-   - EditMode 테스트(`unity command test run --filter-type Assembly --filter ColorShooter.Tests.EditMode`)가 모두 통과한다.
-3. **빌드.** `unity command build run --output-path <Builds/ColorShooter의 절대 경로> --confirm true`. 호출은 바로 `queued`로 돌아온다. 끝나는 시점은 `unity command build status`로 본다(빌드 중에는 에디터가 응답하지 않아 명령이 시간 초과일 수 있으니, 이때는 `unity status --until-ready`로 기다린 뒤 다시 본다). 상태가 `completed`이면 결과가 매우 커서 `reportPath`의 파일에 저장되니, 그 파일에서 `status`, `result`(Succeeded), `totalErrors`, `totalWarnings`, `totalSizeBytes`만 뽑아 본다(`jq` 또는 `head -c`). 출력 폴더에 파일이 생겨도 `.data.br`가 아직 쓰이는 중일 수 있으니, 폴더를 보고 끝났다고 판단하지 않는다. 한 번에 한 빌드만 돈다. 몇 분 걸린다.
-4. **빌드가 바꾼 파일.** 빌드 뒤 `git status`를 다시 본다. `Assets/Settings/UniversalRP.asset`의 셰이더 프리필터 값만 바뀌었으면 `chore: 빌드가 갱신한 URP 셰이더 프리필터 반영`(본문 1줄 이상)으로 따로 커밋한다. 그 밖의 파일이 바뀌었으면 커밋하지 말고 알린다.
-5. **검증과 ZIP.** 빌드 결과가 Succeeded이고 오류가 0개일 때만 `python Tools/zip-webgl.py <버전>`을 실행한다. 이 스크립트는 빌드 파일 네 개(`ColorShooter.data.br`·`.framework.js.br`·`.loader.js`·`.wasm.br`)만 있는지, `index.html`이 그 파일과 반응형 템플릿(`unity-stage`)을 쓰는지, `productVersion`이 버전과 같은지 검사하고, 통과하면 맨 위 폴더가 `ColorShooter v<버전>/`인 ZIP을 만든다(같은 이름은 덮어쓴다). 실패하면 그 메시지를 알리고 멈춘다. 정상 ZIP은 약 25MB, 파일 16개다.
-6. **태그와 푸시.** `git tag`에 `v<버전>`이 없으면 현재 `HEAD`에 주석 태그를 만들고(`git tag -a v0.13 -m "v0.13: 한 줄 요약"`, 요약은 이전 태그부터 `HEAD`까지의 feat·fix 커밋 제목을 보고 한 줄로 쓴다) 바로 `git push origin v<버전>`으로 태그만 올린다(브랜치는 푸시하지 않는다). 이미 있으면 옮기지 말고 어느 커밋을 가리키는지만 알린다.
-7. **보고.** 버전, 빌드 결과(성공·경고·크기·걸린 시간), ZIP 경로·크기·파일 수, 태그와 푸시 결과, 따로 커밋한 파일을 짧게 알린다. 실행해 보지 않은 것은 미확인으로 쓴다(브라우저 실행, 전체화면, 모바일은 사용자가 확인한다).
+- **「멈춤」이라고 적힌 경우**에는 남은 단계를 하지 않고 실패 형식으로 답한다. 걸린 문제를 직접 고치거나 우회하지 않는다.
+- 에디터는 `unity` CLI로만 조작한다. MCP는 쓰지 않는다. 명령의 `<P>`는 이 저장소 루트의 전체 경로다.
+- 푸시는 8단계의 태그 하나만 한다. 브랜치 푸시, 태그 이동·삭제, 강제 푸시, `--no-verify`, itch.io 업로드, 릴리스 만들기는 하지 않는다.
+- 커밋은 4단계와 6단계에서 정한 것만 한다. 커밋 안 된 변경을 되돌리거나 숨기지 않는다(`git restore`, `git checkout --`, `git stash` 금지).
+- 커밋 메시지는 `type: 제목` + 본문 1줄 이상이다(훅이 검사한다). 이모지는 훅이 붙이므로 쓰지 않는다.
 
-## 하지 않는 것
-- 빌드를 로컬 서버로 열어 시험하는 일은 사용자가 요청할 때만 한다. 할 때는 `python Tools/serve-webgl.py`(기본 `Builds/ColorShooter`, 포트 8000)로 연다.
-- itch.io에 올리기, 브랜치 푸시, 릴리스 만들기는 사용자가 시킬 때만 한다.
-- 썸네일은 만들지 않는다(사용자가 `Builds/Thumnail`에 직접 둔다).
+## 1. 에디터 연결
+
+```
+unity command editor status --project-path "<P>" --format json
+```
+
+| 결과 | 할 일 |
+|---|---|
+| `status: ready`, `compiling: false`, `playMode: stopped`이고 `projectPath`가 `<P>` | 2단계로 간다 |
+| `compiling: true` | `unity status --until-ready --timeout 120 --project-path "<P>"`로 기다린 뒤 다시 확인한다. 그래도 같으면 멈춤 |
+| `playMode`가 `stopped`가 아님 | 멈춤. 플레이 모드를 꺼 달라고 요청한다 |
+| 명령이 실패하거나 그 밖의 값 | `unity-connect` 스킬의 절차로 연결한 뒤 이 단계를 다시 한다. 그래도 안 되면 멈춤. 답변은 이 스킬의 형식으로 한다 |
+
+## 2. 버전 정하기
+
+```
+unity command settings.player get --project-path "<P>" --format json
+```
+
+`bundle-version`이 지금 버전이다. 이번에 빌드할 버전 `<버전>`을 정한다.
+
+- 사용자가 번호를 말하지 않았거나 지금 버전과 같으면: 지금 버전으로 한다. 묻지 않는다.
+- 더 높은 번호를 말했으면: 그 번호로 한다. 형식은 `0.NN`이고, `v0.25`나 `25`라고 해도 `0.25`로 읽는다. 값은 4단계에서 바꾼다.
+- 더 낮은 번호이거나 읽을 수 없으면: 3단계로 가지 않고, 지금 버전을 알리며 어떤 버전으로 빌드할지 한 문장으로만 묻는다. 답을 받으면 이어서 한다.
+
+## 3. 빌드 전 확인
+
+세 가지를 모두 확인한다. 하나라도 다르면 멈춤.
+
+1. 커밋 안 된 게임 변경이 없다. 출력이 비어 있어야 한다.
+
+   ```
+   git status --porcelain -- Assets ProjectSettings Packages
+   ```
+
+2. 빌드 설정이 맞다. 결과가 `(WebGL, False, PROJECT:ColorShooter)`여야 한다(빌드 타깃, Development Build, 템플릿 순서).
+
+   ```
+   unity command script eval "return (UnityEditor.EditorUserBuildSettings.activeBuildTarget, UnityEditor.EditorUserBuildSettings.development, UnityEditor.PlayerSettings.WebGL.template).ToString();" --project-path "<P>" --format json
+   ```
+
+3. EditMode 테스트가 모두 통과한다. `total`이 1 이상이고 `failed`가 0이어야 한다.
+
+   ```
+   unity command test run --filter-type Assembly --filter ColorShooter.Tests.EditMode --project-path "<P>" --format json
+   ```
+
+## 4. 버전 바꾸기
+
+`<버전>`이 지금 버전과 같으면 5단계로 간다. 다르면 값을 바꾸고 저장한다.
+
+```
+unity command settings.player set --settings '{"bundle-version":"<버전>"}' --confirm true --project-path "<P>" --format json
+unity command editor save_project --project-path "<P>" --format json
+git diff -U0 -- Assets ProjectSettings Packages
+```
+
+- diff가 `ProjectSettings/ProjectSettings.asset`의 `bundleVersion` 한 줄뿐이면 커밋한다.
+
+  ```
+  git commit -m "chore: 앱 버전을 <버전>으로 변경" -m "환경설정에 v<버전>으로 표시된다." -- ProjectSettings/ProjectSettings.asset
+  ```
+
+- 다른 줄이나 파일도 바뀌었거나 `bundleVersion`이 그대로면 커밋하지 않고 멈춤.
+
+## 5. 빌드
+
+```
+unity command build run --output-path "<P>/Builds/ColorShooter" --confirm true --project-path "<P>" --format json
+```
+
+`queued`와 `buildId`가 나오면 시작된 것이다. 명령이 실패하면 멈춤. 시작됐으면 `completed`가 나올 때까지 30초~1분 간격으로 상태를 본다(한 번에 1분 넘게 기다리지 않는다). 보통 몇 분 걸린다.
+
+```
+unity command build status --id <buildId> --project-path "<P>" --format json
+```
+
+| 결과 | 할 일 |
+|---|---|
+| `queued`, `building` | 기다렸다가 다시 본다. `build run`을 또 실행하지 않는다 |
+| 시간 초과, 응답 없음 | 빌드 중에는 생길 수 있다. `unity status --until-ready --timeout 120 --project-path "<P>"` 뒤에 다시 본다 |
+| `completed`, `result: Succeeded`, `totalErrors: 0` | 6단계로 간다 |
+| `completed`인데 그 밖의 결과, `refused`, `superseded` | 멈춤. `errors`의 첫 메시지를 이유에 쓴다 |
+| 시작한 지 30분이 지나도 끝나지 않음 | 멈춤 |
+
+출력 폴더에 파일이 생긴 것만 보고 끝났다고 판단하지 않는다. 아직 쓰는 중일 수 있다.
+
+## 6. 빌드가 바꾼 파일
+
+```
+git status --porcelain -- Assets ProjectSettings Packages
+git diff -U0 -- Assets/Settings/UniversalRP.asset
+```
+
+- 비어 있으면 7단계로 간다.
+- `Assets/Settings/UniversalRP.asset`에서 이름이 `m_Prefilter`로 시작하는 값만 바뀌었으면 그 파일만 커밋한다.
+
+  ```
+  git commit -m "chore: 빌드가 갱신한 URP 셰이더 프리필터 반영" -m "v<버전> 빌드가 바꾼 값이다." -- Assets/Settings/UniversalRP.asset
+  ```
+
+- 그 밖의 변경은 커밋하지 않고 남겨 둔 채 7단계로 간다. 남긴 파일은 마지막 답변의 「참고」에 쓴다.
+
+## 7. 검사와 ZIP
+
+```
+python Tools/zip-webgl.py <버전>
+```
+
+빌드 파일, 템플릿, 버전을 검사하고 통과하면 ZIP을 만든다(같은 이름은 덮어쓴다). 실패하면 멈춤. 나온 메시지를 이유에 쓴다.
+
+## 8. 태그와 푸시
+
+```
+git tag -l "v<버전>"
+git rev-parse HEAD "v<버전>^{commit}"
+```
+
+- 태그가 없으면(두 번째 명령의 오류는 정상) 만든 뒤 푸시한다. 요약은 `git log <이전 버전 태그>..HEAD --oneline`의 feat·fix 커밋을 보고 한 줄로 쓴다.
+
+  ```
+  git tag -a "v<버전>" -m "v<버전>: 한 줄 요약"
+  git push origin "v<버전>"
+  ```
+
+- 태그가 있고 두 해시가 같으면 푸시만 한다(이미 올라가 있어도 괜찮다).
+- 태그가 있고 두 해시가 다르면 만들지도, 옮기지도, 푸시하지도 않는다. 같은 버전을 다시 빌드한 정상적인 경우이므로 **완료 형식**으로 답하고 「참고」를 붙인다.
+
+푸시가 실패하면 멈춤. 만든 태그는 지우지 않는다.
+
+## 마지막 답변
+
+아래 셋 중 **하나만** 골라 그 안의 글만 형식 그대로 답한다. 답변을 코드 블록(```)이나 인용(`>`)으로 감싸지 않는다.
+
+8단계까지 끝났을 때(태그가 다른 커밋에 있어 푸시하지 않은 경우 포함):
+
+```
+v<버전> 빌드와 ZIP 완료
+```
+
+ZIP은 만들었지만 `git push` 명령이 오류로 실패했을 때:
+
+```
+v<버전> 빌드와 ZIP 완료, 태그 푸시 실패
+- 이유: 막힌 원인 한 문장
+- 해 주실 일: 사용자가 할 구체적인 작업 한두 문장
+```
+
+그 전에 멈췄을 때:
+
+```
+v<버전> 빌드 실패
+- 이유: 막힌 원인 한 문장 (걸린 파일이나 테스트 이름 포함)
+- 해 주실 일: 사용자가 할 구체적인 작업 한두 문장
+```
+
+이유에는 막힌 원인만 쓴다. 오류 코드, 단계 번호, 정상이었던 항목, 하지 않은 일은 넣지 않는다.
+
+버전을 읽기 전에 멈췄으면 `v<버전>` 없이 「빌드 실패」로 쓴다. 다음에 해당할 때만 맨 끝에 한 줄씩 덧붙인다. 그 밖의 글은 형식의 앞뒤에 붙이지 않는다.
+
+- 6단계에서 남긴 파일이 있음: `- 참고: 빌드가 바꾼 파일을 커밋하지 않고 남겼습니다: 파일 경로`
+- 8단계에서 태그가 다른 커밋에 있음: `- 참고: v<버전> 태그는 이전 커밋에 그대로 있어, 이번 ZIP의 내용과 다를 수 있습니다.`
+
+7단계의 ZIP 명령이 성공하지 않았으면 완료라고 답하지 않는다. 실행한 명령, 확인 과정, ZIP 크기와 경로, 태그·커밋 목록, 바꾼 것과 바꾸지 않은 것, 다음 작업 제안은 쓰지 않는다.
