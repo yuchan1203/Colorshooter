@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="16" viewBox="-22 -8 44 16">
+  <!-- 다문 입: 가는 물결 선과 삐져나온 송곳니 끝. 원점이 입 가운데. -->
+  <polygon points="-11,-1 -8,5 -5,-1" fill="#ffffff" stroke="#151c30" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="5,-1 8,5 11,-1" fill="#ffffff" stroke="#151c30" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M -18 -2 Q -9 2 0 -1 Q 9 2 18 -2" fill="none" stroke="#151c30" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

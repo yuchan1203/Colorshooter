@@ -69,7 +69,37 @@ MonoBehaviour:
     HitRadius: {x: 0.46, y: 0.45}
     ShadowOffset: 0
     ShadowScale: 0
-    Parts: []
+    Parts:
+    - Name: FacePattern
+      Sprite: {fileID: 3286163911610860551, guid: 7bed09133cb1c5e40857ddb2c8a0f2b5, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 2
+      AutoAttach: 0
+    - Name: FaceHit
+      Sprite: {fileID: 3286163911610860551, guid: 2c9e2e37f37cfcb48b1efa7d57ec5ea2, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 2
+      AutoAttach: 0
+    - Name: FaceBlink
+      Sprite: {fileID: 3286163911610860551, guid: dc3d109002f349942a34d18bce8d8a58, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 2
+      AutoAttach: 0
+    - Name: Mouth
+      Sprite: {fileID: 3286163911610860551, guid: e38a76f5170c99d4e975fe33de4df657, type: 3}
+      Offset: {x: 0, y: -0.14893617}
+      Order: 3
+      AutoAttach: 0
+    - Name: Swirl
+      Sprite: {fileID: 3286163911610860551, guid: 8353345be5a93e5408c2c642896f5720, type: 3}
+      Offset: {x: 0, y: -0.14893617}
+      Order: 4
+      AutoAttach: 0
+    - Name: MouthShut
+      Sprite: {fileID: 3286163911610860551, guid: ff0418fe13437254c8d6a6a3285bdd10, type: 3}
+      Offset: {x: 0, y: -0.14893617}
+      Order: 3
+      AutoAttach: 0
   - Kind: 6
     Body: {fileID: 3286163911610860551, guid: e0ccbc62d119b514a86ca37e2dea758e, type: 3}
     Pattern: {fileID: 3286163911610860551, guid: 5fde18e08d0af7840a3ff8df2bba7022, type: 3}

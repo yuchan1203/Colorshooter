@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="40" viewBox="-26 -20 52 40">
+  <!-- 벌린 입(송곳니 포함). 원점이 입 가운데(몸통 기준 아래 14). -->
+  <ellipse cx="0" cy="0" rx="24" ry="18" fill="#0b0f1c" stroke="#151c30" stroke-width="3"/>
+  <polygon points="-12,-17 -8,-7 -4,-17" fill="#ffffff" stroke="#151c30" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="4,-17 8,-7 12,-17" fill="#ffffff" stroke="#151c30" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

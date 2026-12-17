@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 게임 속 맞았을 때의 무늬(입 없음). 입은 Mouth·Swirl·MouthShut 부품으로 따로 그려 여닫는다(AbsorberEnemy). 도감·안내 카드는 입이 그려진 원래 무늬를 쓴다. -->
+  <path d="M -44 8 C -44 -28 -22 -42 0 -42 C 22 -42 44 -28 44 8 C 44 34 24 44 0 44 C -24 44 -44 34 -44 8 Z" fill="none" stroke="#151c30" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="-25" cy="-24" rx="11" ry="6" fill="#ffffff" fill-opacity="0.6" transform="rotate(-30 -25 -24)"/>
+  <path d="M -20 -27 L -11.5 -22 L -20 -17" fill="none" stroke="#151c30" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 20 -27 L 11.5 -22 L 20 -17" fill="none" stroke="#151c30" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -28,6 +28,10 @@ public class EnemyLook : MonoBehaviour
     private float _hitTimer;
     private float _blinkTimer;
     private float _nextBlink;
+    // 게임 속에서만 바꿔 쓰는 얼굴(흡수형: 입을 부품으로 따로 그리는 얼굴). null이면 줄의 얼굴이다.
+    private Sprite _facePattern;
+    private Sprite _faceHit;
+    private Sprite _faceBlink;
 
     public EnemyArtSet.Entry Entry => _entry;
 
@@ -145,6 +149,14 @@ public class EnemyLook : MonoBehaviour
         _hitTimer = HitFaceTime;
     }
 
+    // 얼굴을 부품 {prefix}Pattern·Hit·Blink로 바꾼다. 도감·안내 카드는 줄의 얼굴을 그대로 쓴다.
+    public void UseFace(string prefix)
+    {
+        _facePattern = _entry.FindPart(prefix + "Pattern")?.Sprite;
+        _faceHit = _entry.FindPart(prefix + "Hit")?.Sprite;
+        _faceBlink = _entry.FindPart(prefix + "Blink")?.Sprite;
+    }
+
     // 쌍둥이: 평평한 쪽이 짝을 보도록 그림과 판정을 좌우로 뒤집는다.
     public void SetFlip(bool flipped)
     {
@@ -208,18 +220,22 @@ public class EnemyLook : MonoBehaviour
     {
         if (_pattern == null) return;
 
-        Sprite sprite = _entry.Pattern;
+        Sprite pattern = _facePattern != null ? _facePattern : _entry.Pattern;
+        Sprite hit = _faceHit != null ? _faceHit : _entry.Hit;
+        Sprite blink = _faceBlink != null ? _faceBlink : _entry.Blink;
+
+        Sprite sprite = pattern;
         if (_hitTimer > 0f)
         {
             _hitTimer -= dt;
-            if (_entry.Hit != null) sprite = _entry.Hit;
+            if (hit != null) sprite = hit;
         }
-        else if (_entry.Blink != null)
+        else if (blink != null)
         {
             if (_blinkTimer > 0f)
             {
                 _blinkTimer -= dt;
-                sprite = _entry.Blink;
+                sprite = blink;
             }
             else
             {

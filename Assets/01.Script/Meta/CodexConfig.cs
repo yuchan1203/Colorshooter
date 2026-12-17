@@ -14,7 +14,7 @@ public class CodexConfig : ScriptableObject
         new CodexPage("ZigZag", EnemyKind.ZigZag, "지그재그 슬라임", ColorType.Blue,
             "지느러미를 펄럭이며 양쪽 벽에 통통 튕겨 내려와요. 움직일 자리를 미리 보고 쏘세요."),
         new CodexPage("Absorber", EnemyKind.Absorber, "흡수 슬라임", ColorType.Magenta,
-            "입이 아주 큰 먹보 슬라임. 틀린 색을 맞으면 두 가지 색을 한꺼번에 삼켜요."),
+            "입이 아주 큰 먹보 슬라임. 입을 벌리고 있을 때 틀린 색을 맞으면 두 가지 색을 한꺼번에 삼켜요."),
         new CodexPage("Splitter", EnemyKind.Splitter, "분열 슬라임", ColorType.Yellow,
             "두 덩이가 붙어 있는 슬라임. 터지면 삼킨 색의 수만큼 작은 슬라임으로 쪼개져요."),
         new CodexPage("Chameleon", EnemyKind.Chameleon, "카멜레온 슬라임", ColorType.Green,
