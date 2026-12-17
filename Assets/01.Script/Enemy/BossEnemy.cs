@@ -39,6 +39,7 @@ public class BossEnemy : Enemy
     private ColorType[] _shellColors;
     private BossShot _shot = BossShot.Fan;
     private BossType _type;
+    private BossPattern _pattern;
 
     private static readonly ColorType[] ShotColors =
     {
@@ -109,6 +110,7 @@ public class BossEnemy : Enemy
         _type = settings.Type;
         _shellColors = settings.ShellColors;
         _shot = settings.Shot;
+        _pattern = BossPattern.Create(_type, this);
         if (Look != null && EnemyArtSet.Instance != null) Look.Restyle(EnemyArtSet.Instance.FindBoss(_type));
         ForceColor(ShellColor);
         if (settings.Scale > 0f && !Mathf.Approximately(settings.Scale, 1f)) ScaleBase(settings.Scale);
@@ -183,6 +185,12 @@ public class BossEnemy : Enemy
         }
     }
 
+    // 눈을 질끈 감은 얼굴을 이어 보인다(패턴이 숨거나 구를 때 매 프레임 부른다).
+    public void Squint()
+    {
+        if (Look != null) Look.Hit();
+    }
+
     private void OnDestroy()
     {
         if (Current == this) Current = null;
@@ -223,7 +231,8 @@ public class BossEnemy : Enemy
 
         DropOuterRing();
         ForceColor(ShellColor);
-        _invulnerableTimer = _shellInvulnerableTime;
+        bool noGuard = _pattern != null && _pattern.OnShellBroken();
+        _invulnerableTimer = noGuard ? 0f : _shellInvulnerableTime;
         _fireTimer = Mathf.Min(_fireTimer, 1f);
         ShellBroken?.Invoke(_shellsLeft);
         return true;
@@ -249,6 +258,8 @@ public class BossEnemy : Enemy
             _entered = DescendTo(_hoverY, _enterSpeed, dt);
             return;
         }
+
+        if (_pattern != null && _pattern.Move(dt)) return;
 
         // 등장 위치에서 갑자기 튀지 않도록 이동 속도를 제한한다.
         Vector3 position = transform.position;
