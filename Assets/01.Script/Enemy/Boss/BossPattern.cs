@@ -12,6 +12,7 @@ public abstract class BossPattern
             BossType.BigShooter => new TwinBarrelPattern(),
             BossType.Meadow => new SeedPlantPattern(),
             BossType.Hill => new HoneyShieldPattern(),
+            BossType.Night => new StarLaserPattern(),
             _ => null
         };
         if (pattern != null) pattern.Boss = boss;

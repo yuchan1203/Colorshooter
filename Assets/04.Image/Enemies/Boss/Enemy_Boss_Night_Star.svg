@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 밤하늘의 수문장이 띄우는 별(레이저를 쏜다). 원점이 별 가운데. -->
+  <path d="M 0 -40 L 11 -14 L 39 -12 L 17 6 L 24 34 L 0 19 L -24 34 L -17 6 L -39 -12 L -11 -14 Z" fill="#ffe066" stroke="#151c30" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 0 -24 L 6 -9 L 22 -8 L 10 3" fill="none" stroke="#fff6c2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="-7" cy="2" r="3.5" fill="#151c30"/><circle cx="7" cy="2" r="3.5" fill="#151c30"/>
+</svg>

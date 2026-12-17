@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="64" viewBox="-40 -32 80 64">
+  <!-- 밤하늘의 수문장의 달 모자: 끝이 처진 남색 고깔에 초승달과 별(색이 바뀌지 않는다). 원점이 모자 아래 가운데 근처. -->
+  <path d="M -30 20 C -24 0 -6 -22 14 -26 C 26 -28 34 -20 30 -12 C 24 -16 18 -12 16 -4 C 22 4 26 12 30 20 Z" fill="#2c3a7a" stroke="#151c30" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="31" cy="-12" r="5" fill="#ffe066" stroke="#151c30" stroke-width="2.4"/>
+  <path d="M -6 2 C -14 2 -16 12 -10 16 C -16 16 -20 8 -16 2 C -14 -2 -10 -2 -6 2 Z" fill="#ffe066" stroke="#151c30" stroke-width="2"/>
+  <path d="M 6 -6 l 1.6 3.4 l 3.6 0.4 l -2.7 2.4 l 0.8 3.6 l -3.3 -1.9 l -3.3 1.9 l 0.8 -3.6 l -2.7 -2.4 l 3.6 -0.4 Z" fill="#fff6c2"/>
+  <rect x="-34" y="16" width="68" height="10" rx="5" fill="#4a5bb0" stroke="#151c30" stroke-width="3"/>
+</svg>
