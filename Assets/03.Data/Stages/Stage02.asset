@@ -28,6 +28,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   - Hint: 
     Kind: 0
@@ -84,6 +85,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   - Hint: 
     Kind: 0
@@ -96,6 +98,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   Lasers: []
   ComboGoal: 4

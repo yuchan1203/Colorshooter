@@ -750,3 +750,30 @@ MonoBehaviour:
       Offset: {x: 0, y: -0.16}
       Order: 3
       AutoAttach: 1
+  - Kind: 17
+    ForBoss: 0
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: 20fbad36e9cf18948863301cf845635d, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 41cf570bc1ab5a443859a9fe7c19631b, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 175652f198714c24bae9e88bb24cac35, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 2261706c842c1314ebf734ff90c38c43, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.43, y: 0.44}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Core
+      Sprite: {fileID: 3286163911610860551, guid: cdce1b8c11f4cc449bfe4756b579091d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 1
+      AutoAttach: 1
+    - Name: Skin
+      Sprite: {fileID: 3286163911610860551, guid: 90fea16472fa1f0479d82a4c2cfeddf0, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 1
+    - Name: Sprout
+      Sprite: {fileID: 3286163911610860551, guid: 9623e7102e6ba6c45b654a11985fab09, type: 3}
+      Offset: {x: 0, y: 0.55}
+      Order: -1
+      AutoAttach: 1

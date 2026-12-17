@@ -57,6 +57,7 @@ public static class StageSheetMarkdown
                     string what = w.Formations.Count > 0
                         ? string.Join(", ", w.Formations.Select(f => $"{f.Name}({string.Join("", f.Slots.Select(x => StageSheetNames.ColorName(x.Color).Substring(0, 1)))})"))
                         : string.Join(", ", w.Colors.Select(StageSheetNames.ColorName));
+                    if (w.Inner.Count > 0) what += $" (속 {string.Join(", ", w.Inner.Select(StageSheetNames.ColorName))})";
                     string combo = e != null && g < e.GroupWorst.Count && w == groups[g][0] ? e.GroupWorst[g].ToString(CultureInfo.InvariantCulture) : "";
                     string hint = (w.Hint ?? string.Empty).Replace("\r", "").Replace("\n", " / ").Replace("|", "\\|");
                     sb.AppendLine($"| {w.Order} | {w.Enemy} | {what} | {w.Count} | {N(w.Interval)} | {N(w.Speed)} | {N(w.Delay)} | {string.Join(", ", w.Supply.Select(StageSheetNames.ItemName))} | {(w.Together ? "O" : "")} | {combo} | {hint} |");

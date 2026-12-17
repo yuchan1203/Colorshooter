@@ -35,6 +35,7 @@ public static class StageSheet
         public int Order;
         public string Enemy;
         public List<ColorType> Colors = new List<ColorType>();
+        public List<ColorType> Inner = new List<ColorType>();   // 속 색(양파)
         public List<Formation> Formations = new List<Formation>();
         public bool Mirror = true;
         public int Count;
@@ -373,6 +374,10 @@ public static class StageSheet
             wave.Colors = row.Names("색", StageSheetNames.Colors);
             if (StageSheetNames.Enemies.TryGetValue(wave.Enemy, out var kindEntry) && kindEntry.Kind == EnemyKind.Heavy && wave.Colors.Contains(ColorType.White))
                 row.Error("헤비는 원색·2차색으로만 냅니다(흰색은 갑옷 몫).");
+            wave.Inner = row.Names("속 색", StageSheetNames.Colors);
+            bool layered = kindEntry.Kind == EnemyKind.Onion;
+            if (layered && wave.Inner.Count == 0) row.Error("양파는 속 색을 적습니다.");
+            if (!layered && wave.Inner.Count > 0 && StageSheetNames.Enemies.ContainsKey(wave.Enemy)) row.Error("속 색은 양파에만 적습니다.");
             foreach (string name in row.List("편대"))
             {
                 if (formations.TryGetValue(name, out Formation formation)) wave.Formations.Add(formation);

@@ -28,6 +28,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   - Hint: 
     Kind: 3
@@ -40,6 +41,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   - Hint: 
     Kind: 0
@@ -52,6 +54,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 1
   - Hint: 
     Kind: 10
@@ -88,6 +91,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 2729569105245499470, guid: 7691cb43832e2da418bcf5444ffa2698, type: 3}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   - Hint: 
     Kind: 5
@@ -100,6 +104,7 @@ MonoBehaviour:
     DelayAfter: 0.5
     PrefabOverride: {fileID: 2729569105245499470, guid: 722bcba343474249925ddc4bcd8fb16e, type: 3}
     SupplyItems: 0300000002000000
+    InnerColors: 
     StartWithPrevious: 0
   Lasers:
   - X: -1.6

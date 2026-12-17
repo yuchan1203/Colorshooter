@@ -37,6 +37,8 @@ public class CodexConfig : ScriptableObject
             "세 가지 색을 모두 삼킨 갑옷 슬라임. 빨강, 초록, 파랑을 모두 맞혀야 하고 부딪히면 두 배로 아파요."),
         new CodexPage("Shooter", EnemyKind.Shooter, "사격 슬라임", ColorType.Red,
             "위쪽에 멈춰 서서 자기 몸 색의 탄을 쏴요. 날아오는 탄도 같은 색으로 맞히면 사라져요."),
+        new CodexPage("Onion", EnemyKind.Onion, "양파 슬라임", ColorType.Red,
+            "겉껍질 아래에 다른 색이 비쳐 보이는 슬라임. 겉 색을 다 지우면 껍질이 벗겨지고 속 색이 드러나요."),
         new CodexPage("Twin", EnemyKind.Twin, "쌍둥이 슬라임", ColorType.Magenta,
             "선으로 이어진 하트 반쪽 두 마리. 한쪽이 맞은 색은 다른 쪽에도 똑같이 전해져요."),
         new CodexPage("Medic", EnemyKind.Medic, "힐러 슬라임", ColorType.Green,

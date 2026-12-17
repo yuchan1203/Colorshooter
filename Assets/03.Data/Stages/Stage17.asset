@@ -28,6 +28,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 2729569105245499470, guid: 4c4654622b666d54fbe1d15f8f8bd39c, type: 3}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   - Hint: 
     Kind: 4
@@ -40,6 +41,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   - Hint: 
     Kind: 3
@@ -52,6 +54,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   - Hint: 
     Kind: 6
@@ -64,6 +67,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 2729569105245499470, guid: 4c4654622b666d54fbe1d15f8f8bd39c, type: 3}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 1
   - Hint: 
     Kind: 0
@@ -154,6 +158,7 @@ MonoBehaviour:
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   - Hint: 
     Kind: 1
@@ -166,6 +171,7 @@ MonoBehaviour:
     DelayAfter: 3
     PrefabOverride: {fileID: 0}
     SupplyItems: 
+    InnerColors: 
     StartWithPrevious: 0
   Lasers: []
   ComboGoal: 7

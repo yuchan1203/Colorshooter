@@ -174,6 +174,18 @@ MonoBehaviour:
     _rings: 0
     _scale: 1
     _bossType: 0
+  - _id: Onion
+    _kind: 17
+    _name: "\uC591\uD30C \uC2AC\uB77C\uC784"
+    _color: 1
+    _description: "\uAC89\uAECD\uC9C8 \uC544\uB798\uC5D0 \uB2E4\uB978 \uC0C9\uC774
+      \uBE44\uCCD0 \uBCF4\uC774\uB294 \uC2AC\uB77C\uC784. \uAC89 \uC0C9\uC744 \uB2E4
+      \uC9C0\uC6B0\uBA74 \uAECD\uC9C8\uC774 \uBC97\uACA8\uC9C0\uACE0 \uC18D \uC0C9\uC774
+      \uB4DC\uB7EC\uB098\uC694."
+    _bossName: 
+    _rings: 0
+    _scale: 1
+    _bossType: 0
   - _id: Twin
     _kind: 10
     _name: "\uC30D\uB465\uC774 \uC2AC\uB77C\uC784"

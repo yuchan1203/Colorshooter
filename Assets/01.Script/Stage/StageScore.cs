@@ -28,7 +28,7 @@ public class StageScore
 
     public void AddKill(Enemy enemy)
     {
-        Score += enemy.InitialColor.BitCount() * enemy.ScoreMultiplier * _scorePerColorBit;
+        Score += enemy.ScoreBits * enemy.ScoreMultiplier * _scorePerColorBit;
 
         // 별 3개 콤보 조건(피격 0 + 최대 콤보)을 채운 순간을 한 번 알린다.
         if (!_comboGoalReached && HitsTaken == 0 && _comboGoal > 0 && ComboTracker.Max >= _comboGoal)

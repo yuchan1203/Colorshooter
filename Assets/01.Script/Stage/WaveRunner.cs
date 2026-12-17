@@ -62,6 +62,7 @@ public sealed class WaveRunner
                 ColorType color = wave.Colors[Random.Range(0, wave.Colors.Length)];
                 Enemy enemy = _spawner.Spawn(wave.Kind, color, _stage.HitMode, wave.SpeedMultiplier, wave.PrefabOverride);
                 if (enemy is BossEnemy boss && _stage.HasBoss) boss.Configure(_stage.Boss);
+                SetInner(enemy, wave);
             }
             if (lastGroup && i == wave.Count - 1) break;
             yield return StageClock.Wait(wave.Interval);
@@ -69,6 +70,12 @@ public sealed class WaveRunner
 
         if (!lastGroup) yield return StageClock.Wait(wave.DelayAfter);
         done();
+    }
+
+    // 겹이 있는 적(양파)에 웨이브의 속 색을 넘긴다.
+    private static void SetInner(Enemy enemy, WaveData wave)
+    {
+        if (enemy is IInnerColors layered && wave.InnerColors != null && wave.InnerColors.Length > 0) layered.SetInner(wave.InnerColors);
     }
 
     private void SpawnSupplyItems(WaveData wave)
@@ -109,8 +116,9 @@ public sealed class WaveRunner
 
         foreach (FormationSlot slot in formation.Slots)
         {
-            _spawner.SpawnAt(wave.Kind, slot.Color, _stage.HitMode, wave.SpeedMultiplier,
+            Enemy enemy = _spawner.SpawnAt(wave.Kind, slot.Color, _stage.HitMode, wave.SpeedMultiplier,
                 centerX + slot.X * mirror, slot.Y, wave.PrefabOverride);
+            SetInner(enemy, wave);
         }
     }
 }

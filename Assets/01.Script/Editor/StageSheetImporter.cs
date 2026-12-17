@@ -188,6 +188,7 @@ public static class StageSheetImporter
             DelayAfter = wave.Delay,
             PrefabOverride = enemy.Override ? LoadPrefab(enemy.Prefab) : null,
             SupplyItems = wave.Supply.ToArray(),
+            InnerColors = wave.Inner.ToArray(),
             StartWithPrevious = wave.Together,
         };
     }

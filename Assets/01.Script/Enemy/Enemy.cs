@@ -70,6 +70,9 @@ public abstract class Enemy : MonoBehaviour
     // 엘리트는 점수 2배(GameDesign 6.1). 보스는 따로 정한다.
     public virtual int ScoreMultiplier => Kind.Grade() == EnemyGrade.Elite ? 2 : 1;
 
+    // 점수를 셀 색 비트 수. 양파는 두 겹을 더한다.
+    public virtual int ScoreBits => InitialColor.BitCount();
+
     // 보스 판정은 이것 하나로 한다(점수 배율·껍질 수와 상관없이).
     public virtual bool IsBoss => false;
 

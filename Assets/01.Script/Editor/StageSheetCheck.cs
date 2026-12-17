@@ -133,10 +133,13 @@ public static class StageSheetCheck
         else need("(없음)", item.ToString());
     }
 
+    // 양파는 속 색도 맞혀야 한다(가장 많은 쪽으로 어림한다).
+    private static int InnerBits(StageSheet.Wave wave) => wave.Inner.Count > 0 ? wave.Inner.Max(c => c.BitCount()) : 0;
+
     private static IEnumerable<ColorType> WaveColors(StageSheet.Wave wave)
     {
         if (wave.Enemy == StageSheetNames.Boss) return Enumerable.Empty<ColorType>();
-        return wave.Colors.Concat(wave.Formations.SelectMany(f => f.Slots.Select(s => s.Color)));
+        return wave.Colors.Concat(wave.Formations.SelectMany(f => f.Slots.Select(s => s.Color))).Concat(wave.Inner);
     }
 
     // 규칙 5: 쌍둥이는 2칸 편대로, 같은 색이거나 한쪽 색이 다른 쪽에 들어 있는 쌍만.
@@ -281,7 +284,7 @@ public static class StageSheetCheck
                                 targets.Add(new Target
                                 {
                                     Visible = t + Mathf.Max(0f, SpawnY + slot.Y - PlayfieldCamera.FieldTop) / speed,
-                                    Hits = slot.Color.BitCount(), Kills = 1, Group = g,
+                                    Hits = slot.Color.BitCount() + InnerBits(wave), Kills = 1, Group = g,
                                     SplitBits = split ? slot.Color.BitCount() : 0
                                 });
                             }
@@ -293,7 +296,7 @@ public static class StageSheetCheck
                             targets.Add(new Target
                             {
                                 Visible = t + Mathf.Max(0f, SpawnY - PlayfieldCamera.FieldTop) / speed,
-                                Hits = color.BitCount(), Kills = 1, Group = g,
+                                Hits = color.BitCount() + InnerBits(wave), Kills = 1, Group = g,
                                 SplitBits = split ? color.BitCount() : 0
                             });
                         }

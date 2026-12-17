@@ -18,7 +18,8 @@ public enum EnemyKind
     Heavy = 13,     // 헤비: 크고 느리며 닿으면 2칸
     Balloon = 14,   // 풍선: 원색을 하나씩 삼키며 커진다
     Firework = 15,  // 폭죽: 처치되면 둘레 적의 색을 지운다
-    Teleport = 16   // 순간이동: 맞아 색이 줄면 다른 자리로 옮긴다
+    Teleport = 16,  // 순간이동: 맞아 색이 줄면 다른 자리로 옮긴다
+    Onion = 17      // 양파: 겉 색을 지우면 속 색이 드러난다
 }
 
 // 적 등급(GameDesign 6.1). 종류마다 하나로 정해져 따로 저장하지 않는다.
@@ -42,6 +43,7 @@ public static class EnemyKindExtensions
             case EnemyKind.Shooter:
             case EnemyKind.Twin:
             case EnemyKind.Medic:
+            case EnemyKind.Onion:
                 return EnemyGrade.Elite;
             default:
                 return EnemyGrade.Normal;
