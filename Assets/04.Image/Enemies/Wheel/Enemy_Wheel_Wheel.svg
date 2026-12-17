@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="-20 -20 40 40">
+  <!-- 바퀴 슬라임의 바퀴(색이 바뀌지 않는다, WheelEnemy가 굴린다). 원점이 바퀴 축. -->
+  <circle cx="0" cy="0" r="16" fill="#3a4258" stroke="#151c30" stroke-width="4"/>
+  <circle cx="0" cy="0" r="9" fill="#c9d1e6" stroke="#151c30" stroke-width="2.5"/>
+  <path d="M 0 -9 L 0 9 M -9 0 L 9 0" stroke="#151c30" stroke-width="2.5"/>
+  <circle cx="0" cy="0" r="2.5" fill="#151c30"/>
+</svg>

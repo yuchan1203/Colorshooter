@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="28" viewBox="-40 -14 80 28">
+  <!-- 헤비 슬라임이 깔고 앉은 쇳덩이(색이 바뀌지 않는다). 원점이 쇳덩이 가운데. -->
+  <path d="M -34 -8 L 34 -8 L 30 8 L -30 8 Z" fill="#6b7590" stroke="#151c30" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M -26 -2 L 26 -2" stroke="#9aa4c0" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="-22" cy="3" r="2.2" fill="#151c30"/><circle cx="22" cy="3" r="2.2" fill="#151c30"/>
+</svg>

@@ -598,3 +598,37 @@ MonoBehaviour:
       Offset: {x: 0, y: 0}
       Order: 0
       AutoAttach: 0
+  - Kind: 12
+    ForBoss: 0
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: 88b5ffd8d84a2c648b7d71e1c4aafb0e, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: f2a3c2abc34f09147b731e045dfdaad7, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 4d460e0cc295681498aad5dd0fc979e4, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 7c0d34d4bb551dc4094538f82ee5d804, type: 3}
+    HitCenter: {x: 0, y: -0.02}
+    HitRadius: {x: 0.41, y: 0.38}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Wheel
+      Sprite: {fileID: 3286163911610860551, guid: f8bd85613816c974bba1fa5fa37d008a, type: 3}
+      Offset: {x: 0, y: -0.4}
+      Order: -1
+      AutoAttach: 1
+  - Kind: 13
+    ForBoss: 0
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: 07620d93e41c5eb43aa6dbfd8c064d8d, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 5d2d7fa517a745249b932db6a0f1ab58, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: a0e5ab652f6c433409e793095669be2b, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 29eb6bb7bcdd5b64ca217b0fc516fd8a, type: 3}
+    HitCenter: {x: 0, y: 0.03}
+    HitRadius: {x: 0.47, y: 0.4}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Weight
+      Sprite: {fileID: 3286163911610860551, guid: c720e14fdfa80144c96643bfb9496099, type: 3}
+      Offset: {x: 0, y: -0.42}
+      Order: -1
+      AutoAttach: 1

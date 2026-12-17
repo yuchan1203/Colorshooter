@@ -371,6 +371,8 @@ public static class StageSheet
             if (!StageSheetNames.Enemies.ContainsKey(wave.Enemy)) row.Error($"적 '{wave.Enemy}'을 모릅니다.");
 
             wave.Colors = row.Names("색", StageSheetNames.Colors);
+            if (StageSheetNames.Enemies.TryGetValue(wave.Enemy, out var kindEntry) && kindEntry.Kind == EnemyKind.Heavy && wave.Colors.Contains(ColorType.White))
+                row.Error("헤비는 원색·2차색으로만 냅니다(흰색은 갑옷 몫).");
             foreach (string name in row.List("편대"))
             {
                 if (formations.TryGetValue(name, out Formation formation)) wave.Formations.Add(formation);

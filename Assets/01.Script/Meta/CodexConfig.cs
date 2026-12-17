@@ -11,6 +11,10 @@ public class CodexConfig : ScriptableObject
     {
         new CodexPage("Normal", EnemyKind.Normal, "일반 슬라임", ColorType.Red,
             "색을 삼키고 곧장 내려오는 가장 흔한 슬라임. 몸과 같은 색을 맞히면 색이 빠져요."),
+        new CodexPage("Heavy", EnemyKind.Heavy, "헤비 슬라임", ColorType.Blue,
+            "쇳덩이를 깔고 앉은 크고 무거운 슬라임. 느리게 내려오지만 부딪히면 두 배로 아파요."),
+        new CodexPage("Wheel", EnemyKind.Wheel, "바퀴 슬라임", ColorType.Yellow,
+            "바퀴를 타고 쌩 내려오는 작은 슬라임. 작고 빨라서 먼저 노려 맞혀야 해요."),
         new CodexPage("ZigZag", EnemyKind.ZigZag, "지그재그 슬라임", ColorType.Blue,
             "지느러미를 펄럭이며 양쪽 벽에 통통 튕겨 내려와요. 움직일 자리를 미리 보고 쏘세요."),
         new CodexPage("Absorber", EnemyKind.Absorber, "흡수 슬라임", ColorType.Blue,
