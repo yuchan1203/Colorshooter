@@ -2,8 +2,18 @@ using System;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-// 흰색 껍질 여러 겹을 차례로 깨야 하는 보스.
-// 껍질이 깨지면 잠시 무적 후 새 껍질이 생기고, 한동안 맞지 않으면 색이 재생성된다.
+// 보스 10종(GameDesign 6.1.1). 스테이지 시트 보스 시트의 '보스 종류'. 데이터에 숫자로 저장되므로 새 값은 맨 뒤에만 더한다.
+public enum BossType
+{
+    BigSlime = 0, Beach = 1, BigShooter = 2, Meadow = 3, BigOnion = 4,
+    Hill = 5, BigTeleport = 6, Night = 7, BigCaterpillar = 8, Rainbow = 9
+}
+
+// 보스 탄 모양: 부채꼴(단계마다 1 → 3 → 5발), 조준탄(늘 한 발)
+public enum BossShot { Fan = 0, Aimed = 1 }
+
+// 껍질 여러 겹을 차례로 깨야 하는 보스. 껍질마다 색이 있다(시트, 겉 → 속).
+// 껍질이 깨지면 다음 단계로 넘어가 잠시 무적 후 새 껍질이 생기고, 한동안 맞지 않으면 그 껍질의 처음 색까지 색이 되살아난다.
 public class BossEnemy : Enemy
 {
     public static BossEnemy Current { get; private set; }
@@ -26,6 +36,9 @@ public class BossEnemy : Enemy
     [SerializeField] private int _maxMinions = 8;
 
     private GameObject[] _minions;
+    private ColorType[] _shellColors;
+    private BossShot _shot = BossShot.Fan;
+    private BossType _type;
 
     private static readonly ColorType[] ShotColors =
     {
@@ -56,6 +69,11 @@ public class BossEnemy : Enemy
 
     public int ShellsLeft => _shellsLeft;
     public int ShellCount => _shellCount;
+    public BossType Type => _type;
+    // 지금 단계(첫 껍질이 0). 껍질이 깨질 때마다 하나씩 오른다.
+    public int Phase => Mathf.Clamp(_shellCount - _shellsLeft, 0, _shellCount - 1);
+    // 지금 껍질의 처음 색. 색 재생은 여기까지만 되살린다.
+    public ColorType ShellColor => _shellColors != null && Phase < _shellColors.Length && _shellColors[Phase] != ColorType.None ? _shellColors[Phase] : ColorType.White;
 
     public override int ScoreMultiplier => _shellCount;
     public override bool IsBoss => true;
@@ -88,6 +106,10 @@ public class BossEnemy : Enemy
         _summonTimer = _summonInterval * 0.5f;
         _maxMinions = settings.MaxMinions;
         _minions = settings.Minions;
+        _type = settings.Type;
+        _shellColors = settings.ShellColors;
+        _shot = settings.Shot;
+        ForceColor(ShellColor);
         if (settings.Scale > 0f && !Mathf.Approximately(settings.Scale, 1f)) ScaleBase(settings.Scale);
         CreateRings();
     }
@@ -199,7 +221,7 @@ public class BossEnemy : Enemy
         if (_shellsLeft <= 0) return false;
 
         DropOuterRing();
-        ForceColor(ColorType.White);
+        ForceColor(ShellColor);
         _invulnerableTimer = _shellInvulnerableTime;
         _fireTimer = Mathf.Min(_fireTimer, 1f);
         ShellBroken?.Invoke(_shellsLeft);
@@ -248,7 +270,8 @@ public class BossEnemy : Enemy
     private void UpdateRegen(float dt)
     {
         _sinceLastHit += dt;
-        if (_sinceLastHit < _regenDelay || CurrentColor == ColorType.White) return;
+        ColorType shell = ShellColor;
+        if (_sinceLastHit < _regenDelay || (CurrentColor & shell) == shell) return;
 
         _regenTimer -= dt;
         if (_regenTimer > 0f) return;
@@ -256,7 +279,7 @@ public class BossEnemy : Enemy
         _regenTimer = _regenInterval;
         foreach (ColorType primary in ColorTypeExtensions.Primaries)
         {
-            if (CurrentColor.Has(primary)) continue;
+            if (CurrentColor.Has(primary) || !shell.Has(primary)) continue;
             ForceColor(CurrentColor | primary);
             Juice.Sfx(SfxId.BossRegen);
             break;
@@ -274,7 +297,7 @@ public class BossEnemy : Enemy
         int phase = Mathf.Clamp(_shellCount - _shellsLeft, 0, 2);
         _fireTimer = _fireInterval * (1f - 0.2f * phase);
 
-        int bulletCount = 1 + phase * 2;
+        int bulletCount = _shot == BossShot.Aimed ? 1 : 1 + phase * 2;
         Vector2 aim = DirectionTo(_target, Vector2.down);
         float baseAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
 

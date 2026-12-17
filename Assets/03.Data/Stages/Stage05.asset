@@ -89,3 +89,6 @@ MonoBehaviour:
     Minions:
     - {fileID: 2729569105245499470, guid: 7c25dd6f4c3b2f648824933407c64588, type: 3}
     Scale: 0.8
+    Type: 1
+    ShellColors: 0300000007000000
+    Shot: 0

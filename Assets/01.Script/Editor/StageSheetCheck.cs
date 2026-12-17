@@ -114,6 +114,8 @@ public static class StageSheetCheck
                 if (StageSheetNames.EnemyElement.TryGetValue(minion, out string element)) Need(element, $"졸개 {minion}");
             }
             if (stage.Boss.SummonInterval > 0f) Need(StageSheetNames.Secondary, "졸개의 2차색");
+            // 흰 껍질은 원색 세 발로 깨므로 2차색 껍질과 함께 2차색을 배운 뒤에 쓴다(갑옷을 기다리지 않는다).
+            if (stage.Boss.ShellColors.Any(c => c != ColorType.White)) Need(StageSheetNames.Secondary, "보스의 2차색 껍질");
         }
         foreach (string m in missing) estimate.Errors.Add($"{m}를 소개 전에 씁니다(규칙 6).");
     }

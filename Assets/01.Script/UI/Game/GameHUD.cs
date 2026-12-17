@@ -277,7 +277,10 @@ public class GameHUD : MonoBehaviour
 
     private void HandleBossShellBroken(int shellsLeft)
     {
-        ShowToast($"껍질 파괴! 남은 껍질 {shellsLeft}");
+        // 껍질이 깨질 때마다 다음 단계로 넘어간다(GameDesign 6.1.1).
+        BossEnemy boss = BossEnemy.Current;
+        int phase = boss != null ? boss.ShellCount - shellsLeft + 1 : 0;
+        ShowToast(phase > 1 ? $"껍질 파괴! {phase}단계" : $"껍질 파괴! 남은 껍질 {shellsLeft}");
     }
 
     private void Update()

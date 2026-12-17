@@ -38,7 +38,7 @@ public static class StageSheetMarkdown
             if (s.Boss != null)
             {
                 StageSheet.Boss b = s.Boss;
-                sb.AppendLine($"- 보스 '{b.Name}': 껍질 {b.Shells}겹, 색 재생 {(b.Regen ? "있음" : "없음")}, 탄 {(b.FireInterval > 0f ? $"{b.FireInterval:0.##}초마다" : "없음")}, " +
+                sb.AppendLine($"- 보스 '{b.Name}'({b.TypeName}): 껍질 {b.Shells}겹({string.Join(" → ", b.ShellColors.Select(StageSheetNames.ColorName))}), 색 재생 {(b.Regen ? "있음" : "없음")}, 탄 {(b.FireInterval > 0f ? $"{b.ShotName} {b.FireInterval:0.##}초마다" : "없음")}, " +
                               $"졸개 {(b.SummonInterval > 0f ? $"{b.SummonInterval:0.##}초마다 2마리(최대 {b.MaxMinions}, {(b.Minions.Count > 0 ? string.Join("·", b.Minions) : "일반")})" : "없음")}, 크기 ×{b.Scale:0.##}");
             }
             if (e != null)

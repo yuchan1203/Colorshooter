@@ -128,3 +128,6 @@ MonoBehaviour:
     MaxMinions: 8
     Minions: []
     Scale: 1
+    Type: 0
+    ShellColors: 
+    Shot: 0

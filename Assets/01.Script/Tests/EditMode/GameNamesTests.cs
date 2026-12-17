@@ -40,6 +40,8 @@ public class GameNamesTests
         AssertSameNames(StageSheetNames.Modes.Keys, ListColumn(path, "모드"), "모드");
         AssertSameNames(GameNames.Items.Keys, ListColumn(path, "아이템"), "아이템");
         AssertSameNames(GameNames.Elements, ListColumn(path, "소개 요소"), "소개 요소");
+        AssertSameNames(GameNames.Bosses.Keys, ListColumn(path, "보스 종류"), "보스 종류");
+        AssertSameNames(StageSheetNames.BossShots.Keys, ListColumn(path, "탄 종류"), "탄 종류");
     }
 
     [Test]

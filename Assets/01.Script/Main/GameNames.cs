@@ -19,6 +19,15 @@ public static class GameNames
         { "돌진", EnemyKind.Diver }, { "쌍둥이", EnemyKind.Twin }, { "보스", EnemyKind.Boss }, { "먹보", EnemyKind.Glutton }
     };
 
+    // 보스 10종(GameDesign 6.1.1). 스테이지 시트 보스 시트의 '보스 종류' 칸.
+    public static readonly Dictionary<string, BossType> Bosses = new Dictionary<string, BossType>
+    {
+        { "대왕 슬라임", BossType.BigSlime }, { "해변의 수문장", BossType.Beach }, { "대왕 사격 슬라임", BossType.BigShooter },
+        { "초원의 수문장", BossType.Meadow }, { "대왕 양파 슬라임", BossType.BigOnion }, { "언덕의 수문장", BossType.Hill },
+        { "대왕 순간이동 슬라임", BossType.BigTeleport }, { "밤하늘의 수문장", BossType.Night },
+        { "대왕 애벌레 슬라임", BossType.BigCaterpillar }, { "무지개의 주인", BossType.Rainbow }
+    };
+
     // 폐기해 더 나오지 않는 적 종류. enum 값은 지우지 않고(데이터에 숫자로 저장된다) 여기 더하며, 이름 표와 목록 시트에서는 뺀다.
     // 종류별 처치 목표(A11)의 대상에서 빠진다.
     public static readonly HashSet<EnemyKind> RetiredEnemies = new HashSet<EnemyKind>();

@@ -162,6 +162,9 @@ public static class StageSheetImporter
             MaxMinions = stage.Boss.MaxMinions,
             Minions = stage.Boss.Minions.Select(m => LoadPrefab(StageSheetNames.Enemies[m].Prefab)).ToArray(),
             Scale = stage.Boss.Scale,
+            Type = stage.Boss.Type,
+            ShellColors = stage.Boss.ShellColors.ToArray(),
+            Shot = stage.Boss.Shot,
         };
     }
 

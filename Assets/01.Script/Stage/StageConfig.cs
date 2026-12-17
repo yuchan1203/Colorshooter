@@ -60,6 +60,9 @@ public class BossSettings
     public int MaxMinions = 8;
     public GameObject[] Minions;          // 졸개 프리팹(무작위로 고른다). 비면 일반 적
     public float Scale = 1f;              // 프리팹 크기에 곱한다
+    public BossType Type;                 // 보스 10종 중 무엇인지(그림·고유 패턴, GameDesign 6.1.1)
+    public ColorType[] ShellColors;       // 껍질마다의 색(겉 → 속). 비면 흰색
+    public BossShot Shot;                 // 탄 모양(부채꼴·조준탄)
 }
 
 // 스테이지 데이터. Docs/Stages.xlsx에서 StageSheetImporter가 만든다. 에셋을 손으로 고치지 않는다.

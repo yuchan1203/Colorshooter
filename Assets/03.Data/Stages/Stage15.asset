@@ -80,3 +80,6 @@ MonoBehaviour:
     - {fileID: 2729569105245499470, guid: af234dc58d672ea44990cb8468d2d337, type: 3}
     - {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
     Scale: 0.92
+    Type: 5
+    ShellColors: 060000000500000007000000
+    Shot: 0

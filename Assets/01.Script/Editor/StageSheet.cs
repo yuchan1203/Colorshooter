@@ -63,6 +63,11 @@ public static class StageSheet
         public int MaxMinions;
         public List<string> Minions = new List<string>();
         public float Scale = 1f;
+        public string TypeName;
+        public BossType Type;
+        public List<ColorType> ShellColors = new List<ColorType>();
+        public string ShotName = string.Empty;
+        public BossShot Shot;
     }
 
     // 헤더 이름으로 칸을 찾는 행 읽기 도우미
@@ -227,7 +232,7 @@ public static class StageSheet
     private static Dictionary<string, Boss> ReadBosses(Dictionary<string, List<string[]>> sheets, List<string> errors)
     {
         Dictionary<string, Boss> result = new Dictionary<string, Boss>();
-        foreach (Row row in Rows(sheets, BossSheetName, errors, "이름", "껍질", "색 재생", "탄 간격", "소환 간격", "최대 졸개", "졸개 종류", "크기"))
+        foreach (Row row in Rows(sheets, BossSheetName, errors, "이름", "껍질", "색 재생", "탄 간격", "소환 간격", "최대 졸개", "졸개 종류", "크기", "보스 종류", "껍질 색", "탄 종류"))
         {
             string name = row.Text("이름");
             if (name.Length == 0 || result.ContainsKey(name))
@@ -246,6 +251,15 @@ public static class StageSheet
                 Scale = row.Float("크기", 1f, 0.1f, required: true),
             };
             if (boss.Shells > 3) row.Error("껍질은 3겹까지입니다.");
+            boss.TypeName = row.Text("보스 종류");
+            if (!GameNames.Bosses.TryGetValue(boss.TypeName, out boss.Type)) row.Error($"보스 종류 '{boss.TypeName}'을 모릅니다.");
+            boss.ShellColors = row.Names("껍질 색", StageSheetNames.Colors);
+            if (boss.ShellColors.Count != boss.Shells) row.Error($"껍질 색은 껍질 수({boss.Shells})만큼 겉에서 속 순서로 적습니다({boss.ShellColors.Count}개).");
+            if (boss.ShellColors.Any(c => c.BitCount() < 2)) row.Error("껍질 색은 2차색이나 흰색만 씁니다(원색 껍질은 한 발에 깨진다).");
+            boss.ShotName = row.Text("탄 종류");
+            if (boss.ShotName.Length > 0 && !StageSheetNames.BossShots.TryGetValue(boss.ShotName, out boss.Shot)) row.Error($"탄 종류 '{boss.ShotName}'을 모릅니다.");
+            if (boss.FireInterval > 0f && boss.ShotName.Length == 0) row.Error("탄을 쏘면(탄 간격 > 0) 탄 종류를 적습니다.");
+            if (boss.FireInterval <= 0f && boss.ShotName.Length > 0) row.Error("탄 간격이 0이면 탄 종류를 비웁니다.");
             foreach (string minion in row.List("졸개 종류"))
             {
                 if (!StageSheetNames.Enemies.ContainsKey(minion) || StageSheetNames.Enemies[minion].Kind == EnemyKind.Boss)

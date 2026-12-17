@@ -13,6 +13,11 @@ public static class StageSheetNames
         { NewGimmick, StageKind.NewGimmick }, { Normal, StageKind.Normal }, { Boss, StageKind.Boss }
     };
 
+    public static readonly Dictionary<string, BossShot> BossShots = new Dictionary<string, BossShot>
+    {
+        { "부채꼴", BossShot.Fan }, { "조준탄", BossShot.Aimed }
+    };
+
     public static readonly Dictionary<string, HitMode> Modes = new Dictionary<string, HitMode>
     {
         { "안전", HitMode.Safe }, { "토글", HitMode.Toggle }
