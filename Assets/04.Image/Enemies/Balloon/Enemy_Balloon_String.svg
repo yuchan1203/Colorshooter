@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="44" viewBox="-10 -22 20 44">
+  <!-- 풍선 슬라임의 줄(색이 바뀌지 않는다). 원점이 줄 가운데. -->
+  <path d="M 0 -20 C 6 -12 -6 -4 0 4 C 6 12 -4 16 0 20" fill="none" stroke="#151c30" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

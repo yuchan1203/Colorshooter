@@ -57,6 +57,18 @@ MonoBehaviour:
     _rings: 0
     _scale: 1
     _bossType: 0
+  - _id: Balloon
+    _kind: 14
+    _name: "\uD48D\uC120 \uC2AC\uB77C\uC784"
+    _color: 2
+    _description: "\uBCFC\uC744 \uBD80\uD480\uB824 \uC0C9\uC744 \uD558\uB098\uC529
+      \uC0BC\uD0A4\uB294 \uC2AC\uB77C\uC784. \uC0BC\uD0AC\uC218\uB85D \uCEE4\uC9C0\uACE0
+      \uB9DE\uD600\uC57C \uD560 \uC0C9\uB3C4 \uB298\uC5B4\uB098\uB2C8 \uBE68\uB9AC
+      \uC7A1\uC73C\uC138\uC694."
+    _bossName: 
+    _rings: 0
+    _scale: 1
+    _bossType: 0
   - _id: Absorber
     _kind: 4
     _name: "\uD761\uC218 \uC2AC\uB77C\uC784"

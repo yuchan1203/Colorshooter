@@ -17,6 +17,8 @@ public class CodexConfig : ScriptableObject
             "바퀴를 타고 쌩 내려오는 작은 슬라임. 작고 빨라서 먼저 노려 맞혀야 해요."),
         new CodexPage("ZigZag", EnemyKind.ZigZag, "지그재그 슬라임", ColorType.Blue,
             "지느러미를 펄럭이며 양쪽 벽에 통통 튕겨 내려와요. 움직일 자리를 미리 보고 쏘세요."),
+        new CodexPage("Balloon", EnemyKind.Balloon, "풍선 슬라임", ColorType.Green,
+            "볼을 부풀려 색을 하나씩 삼키는 슬라임. 삼킬수록 커지고 맞혀야 할 색도 늘어나니 빨리 잡으세요."),
         new CodexPage("Absorber", EnemyKind.Absorber, "흡수 슬라임", ColorType.Blue,
             "입을 벌렸다 다물었다 하는 슬라임. 입을 벌리고 있을 때 틀린 색을 맞으면 두 가지 색을 한꺼번에 삼켜요. 두 가지 색 이상을 품으면 입을 꼭 다물어요."),
         new CodexPage("Glutton", EnemyKind.Glutton, "먹보 슬라임", ColorType.Red,

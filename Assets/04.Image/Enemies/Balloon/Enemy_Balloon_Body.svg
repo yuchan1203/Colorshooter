@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 몸통: 흰 바탕에 아래쪽 음영(회색). 게임에서 현재 색을 곱한다. 풍선 슬라임: 둥근 몸 아래 매듭. -->
+  <defs><clipPath id="b0"><path d="M 0 -42 C 24 -42 40 -24 40 -2 C 40 20 24 34 6 36 L 8 42 L -8 42 L -6 36 C -24 34 -40 20 -40 -2 C -40 -24 -24 -42 0 -42 Z"/></clipPath></defs>
+  <path d="M 0 -42 C 24 -42 40 -24 40 -2 C 40 20 24 34 6 36 L 8 42 L -8 42 L -6 36 C -24 34 -40 20 -40 -2 C -40 -24 -24 -42 0 -42 Z" fill="#ffffff"/>
+  <g clip-path="url(#b0)"><ellipse cx="0" cy="60" rx="85" ry="38" fill="#000000" fill-opacity="0.2"/></g>
+</svg>
