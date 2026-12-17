@@ -829,3 +829,20 @@ MonoBehaviour:
       Offset: {x: 0, y: 0.55}
       Order: -1
       AutoAttach: 1
+  - Kind: 18
+    ForBoss: 0
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: 5872662e7c4cf6a42b8a493e59672a67, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: f66abfc1cc422c042af06f222eb358fe, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 4c434e0937d7fa141aa2479216340681, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: c61001ac9cdc3e445811d77d8c942532, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.45, y: 0.4}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Wisp
+      Sprite: {fileID: 3286163911610860551, guid: 6f20255c44081924b9b260f0295420fd, type: 3}
+      Offset: {x: 0, y: 0.05}
+      Order: -1
+      AutoAttach: 1
