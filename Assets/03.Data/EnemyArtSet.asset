@@ -707,6 +707,63 @@ MonoBehaviour:
       Offset: {x: 0.12, y: 0.46}
       Order: 3
       AutoAttach: 1
+  - Kind: 5
+    ForBoss: 1
+    Boss: 8
+    Body: {fileID: 3286163911610860551, guid: 03b5159614f9fcf4fb189c37dedc467f, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 8a884bebbfa28b44ebb8534be25a4622, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 49e1ca63931f4204196a918b809c2ff0, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: a05ad9122f2c4cd42a2cf0fe61e57a17, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.4, y: 0.4}
+    ShadowOffset: 0.89
+    ShadowScale: 1.07
+    Parts:
+    - Name: Ring1
+      Sprite: {fileID: 3286163911610860551, guid: f3462ef3e6cfbcb408a88f8066eec237, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring2
+      Sprite: {fileID: 3286163911610860551, guid: 6c5bd4c0fe42d6e459407b48ea0e600e, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring3
+      Sprite: {fileID: 3286163911610860551, guid: a85971dd78085a24b823619a21cbd57d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Spark
+      Sprite: {fileID: 3286163911610860551, guid: 8eed97e8b90580949a3312cc4941460d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 0
+    - Name: Seg1
+      Sprite: {fileID: 3286163911610860551, guid: 5e2495e75bcf550499bc87b0f7958108, type: 3}
+      Offset: {x: 0.38, y: 0.2}
+      Order: -1
+      AutoAttach: 1
+    - Name: Seg2
+      Sprite: {fileID: 3286163911610860551, guid: 5e2495e75bcf550499bc87b0f7958108, type: 3}
+      Offset: {x: 0.02, y: 0.38}
+      Order: -2
+      AutoAttach: 1
+    - Name: Seg3
+      Sprite: {fileID: 3286163911610860551, guid: 5e2495e75bcf550499bc87b0f7958108, type: 3}
+      Offset: {x: -0.36, y: 0.5}
+      Order: -3
+      AutoAttach: 1
+    - Name: Face
+      Sprite: {fileID: 3286163911610860551, guid: f12e3731a72ac544abc0c75eda294f7d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 1
+    - Name: Crown
+      Sprite: {fileID: 3286163911610860551, guid: 25dc6c12a273a354ea21aad6f58f80e2, type: 3}
+      Offset: {x: 0, y: 0.42}
+      Order: 4
+      AutoAttach: 1
   - Kind: 12
     ForBoss: 0
     Boss: 0

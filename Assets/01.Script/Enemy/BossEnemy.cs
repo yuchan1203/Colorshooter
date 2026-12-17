@@ -34,6 +34,7 @@ public class BossEnemy : Enemy
     [SerializeField] private float _shellInvulnerableTime = 1.2f;
     [SerializeField] private float _summonInterval = 7f;
     [SerializeField] private int _maxMinions = 8;
+    [SerializeField] private GameObject _dropPrefab;   // 대왕 애벌레가 껍질이 깨질 때 떨어뜨리는 애벌레
 
     private GameObject[] _minions;
     private ColorType[] _shellColors;
@@ -79,6 +80,8 @@ public class BossEnemy : Enemy
     // 지금 단계(첫 껍질이 0). 껍질이 깨질 때마다 하나씩 오른다.
     public int Phase => Mathf.Clamp(_shellCount - _shellsLeft, 0, _shellCount - 1);
     // 지금 껍질의 처음 색. 색 재생은 여기까지만 되살린다.
+    public GameObject DropPrefab => _dropPrefab;
+
     public ColorType ShellColor => _shellColors != null && Phase < _shellColors.Length && _shellColors[Phase] != ColorType.None ? _shellColors[Phase] : ColorType.White;
 
     // 다음 껍질의 색. 마지막 껍질이면 None(대왕 양파가 배에 비춰 미리 보인다).

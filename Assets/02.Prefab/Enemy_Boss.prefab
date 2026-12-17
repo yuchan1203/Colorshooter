@@ -199,3 +199,4 @@ MonoBehaviour:
   _shellInvulnerableTime: 1.2
   _summonInterval: 7
   _maxMinions: 8
+  _dropPrefab: {fileID: 2729569105245499470, guid: d4db6e621097a2040ab563cc40becc26, type: 3}

@@ -16,6 +16,7 @@ public abstract class BossPattern
             BossType.Rainbow => new RainbowPattern(),
             BossType.BigTeleport => new BigTeleportPattern(),
             BossType.BigOnion => new BigOnionPattern(),
+            BossType.BigCaterpillar => new BigCaterpillarPattern(),
             _ => null
         };
         pattern?.Attach(boss);
