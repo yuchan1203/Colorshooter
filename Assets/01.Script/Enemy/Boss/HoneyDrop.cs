@@ -90,6 +90,13 @@ public class HoneyDrop : MonoBehaviour
         SetColor(next);
     }
 
+    // 터뜨리며 지운다(무지개의 주인이 다음 단계로 넘어갈 때).
+    public void Retire()
+    {
+        if (Alive) Juice.BulletCancel(transform.position, CurrentColor);
+        Destroy(gameObject);
+    }
+
     private void Update()
     {
         if (_boss == null || !_boss.IsInPlay)

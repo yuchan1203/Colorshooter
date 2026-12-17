@@ -53,6 +53,7 @@ public class BossEnemy : Enemy
     private float _swayTime;
     private float _fireTimer;
     private float _regenTimer;
+    private bool _sheetRegen = true;
     private float _summonTimer;
     private float _invulnerableTimer;
     private float _sinceLastHit;
@@ -100,7 +101,7 @@ public class BossEnemy : Enemy
 
         _shellCount = Mathf.Clamp(settings.Shells, 1, MaxRings);
         _shellsLeft = _shellCount;
-        if (!settings.Regen) _regenDelay = float.PositiveInfinity;
+        _sheetRegen = settings.Regen;
         _fireInterval = settings.FireInterval;
         _fireTimer = _fireInterval;
         _summonInterval = settings.SummonInterval;
@@ -290,6 +291,8 @@ public class BossEnemy : Enemy
     private void UpdateRegen(float dt)
     {
         _sinceLastHit += dt;
+        bool regen = _pattern != null ? _pattern.Regen(_sheetRegen) : _sheetRegen;
+        if (!regen) return;
         ColorType shell = ShellColor;
         if (_sinceLastHit < _regenDelay || (CurrentColor & shell) == shell) return;
 

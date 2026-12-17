@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="110" viewBox="-80 -55 160 110">
+  <!-- 무지개의 주인 몸 뒤의 프리즘 날개 한 쌍(색이 바뀌지 않는다). 원점이 몸통 가운데, 몸 양옆으로 펼친다. -->
+  <g stroke="#151c30" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M -30 -6 L -76 -44 L -66 -4 Z" fill="#bfe9ff"/>
+    <path d="M -30 -6 L -66 -4 L -74 26 Z" fill="#ffd6f2"/>
+    <path d="M -30 4 L -74 26 L -50 34 Z" fill="#fff2b0"/>
+    <path d="M 30 -6 L 76 -44 L 66 -4 Z" fill="#bfe9ff"/>
+    <path d="M 30 -6 L 66 -4 L 74 26 Z" fill="#ffd6f2"/>
+    <path d="M 30 4 L 74 26 L 50 34 Z" fill="#fff2b0"/>
+  </g>
+  <g fill="#ffffff" fill-opacity="0.8"><path d="M -62 -30 L -56 -10 L -52 -12 Z"/><path d="M 62 -30 L 56 -10 L 52 -12 Z"/></g>
+</svg>

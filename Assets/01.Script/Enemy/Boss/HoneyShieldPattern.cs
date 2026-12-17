@@ -15,4 +15,12 @@ public class HoneyShieldPattern : BossPattern
         }
         return false;
     }
+
+    public override void Stop()
+    {
+        if (_drops == null) return;
+        foreach (HoneyDrop drop in _drops)
+            if (drop != null) drop.Retire();
+        _drops = null;
+    }
 }

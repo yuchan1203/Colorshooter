@@ -531,3 +531,70 @@ MonoBehaviour:
       Offset: {x: 0, y: 0}
       Order: 0
       AutoAttach: 0
+  - Kind: 5
+    ForBoss: 1
+    Boss: 9
+    Body: {fileID: 3286163911610860551, guid: 848295725b569a74996d1d47330a92cd, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: c1e34009350813f4cab357f4b62a524a, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 2810772f6e7996640ae9d80a8d25300e, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: af432dc183c872b46adf17b29cf17d9f, type: 3}
+    HitCenter: {x: 0, y: 0.01}
+    HitRadius: {x: 0.44, y: 0.44}
+    ShadowOffset: 0.89
+    ShadowScale: 1.07
+    Parts:
+    - Name: Ring1
+      Sprite: {fileID: 3286163911610860551, guid: f3462ef3e6cfbcb408a88f8066eec237, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring2
+      Sprite: {fileID: 3286163911610860551, guid: 6c5bd4c0fe42d6e459407b48ea0e600e, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring3
+      Sprite: {fileID: 3286163911610860551, guid: a85971dd78085a24b823619a21cbd57d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Spark
+      Sprite: {fileID: 3286163911610860551, guid: 8eed97e8b90580949a3312cc4941460d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 0
+    - Name: Wings
+      Sprite: {fileID: 3286163911610860551, guid: 6509246805210df43910e9a38ab452c4, type: 3}
+      Offset: {x: 0, y: 0.02}
+      Order: -3
+      AutoAttach: 1
+    - Name: Crown
+      Sprite: {fileID: 3286163911610860551, guid: 53bebefa65e181c45a5b1ce5a51cc769, type: 3}
+      Offset: {x: 0, y: 0.5}
+      Order: 3
+      AutoAttach: 1
+    - Name: SeedBody
+      Sprite: {fileID: 3286163911610860551, guid: 141acd72e75c470498645f293c46fbd6, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 0
+      AutoAttach: 0
+    - Name: SeedPattern
+      Sprite: {fileID: 3286163911610860551, guid: 4e64d20e265828748a72d995ea2237be, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 2
+      AutoAttach: 0
+    - Name: HoneyBody
+      Sprite: {fileID: 3286163911610860551, guid: 8ebd0604e333017409ada5bceb509059, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 0
+      AutoAttach: 0
+    - Name: HoneyPattern
+      Sprite: {fileID: 3286163911610860551, guid: fc0afb7d8efbaa747bdbb1123e8241ba, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 2
+      AutoAttach: 0
+    - Name: Star
+      Sprite: {fileID: 3286163911610860551, guid: 957154d4ccaa58741b91286d26373eba, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 0
+      AutoAttach: 0

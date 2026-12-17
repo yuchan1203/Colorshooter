@@ -13,14 +13,17 @@ public abstract class BossPattern
             BossType.Meadow => new SeedPlantPattern(),
             BossType.Hill => new HoneyShieldPattern(),
             BossType.Night => new StarLaserPattern(),
+            BossType.Rainbow => new RainbowPattern(),
             _ => null
         };
-        if (pattern != null) pattern.Boss = boss;
+        pattern?.Attach(boss);
         return pattern;
     }
 
     // 껍질이 깨졌다(남은 껍질이 있을 때만). true를 돌려주면 껍질 직후의 무적을 주지 않는다.
     public virtual bool OnShellBroken() => false;
+
+    public void Attach(BossEnemy boss) => Boss = boss;
 
     // 이번 프레임의 움직임을 패턴이 맡으면 true(그동안 흔들기·색 재생·탄·소환을 쉰다). dt는 적 시계.
     public virtual bool Move(float dt) => false;
@@ -30,6 +33,12 @@ public abstract class BossPattern
 
     // 졸개를 부른 직후(자리·씨앗 등).
     public virtual void OnMinionSpawned(Enemy minion, int index) { }
+
+    // 색 재생을 할지. sheet는 시트의 색 재생 칸이다.
+    public virtual bool Regen(bool sheet) => sheet;
+
+    // 다른 패턴에 맡길 때(무지개의 주인) 이 패턴을 끝낸다.
+    public virtual void Stop() { }
 
     // 탄이 나가는 자리(월드). 기본은 보스 가운데다.
     public virtual UnityEngine.Vector2 FireOrigin() => Boss.transform.position;
