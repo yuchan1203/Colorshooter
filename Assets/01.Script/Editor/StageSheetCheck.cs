@@ -122,7 +122,7 @@ public static class StageSheetCheck
     {
         int bits = color.BitCount();
         if (bits == 2) need(StageSheetNames.Secondary, StageSheetNames.ColorName(color));
-        if (bits == 3) need("흰색 엘리트", "흰색");
+        if (bits == 3) need("갑옷", "흰색");
     }
 
     private static void NeedItem(ItemType item, Action<string, string> need)
@@ -179,7 +179,9 @@ public static class StageSheetCheck
         return wave.Formations.Count > 0 && wave.Formations.Min(f => f.Slots.Count) >= comboGoal;
     }
 
-    private static bool IsSlow(StageSheet.Wave wave) => StageSheetNames.Enemies.TryGetValue(wave.Enemy, out var e) && e.Slow;
+    // 느린 적(규칙 3): 엘리트 전부와 따로 표시한 종류(돌진 등)
+    private static bool IsSlow(StageSheet.Wave wave) =>
+        StageSheetNames.Enemies.TryGetValue(wave.Enemy, out var e) && (e.Slow || e.Kind.Grade() == EnemyGrade.Elite);
 
     private static bool IsBoss(StageSheet.Wave wave) => StageSheetNames.Enemies.TryGetValue(wave.Enemy, out var e) && e.Kind == EnemyKind.Boss;
 

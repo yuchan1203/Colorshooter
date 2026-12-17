@@ -3,7 +3,7 @@ public enum EnemyKind
 {
     Normal = 0,
     ZigZag = 1,
-    Elite = 2,
+    Elite = 2,      // 갑옷 슬라임(2026-12-17 흰색 엘리트에서 이름만 바꿈)
     Shooter = 3,
     // Absorber부터는 웨이브의 PrefabOverride로 프리팹을 지정한다.
     Absorber = 4,
@@ -13,4 +13,32 @@ public enum EnemyKind
     Medic = 8,
     Diver = 9,
     Twin = 10
+}
+
+// 적 등급(GameDesign 6.1). 종류마다 하나로 정해져 따로 저장하지 않는다.
+public enum EnemyGrade
+{
+    Normal = 0,
+    Elite = 1,
+    Boss = 2
+}
+
+public static class EnemyKindExtensions
+{
+    // 종류의 등급. 새 종류는 여기 한 줄을 더한다(빠지면 일반이다).
+    public static EnemyGrade Grade(this EnemyKind kind)
+    {
+        switch (kind)
+        {
+            case EnemyKind.Boss:
+                return EnemyGrade.Boss;
+            case EnemyKind.Elite:
+            case EnemyKind.Shooter:
+            case EnemyKind.Twin:
+            case EnemyKind.Medic:
+                return EnemyGrade.Elite;
+            default:
+                return EnemyGrade.Normal;
+        }
+    }
 }

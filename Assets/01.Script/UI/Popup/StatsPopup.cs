@@ -52,6 +52,7 @@ public class StatsPopup : ListPopup
                 Rows = new[]
                 {
                     R("누적 처치", () => Stats().TotalKills.ToString("N0")),
+                    R("엘리트 처치", () => EliteKills(Stats()).ToString("N0")),
                     R("최고 콤보", () => Stats().MaxCombo.ToString("N0")),
                     R("적 탄 상쇄", () => Stats().BulletsCancelled.ToString("N0")),
                     R("아이템 획득", () => Stats().ItemsCollected.ToString("N0")),
@@ -84,6 +85,18 @@ public class StatsPopup : ListPopup
     private static Row R(string label, Func<string> value) => new Row { Label = label, Value = value };
 
     // 1시간 이상이면 "h시간 m분", 그보다 짧으면 "m분".
+    // 엘리트 등급 종류의 처치 수 합(GameDesign 8.5). 종류별 처치 수에서 센다.
+    private static int EliteKills(StatsData stats)
+    {
+        int[] kills = stats.KillsByKind;
+        int total = 0;
+        for (int i = 0; kills != null && i < kills.Length; i++)
+        {
+            if (((EnemyKind)i).Grade() == EnemyGrade.Elite) total += kills[i];
+        }
+        return total;
+    }
+
     public static string FormatPlayTime(float seconds)
     {
         int totalMinutes = Mathf.FloorToInt(Mathf.Max(0f, seconds) / 60f);

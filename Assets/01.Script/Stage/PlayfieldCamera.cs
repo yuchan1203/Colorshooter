@@ -9,7 +9,7 @@ public class PlayfieldCamera : MonoBehaviour
 {
     public const float FieldTop = 5f;
     public const float FieldBottom = -5f;
-    // 늘 보여야 하는 폭(적 스폰 범위 ±1.8 + 흰색 엘리트 몸 + 여유). 플레이어 좌우 이동도 이 안이다.
+    // 늘 보여야 하는 폭(적 스폰 범위 ±1.8 + 갑옷 슬라임 몸 + 여유). 플레이어 좌우 이동도 이 안이다.
     public const float MinWidth = 5.2f;
     public const float FieldHalfWidth = MinWidth * 0.5f;
 

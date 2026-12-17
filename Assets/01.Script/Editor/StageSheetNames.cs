@@ -29,7 +29,7 @@ public static class StageSheetNames
         public EnemyKind Kind;
         public string Prefab;      // 02.Prefab 안의 이름
         public bool Override;      // PrefabOverride로 넣는지
-        public bool Slow;          // 오래 머물거나 여러 번 맞혀야 하는 적(규칙 3)
+        public bool Slow;          // 오래 머물거나 여러 번 맞혀야 하는 적(규칙 3). 엘리트는 표시하지 않아도 느린 적이다
     }
 
     public static readonly Dictionary<EnemyKind, EnemyEntry> Prefabs = new Dictionary<EnemyKind, EnemyEntry>

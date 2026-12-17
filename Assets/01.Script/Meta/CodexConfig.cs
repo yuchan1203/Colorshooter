@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 도감 페이지 목록(GameDesign 8.11). 03.Data/CodexConfig에서 조정하고 GameAssets에 연결한다. 목록 순서가 페이지 순서다.
+// 등급(일반·엘리트·보스)마다 이어 두고, 등급 안에서는 처음 나오는 순서다.
 // 새 적이나 보스를 더하면 페이지도 더해야 한다(CodexTests가 확인한다). Id는 저장 키라 바꾸지 않는다.
 [CreateAssetMenu(menuName = "ColorShooter/Codex Config", fileName = "CodexConfig")]
 public class CodexConfig : ScriptableObject
@@ -12,10 +13,6 @@ public class CodexConfig : ScriptableObject
             "색을 삼키고 곧장 내려오는 가장 흔한 슬라임. 몸과 같은 색을 맞히면 색이 빠져요."),
         new CodexPage("ZigZag", EnemyKind.ZigZag, "지그재그 슬라임", ColorType.Blue,
             "지느러미를 펄럭이며 양쪽 벽에 통통 튕겨 내려와요. 움직일 자리를 미리 보고 쏘세요."),
-        new CodexPage("Elite", EnemyKind.Elite, "흰색 엘리트", ColorType.White,
-            "세 가지 색을 모두 삼킨 갑옷 슬라임. 빨강, 초록, 파랑을 모두 맞혀야 하고 부딪히면 두 배로 아파요."),
-        new CodexPage("Shooter", EnemyKind.Shooter, "사격 슬라임", ColorType.Red,
-            "위쪽에 멈춰 서서 자기 몸 색의 탄을 쏴요. 날아오는 탄도 같은 색으로 맞히면 사라져요."),
         new CodexPage("Absorber", EnemyKind.Absorber, "흡수 슬라임", ColorType.Magenta,
             "입이 아주 큰 먹보 슬라임. 틀린 색을 맞으면 두 가지 색을 한꺼번에 삼켜요."),
         new CodexPage("Splitter", EnemyKind.Splitter, "분열 슬라임", ColorType.Yellow,
@@ -24,6 +21,10 @@ public class CodexConfig : ScriptableObject
             "잠시 뒤면 몸 색이 바뀌는 변덕쟁이. 몸을 떨면 곧 색이 바뀐다는 신호예요."),
         new CodexPage("Diver", EnemyKind.Diver, "돌진 슬라임", ColorType.Red,
             "붉은 점선으로 겨눈 뒤 뿔을 앞세워 빠르게 돌진해요. 점선이 멈추면 옆으로 피하세요."),
+        new CodexPage("Elite", EnemyKind.Elite, "갑옷 슬라임", ColorType.White,
+            "세 가지 색을 모두 삼킨 갑옷 슬라임. 빨강, 초록, 파랑을 모두 맞혀야 하고 부딪히면 두 배로 아파요."),
+        new CodexPage("Shooter", EnemyKind.Shooter, "사격 슬라임", ColorType.Red,
+            "위쪽에 멈춰 서서 자기 몸 색의 탄을 쏴요. 날아오는 탄도 같은 색으로 맞히면 사라져요."),
         new CodexPage("Twin", EnemyKind.Twin, "쌍둥이 슬라임", ColorType.Magenta,
             "선으로 이어진 하트 반쪽 두 마리. 한쪽이 맞은 색은 다른 쪽에도 똑같이 전해져요."),
         new CodexPage("Medic", EnemyKind.Medic, "힐러 슬라임", ColorType.Green,

@@ -67,7 +67,8 @@ public abstract class Enemy : MonoBehaviour
     public float SpawnY { get; private set; }
     public float HoverAge { get; private set; } = -1f;
 
-    public virtual int ScoreMultiplier => 1;
+    // 엘리트는 점수 2배(GameDesign 6.1). 보스는 따로 정한다.
+    public virtual int ScoreMultiplier => Kind.Grade() == EnemyGrade.Elite ? 2 : 1;
 
     // 보스 판정은 이것 하나로 한다(점수 배율·껍질 수와 상관없이).
     public virtual bool IsBoss => false;

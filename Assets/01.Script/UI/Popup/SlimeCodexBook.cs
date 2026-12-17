@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 슬라임 도감 탭(GameDesign 8.11). 페이지는 CodexConfig 순서이고, 분류는 일반 슬라임과 보스다.
+// 슬라임 도감(GameDesign 8.11). 페이지는 CodexConfig 순서이고, 분류는 적 등급(일반·엘리트·보스, 6.1)이다.
+// 한 등급의 페이지는 CodexConfig에서 이어져 있어야 한 묶음이 된다(CodexTests가 확인한다).
 public sealed class SlimeCodexBook : CodexBook
 {
     private const float PictureUnit = 280f;   // 1유닛의 화면 크기(px)
     private const float MiniArtRatio = 0.69f; // 미니 아이콘 판에 대한 그림의 긴 변
-    private const int Boss = 1;
 
     private static IReadOnlyList<CodexPage> Pages => CodexConfig.Instance.Pages;
 
@@ -32,14 +32,24 @@ public sealed class SlimeCodexBook : CodexBook
         CodexPicture.Build(parent, codexPage, size * MiniArtRatio / CodexPicture.Extent(codexPage, rings: false), silhouette, rings: false);
     }
 
-    public override int Group(int page) => Pages[page].Kind == EnemyKind.Boss ? Boss : 0;
-    public override string GroupName(int group) => group == Boss ? "보스" : "일반";
+    public override int Group(int page) => (int)Pages[page].Kind.Grade();
+    public override string GroupName(int group) => GameNames.GradeName((EnemyGrade)group);
 
-    // 일반은 메뉴 색, 보스는 위험 색 판(GameDesign 7.3 색 역할)
+    // 일반은 메뉴 색, 엘리트는 보상 색, 보스는 위험 색 판(GameDesign 8.11, 7.3 색 역할)
     public override CodexTag Tag(int page)
     {
-        UIRoleColors colors = GameAssets.UIPalette.Get(Group(page) == Boss ? UIRole.Danger : UIRole.Menu);
+        UIRoleColors colors = GameAssets.UIPalette.Get(TagRole((EnemyGrade)Group(page)));
         return new CodexTag(GroupName(Group(page)), colors.Fill, colors.Edge, colors.Text);
+    }
+
+    private static UIRole TagRole(EnemyGrade grade)
+    {
+        switch (grade)
+        {
+            case EnemyGrade.Elite: return UIRole.Reward;
+            case EnemyGrade.Boss: return UIRole.Danger;
+            default: return UIRole.Menu;
+        }
     }
 
     public override bool Claim(int page) => CodexTracker.Claim(Pages[page].Id);

@@ -33,27 +33,6 @@ MonoBehaviour:
     _bossName: 
     _rings: 0
     _scale: 1
-  - _id: Elite
-    _kind: 2
-    _name: "\uD770\uC0C9 \uC5D8\uB9AC\uD2B8"
-    _color: 7
-    _description: "\uC138 \uAC00\uC9C0 \uC0C9\uC744 \uBAA8\uB450 \uC0BC\uD0A8 \uAC11\uC637
-      \uC2AC\uB77C\uC784. \uBE68\uAC15, \uCD08\uB85D, \uD30C\uB791\uC744 \uBAA8\uB450
-      \uB9DE\uD600\uC57C \uD558\uACE0 \uBD80\uB52A\uD788\uBA74 \uB450 \uBC30\uB85C
-      \uC544\uD30C\uC694."
-    _bossName: 
-    _rings: 0
-    _scale: 1
-  - _id: Shooter
-    _kind: 3
-    _name: "\uC0AC\uACA9 \uC2AC\uB77C\uC784"
-    _color: 1
-    _description: "\uC704\uCABD\uC5D0 \uBA48\uCDB0 \uC11C\uC11C \uC790\uAE30 \uBAB8
-      \uC0C9\uC758 \uD0C4\uC744 \uC3F4\uC694. \uB0A0\uC544\uC624\uB294 \uD0C4\uB3C4
-      \uAC19\uC740 \uC0C9\uC73C\uB85C \uB9DE\uD788\uBA74 \uC0AC\uB77C\uC838\uC694."
-    _bossName: 
-    _rings: 0
-    _scale: 1
   - _id: Absorber
     _kind: 4
     _name: "\uD761\uC218 \uC2AC\uB77C\uC784"
@@ -91,6 +70,27 @@ MonoBehaviour:
     _description: "\uBD89\uC740 \uC810\uC120\uC73C\uB85C \uACA8\uB208 \uB4A4 \uBFD4\uC744
       \uC55E\uC138\uC6CC \uBE60\uB974\uAC8C \uB3CC\uC9C4\uD574\uC694. \uC810\uC120\uC774
       \uBA48\uCD94\uBA74 \uC606\uC73C\uB85C \uD53C\uD558\uC138\uC694."
+    _bossName: 
+    _rings: 0
+    _scale: 1
+  - _id: Elite
+    _kind: 2
+    _name: "\uAC11\uC637 \uC2AC\uB77C\uC784"
+    _color: 7
+    _description: "\uC138 \uAC00\uC9C0 \uC0C9\uC744 \uBAA8\uB450 \uC0BC\uD0A8 \uAC11\uC637
+      \uC2AC\uB77C\uC784. \uBE68\uAC15, \uCD08\uB85D, \uD30C\uB791\uC744 \uBAA8\uB450
+      \uB9DE\uD600\uC57C \uD558\uACE0 \uBD80\uB52A\uD788\uBA74 \uB450 \uBC30\uB85C
+      \uC544\uD30C\uC694."
+    _bossName: 
+    _rings: 0
+    _scale: 1
+  - _id: Shooter
+    _kind: 3
+    _name: "\uC0AC\uACA9 \uC2AC\uB77C\uC784"
+    _color: 1
+    _description: "\uC704\uCABD\uC5D0 \uBA48\uCDB0 \uC11C\uC11C \uC790\uAE30 \uBAB8
+      \uC0C9\uC758 \uD0C4\uC744 \uC3F4\uC694. \uB0A0\uC544\uC624\uB294 \uD0C4\uB3C4
+      \uAC19\uC740 \uC0C9\uC73C\uB85C \uB9DE\uD788\uBA74 \uC0AC\uB77C\uC838\uC694."
     _bossName: 
     _rings: 0
     _scale: 1

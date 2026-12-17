@@ -188,14 +188,14 @@ public class CodexTests
     }
 
     [Test]
-    public void 슬라임_도감은_일반과_보스_두_묶음이다()
+    public void 슬라임_도감은_등급마다_묶음_하나이고_일반_엘리트_보스_순이다()
     {
+        // 한 등급의 페이지가 CodexConfig에서 흩어지면 같은 등급이 묶음 여럿으로 갈라진다(GameDesign 8.11).
         SlimeCodexBook book = new SlimeCodexBook();
         List<CodexSheets.Sheet> sheets = CodexSheets.Split(Groups(book));
-        Assert.AreEqual(2, sheets.Count);
-        Assert.AreEqual(10, sheets[0].Count);
-        Assert.AreEqual(5, sheets[1].Count);
-        Assert.AreEqual("보스", book.GroupName(sheets[1].Group));
+        Assert.AreEqual(new[] { "일반", "엘리트", "보스" }, sheets.Select(s => book.GroupName(s.Group)).ToArray());
+        Assert.IsTrue(sheets.All(s => s.Parts == 1), "한 등급은 18쪽 안이다");
+        Assert.AreEqual("엘리트", book.Tag(sheets[1].Start).Text);
     }
 
     // ── 미니 아이콘 묶음(CodexSheets): 종류·등급이 늘어도 한 묶음이 6 × 3칸을 넘지 않는다 ──

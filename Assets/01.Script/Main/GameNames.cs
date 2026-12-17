@@ -14,7 +14,7 @@ public static class GameNames
 
     public static readonly Dictionary<string, EnemyKind> Enemies = new Dictionary<string, EnemyKind>
     {
-        { "일반", EnemyKind.Normal }, { "지그재그", EnemyKind.ZigZag }, { "흰색 엘리트", EnemyKind.Elite }, { "사격", EnemyKind.Shooter },
+        { "일반", EnemyKind.Normal }, { "지그재그", EnemyKind.ZigZag }, { "갑옷", EnemyKind.Elite }, { "사격", EnemyKind.Shooter },
         { "흡수", EnemyKind.Absorber }, { "분열", EnemyKind.Splitter }, { "카멜레온", EnemyKind.Chameleon }, { "힐러", EnemyKind.Medic },
         { "돌진", EnemyKind.Diver }, { "쌍둥이", EnemyKind.Twin }, { "보스", EnemyKind.Boss }
     };
@@ -25,14 +25,14 @@ public static class GameNames
 
     public static readonly string[] Elements =
     {
-        Primary, "연사", Secondary, "혼합탄", Toggle, "스펀지", "흰색 엘리트", "지그재그", Shooter, "냄비 뚜껑·반창고",
+        Primary, "연사", Secondary, "혼합탄", Toggle, "스펀지", "갑옷", "지그재그", Shooter, "냄비 뚜껑·반창고",
         "흡수형", "물풍선", "분열형", "모래시계", "카멜레온", "지우개", "돌진형", Laser, "쌍둥이", "힐러"
     };
 
     // 적 종류 → 그 적을 쓰려면 먼저 소개해야 하는 요소. 보스는 소개 요소 없이 보스 스테이지에만 나온다.
     public static readonly Dictionary<EnemyKind, string> EnemyElement = new Dictionary<EnemyKind, string>
     {
-        { EnemyKind.Normal, Primary }, { EnemyKind.ZigZag, "지그재그" }, { EnemyKind.Elite, "흰색 엘리트" }, { EnemyKind.Shooter, Shooter },
+        { EnemyKind.Normal, Primary }, { EnemyKind.ZigZag, "지그재그" }, { EnemyKind.Elite, "갑옷" }, { EnemyKind.Shooter, Shooter },
         { EnemyKind.Absorber, "흡수형" }, { EnemyKind.Splitter, "분열형" }, { EnemyKind.Chameleon, "카멜레온" }, { EnemyKind.Medic, "힐러" },
         { EnemyKind.Diver, "돌진형" }, { EnemyKind.Twin, "쌍둥이" }
     };
@@ -46,6 +46,17 @@ public static class GameNames
 
     // 아이템 이름 → 종류(없앤 값 제외)
     public static Dictionary<string, ItemType> Items => BuildItems();
+
+    // 등급 이름(GameDesign 6.1). 첫 만남 띠와 도감 분류 태그가 쓴다.
+    public static string GradeName(EnemyGrade grade)
+    {
+        switch (grade)
+        {
+            case EnemyGrade.Elite: return "엘리트";
+            case EnemyGrade.Boss: return "보스";
+            default: return "일반";
+        }
+    }
 
     public static string EnemyName(EnemyKind kind)
     {

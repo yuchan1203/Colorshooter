@@ -46,7 +46,9 @@ public class FirstEncounter : MonoBehaviour
         if (keys == null) return;
         foreach (string key in keys)
         {
-            if (GameNames.TryElementEnemy(key, out EnemyKind kind)) _watch[kind] = key;
+            // 엘리트는 등급을 붙인다(GameDesign 7장 첫 만남 표시): `NEW 엘리트 갑옷`
+            if (GameNames.TryElementEnemy(key, out EnemyKind kind))
+                _watch[kind] = kind.Grade() == EnemyGrade.Elite ? $"{GameNames.GradeName(EnemyGrade.Elite)} {key}" : key;
             else if (key == GameNames.Laser) _laserName = GameNames.Laser;
         }
         if (stage != null && stage.Kind == StageKind.Boss && !string.IsNullOrEmpty(stage.BossName)) _watch[EnemyKind.Boss] = stage.BossName;
