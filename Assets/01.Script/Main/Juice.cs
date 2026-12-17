@@ -52,6 +52,7 @@ public class Juice : MonoBehaviour
     public static void Chameleon(Vector2 pos, ColorType color) => Instance?.DoChameleon(pos, color);
     public static void Swallow(Vector2 mouth, ColorType absorbed) => Instance?.DoSwallow(mouth, absorbed);
     public static void MedicHeal(Vector2 from, Vector2 to) => Instance?.DoMedicHeal(from, to);
+    public static void Dye(Vector2 from, Vector2 to, ColorType color) => Instance?.DoDye(from, to, color);
     public static void LaserFire(float x) => Instance?.DoLaserFire(x);
 
     public static void Sfx(SfxId id, float pitch = 1f, float volume = 1f) => Instance?.PlaySfx(id, pitch, volume);
@@ -316,6 +317,16 @@ public class Juice : MonoBehaviour
         _particles.Splat(to, green, 0.6f, 0.3f);
         _particles.Drops(to, green, 5, 0.5f, 0.5f);
         PlaySfx(SfxId.MedicHeal, 1f, 1f);
+    }
+
+    // 물들이기: 제 색 물감이 상대에게 튄다.
+    private void DoDye(Vector2 from, Vector2 to, ColorType color)
+    {
+        Color c = color.ToColor();
+        _particles.Splat(from, c, 0.45f, 0.3f);
+        _particles.Splat(to, c, 0.65f, 0.3f);
+        _particles.Drops(to, c, 6, 0.55f, 0.5f);
+        PlaySfx(SfxId.MedicHeal, 0.8f, 0.8f);
     }
 
     private void DoLaserFire(float x)

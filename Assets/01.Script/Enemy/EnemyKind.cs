@@ -22,7 +22,9 @@ public enum EnemyKind
     Onion = 17,     // 양파: 겉 색을 지우면 속 색이 드러난다
     Fog = 18,       // 안개: 잠깐씩 흐려져 탄이 지나간다
     Mirror = 19,    // 거울: 틀린 색 탄을 플레이어에게 튕겨 보낸다
-    Caterpillar = 20 // 애벌레: 이어진 마디 중 머리만 맞는다
+    Caterpillar = 20, // 애벌레: 이어진 마디 중 머리만 맞는다
+    Mother = 21,    // 어미: 위에 머물며 작은 새끼를 낳는다
+    Dye = 22        // 물들이기: 가까운 적에게 제 색을 더한다
 }
 
 // 적 등급(GameDesign 6.1). 종류마다 하나로 정해져 따로 저장하지 않는다.
@@ -50,6 +52,8 @@ public static class EnemyKindExtensions
             case EnemyKind.Fog:
             case EnemyKind.Mirror:
             case EnemyKind.Caterpillar:
+            case EnemyKind.Mother:
+            case EnemyKind.Dye:
                 return EnemyGrade.Elite;
             default:
                 return EnemyGrade.Normal;

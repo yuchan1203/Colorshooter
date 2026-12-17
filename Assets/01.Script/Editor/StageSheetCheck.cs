@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// 스테이지 구성 규칙(GameDesign 5.4 규칙 1~7)을 검사하고, 최대 콤보를 어림한다.
+// 스테이지 구성 규칙(GameDesign 5.4 규칙 1~8)을 검사하고, 최대 콤보를 어림한다.
 // 1·5·6·7을 어기면 오류(반영하지 않음), 2~4는 경고다.
 public static class StageSheetCheck
 {
@@ -58,6 +58,7 @@ public static class StageSheetCheck
             CheckIntroOrder(stage, introduced, estimate);
             CheckTwins(stage, estimate);
             CheckIntervals(stage, estimate);
+            CheckOpposites(stage, estimate);
             if (estimate.MinEnemies < MinEnemies) estimate.Errors.Add($"처치할 적이 {estimate.MinEnemies}마리입니다(규칙 1: {MinEnemies}마리 이상).");
             CheckCombo(stage, estimate);
 
@@ -200,6 +201,18 @@ public static class StageSheetCheck
     private static bool IsBoss(StageSheet.Wave wave) => StageSheetNames.Enemies.TryGetValue(wave.Enemy, out var e) && e.Kind == EnemyKind.Boss;
 
     // 규칙 4: 콤보 목표 ≤ 어림 최대 콤보(나쁜 경우) − 2, 이를 채우는 웨이브 묶음이 2개 이상.
+    // 규칙 8: 힐러와 물들이기는 같은 웨이브 묶음(동시 시작)에 내지 않는다.
+    private static void CheckOpposites(StageSheet.Stage stage, Estimate estimate)
+    {
+        foreach (List<StageSheet.Wave> group in Groups(stage))
+        {
+            StageSheet.Wave medic = group.FirstOrDefault(w => w.Enemy == "힐러");
+            StageSheet.Wave dye = group.FirstOrDefault(w => w.Enemy == "물들이기");
+            if (medic != null && dye != null)
+                estimate.Warnings.Add($"웨이브 {medic.Order}·{dye.Order}: 힐러와 물들이기를 같은 때 냅니다(규칙 8).");
+        }
+    }
+
     private static void CheckCombo(StageSheet.Stage stage, Estimate estimate)
     {
         if (stage.ComboGoal > estimate.Worst - ComboMargin)

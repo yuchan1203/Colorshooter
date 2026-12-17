@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="36" viewBox="-30 -18 60 36">
+  <!-- 어미 슬라임 머리의 리본(색이 바뀌지 않는다). 원점이 리본 가운데. -->
+  <path d="M 0 0 L -24 -13 C -30 -9 -30 9 -24 13 Z" fill="#ff6f9c" stroke="#151c30" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M 0 0 L 24 -13 C 30 -9 30 9 24 13 Z" fill="#ff6f9c" stroke="#151c30" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="0" cy="0" r="6" fill="#ff9dbb" stroke="#151c30" stroke-width="3"/>
+</svg>

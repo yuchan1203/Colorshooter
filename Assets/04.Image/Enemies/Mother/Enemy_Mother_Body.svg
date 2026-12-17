@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 몸통: 흰 바탕에 아래쪽 음영(회색). 게임에서 현재 색을 곱한다. 어미 슬라임: 넓고 푸근한 몸에 볼터치와 웃는 입. -->
+  <defs><clipPath id="b0"><path d="M -44 14 C -44 -20 -24 -38 0 -38 C 24 -38 44 -20 44 14 C 44 32 28 40 0 40 C -28 40 -44 32 -44 14 Z"/></clipPath></defs>
+  <path d="M -44 14 C -44 -20 -24 -38 0 -38 C 24 -38 44 -20 44 14 C 44 32 28 40 0 40 C -28 40 -44 32 -44 14 Z" fill="#ffffff"/>
+  <g clip-path="url(#b0)"><ellipse cx="0" cy="60" rx="85" ry="38" fill="#000000" fill-opacity="0.2"/></g>
+</svg>

@@ -87,8 +87,8 @@ public abstract class Enemy : MonoBehaviour
     protected EnemyLook Look { get; private set; }
     private Vector3 _baseScale;
 
-    // 보스처럼 스테이지마다 크기가 다른 적이 프리팹 크기에 배율을 곱한다.
-    protected void ScaleBase(float factor) => _baseScale *= factor;
+    // 보스처럼 스테이지마다 크기가 다른 적, 어미의 작은 새끼가 프리팹 크기에 배율을 곱한다.
+    public void ScaleBase(float factor) => _baseScale *= factor;
     private float _pulseTimer;
     private float _pulseDuration;
     private float _pulseAmount;

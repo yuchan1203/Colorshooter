@@ -242,6 +242,29 @@ MonoBehaviour:
     _rings: 0
     _scale: 1
     _bossType: 0
+  - _id: Mother
+    _kind: 21
+    _name: "\uC5B4\uBBF8 \uC2AC\uB77C\uC784"
+    _color: 5
+    _description: "\uC704\uCABD\uC5D0 \uC790\uB9AC \uC7A1\uACE0 \uC791\uC740 \uC0C8\uB07C\uB97C
+      \uB0B3\uB294 \uC2AC\uB77C\uC784. \uC0C8\uB07C\uB294 \uC5B4\uBBF8 \uC0C9\uC5D0
+      \uB4E0 \uC6D0\uC0C9 \uD558\uB098\uB97C \uAC00\uC838\uC694. \uC624\uB798 \uB450\uBA74
+      \uC0C8\uB07C\uAC00 \uB298\uC5B4\uB098\uC694."
+    _bossName: 
+    _rings: 0
+    _scale: 1
+    _bossType: 0
+  - _id: Dye
+    _kind: 22
+    _name: "\uBB3C\uB4E4\uC774\uAE30 \uC2AC\uB77C\uC784"
+    _color: 6
+    _description: "\uBD93\uC744 \uB4E0 \uC2AC\uB77C\uC784. \uAC00\uAE4C\uC6B4 \uCE5C\uAD6C\uC5D0\uAC8C
+      \uC81C \uC0C9\uC744 \uCE60\uD574 \uB354 \uCE60\uD558\uAE30 \uC5B4\uB835\uAC8C
+      \uB9CC\uB4E4\uC5B4\uC694. \uBA3C\uC800 \uC7A1\uB294 \uAC8C \uC88B\uC544\uC694."
+    _bossName: 
+    _rings: 0
+    _scale: 1
+    _bossType: 0
   - _id: Boss05
     _kind: 5
     _name: "\uD574\uBCC0\uC758 \uC218\uBB38\uC7A5"

@@ -937,3 +937,37 @@ MonoBehaviour:
       Offset: {x: 0, y: 0}
       Order: 3
       AutoAttach: 1
+  - Kind: 21
+    ForBoss: 0
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: f0e4ebd1a7660754faad03e649da5d13, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: b8ddc8258d151aa4182a680c35ccf36f, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 397ba13da2f740442a8c8f39081a7f07, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: f11ecd4a01b206a439a9ac30c5693958, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.47, y: 0.4}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Bow
+      Sprite: {fileID: 3286163911610860551, guid: aab46c7f9816c0d47a44ab2306d99dde, type: 3}
+      Offset: {x: 0.22, y: 0.36}
+      Order: 3
+      AutoAttach: 1
+  - Kind: 22
+    ForBoss: 0
+    Boss: 0
+    Body: {fileID: 3286163911610860551, guid: 20318a3828ea6d344b0b03796c1e6060, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 1288e714c0880b74794ac1f34097e814, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: bc1a8da76a580d243b2b8ab11c8a1eb5, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: a1641b89726ab0e4e94e6461e7642318, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.42, y: 0.42}
+    ShadowOffset: 0
+    ShadowScale: 0
+    Parts:
+    - Name: Brush
+      Sprite: {fileID: 3286163911610860551, guid: 060ac3d976bb0864c86db9714aac9178, type: 3}
+      Offset: {x: 0.26, y: 0.22}
+      Order: -1
+      AutoAttach: 1
