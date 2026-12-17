@@ -41,6 +41,10 @@ public class BossEnemy : Enemy
     private BossType _type;
     private BossPattern _pattern;
 
+    // 흔들기의 가운데 x. 순간이동한 보스는 옮긴 자리를 가운데로 흔든다.
+    private const float MaxSwayX = 1.7f;
+    private float _swayCenter;
+
     private static readonly ColorType[] ShotColors =
     {
         ColorType.Red, ColorType.Green, ColorType.Blue,
@@ -191,6 +195,16 @@ public class BossEnemy : Enemy
 
     public Transform Target => _target;
 
+    public bool Entered => _entered;
+
+    // 순간이동(대왕 순간이동 슬라임). 흔들기는 새 자리를 가운데로, 흔들기 위상은 처음부터 다시 한다.
+    public void Teleport(Vector2 to)
+    {
+        transform.position = new Vector3(to.x, to.y, transform.position.z);
+        _swayCenter = to.x;
+        _swayTime = 0f;
+    }
+
     // 그림 줄의 부품 스프라이트(씨앗 등 다른 적에게 입힐 그림).
     public Sprite PartSprite(string name) => Look != null && Look.Entry != null ? Look.Entry.FindPart(name)?.Sprite : null;
 
@@ -273,7 +287,7 @@ public class BossEnemy : Enemy
         // 등장 위치에서 갑자기 튀지 않도록 이동 속도를 제한한다.
         Vector3 position = transform.position;
         _swayTime += dt;
-        float targetX = Mathf.Sin(_swayTime * _swaySpeed) * _swayAmplitude;
+        float targetX = Mathf.Clamp(_swayCenter + Mathf.Sin(_swayTime * _swaySpeed) * _swayAmplitude, -MaxSwayX, MaxSwayX);
         position.x = Mathf.MoveTowards(position.x, targetX, 4f * dt);
         transform.position = position;
 

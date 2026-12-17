@@ -598,6 +598,63 @@ MonoBehaviour:
       Offset: {x: 0, y: 0}
       Order: 0
       AutoAttach: 0
+  - Kind: 5
+    ForBoss: 1
+    Boss: 6
+    Body: {fileID: 3286163911610860551, guid: e8489dc3789d452468d3bbb833622ece, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 7bef2b86aed710a43bb432b5b0906e63, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: b509ffc7498061c448f7771e3aaa7685, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: ce91f08b3fb4c5946b026c002a8cdda7, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.41, y: 0.43}
+    ShadowOffset: 0.89
+    ShadowScale: 1.07
+    Parts:
+    - Name: Ring1
+      Sprite: {fileID: 3286163911610860551, guid: f3462ef3e6cfbcb408a88f8066eec237, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring2
+      Sprite: {fileID: 3286163911610860551, guid: 6c5bd4c0fe42d6e459407b48ea0e600e, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring3
+      Sprite: {fileID: 3286163911610860551, guid: a85971dd78085a24b823619a21cbd57d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Spark
+      Sprite: {fileID: 3286163911610860551, guid: 8eed97e8b90580949a3312cc4941460d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 0
+    - Name: RingBack
+      Sprite: {fileID: 0}
+      Offset: {x: 0, y: -0.16}
+      Order: -1
+      AutoAttach: 1
+    - Name: RingFront
+      Sprite: {fileID: 0}
+      Offset: {x: 0, y: -0.16}
+      Order: 3
+      AutoAttach: 1
+    - Name: RingBack
+      Sprite: {fileID: 3286163911610860551, guid: 5536d0382502e974c8cf1c3b063f0723, type: 3}
+      Offset: {x: 0, y: -0.16}
+      Order: -1
+      AutoAttach: 1
+    - Name: RingFront
+      Sprite: {fileID: 3286163911610860551, guid: 434430c5a0f8b37479002b0fe3e2fc00, type: 3}
+      Offset: {x: 0, y: -0.16}
+      Order: 3
+      AutoAttach: 1
+    - Name: Crown
+      Sprite: {fileID: 3286163911610860551, guid: 25dc6c12a273a354ea21aad6f58f80e2, type: 3}
+      Offset: {x: 0.06, y: 0.5}
+      Order: 3
+      AutoAttach: 1
   - Kind: 12
     ForBoss: 0
     Boss: 0

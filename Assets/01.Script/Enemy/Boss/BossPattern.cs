@@ -14,6 +14,7 @@ public abstract class BossPattern
             BossType.Hill => new HoneyShieldPattern(),
             BossType.Night => new StarLaserPattern(),
             BossType.Rainbow => new RainbowPattern(),
+            BossType.BigTeleport => new BigTeleportPattern(),
             _ => null
         };
         pattern?.Attach(boss);
