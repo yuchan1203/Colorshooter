@@ -81,6 +81,17 @@ public class BossEnemy : Enemy
     // 지금 껍질의 처음 색. 색 재생은 여기까지만 되살린다.
     public ColorType ShellColor => _shellColors != null && Phase < _shellColors.Length && _shellColors[Phase] != ColorType.None ? _shellColors[Phase] : ColorType.White;
 
+    // 다음 껍질의 색. 마지막 껍질이면 None(대왕 양파가 배에 비춰 미리 보인다).
+    public ColorType NextShellColor
+    {
+        get
+        {
+            int next = _shellCount - _shellsLeft + 1;
+            if (next >= _shellCount) return ColorType.None;
+            return _shellColors != null && next < _shellColors.Length && _shellColors[next] != ColorType.None ? _shellColors[next] : ColorType.White;
+        }
+    }
+
     public override int ScoreMultiplier => _shellCount;
     public override bool IsBoss => true;
 

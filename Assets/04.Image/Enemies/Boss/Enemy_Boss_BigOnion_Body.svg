@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 대왕 양파 슬라임(보스): 양파 슬라임 그림을 크게 쓴다.  몸통: 흰 바탕에 아래쪽 음영(회색). 게임에서 현재 색을 곱한다. 양파 슬라임: 위가 뾰족한 알뿌리. -->
+  <defs><clipPath id="b0"><path d="M 0 -44 C 6 -34 40 -24 40 6 C 40 30 22 40 0 40 C -22 40 -40 30 -40 6 C -40 -24 -6 -34 0 -44 Z"/></clipPath></defs>
+  <path d="M 0 -44 C 6 -34 40 -24 40 6 C 40 30 22 40 0 40 C -22 40 -40 30 -40 6 C -40 -24 -6 -34 0 -44 Z" fill="#ffffff"/>
+  <g clip-path="url(#b0)"><ellipse cx="0" cy="60" rx="85" ry="38" fill="#000000" fill-opacity="0.2"/></g>
+</svg>

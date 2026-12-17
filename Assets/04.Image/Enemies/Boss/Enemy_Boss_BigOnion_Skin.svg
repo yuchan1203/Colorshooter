@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 대왕 양파 슬라임(보스): 양파 슬라임 그림을 크게 쓴다.  양파 슬라임 겉껍질 줄(벗겨지면 사라진다). 몸통과 같은 자리·크기. -->
+  <g fill="none" stroke="#151c30" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.45">
+    <path d="M -2 -40 C -26 -20 -32 12 -18 36"/>
+    <path d="M 2 -40 C 26 -20 32 12 18 36"/>
+    <path d="M -4 -38 C -14 -18 -14 14 -6 38"/>
+    <path d="M 4 -38 C 14 -18 14 14 6 38"/>
+  </g>
+</svg>

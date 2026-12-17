@@ -655,6 +655,58 @@ MonoBehaviour:
       Offset: {x: 0.06, y: 0.5}
       Order: 3
       AutoAttach: 1
+  - Kind: 5
+    ForBoss: 1
+    Boss: 4
+    Body: {fileID: 3286163911610860551, guid: 61a01380dbf795e4d8941c5db53d016c, type: 3}
+    Pattern: {fileID: 3286163911610860551, guid: 7de579c5b9c4cfb40b15a1b2e2d75496, type: 3}
+    Hit: {fileID: 3286163911610860551, guid: 63f6a5e5c091f3043b21ae5b9dc5955d, type: 3}
+    Blink: {fileID: 3286163911610860551, guid: 777881ef8d07f3e4db9e621191983415, type: 3}
+    HitCenter: {x: 0, y: 0}
+    HitRadius: {x: 0.43, y: 0.44}
+    ShadowOffset: 0.89
+    ShadowScale: 1.07
+    Parts:
+    - Name: Ring1
+      Sprite: {fileID: 3286163911610860551, guid: f3462ef3e6cfbcb408a88f8066eec237, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring2
+      Sprite: {fileID: 3286163911610860551, guid: 6c5bd4c0fe42d6e459407b48ea0e600e, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Ring3
+      Sprite: {fileID: 3286163911610860551, guid: a85971dd78085a24b823619a21cbd57d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: -2
+      AutoAttach: 0
+    - Name: Spark
+      Sprite: {fileID: 3286163911610860551, guid: 8eed97e8b90580949a3312cc4941460d, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 0
+    - Name: Core
+      Sprite: {fileID: 3286163911610860551, guid: bac13357f534b9449b1891e46033f6c5, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 1
+      AutoAttach: 1
+    - Name: Skin
+      Sprite: {fileID: 3286163911610860551, guid: c46bd6c856569684b913239e0407276a, type: 3}
+      Offset: {x: 0, y: 0}
+      Order: 3
+      AutoAttach: 1
+    - Name: Sprout
+      Sprite: {fileID: 3286163911610860551, guid: e81b30dd3e26ea241b9e53abb104dcbf, type: 3}
+      Offset: {x: -0.12, y: 0.55}
+      Order: -1
+      AutoAttach: 1
+    - Name: Crown
+      Sprite: {fileID: 3286163911610860551, guid: 25dc6c12a273a354ea21aad6f58f80e2, type: 3}
+      Offset: {x: 0.12, y: 0.46}
+      Order: 3
+      AutoAttach: 1
   - Kind: 12
     ForBoss: 0
     Boss: 0

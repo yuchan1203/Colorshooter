@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 대왕 양파 슬라임(보스): 양파 슬라임 그림을 크게 쓴다.  맞았을 때의 무늬: 눈을 질끈 감는다(> <). -->
+  <path d="M 0 -44 C 6 -34 40 -24 40 6 C 40 30 22 40 0 40 C -22 40 -40 30 -40 6 C -40 -24 -6 -34 0 -44 Z" fill="none" stroke="#151c30" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="-20" cy="-18" rx="8" ry="5" fill="#ffffff" fill-opacity="0.6" transform="rotate(-30 -20 -18)"/>
+  <path d="M -18 -13.9 L -7.8 -8 L -18 -2.0" fill="none" stroke="#151c30" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 18 -13.9 L 7.8 -8 L 18 -2.0" fill="none" stroke="#151c30" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

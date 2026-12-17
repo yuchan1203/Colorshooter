@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="94" viewBox="-47 -47 94 94">
+  <!-- 대왕 양파 슬라임(보스): 양파 슬라임 그림을 크게 쓴다.  양파 슬라임 배에 비치는 속(흰 그림에 속 색을 곱한다). 몸통과 같은 자리·크기. -->
+  <path d="M 0 6 C 10 6 20 14 20 24 C 20 32 10 36 0 36 C -10 36 -20 32 -20 24 C -20 14 -10 6 0 6 Z" fill="#ffffff"/>
+  <path d="M 0 6 C 10 6 20 14 20 24 C 20 32 10 36 0 36 C -10 36 -20 32 -20 24 C -20 14 -10 6 0 6 Z" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.6"/>
+</svg>
