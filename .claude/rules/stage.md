@@ -21,6 +21,8 @@ paths:
 - 에셋은 지우지 않고 제자리에서 고쳐 GUID를 지킨다. 스테이지 수는 `CampaignProgress.TotalStages`와 같아야 한다.
 - 적·색·아이템·소개 요소의 한국어 이름은 런타임의 `GameNames` 한 곳에 있다(색은 `ColorType.ToKoreanName`, 아이템 이름·소개 요소는 `03.Data/ItemConfig`가 원본). 시트 임포터(`StageSheetNames`), 안내 카드 공식(`IntroCardView`), 첫 만남 표시(`FirstEncounter`)가 함께 쓴다. 시트에만 쓰는 스테이지 종류·모드와 적 종류별 프리팹·느린 적 여부는 `StageSheetNames`에 있다. 엑셀 `목록` 시트와 같아야 하고 `GameNamesTests`가 비교한다. 새 적 종류는 `GameNames.Enemies`·`EnemyElement`와 `StageSheetNames.Prefabs`에, 새 아이템은 `ItemType` 맨 뒤 값과 `ItemConfig` 한 줄(이름·등급·짝·소개 요소·효과)을 더하고 `목록` 시트에도 적는다. 드롭 목록에는 기본 등급(등급 목록 첫 줄) 아이템만 적을 수 있다(임포터가 막는다). 보급에는 영웅도 적을 수 있고 그때는 승급 굴림 없이 그대로 떨어진다. 적 드롭·웨이브 보급·시작 보급은 모두 `ItemDropper.SpawnRolled`(`ItemConfig.Roll`)로 승급 굴림을 거친다(GameDesign 6.2).
 - 보스 시트는 보스마다 한 줄이고 `보스 종류`(`GameNames.Bosses`, `목록` 시트 `보스 종류` 열)·`껍질 색`·`탄 종류`(`StageSheetNames.BossShots`)를 `BossSettings`로 넘긴다. 구성 규칙 1~7과 콤보 어림은 `StageSheetCheck`에 있다(GameDesign 5.4). 시트를 고친 뒤 `Stages.md`의 경고를 본다.
+- 웨이브 시트의 `속 색` 칸(`색` 바로 뒤)은 여러 겹 적에만 적는다: 양파는 속 색 후보(무작위로 하나), 애벌레는 머리 뒤 마디 색을 차례대로 2~4개. `WaveData.InnerColors`로 넘어가 `WaveRunner`가 스폰 직후 `IInnerColors.SetInner`로 준다. 시트에 칸을 넣을 때는 뒤 칸의 드롭다운 범위가 함께 밀렸는지 확인한다.
+- 새 적 종류는 `GameNames`(이름 표·`Elements`)와 `목록` 시트(A열 적, F열 소개 요소)에 같은 이름을 함께 더한다. `GameNamesTests`가 둘이 같은지 본다. 목록 드롭다운 범위(`목록!$A$2:$A$N`)도 늘린다.
 - 시트를 스크립트로 고칠 때는 드롭다운·서식이 남는 도구(엑셀 COM 또는 스크래치 venv의 openpyxl)를 쓴다.
 
 ## 진행 흐름
