@@ -270,14 +270,15 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         if (_card == null || index < 0 || index >= _nodes.Count) return;
 
         StageMapNode node = _nodes[index];
-        DescribeStage(index, out string title, out string detail, out bool canStart);
+        DescribeStage(index, out string title, out string detail, out bool canStart, out bool locked);
         StageConfig stage = _campaign != null ? _campaign.GetStage(index) : null;
-        _card.Show(index, title, detail, canStart, IntroCards.KeysFor(stage), node.Position, node.Radius, CardOnRight(node),
+        _card.Show(index, title, detail, canStart, locked, IntroCards.KeysFor(stage), node.Position, node.Radius, CardOnRight(node),
             _content.rect.width, animate);
     }
 
-    private void DescribeStage(int index, out string title, out string detail, out bool canStart)
+    private void DescribeStage(int index, out string title, out string detail, out bool canStart, out bool locked)
     {
+        locked = false;
         StageConfig stage = _campaign != null ? _campaign.GetStage(index) : null;
         canStart = CanStart(index);
         if (stage == null)
@@ -290,8 +291,9 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         title = stage.StageName;
         if (!canStart)
         {
-            // N번은 N-1번을 클리어하면 열린다. index는 0부터라 바로 앞 스테이지 번호와 같다.
-            detail = $"잠김 · {index}번을 클리어하면 열려요";
+            // 잠김은 글자 대신 이름 왼쪽의 자물쇠로 보인다(설명 줄 없음).
+            detail = string.Empty;
+            locked = true;
             return;
         }
 

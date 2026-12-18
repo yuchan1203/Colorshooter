@@ -44,7 +44,8 @@ public class IconGraphic : MaskableGraphic
         Magnet,     // 업그레이드: 아이템 끌림 범위
         Crate,      // 업그레이드: 시작 보급(낙하산 상자)
         Trophy,     // 업적 메뉴
-        Book        // 도감 메뉴
+        Book,       // 도감 메뉴
+        Padlock     // 잠긴 스테이지(스테이지 정보 카드)
     }
 
     [SerializeField] private Shape _shape = Shape.ArrowRight;
@@ -282,6 +283,26 @@ public class IconGraphic : MaskableGraphic
                         c.x + (x + thickness * 0.5f) * size, c.y + 0.16f * size), col);
                     VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x + (x - thickness * 0.5f) * size, c.y + 0.21f * size,
                         c.x + (x + thickness * 0.5f) * size, c.y + 0.4f * size), col);
+                }
+                break;
+            }
+
+            case Shape.Padlock:
+            {
+                // 아래 몸통(둥근 사각형)과 위 걸쇠(뒤집힌 U)
+                Rect body = Rect.MinMaxRect(c.x - 0.3f * size, c.y - 0.4f * size, c.x + 0.3f * size, c.y + 0.06f * size);
+                VectorShapes.AddPolygonFan(vh, body.center, VectorShapes.RoundedRectOutline(body, 0.08f * size, 3), col);
+                float w = 0.075f * size;
+                Vector2 arcCenter = P(0f, 0.08f);
+                float r = 0.19f * size;
+                AddLine(vh, P(-0.19f, 0.08f), P(-0.19f, 0.06f), w, col);
+                Vector2 prev = arcCenter + new Vector2(-r, 0f);
+                for (int i = 1; i <= 12; i++)
+                {
+                    float a = Mathf.Lerp(180f, 0f, i / 12f) * Mathf.Deg2Rad;
+                    Vector2 next = arcCenter + new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r * 1.1f);
+                    AddLine(vh, prev, next, w, col);
+                    prev = next;
                 }
                 break;
             }

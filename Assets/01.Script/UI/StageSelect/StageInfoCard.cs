@@ -36,6 +36,8 @@ public class StageInfoCard : MonoBehaviour
 
     private const float TitleSize = UiText.Body;
     private const float DetailSize = UiText.Small;
+    private const float LockSize = 44f;        // 잠긴 스테이지 이름 왼쪽 자물쇠
+    private const float LockGap = 10f;
     private const float MinTextScale = 0.75f;   // 지도가 좁아 카드가 줄면 글자를 이만큼까지 줄인다
 
     private const float OpenDuration = 0.12f;
@@ -49,6 +51,7 @@ public class StageInfoCard : MonoBehaviour
     private RectTransform _tail;
     private TMP_Text _title;
     private TMP_Text _detail;
+    private IconGraphic _lock;
     private Button _startButton;
     private RectTransform _icons;
     private TMP_FontAsset _font;
@@ -82,7 +85,7 @@ public class StageInfoCard : MonoBehaviour
     // canStart가 false면 시작 버튼 없이 이름과 안내 한 줄만 보인다.
     // nodeCenter·nodeRadius는 Content 기준 노드 위치와 반지름, mapWidth는 지도(Content) 폭이다.
     // introKeys: 이 스테이지가 소개하는 요소(안내 카드 키). 열린 스테이지에서만 작은 그림으로 보인다.
-    public void Show(int stageIndex, string title, string detail, bool canStart, IReadOnlyList<string> introKeys,
+    public void Show(int stageIndex, string title, string detail, bool canStart, bool locked, IReadOnlyList<string> introKeys,
         Vector2 nodeCenter, float nodeRadius, bool onRight, float mapWidth, bool animate)
     {
         StageIndex = stageIndex;
@@ -105,7 +108,7 @@ public class StageInfoCard : MonoBehaviour
         _tail.localScale = new Vector3(-side, 1f, 1f);
 
         SetIcons(canStart ? introKeys : null);
-        SetContent(title, detail, canStart);
+        SetContent(title, detail, canStart, locked);
 
         if (animate)
         {
@@ -172,17 +175,26 @@ public class StageInfoCard : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    private void SetContent(string title, string detail, bool canStart)
+    private void SetContent(string title, string detail, bool canStart, bool locked)
     {
         _title.text = title;
         _detail.text = detail;
         _startButton.gameObject.SetActive(canStart);
 
-        float textWidth = Mathf.Max(PreferredWidth(_title, title, TitleSize), PreferredWidth(_detail, detail, DetailSize));
+        _detail.gameObject.SetActive(detail.Length > 0);
+        float titleWidth = PreferredWidth(_title, title, TitleSize);
+        float lockSpace = locked ? LockSize + LockGap : 0f;
+        _lock.gameObject.SetActive(locked);
+        // 자물쇠는 이름 왼쪽에 붙이고, 둘을 한 덩어리로 가운데에 둔다.
+        _title.rectTransform.anchoredPosition = new Vector2(lockSpace * 0.5f, _title.rectTransform.anchoredPosition.y);
+        _lock.rectTransform.anchoredPosition = new Vector2(-(titleWidth + lockSpace) * 0.5f + LockSize * 0.5f,
+            _title.rectTransform.anchoredPosition.y - TitleHeight * 0.5f);
+
+        float textWidth = Mathf.Max(titleWidth + lockSpace, detail.Length > 0 ? PreferredWidth(_detail, detail, DetailSize) : 0f);
         if (canStart) textWidth = Mathf.Max(textWidth, ButtonWidth);
         textWidth = Mathf.Max(textWidth, _iconCount * IconRow);
         float width = Mathf.Min(Mathf.Clamp(textWidth + PaddingX * 2f, MinWidth, MaxWidth), _room);
-        float height = PaddingTop + TitleHeight + DetailHeight + (_iconCount > 0 ? IconRow : 0f) +
+        float height = PaddingTop + TitleHeight + (detail.Length > 0 ? DetailHeight : 0f) + (_iconCount > 0 ? IconRow : 0f) +
                        (canStart ? ButtonGap + ButtonHeight - ButtonSink : 0f) + PaddingBottom + _background.Depth;
         _rect.sizeDelta = new Vector2(width, height);
     }
@@ -254,6 +266,13 @@ public class StageInfoCard : MonoBehaviour
         TopRow(_title.rectTransform, PaddingTop, TitleHeight);
         _detail = NewText("Detail", rect, font, DetailSize, GameAssets.UIPalette.NoteText);
         TopRow(_detail.rectTransform, PaddingTop + TitleHeight, DetailHeight);
+        _lock = MapUi.New<IconGraphic>("Lock", rect);
+        _lock.IconShape = IconGraphic.Shape.Padlock;
+        _lock.color = paper.Text;
+        _lock.raycastTarget = false;
+        _lock.rectTransform.anchorMin = _lock.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+        _lock.rectTransform.sizeDelta = Vector2.one * LockSize;
+        _lock.gameObject.SetActive(false);
         _font = font;
         _icons = MapUi.NewRect("Icons", rect);
         TopRow(_icons, PaddingTop + TitleHeight + DetailHeight, IconRow);
