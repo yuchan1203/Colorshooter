@@ -130,8 +130,12 @@ public static class StageSheetImporter
             slots.GetArrayElementAtIndex(stage.Number - 1).objectReferenceValue = asset;
         }
 
+        // 시트에 없는 번호는 준비 중이다. 에셋 파일은 지우지 않고 칸만 비운다.
+        for (int i = stages.Count; i < slots.arraySize; i++) slots.GetArrayElementAtIndex(i).objectReferenceValue = null;
+
         so.FindProperty("_sourceHash").stringValue = hash;
         so.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(campaign);   // 칸 수만 늘었을 때(OnValidate가 메모리에서 먼저 늘린 경우)도 파일에 남긴다
         AssetDatabase.SaveAssets();
     }
 

@@ -77,7 +77,7 @@ public class CodexTests
         for (int i = 0; i < campaign.SlotCount; i++)
         {
             StageConfig stage = campaign.GetStage(i);
-            if (!stage.HasBoss) continue;
+            if (stage == null || !stage.HasBoss) continue;   // 준비 중인 칸은 건너뛴다
 
             bossNames.Add(stage.BossName);
             List<CodexPage> matches = pages.Where(p => p.Kind == EnemyKind.Boss && p.BossName == stage.BossName).ToList();

@@ -56,7 +56,8 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     private bool IsBossStage(int index)
     {
         StageConfig stage = _campaign != null ? _campaign.GetStage(index) : null;
-        return stage != null && stage.Kind == StageKind.Boss;
+        // 준비 중인 칸은 데이터가 없으므로 번호로 정한다(5의 배수, GameDesign 5.4).
+        return stage != null ? stage.Kind == StageKind.Boss : CampaignProgress.IsBossNumber(index + 1);
     }
 
     private void OnEnable()

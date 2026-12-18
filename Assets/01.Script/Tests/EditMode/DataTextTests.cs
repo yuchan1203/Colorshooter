@@ -51,6 +51,7 @@ public class DataTextTests
         for (int i = 0; i < campaign.SlotCount; i++)
         {
             StageConfig stage = campaign.GetStage(i);
+            if (stage == null) continue;   // 준비 중
             yield return ($"스테이지 {i + 1} 이름", stage.StageName);
             yield return ($"스테이지 {i + 1} 보스", stage.BossName);
             foreach (WaveData wave in stage.Waves) yield return ($"스테이지 {i + 1} 웨이브 안내", wave.Hint);

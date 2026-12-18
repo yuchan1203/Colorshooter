@@ -19,12 +19,49 @@ public class StageSheetTests
     private static string AssetPath(int number) => $"Assets/03.Data/Stages/Stage{number:00}.asset";
 
     [Test]
-    public void 지금_시트는_오류_없이_모든_스테이지를_채운다()
+    public void 지금_시트는_오류_없이_1번부터_빈틈없이_채우고_나머지는_준비_중이다()
     {
         List<string> errors = new List<string>();
         List<StageSheet.Stage> stages = StageSheetImporter.Build(_bytes, errors, new List<string>(), out _);
         Assert.IsEmpty(errors, string.Join("\n", errors));
-        CollectionAssert.AreEqual(Enumerable.Range(1, CampaignProgress.TotalStages), stages.Select(s => s.Number));
+        Assert.That(stages.Count, Is.InRange(1, CampaignProgress.TotalStages));
+        CollectionAssert.AreEqual(Enumerable.Range(1, stages.Count), stages.Select(s => s.Number));
+    }
+
+    [Test]
+    public void 시트가_캠페인_칸보다_많으면_막는다()
+    {
+        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(XlsxReader.Read(new MemoryStream(_bytes)));
+        List<string> errors = new List<string>();
+        List<StageSheet.Stage> stages = StageSheet.Parse(sheets, CampaignProgress.TotalStages, errors);
+        Assert.IsEmpty(errors, string.Join("\n", errors));
+
+        errors.Clear();
+        StageSheet.Parse(sheets, stages.Count - 1, errors);
+        Assert.IsTrue(errors.Any(e => e.Contains("캠페인은") && e.Contains("개까지")), "받은 오류:\n- " + string.Join("\n- ", errors));
+    }
+
+    [Test]
+    public void 보스_번호는_5의_배수이고_끝자리_5는_중간_보스_0은_막_보스다()
+    {
+        Assert.AreEqual(50, CampaignProgress.TotalStages);
+        Assert.AreEqual(5, CampaignProgress.TotalStages / CampaignProgress.StagesPerAct, "막 수");
+        int[] mid = { 5, 15, 25, 35, 45 };
+        int[] act = { 10, 20, 30, 40, 50 };
+        for (int n = 1; n <= CampaignProgress.TotalStages; n++)
+        {
+            Assert.AreEqual(mid.Contains(n) || act.Contains(n), CampaignProgress.IsBossNumber(n), $"{n}번 보스");
+            Assert.AreEqual(mid.Contains(n), CampaignProgress.IsMidBossNumber(n), $"{n}번 중간 보스");
+            Assert.AreEqual(act.Contains(n), CampaignProgress.IsActBossNumber(n), $"{n}번 막 보스");
+        }
+    }
+
+    [Test]
+    public void 보스_종류는_중간_보스_다섯과_막_보스_다섯으로_나뉜다()
+    {
+        BossType[] all = (BossType[])System.Enum.GetValues(typeof(BossType));
+        Assert.AreEqual(10, all.Length);
+        Assert.AreEqual(5, all.Count(t => t.IsMiddle()));
     }
 
     [Test]
@@ -65,9 +102,18 @@ public class StageSheetTests
         Assert.AreEqual(1, guids.Length, "CampaignConfig는 하나만 둔다.");
         CampaignConfig campaign = AssetDatabase.LoadAssetAtPath<CampaignConfig>(AssetDatabase.GUIDToAssetPath(guids[0]));
 
+        List<string> errors = new List<string>();
+        int sheetCount = StageSheetImporter.Build(_bytes, errors, new List<string>(), out _).Count;
+        Assert.IsEmpty(errors, string.Join("\n", errors));
+
         for (int i = 0; i < campaign.SlotCount; i++)
         {
             StageConfig stage = campaign.GetStage(i);
+            if (i >= sheetCount)
+            {
+                Assert.IsNull(stage, $"캠페인 {i + 1}번 칸은 시트에 없으니 준비 중(빈 칸)이어야 합니다.");
+                continue;
+            }
             Assert.IsNotNull(stage, $"캠페인 {i + 1}번 칸이 비어 있습니다.");
             Assert.AreEqual(AssetPath(i + 1), AssetDatabase.GetAssetPath(stage), $"캠페인 {i + 1}번 칸");
         }

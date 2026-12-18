@@ -9,6 +9,16 @@ public enum BossType
     Hill = 5, BigTeleport = 6, Night = 7, BigCaterpillar = 8, Rainbow = 9
 }
 
+public static class BossTypeExtensions
+{
+    // 중간 보스(대왕 ○○ 슬라임)는 5·15·25·35·45번, 나머지 다섯은 막 보스다(GameDesign 5.4).
+    public static bool IsMiddle(this BossType type)
+    {
+        return type == BossType.BigSlime || type == BossType.BigShooter || type == BossType.BigOnion
+            || type == BossType.BigTeleport || type == BossType.BigCaterpillar;
+    }
+}
+
 // 보스 탄 모양: 부채꼴(단계마다 1 → 3 → 5발), 조준탄(늘 한 발)
 public enum BossShot { Fan = 0, Aimed = 1 }
 

@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 
 // 게임 화면 배경음악(GameDesign 8.1). 다시 도전·다음 스테이지에서 끊기지 않도록 씬이 바뀌어도 남고,
 // 메뉴 씬이 열리면 작아지며 사라진다. StageManager가 인트로를 시작할 때 Attach()를 부른다.
-// 막마다 일반 곡 두 곡을 번갈아 쓰고, 보스가 나오면 보스 곡으로 넘어간다(보스도 두 곡을 번갈아).
+// 막마다 일반 곡 두 곡을 번갈아 쓰고, 보스가 나오면 보스 곡으로 넘어간다(막 보스는 보스 곡 1, 중간 보스는 보스 곡 2).
 // 곡마다 재생기를 따로 두어, 보스 곡이 도는 동안 멈춘 일반 곡은 다음 스테이지에서 이어서 튼다.
 // 클립은 SoundSet 에셋(GameAssets에서 참조)의 게임 곡이며, 없으면 소리 없이 넘어간다. 볼륨은 GameSettings.BgmVolume을 바로 따른다.
 public class GameMusic : MonoBehaviour
@@ -95,7 +95,8 @@ public class GameMusic : MonoBehaviour
                 fadeTime = StopTime;
                 return -1;
             case GameState.Playing:
-                if (BossEnemy.Current != null) return BossTrackOffset + act % 2;
+                // 막 보스(10·20·…번)는 보스 곡 1, 중간 보스(5·15·…번)는 보스 곡 2(GameDesign 8.1)
+                if (BossEnemy.Current != null) return BossTrackOffset + (CampaignProgress.IsMidBossNumber(_stageIndex + 1) ? 1 : 0);
                 break;
         }
         return act % 2;

@@ -2,8 +2,9 @@ using UnityEngine;
 
 public static class CampaignProgress
 {
-    public const int TotalStages = 25;
-    public const int StagesPerAct = 5;       // 막 하나의 스테이지 수(GameDesign 5.4). 막의 마지막 스테이지가 보스다
+    public const int TotalStages = 50;
+    public const int StagesPerAct = 10;      // 막 하나의 스테이지 수(GameDesign 5.4). 막의 마지막 스테이지가 막 보스다
+    public const int BossInterval = 5;       // 5의 배수 번호가 보스 스테이지다. 끝자리 5는 중간 보스, 0은 막 보스
     public const string MainSceneName = "MainScene";
     public const string StageSelectSceneName = "StageSelectScene";
     public const string GameSceneName = "GameScene";
@@ -19,7 +20,15 @@ public static class CampaignProgress
     // 저장 버전. 스테이지 번호 체계가 바뀌면 올리고, 낮은 버전의 저장은 한 번 초기화한다.
     // 1 → 2: 스테이지 10개 → 20개로 재구성(전부 초기화)
     // 2 → 3: 스테이지 20개 → 25개로 재구성(캠페인 진행만 초기화)
-    private const int CurrentSaveVersion = 3;
+    // 3 → 4: 스테이지 25개 → 50개로 재구성(캠페인 진행만 초기화. 골드·통계·퀘스트·업적·도감은 남는다)
+    private const int CurrentSaveVersion = 4;
+
+    // 스테이지 번호(1부터)가 보스 스테이지인가. 중간 보스는 5·15·25·35·45번, 막 보스는 10·20·30·40·50번이다.
+    public static bool IsBossNumber(int stageNumber) => stageNumber > 0 && stageNumber % BossInterval == 0;
+
+    public static bool IsActBossNumber(int stageNumber) => stageNumber > 0 && stageNumber % StagesPerAct == 0;
+
+    public static bool IsMidBossNumber(int stageNumber) => IsBossNumber(stageNumber) && !IsActBossNumber(stageNumber);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void MigrateSave()

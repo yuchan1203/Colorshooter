@@ -13,6 +13,10 @@ public static class StageSheetMarkdown
         sb.AppendLine();
         sb.AppendLine($"> `{StageSheetImporter.SourcePath}`에서 `StageSheetImporter`가 자동으로 만든 파일이다. 직접 고치지 않는다. 규칙과 어림 방법은 GameDesign 5.4.");
         sb.AppendLine("> 적 수는 분열 조각과 보스 졸개를 뺀 수(편대를 무작위로 고르므로 범위), 길이는 마지막 스폰까지의 스테이지 시간(어림), 콤보는 어림 최대 콤보(나쁜 경우 / 보통)다.");
+        if (stages.Count < CampaignProgress.TotalStages)
+        {
+            sb.AppendLine($"> 스테이지 {stages.Count + 1}~{CampaignProgress.TotalStages}번은 준비 중이다(막 단위로 채운다, GameDesign 5.4).");
+        }
         sb.AppendLine();
         sb.AppendLine("| # | 이름 | 종류 | 모드 | 소개 요소 | 적 수 | 길이 | 콤보 목표 | 어림 콤보 | 여유 |");
         sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|");

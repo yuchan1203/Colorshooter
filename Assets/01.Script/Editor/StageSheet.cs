@@ -316,7 +316,9 @@ public static class StageSheet
         {
             if (stages[i].Number != i + 1) errors.Add($"{stages[i].Where}: 번호가 {i + 1}이어야 합니다(1부터 빈틈없이).");
         }
-        if (stages.Count != stageCount) errors.Add($"스테이지가 {stages.Count}개입니다. 캠페인은 {stageCount}개입니다(CampaignProgress.TotalStages).");
+        // 시트에 없는 뒤쪽 번호는 준비 중으로 남는다(GameDesign 5.2). 막 단위로 채워 가며 50개까지 늘린다.
+        if (stages.Count == 0) errors.Add("스테이지가 하나도 없습니다.");
+        if (stages.Count > stageCount) errors.Add($"스테이지가 {stages.Count}개입니다. 캠페인은 {stageCount}개까지입니다(CampaignProgress.TotalStages).");
         return stages;
     }
 
