@@ -48,6 +48,9 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     private PathGraphic _pathBase;
     private PathGraphic _pathDone;
     private StageInfoCard _card;
+    private RectTransform _cover;      // 공개되지 않은 막을 가리는 구름(모두 공개되면 null)
+    private int _revealedActs;
+    private float _visibleHeight;      // 스크롤되는 지도의 높이(구름 띠 위에서 끝난다)
     private StageMapNode _shaking;
     private bool _pendingFocus;
 
@@ -131,6 +134,11 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
 
         _layout = new StageMapLayout(StageCount, _nodeSpacing, _curveAmplitude, _bottomMargin, _topMargin, _nodeSize);
 
+        // 공개됐지만 연출을 못 본 막은 연출 없이 열고 본 것으로 친다(연출은 결과 팝업에서 한다, 5.2).
+        if (Application.isPlaying) CampaignProgress.SettleUnseenActs();
+        _revealedActs = CampaignProgress.RevealedActs;
+        _visibleHeight = _layout.VisibleHeight(_revealedActs);
+
         BuildScroll();
         RectTransform scenery = MapUi.NewRect("Scenery", _content);
         MapUi.Stretch(scenery);
@@ -138,7 +146,13 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         StageMapScenery.BuildUnderPath(scenery, _layout);
         BuildPath(scenery);
         StageMapScenery.BuildOverPath(scenery, _layout);
-        for (int i = 0; i < StageCount; i++) _nodes.Add(StageMapNode.Create(_content, _layout, i, IsBossStage(i), _font, OnNodeClicked));
+        for (int i = 0; i < StageCount; i++)
+        {
+            StageMapNode node = StageMapNode.Create(_content, _layout, i, IsBossStage(i), _font, OnNodeClicked);
+            if (!CampaignProgress.IsActRevealed(CampaignProgress.ActOfStage(i))) node.Root.gameObject.SetActive(false);
+            _nodes.Add(node);
+        }
+        _cover = StageMapCover.Build(_content, _layout, _revealedActs);
 
         // 노드보다 나중에 만들어 노드 위에 그린다.
         _card = StageInfoCard.Create(_content, _font);
@@ -166,7 +180,7 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         _content.anchorMax = new Vector2(1f, 1f);
         _content.pivot = new Vector2(0.5f, 1f);
         _content.anchoredPosition = Vector2.zero;
-        _content.sizeDelta = new Vector2(0f, _layout.ContentHeight);
+        _content.sizeDelta = new Vector2(0f, _visibleHeight);
 
         _scroll.viewport = _viewport;
         _scroll.content = _content;
@@ -184,6 +198,7 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
         _pathPoints.Clear();
         _pathDone = null;
         _card = null;
+        _cover = null;
         _shaking = null;
 
         for (int i = transform.childCount - 1; i >= 0; i--)
@@ -253,7 +268,7 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     private void FocusOn(int index)
     {
         float viewportHeight = _viewport.rect.height;
-        float scrollable = _layout.ContentHeight - viewportHeight;
+        float scrollable = _visibleHeight - viewportHeight;
         if (scrollable <= 0f)
         {
             _scroll.verticalNormalizedPosition = 0f;
@@ -295,7 +310,8 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     public void OnPointerClick(PointerEventData eventData)
     {
         if (_card == null || !_card.IsOpen || eventData.dragging) return;
-        if (_scroll == null || eventData.rawPointerPress != _scroll.gameObject) return;
+        bool onCover = _cover != null && eventData.rawPointerPress != null && eventData.rawPointerPress.transform.IsChildOf(_cover);
+        if (_scroll == null || (eventData.rawPointerPress != _scroll.gameObject && !onCover)) return;
 
         _card.Hide(true);
     }

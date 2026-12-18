@@ -25,6 +25,23 @@ public sealed class StageMapLayout
         ContentHeight = bottomMargin + (stageCount - 1) * nodeSpacing + topMargin;
     }
 
+    // 막 공개(GameDesign 5.2): 공개되지 않은 막은 구름 덮개가 가린다. 덮개 아래 선은 공개된 마지막 막의 막 보스 노드 위쪽이고,
+    // 지도는 그 위로 구름 띠(CloudBand)만큼만 스크롤된다.
+    public const float CoverRise = 0.7f;     // 덮개 선: 막 보스 노드 가운데에서 노드 간격의 이만큼 위(다음 막 첫 노드는 1.0배 위라 가려진다)
+    public const float CloudBand = 360f;     // 덮개 선 위로 보이는 구름 띠 높이
+
+    // 모든 막이 공개되면 덮개가 없다.
+    public bool HasCover(int revealedActs) => revealedActs * CampaignProgress.StagesPerAct < StageCount;
+
+    public float CoverY(int revealedActs)
+    {
+        int lastIndex = Mathf.Clamp(revealedActs * CampaignProgress.StagesPerAct - 1, 0, StageCount - 1);
+        return NodeY(lastIndex) + _nodeSpacing * CoverRise;
+    }
+
+    // 스크롤되는 지도의 높이. 덮개가 있으면 구름 띠 위에서 끝난다.
+    public float VisibleHeight(int revealedActs) => HasCover(revealedActs) ? Mathf.Min(ContentHeight, CoverY(revealedActs) + CloudBand) : ContentHeight;
+
     public int StageCount { get; }
     public float NodeSize { get; }
     public float ContentHeight { get; }

@@ -40,6 +40,8 @@ paths:
 - 지도 길 색(`UIPalette`의 길 세 색)과 그라데이션 길이(`StageMapView._pathFadeLength`)는 플레이 중 인스펙터에서 바꾸면 지도를 다시 만들지 않고 길만 다시 칠한다(`UIPalette.Changed`). 바꾼 팔레트 값은 에셋에 남으므로 필드 초깃값과 기획서도 함께 고친다.
 - `StageMapView`는 코드로 만들고 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. 지도에 새 오브젝트를 더할 때도 `MapUi`로 만들어야 이 플래그가 붙어 씬에 저장되지 않는다. `StageMap/MapRoot/Viewport/Content` 아래 `Node_01`~`Node_50`, `InfoCard`처럼 경로로 찾는다.
 
+- 막 공개(GameDesign 5.2): 공개되지 않은 막은 `StageMapCover`의 구름 덮개가 가리고(`ActCover`), Content 높이는 `StageMapLayout.VisibleHeight`로 줄어 구름 띠 위까지만 스크롤된다. 지도에 새로 그리는 땅·배경은 Content 높이가 아니라 `ContentHeight` 기준 좌표로 놓는다(Content가 짧아져도 눌리지 않게). 시험은 플레이 중 `ColorShooter.ClearedStages`를 바꾸고 `StageMapView.Build`를 리플렉션으로 불러 다시 만든 뒤 `ScrollRect.verticalNormalizedPosition`을 1로 놓고 캡처한다(저장은 `PrefsBackup`).
+
 ## 개발용 기능
 - 환경설정 `개발자` 묶음의 **개발자 모드**(`GameSettings.DevMode`, 에디터·디버그 빌드 한정)를 켜야 보인다. 같은 묶음의 `스테이지 전체 해금` 스위치로 모든 스테이지에 들어가고, 게임 화면 오른쪽 위 DEV 창의 `[DEV] 클리어`로 현재 스테이지를 바로 클리어한다(`즉시 클리어 버튼` 스위치로 숨길 수 있다). 그 아래 `속도·지표`는 진행 속도 보정 값이다(`진행 속도 표시` 스위치).
 - 새 개발용 기능도 `GameSettings.DevMode`로 감싸고, 켜고 끄는 설정은 개발자 묶음에 스위치 한 줄로 둔다. 다른 화면에는 개발용 버튼을 두지 않는다.

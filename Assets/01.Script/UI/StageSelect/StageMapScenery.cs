@@ -128,7 +128,7 @@ public static class StageMapScenery
     // 길보다 먼저(아래에) 그리는 것: 배경, 지도 안 장식, 지도 끝 너머 장식
     public static void BuildUnderPath(RectTransform content, StageMapLayout layout)
     {
-        BuildBackground(content);
+        BuildBackground(content, layout);
         BuildRainbows(content, layout);
         BuildDecor(content, layout);
         BuildEdgeDecor(content, layout);
@@ -141,15 +141,21 @@ public static class StageMapScenery
         BuildPathEndCloud(content, layout);
     }
 
-    private static void BuildBackground(RectTransform content)
+    private static void BuildBackground(RectTransform content, StageMapLayout layout)
     {
         if (_groundSprite == null) _groundSprite = MapArt.CreateGradient(GroundKeys);
         if (_shoreSprite == null) _shoreSprite = MapArt.CreateGradient(ShoreKeys);
         if (_seaSprite == null) _seaSprite = MapArt.CreateGradient(SeaKeys);
         if (_skySprite == null) _skySprite = MapArt.CreateGradient(SkyKeys);
 
+        // 땅 그라데이션은 Content 높이가 아니라 지도 전체 높이(ContentHeight)에 맞춘다. 막이 가려져 Content가 짧아져도 색이 눌리지 않는다.
         Image background = MapUi.NewImage("Background", content, _groundSprite, Color.white);
-        MapUi.Stretch(background.rectTransform);
+        RectTransform ground = background.rectTransform;
+        ground.anchorMin = Vector2.zero;
+        ground.anchorMax = new Vector2(1f, 0f);
+        ground.pivot = new Vector2(0.5f, 0f);
+        ground.offsetMin = Vector2.zero;
+        ground.offsetMax = new Vector2(0f, layout.ContentHeight);
 
         // 끝에서 더 끌어도 카메라 배경이 드러나지 않게 위·아래로 배경을 이어 붙인다.
         // 스크롤 범위는 Content 크기로만 정해지므로 바깥에 붙인 배경은 스크롤 범위를 바꾸지 않는다.
