@@ -125,7 +125,11 @@ public class MainSceneUI : MonoBehaviour
     {
         if (CampaignProgress.PrologueSeen || MainSceneIntro.HasPlayedOnce) return false;
 
-        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) canvas.enabled = false;
+        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+        {
+            // 클릭 이펙트 캔버스는 씬이 바뀌어도 남는 전역 객체라 끄지 않는다.
+            if (canvas.GetComponent<PointerFx>() == null) canvas.enabled = false;
+        }
         foreach (Camera camera in FindObjectsByType<Camera>(FindObjectsSortMode.None)) camera.cullingMask = 0;
         SceneManager.LoadScene(CampaignProgress.PrologueSceneName);
         return true;

@@ -118,7 +118,8 @@ public class SettingsPopup : ListPopup
     private static int _replayAct;
     private void ReplayActReveal()
     {
-        Canvas root = FindAnyObjectByType<Canvas>()?.rootCanvas;
+        // 전역 클릭 이펙트 캔버스(PointerFx)가 잡히지 않도록 이 팝업이 속한 캔버스를 쓴다.
+        Canvas root = GetComponentInParent<Canvas>()?.rootCanvas;
         if (root == null) return;
 
         _replayAct = _replayAct % (CampaignProgress.TotalActs - 1) + 1;
