@@ -72,7 +72,12 @@ public enum SfxId
     CaterpillarDrop,// 대왕 애벌레의 마디가 떨어짐
     ShellRoll,      // 해변 보스가 소라 속에서 구르기 시작
     Honey,          // 꿀방울 방패가 터짐
-    SeedPlant       // 씨앗 심기
+    SeedPlant,      // 씨앗 심기
+    HeroAttack,     // 영웅 공격 아이템 획득(프리즘·수정 테이프)
+    HeroGuard,      // 영웅 보호 아이템 획득(대왕 스펀지)
+    HeroSlow,       // 영웅 감속 아이템 획득(회중시계)
+    HeroHeal,       // 영웅 회복 아이템 획득(구급상자)
+    HeroBomb        // 영웅 폭탄 아이템 획득(물 양동이)
 }
 
 // 효과음 재생. 클립은 SoundSet 에셋(GameAssets에서 참조)에 연결돼 있고, 없으면 건너뛴다. 볼륨은 아래 표에 둔다.
@@ -156,7 +161,14 @@ public sealed class JuiceAudio
         (SfxId.CaterpillarDrop, 1f),
         (SfxId.ShellRoll, 0.92f),
         (SfxId.Honey, 0.68f),
-        (SfxId.SeedPlant, 0.84f)
+        (SfxId.SeedPlant, 0.84f),
+
+        // 영웅 아이템 획득음: 짝인 일반 소리보다 조금 크고 화려하게 들리도록 실효 음량을 -10.5 부근에 맞췄다.
+        (SfxId.HeroAttack, 0.85f),
+        (SfxId.HeroGuard, 1f),
+        (SfxId.HeroSlow, 0.85f),
+        (SfxId.HeroHeal, 0.88f),
+        (SfxId.HeroBomb, 0.95f)
     };
 
     private readonly AudioSource[] _sources;

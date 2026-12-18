@@ -118,7 +118,7 @@ MonoBehaviour:
       Amount: 0
       Duration: 10
     _color: {r: 0.4, g: 0.9, b: 0.8, a: 1}
-    _pickupSfx: 46
+    _pickupSfx: 69
     _description: "10\uCD08 \uB3D9\uC548 \uD2C0\uB9B0 \uC0C9\uC744 \uB9DE\uD600\uB3C4
       \uC544\uBB34 \uC77C\uB3C4 \uC5C6\uC5B4\uC694."
   - _type: 7
@@ -134,7 +134,7 @@ MonoBehaviour:
       Amount: 0
       Duration: 5
     _color: {r: 0.4, g: 0.9, b: 0.8, a: 1}
-    _pickupSfx: 45
+    _pickupSfx: 68
     _description: "5\uCD08 \uB3D9\uC548 \uD0C4\uC774 \uC138 \uAC08\uB798\uB85C \uB098\uB258\uACE0,
       \uD2C0\uB9B0 \uC0C9\uC744 \uB9DE\uD600\uB3C4 \uC544\uBB34 \uC77C\uB3C4 \uC5C6\uC5B4\uC694."
   - _type: 10
@@ -147,7 +147,7 @@ MonoBehaviour:
       Amount: 1
       Duration: 0
     _color: {r: 1, g: 0.45, b: 0.65, a: 1}
-    _pickupSfx: 10
+    _pickupSfx: 71
     _description: "\uC774\uBC88 \uD310 \uB3D9\uC548 \uCD5C\uB300 \uCCB4\uB825\uC774
       1 \uB298\uACE0, \uB298\uC5B4\uB09C \uCE78\uB3C4 \uCC44\uC6CC \uC918\uC694."
   - _type: 8
@@ -160,7 +160,7 @@ MonoBehaviour:
       Amount: 2
       Duration: 0
     _color: {r: 1, g: 0.55, b: 0, a: 1}
-    _pickupSfx: 11
+    _pickupSfx: 72
     _description: "\uBB3C\uC744 \uD1B5\uC9F8\uB85C \uC3DF\uC544 \uD654\uBA74\uC758
       \uC2AC\uB77C\uC784\uC5D0\uAC8C\uC11C \uB450 \uAC00\uC9C0 \uC0C9\uC744 \uC53B\uC5B4
       \uB0B4\uC694."
@@ -174,7 +174,7 @@ MonoBehaviour:
       Amount: 0
       Duration: 10
     _color: {r: 0.45, g: 0.72, b: 1, a: 1}
-    _pickupSfx: 47
+    _pickupSfx: 70
     _description: "10\uCD08 \uB3D9\uC548 \uC2AC\uB77C\uC784\uACFC \uC801 \uD0C4,
       \uB808\uC774\uC800\uAC00 \uC808\uBC18 \uBE60\uB974\uAE30\uB85C \uB290\uB824\uC838\uC694."
   - _type: 11
@@ -187,7 +187,7 @@ MonoBehaviour:
       Amount: 3
       Duration: 0
     _color: {r: 1, g: 0.85, b: 0.2, a: 1}
-    _pickupSfx: 45
+    _pickupSfx: 68
     _description: "\uB2E4\uC74C \uC138 \uBC1C\uC774 \uC0C9\uACFC \uC0C1\uAD00\uC5C6\uC774
       \uC2AC\uB77C\uC784\uC758 \uC0C9\uC744 \uBAA8\uB450 \uC9C0\uC6CC\uC694."
   _slowScale: 0.5
