@@ -14,6 +14,7 @@ public class StageInfoCard : MonoBehaviour
     private const float PaddingBottom = 22f;
     private const float TitleHeight = 54f;
     private const float DetailHeight = 40f;
+    private const float TitleExtraLine = 50f;  // 제목이 두 줄이 되면 늘어나는 높이
     private const float ButtonGap = 14f;
     private const float IconRow = 70f;          // 소개 요소 그림 줄(H-1)
     private const float IconSize = 62f;
@@ -177,24 +178,40 @@ public class StageInfoCard : MonoBehaviour
 
     private void SetContent(string title, string detail, bool canStart, bool locked)
     {
-        _title.text = title;
+        // 제목은 어절 단위로 줄바꿈한다. 한 줄에 들어가면 한 줄, 카드 최대 폭에도 안 들어가면 두 줄이다.
+        // (TMP는 한글을 낱자 단위로 끊으므로 어절마다 <nobr>로 묶는다.) 한 어절이 폭보다 길면 글자 크기가 줄어든다.
+        _title.text = Wrapped(title);
         _detail.text = detail;
         _startButton.gameObject.SetActive(canStart);
 
         _detail.gameObject.SetActive(detail.Length > 0);
-        float titleWidth = PreferredWidth(_title, title, TitleSize);
+        float titleWidth = PreferredWidth(_title, _title.text, TitleSize);
         float lockSpace = locked ? LockSize + LockGap : 0f;
         _lock.gameObject.SetActive(locked);
-        // 자물쇠는 이름 왼쪽에 붙이고, 둘을 한 덩어리로 가운데에 둔다.
-        _title.rectTransform.anchoredPosition = new Vector2(lockSpace * 0.5f, _title.rectTransform.anchoredPosition.y);
-        _lock.rectTransform.anchoredPosition = new Vector2(-(titleWidth + lockSpace) * 0.5f + LockSize * 0.5f,
-            _title.rectTransform.anchoredPosition.y - TitleHeight * 0.5f);
 
-        float textWidth = Mathf.Max(titleWidth + lockSpace, detail.Length > 0 ? PreferredWidth(_detail, detail, DetailSize) : 0f);
+        float maxWidth = Mathf.Min(MaxWidth, _room);
+        float available = maxWidth - PaddingX * 2f - lockSpace;
+        bool twoLines = titleWidth > available;
+        float titleHeight = TitleHeight + (twoLines ? TitleExtraLine : 0f);
+        float detailTop = PaddingTop + titleHeight;
+        TopRow(_title.rectTransform, PaddingTop, titleHeight);
+        TopRow(_detail.rectTransform, detailTop, DetailHeight);
+        TopRow(_icons, detailTop + (detail.Length > 0 ? DetailHeight : 0f), IconRow);
+        // 자물쇠가 있으면 제목 칸의 왼쪽을 그만큼 비운다.
+        _title.rectTransform.offsetMin = new Vector2(PaddingX + lockSpace, _title.rectTransform.offsetMin.y);
+
+        float textWidth = Mathf.Max(Mathf.Min(titleWidth, available) + lockSpace, detail.Length > 0 ? PreferredWidth(_detail, detail, DetailSize) : 0f);
         if (canStart) textWidth = Mathf.Max(textWidth, ButtonWidth);
         textWidth = Mathf.Max(textWidth, _iconCount * IconRow);
         float width = Mathf.Min(Mathf.Clamp(textWidth + PaddingX * 2f, MinWidth, MaxWidth), _room);
-        float height = PaddingTop + TitleHeight + (detail.Length > 0 ? DetailHeight : 0f) + (_iconCount > 0 ? IconRow : 0f) +
+
+        // 자물쇠는 제목 왼쪽, 제목 덩어리의 세로 가운데에 둔다. 한 줄이면 자물쇠와 이름을 한 덩어리로 가운데에 둔다.
+        float lockX = twoLines
+            ? -width * 0.5f + PaddingX + LockSize * 0.5f
+            : -(titleWidth + lockSpace) * 0.5f + LockSize * 0.5f;
+        _lock.rectTransform.anchoredPosition = new Vector2(lockX, -(PaddingTop + titleHeight * 0.5f));
+
+        float height = PaddingTop + titleHeight + (detail.Length > 0 ? DetailHeight : 0f) + (_iconCount > 0 ? IconRow : 0f) +
                        (canStart ? ButtonGap + ButtonHeight - ButtonSink : 0f) + PaddingBottom + _background.Depth;
         _rect.sizeDelta = new Vector2(width, height);
     }
@@ -223,6 +240,12 @@ public class StageInfoCard : MonoBehaviour
             cells[i].anchorMin = cells[i].anchorMax = new Vector2(0.5f, 0.5f);
             cells[i].anchoredPosition = new Vector2((i - (_iconCount - 1) * 0.5f) * IconRow, 0f);
         }
+    }
+
+    // TMP는 이 프로젝트 설정에서 한글을 낱자 단위로 끊는다. 어절마다 묶어 띄어쓰기에서만 줄이 바뀌게 한다.
+    private static string Wrapped(string text)
+    {
+        return "<nobr>" + text.Replace(" ", "</nobr> <nobr>") + "</nobr>";
     }
 
     // 자동 크기 맞춤을 잠시 끄고 원래 글자 크기로 잰다.
@@ -264,6 +287,8 @@ public class StageInfoCard : MonoBehaviour
 
         _title = NewText("Title", rect, font, TitleSize, paper.Text);
         TopRow(_title.rectTransform, PaddingTop, TitleHeight);
+        _title.textWrappingMode = TextWrappingModes.Normal;
+        _title.richText = true;
         _detail = NewText("Detail", rect, font, DetailSize, GameAssets.UIPalette.NoteText);
         TopRow(_detail.rectTransform, PaddingTop + TitleHeight, DetailHeight);
         _lock = MapUi.New<IconGraphic>("Lock", rect);
