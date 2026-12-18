@@ -68,6 +68,9 @@ public sealed class ActRevealView : MonoBehaviour
 
     public bool IsPlaying { get; private set; }
 
+    // 결과 팝업 밖(개발용 다시 보기)에서 쓸 때 Esc를 이 뷰가 직접 읽는다. 결과 화면에서는 StageManager가 키를 맡으므로 끈다.
+    public bool SkipOnEscape { get; set; }
+
     // 연출이 끝나(사라진 뒤) 지워지기 직전에 한 번 부른다.
     public event Action Finished;
 
@@ -208,6 +211,7 @@ public sealed class ActRevealView : MonoBehaviour
     private void Update()
     {
         if (!IsPlaying) return;
+        if (SkipOnEscape && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame) Skip();
         if (!_prepared && !Prepare()) return;
 
         _time += Mathf.Min(Time.unscaledDeltaTime, 0.1f);

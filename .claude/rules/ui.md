@@ -47,7 +47,7 @@ paths:
 - 막 공개 연출은 결과 팝업(200) 위(205)에서 돈다. 건너뛰기 버튼은 `ActRevealView`가 안전 영역 오른쪽 아래에 만들고 Esc는 `StageManager`가 `StageEnding.SkipReveal`로 보낸다(연출 뷰는 키를 읽지 않는다. 읽으면 같은 프레임에 `StagePause`가 Esc를 결과 화면의 스테이지 선택으로 받는다). 실제 판 시험은 저장을 백업하고 `SaveVersion` 4·`ClearedStages` 9·`Settings.DevMode` 1로 만들고 `ActRevealSeen`을 지운 뒤 GameScene에서 `StageManager.DevClearStage`를 리플렉션으로 부르고, 연출 중에는 `Resources.FindObjectsOfTypeAll<ActRevealView>`와 `StageEnding.InputLocked`·결과 팝업 `_group`을 읽어 확인한다.
 
 ## 개발용 기능
-- 환경설정 `개발자` 묶음의 **개발자 모드**(`GameSettings.DevMode`, 에디터·디버그 빌드 한정)를 켜야 보인다. 같은 묶음의 `스테이지 전체 해금` 스위치로 모든 스테이지에 들어가고, 게임 화면 오른쪽 위 DEV 창의 `[DEV] 클리어`로 현재 스테이지를 바로 클리어한다(`즉시 클리어 버튼` 스위치로 숨길 수 있다). 그 아래 `속도·지표`는 진행 속도 보정 값이다(`진행 속도 표시` 스위치).
+- 환경설정 `개발자` 묶음의 **개발자 모드**(`GameSettings.DevMode`, 에디터·디버그 빌드 한정)를 켜야 보인다. 같은 묶음의 `스테이지 전체 해금` 스위치로 모든 스테이지에 들어가고, 게임 화면 오른쪽 위 DEV 창의 `[DEV] 클리어`로 현재 스테이지를 바로 클리어한다(`즉시 클리어 버튼` 스위치로 숨길 수 있다). 그 아래 `속도·지표`는 진행 속도 보정 값이다(`진행 속도 표시` 스위치). 개발자 묶음의 버튼 행 `프롤로그 다시 보기`·`막 해제 연출 다시 보기`(`SettingsPopup.ReplayActReveal`, 스테이지 목록은 `GameAssets.Campaign`, 뷰의 `SkipOnEscape`)는 메인 화면에서 저장을 바꾸지 않고 장면을 다시 본다.
 - 새 개발용 기능도 `GameSettings.DevMode`로 감싸고, 켜고 끄는 설정은 개발자 묶음에 스위치 한 줄로 둔다. 다른 화면에는 개발용 버튼을 두지 않는다.
 - 릴리스 빌드 화면(개발자 묶음 없음)은 에디터에서 `GameSettings.EditorSimulateRelease = true`로 확인한다. 저장되지 않지만 도메인을 다시 불러오기 전까지는 플레이를 다시 시작해도 남으므로, 확인한 뒤 끈다.
 

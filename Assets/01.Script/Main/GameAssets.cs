@@ -17,6 +17,8 @@ public class GameAssets : ScriptableObject
     [SerializeField] private SoundSet _sounds;
     [SerializeField] private UpgradeConfig _upgrades;
     [SerializeField] private CodexConfig _codex;
+    [Tooltip("스테이지 목록. 메인 화면의 개발용 막 공개 연출 다시 보기가 쓴다")]
+    [SerializeField] private CampaignConfig _campaign;
     [Tooltip("Docs/Goals.xlsx에서 만든 퀘스트·업적 표")]
     [SerializeField] private TextAsset _goalTable;
 
@@ -57,6 +59,7 @@ public class GameAssets : ScriptableObject
     public static IntroCards IntroCards => Instance != null ? Instance._introCards : null;
     public static GoldRewardConfig GoldReward => Instance != null ? Instance._goldReward : null;
     public static StagePacingConfig StagePacing => Instance != null ? Instance._stagePacing : null;
+    public static CampaignConfig Campaign => Instance != null ? Instance._campaign : null;
     public static SoundSet Sounds => Instance != null ? Instance._sounds : null;
     public static UpgradeConfig Upgrades => Instance != null ? Instance._upgrades : null;
     public static CodexConfig Codex => Instance != null ? Instance._codex : null;

@@ -93,6 +93,8 @@ public class SettingsPopup : ListPopup
         Switch("스테이지 전체 해금", () => CampaignProgress.DevUnlockAll, OnDevUnlockChanged, indent: true, visible: DevOn),
         Switch("즉시 클리어 버튼", () => GameSettings.DevClearButton, v => GameSettings.DevClearButton = v, indent: true, visible: DevOn),
         Switch("진행 속도 표시", () => GameSettings.DevPaceDisplay, v => GameSettings.DevPaceDisplay = v, indent: true, visible: DevOn),
+        ActionRow("프롤로그 다시 보기", "보기", PrologueDirector.Replay, visible: DevOn),
+        ActionRow("막 해제 연출 다시 보기", "보기", ReplayActReveal, visible: DevOn),
 
         Header("진행"),
         ActionRow("프롤로그 다시 보기", "보기", PrologueDirector.Replay),
@@ -110,8 +112,19 @@ public class SettingsPopup : ListPopup
         Func<bool> visible = null) =>
         new Item { Kind = ItemKind.Switch, Label = label, GetOn = get, SetOn = set, Note = note, Indent = indent, Visible = visible };
 
-    private static Item ActionRow(string label, string buttonLabel, Action onPressed) =>
-        new Item { Kind = ItemKind.Action, Label = label, ButtonLabel = buttonLabel, OnPressed = onPressed };
+    private static Item ActionRow(string label, string buttonLabel, Action onPressed, Func<bool> visible = null) =>
+        new Item { Kind = ItemKind.Action, Label = label, ButtonLabel = buttonLabel, OnPressed = onPressed, Visible = visible };
+
+    // 개발용: 2막부터 차례로 막 공개 연출을 다시 보인다(눌 때마다 다음 막, 끝 막 다음은 2막). Esc나 건너뛰기 버튼으로 끝낼 수 있다.
+    private static int _replayAct;
+    private void ReplayActReveal()
+    {
+        Canvas root = FindAnyObjectByType<Canvas>()?.rootCanvas;
+        if (root == null) return;
+
+        _replayAct = _replayAct % (CampaignProgress.TotalActs - 1) + 1;
+        ActRevealView.Create(root.transform, GameAssets.Campaign, Font, _replayAct).SkipOnEscape = true;
+    }
 
     private static bool DevAvailable() => GameSettings.IsDevModeAvailable;
     private static bool DevOn() => GameSettings.DevMode;
