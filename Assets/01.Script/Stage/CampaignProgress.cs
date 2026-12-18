@@ -16,6 +16,7 @@ public static class CampaignProgress
     private const string StarsKeyFormat = "ColorShooter.Stars.{0}";
     private const string SaveVersionKey = "ColorShooter.SaveVersion";
     private const string PrologueSeenKey = "ColorShooter.PrologueSeen";
+    private const string ActRevealSeenKey = "ColorShooter.ActRevealSeen";
 
     // 저장 버전. 스테이지 번호 체계가 바뀌면 올리고, 낮은 버전의 저장은 한 번 초기화한다.
     // 1 → 2: 스테이지 10개 → 20개로 재구성(전부 초기화)
@@ -41,6 +42,54 @@ public static class CampaignProgress
         SaveStore.SetInt(SaveVersionKey, CurrentSaveVersion);
         SaveStore.Save();
     }
+
+    // ── 막 공개(GameDesign 5.2) ──
+    // 막 보스(10·20·30·40번)를 깨야 다음 막이 공개된다. 공개되지 않은 막은 지도에서 구름이 가린다.
+    // 계산은 저장소를 건드리지 않는 순수 함수(ActsRevealedBy·ActToRevealOnClear)에 두고 시험한다.
+    public const int TotalActs = TotalStages / StagesPerAct;
+
+    // 클리어 수 cleared일 때 공개된 막의 수(1막은 늘 공개).
+    public static int ActsRevealedBy(int cleared) => Mathf.Clamp(cleared / StagesPerAct + 1, 1, TotalActs);
+
+    // stageIndex(0부터)를 깨기 전 클리어 수가 clearedBefore일 때, 이번 클리어로 새로 공개되는 막의 번호(0부터)를 돌려준다. 없으면 -1.
+    // 처음 깬 판에서만 나오고(다시 깬 판은 -1), 한꺼번에 여러 막이 열려도 가장 뒤 막 하나를 돌려준다(개발자 해금으로 건너뛴 경우).
+    public static int ActToRevealOnClear(int stageIndex, int clearedBefore)
+    {
+        int clearedAfter = stageIndex + 1;
+        if (clearedAfter <= clearedBefore) return -1;
+
+        int before = ActsRevealedBy(clearedBefore);
+        int after = ActsRevealedBy(clearedAfter);
+        return after > before ? after - 1 : -1;
+    }
+
+    // 막의 첫 스테이지 번호(0부터)
+    public static int FirstStageOfAct(int act) => act * StagesPerAct;
+
+    public static int ActOfStage(int stageIndex) => Mathf.Clamp(stageIndex / StagesPerAct, 0, TotalActs - 1);
+
+    // 지금 공개된 막의 수. 개발자 전체 해금이 켜져 있으면 모두 공개한다.
+    public static int RevealedActs => DevUnlockAll ? TotalActs : ActsRevealedBy(ClearedCount);
+
+    public static bool IsActRevealed(int act) => act >= 0 && act < RevealedActs;
+
+    public static bool IsStageRevealed(int stageIndex) => IsActRevealed(ActOfStage(stageIndex));
+
+    // 공개 연출을 끝까지 본(또는 건너뛴) 막의 수. 1막은 늘 본 것이다. 연출을 못 본 공개는 RevealedActs와의 차이다.
+    public static int SeenActs => Mathf.Clamp(SaveStore.GetInt(ActRevealSeenKey, 1), 1, TotalActs);
+
+    // 연출을 끝냈을 때(건너뛰기 포함) 부른다. 줄어들지 않는다. 지금 저장한다.
+    public static void MarkActsSeen(int acts)
+    {
+        acts = Mathf.Clamp(acts, 1, TotalActs);
+        if (acts <= SeenActs) return;
+
+        SaveStore.SetInt(ActRevealSeenKey, acts);
+        SaveStore.Save();
+    }
+
+    // 공개됐지만 연출을 못 본 막을 연출 없이 본 것으로 친다(지도에 들어올 때). 개발자 해금은 공개 상태가 아니라 해당 없다.
+    public static void SettleUnseenActs() => MarkActsSeen(ActsRevealedBy(ClearedCount));
 
     // 0부터 시작, 씬 간 전달용
     public static int SelectedStageIndex { get; set; }
@@ -116,6 +165,7 @@ public static class CampaignProgress
     {
         SaveStore.DeleteKey(ClearedKey);
         SaveStore.DeleteKey(PrologueSeenKey);
+        SaveStore.DeleteKey(ActRevealSeenKey);
         for (int i = 0; i < TotalStages; i++)
         {
             SaveStore.DeleteKey(string.Format(BestScoreKeyFormat, i));
