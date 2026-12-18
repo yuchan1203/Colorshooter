@@ -93,11 +93,10 @@ public class SettingsPopup : ListPopup
         Switch("스테이지 전체 해금", () => CampaignProgress.DevUnlockAll, OnDevUnlockChanged, indent: true, visible: DevOn),
         Switch("즉시 클리어 버튼", () => GameSettings.DevClearButton, v => GameSettings.DevClearButton = v, indent: true, visible: DevOn),
         Switch("진행 속도 표시", () => GameSettings.DevPaceDisplay, v => GameSettings.DevPaceDisplay = v, indent: true, visible: DevOn),
-        ActionRow("프롤로그 다시 보기", "보기", PrologueDirector.Replay, visible: DevOn),
-        ActionRow("막 해제 연출 다시 보기", "보기", ReplayActReveal, visible: DevOn),
+        ActionRow("프롤로그 다시 보기", "보기", PrologueDirector.Replay, indent: true, visible: DevOn),
+        ActionRow("막 해제 연출 다시 보기", "보기", ReplayActReveal, indent: true, visible: DevOn),
 
         Header("진행"),
-        ActionRow("프롤로그 다시 보기", "보기", PrologueDirector.Replay),
         new Item { Kind = ItemKind.Reset },
         new Item { Kind = ItemKind.Version },
     };
@@ -112,8 +111,8 @@ public class SettingsPopup : ListPopup
         Func<bool> visible = null) =>
         new Item { Kind = ItemKind.Switch, Label = label, GetOn = get, SetOn = set, Note = note, Indent = indent, Visible = visible };
 
-    private static Item ActionRow(string label, string buttonLabel, Action onPressed, Func<bool> visible = null) =>
-        new Item { Kind = ItemKind.Action, Label = label, ButtonLabel = buttonLabel, OnPressed = onPressed, Visible = visible };
+    private static Item ActionRow(string label, string buttonLabel, Action onPressed, bool indent = false, Func<bool> visible = null) =>
+        new Item { Kind = ItemKind.Action, Label = label, ButtonLabel = buttonLabel, OnPressed = onPressed, Indent = indent, Visible = visible };
 
     // 개발용: 2막부터 차례로 막 공개 연출을 다시 보인다(눌 때마다 다음 막, 끝 막 다음은 2막). Esc나 건너뛰기 버튼으로 끝낼 수 있다.
     private static int _replayAct;
@@ -277,7 +276,7 @@ public class SettingsPopup : ListPopup
         item.Switch = toggle;
     }
 
-    // 이름과 오른쪽 메뉴 색 버튼 한 줄(프롤로그 다시 보기). 버튼만 누를 수 있다.
+    // 이름과 오른쪽 메뉴 색 버튼 한 줄(개발자 묶음의 다시 보기). 버튼만 누를 수 있다.
     private void BuildAction(Item item)
     {
         RectTransform row = CreateRow(item, "Action_" + item.Label, SwitchRowHeight, true);
