@@ -13,6 +13,7 @@ public class StageEnding
     private const float ClearPopupDelay = 0.45f;
     private const float BossClearPopupDelay = 0.8f;
     private const float GameOverPopupDelay = 0.8f;
+    private const float RevealPause = 0.4f;     // 별·골드 연출이 끝나고 공개 연출로 넘어가기 전 잠깐 쉬는 시간
 
     private readonly MonoBehaviour _host;
     private readonly GameHUD _hud;
@@ -21,10 +22,17 @@ public class StageEnding
     private readonly PlayerLook _playerLook;
     private readonly StageScore _score;
     private readonly string _stageTitle;
+    private readonly CampaignConfig _campaign;
+    private ActRevealView _reveal;
+    private bool _skipRequested;
+
+    // 막 공개 연출(GameDesign 5.2)이 끝나기 전에는 결과 팝업 버튼과 키보드 단축키(R·N·Esc)를 막는다. Esc는 연출 건너뛰기다.
+    public bool InputLocked { get; private set; }
 
     public StageEnding(MonoBehaviour host, GameHUD hud, StageResultPanel resultPanel, GoalToastQueue goalToasts,
-        PlayerLook playerLook, StageScore score, string stageTitle)
+        PlayerLook playerLook, StageScore score, string stageTitle, CampaignConfig campaign)
     {
+        _campaign = campaign;
         _host = host;
         _hud = hud;
         _resultPanel = resultPanel;
@@ -46,11 +54,23 @@ public class StageEnding
     // 클리어 정산 직후 목표 알림을 바로 띄우고(결과 팝업의 별·골드 연출을 기다리지 않는다), 결과 팝업은 늦게 띄운다.
     public void ShowClear(StageSettlement.Result settlement, bool campaignClear, bool hasNext)
     {
-        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals);
+        // 막 공개 연출이 있으면 목표 알림은 연출이 끝나 팝업이 돌아온 뒤에 띄운다(구름 연출 위로 알림이 지나가지 않게).
+        int revealAct = _resultPanel != null ? settlement.RevealAct : -1;
+        InputLocked = revealAct >= 0;
+        _skipRequested = false;
+        if (_goalToasts != null) _goalToasts.Enqueue(settlement.NewGoals, revealAct >= 0 ? (System.Func<bool>)(() => InputLocked) : null);
 
         string title = campaignClear ? "CAMPAIGN CLEAR!" : "STAGE CLEAR!";
         string subtitle = campaignClear ? "모든 색을 되찾았습니다" : _stageTitle;
-        _host.StartCoroutine(ShowClearLater(title, subtitle, settlement.Stage, settlement.Gold.Total, hasNext, _score.FinishBig));
+        _host.StartCoroutine(ShowClearLater(title, subtitle, settlement.Stage, settlement.Gold.Total, hasNext, _score.FinishBig, revealAct));
+    }
+
+    // 건너뛰기(Esc). 연출 중이면 끝 모습으로 보내고, 팝업 연출 중이면 연출 없이 넘어간다.
+    public void SkipReveal()
+    {
+        if (!InputLocked) return;
+        _skipRequested = true;
+        if (_reveal != null) _reveal.Skip();
     }
 
     // 게임오버 정산 뒤 시간을 멈추고 플레이어를 쓰러뜨린 다음 결과 팝업을 늦게 띄운다.
@@ -62,19 +82,47 @@ public class StageEnding
     }
 
     // 피니시 히트스톱 뒤 플레이어가 달려 나가기 시작하고, 달려 나가는 중에 결과 팝업을 띄운다(실제 시간으로 잰다).
-    private IEnumerator ShowClearLater(string title, string subtitle, StageResult result, int gold, bool hasNext, bool boss)
+    private IEnumerator ShowClearLater(string title, string subtitle, StageResult result, int gold, bool hasNext, bool boss, int revealAct)
     {
         yield return new WaitForSecondsRealtime(FinishHold);
         if (_playerLook != null) _playerLook.RunOut(RunOutTime);
         yield return new WaitForSecondsRealtime((boss ? BossClearPopupDelay : ClearPopupDelay) - FinishHold);
         if (_resultPanel != null)
         {
-            _resultPanel.ShowClear(title, subtitle, result.Stars, _score.Score, result.IsNewBest, result.BestScore, gold, hasNext);
+            _resultPanel.ShowClear(title, subtitle, result.Stars, _score.Score, result.IsNewBest, result.BestScore, gold, hasNext,
+                locked: revealAct >= 0);
+            if (revealAct >= 0) yield return _host.StartCoroutine(PlayReveal(revealAct));
         }
         else
         {
             _hud.ShowCenter($"{title}\n점수 {_score.Score}\n\nR 다시 도전\nEsc 스테이지 선택");
         }
+    }
+
+    // 팝업의 별·골드 연출이 끝나면 팝업이 물러나고, 공개 연출이 돈 뒤 팝업이 돌아와 버튼이 풀린다(별·골드는 다시 재생하지 않는다).
+    // 연출을 본 것으로 기록하는 것은 끝났거나 건너뛴 때다.
+    private IEnumerator PlayReveal(int act)
+    {
+        while (_resultPanel.IsPlayingSequence) yield return null;
+        yield return new WaitForSecondsRealtime(RevealPause);
+
+        if (_skipRequested)
+        {
+            _resultPanel.Unlock();
+        }
+        else
+        {
+            yield return _host.StartCoroutine(_resultPanel.Recede());
+            _reveal = _hud.CreateActReveal(_campaign, act);
+            bool finished = false;
+            _reveal.Finished += () => finished = true;
+            while (!finished) yield return null;
+            _reveal = null;
+            yield return _host.StartCoroutine(_resultPanel.ReturnAndUnlock());
+        }
+
+        CampaignProgress.MarkActsSeen(act + 1);
+        InputLocked = false;
     }
 
     // 시간이 멈춘 화면에서 플레이어가 쓰러지는 것을 보인 뒤 결과 팝업을 띄운다(실제 시간으로 기다린다).

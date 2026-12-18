@@ -48,6 +48,7 @@ public class StageResultPanel : MonoBehaviour
 
     private Coroutine _routine;
     private bool _layoutCached;
+    private bool _locked;      // 막 공개 연출이 끝나기 전에는 버튼을 누를 수 없다
 
     // 별·골드·최고 기록 연출이 도는 중인지. 목표 알림이 이 연출과 소리가 겹치지 않도록 기다린다.
     public bool IsPlayingSequence => _routine != null;
@@ -80,9 +81,11 @@ public class StageResultPanel : MonoBehaviour
         JellyStyle.MakeButton(button, slime ? null : button.transform.Find("Icon") as RectTransform);
     }
 
+    // locked: 막 공개 연출(GameDesign 5.2)이 끝날 때까지 버튼을 잠근다(Unlock으로 푼다).
     public void ShowClear(string title, string subtitle, int stars, int score, bool isNewBest, int bestScore,
-        int gold, bool hasNext)
+        int gold, bool hasNext, bool locked = false)
     {
+        _locked = locked;
         Prepare(title, subtitle);
         ApplyLayout(compact: false);
 
@@ -103,6 +106,7 @@ public class StageResultPanel : MonoBehaviour
 
     public void ShowGameOver(string subtitle, int score, int gold)
     {
+        _locked = false;
         Prepare("GAME OVER", subtitle);
         ApplyLayout(compact: true);
 
@@ -176,7 +180,7 @@ public class StageResultPanel : MonoBehaviour
         }
         _panel.localScale = Vector3.one;
         _group.alpha = 1f;
-        _group.interactable = true;
+        _group.interactable = !_locked;
 
         // 별: 하나씩 뿅
         float wait = StarStartDelay - JellyMotion.OpenDuration;
@@ -209,7 +213,46 @@ public class StageResultPanel : MonoBehaviour
             yield return WaitUnscaled(NewBestHold);
         }
 
+        _group.interactable = !_locked;
         _routine = null;
+    }
+
+    // 막 공개 연출 동안 팝업이 뒤로 물러난다(별·골드는 그대로 두고 작아지며 사라진다).
+    public IEnumerator Recede()
+    {
+        _group.interactable = false;
+        for (float t = 0f; t < JellyMotion.CloseDuration; t += Time.unscaledDeltaTime)
+        {
+            float p = t / JellyMotion.CloseDuration;
+            Vector2 s = JellyMotion.Close(p);
+            _panel.localScale = new Vector3(s.x, s.y, 1f);
+            _group.alpha = JellyMotion.CloseAlpha(p);
+            yield return null;
+        }
+        _group.alpha = 0f;
+    }
+
+    // 연출이 끝나면 팝업이 다시 열리고 버튼을 풀 수 있다. 별·골드·최고 기록은 다시 재생하지 않는다.
+    public IEnumerator ReturnAndUnlock()
+    {
+        for (float t = 0f; t < JellyMotion.OpenDuration; t += Time.unscaledDeltaTime)
+        {
+            float p = t / JellyMotion.OpenDuration;
+            Vector2 s = JellyMotion.Open(p);
+            _panel.localScale = new Vector3(s.x, s.y, 1f);
+            _group.alpha = Mathf.Clamp01(t / 0.12f);
+            yield return null;
+        }
+        _panel.localScale = Vector3.one;
+        _group.alpha = 1f;
+        Unlock();
+    }
+
+    public void Unlock()
+    {
+        _locked = false;
+        // 별·골드 연출 중에는 Play가 끝에서 푼다. 이미 열려 있으면 바로 푼다.
+        if (_routine == null) _group.interactable = true;
     }
 
     // 별과 "최고 기록!" 문구가 0에서 튀어나온다.

@@ -52,6 +52,13 @@ public class GameHUD : MonoBehaviour
     // 개발자 모드의 즉시 클리어 버튼. 보이기·누름 연결은 StageDevTools가 한다.
     public Button DevClearButton { get; private set; }
     public PausePanel PausePanel => _pausePanel;
+
+    // 막 공개 연출(GameDesign 5.2)을 루트 캔버스 위에 만든다. 끝나면 스스로 지워진다.
+    public ActRevealView CreateActReveal(CampaignConfig campaign, int act)
+    {
+        Canvas rootCanvas = GetComponentInParent<Canvas>().rootCanvas;
+        return ActRevealView.Create(rootCanvas.transform, campaign, _font, act);
+    }
     public StageIntro Intro => _intro;
     public FirstEncounter FirstEncounter => _firstEncounter;
     public ControlGuide ControlGuide => _controlGuide;

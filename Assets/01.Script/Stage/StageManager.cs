@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public enum GameState
 {
@@ -77,7 +78,7 @@ public class StageManager : MonoBehaviour
 
         _score = new StageScore(_scorePerColorBit, _stage != null ? _stage.ComboGoal : 0);
         string stageTitle = _stage != null ? $"STAGE {_stageIndex + 1}  {_stage.StageName}" : string.Empty;
-        _ending = new StageEnding(this, _hud, _resultPanel, _goalToasts, _playerLook, _score, stageTitle);
+        _ending = new StageEnding(this, _hud, _resultPanel, _goalToasts, _playerLook, _score, stageTitle, _campaign);
         _pause = new StagePause(_hud, () => State, GoToNextStage);
     }
 
@@ -145,7 +146,15 @@ public class StageManager : MonoBehaviour
             _dev.Tick(Time.deltaTime);
         }
         StageClock.Advance(Time.deltaTime);
-        _pause.HandleKeys();
+        // 막 공개 연출이 끝나기 전에는 R·N·Esc가 결과 버튼처럼 쓰이지 않고, Esc는 연출 건너뛰기만 한다.
+        if (_ending.InputLocked)
+        {
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) _ending.SkipReveal();
+        }
+        else
+        {
+            _pause.HandleKeys();
+        }
     }
 
     // 판이 끝나면(클리어·게임오버) 안내를 지우고, 진행 속도 보정과 스테이지 장치를 멈추고, DEV 창과 일시정지 버튼을 숨긴다.

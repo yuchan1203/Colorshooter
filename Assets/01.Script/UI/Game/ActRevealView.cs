@@ -23,6 +23,9 @@ public sealed class ActRevealView : MonoBehaviour
     private const float HoldTime = 0.5f;        // 카메라가 멈춘 뒤 머무는 시간
     private const float FadeOutTime = 0.3f;
     private const float PartDistance = 1500f;
+    private const float SkipWidth = 260f;
+    private const float SkipHeight = 104f;
+    private const float SkipMargin = 40f;
     private const float PopLookAhead = 0.85f;   // 화면 아래에서 이만큼(비율) 안에 들어온 노드부터 튀어난다
     private const float RoadMargin = 1200f;
     private const int PreviousNodes = 2;        // 구름 아래에 보이는 이전 막의 노드 수
@@ -144,6 +147,17 @@ public sealed class ActRevealView : MonoBehaviour
                 _pieces.Add(new Piece { Rect = rect, Image = image, Position = rect.anchoredPosition, Alpha = image.color.a, Side = x < 0f ? -1f : 1f });
             }
         }
+
+        // 건너뛰기 버튼: 오른쪽 아래 안전 영역. Esc는 StageManager가 StageEnding.SkipReveal로 보낸다.
+        RectTransform safe = MapUi.NewRect("SafeArea", transform);
+        MapUi.Stretch(safe);
+        safe.gameObject.AddComponent<SafeArea>();
+        SlimeView skip = SlimeUi.CreateButton(safe, "SkipButton", new Vector2(SkipWidth, SkipHeight), 0.18f, "건너뛰기",
+            font, UiText.Body, out Button skipButton);
+        skip.Root.anchorMin = skip.Root.anchorMax = new Vector2(1f, 0f);
+        skip.Root.pivot = new Vector2(1f, 0f);
+        skip.Root.anchoredPosition = new Vector2(-SkipMargin, SkipMargin);
+        skipButton.onClick.AddListener(Skip);
         IsPlaying = true;
     }
 
