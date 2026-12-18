@@ -38,7 +38,7 @@ paths:
 
 ## 스테이지 지도
 - 지도 길 색(`UIPalette`의 길 세 색)과 그라데이션 길이(`StageMapView._pathFadeLength`)는 플레이 중 인스펙터에서 바꾸면 지도를 다시 만들지 않고 길만 다시 칠한다(`UIPalette.Changed`). 바꾼 팔레트 값은 에셋에 남으므로 필드 초깃값과 기획서도 함께 고친다.
-- `StageMapView`는 코드로 만들고 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. 지도에 새 오브젝트를 더할 때도 `MapUi`로 만들어야 이 플래그가 붙어 씬에 저장되지 않는다. `StageMap/MapRoot/Viewport/Content` 아래 `Node_01`~`Node_25`, `InfoCard`처럼 경로로 찾는다.
+- `StageMapView`는 코드로 만들고 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. 지도에 새 오브젝트를 더할 때도 `MapUi`로 만들어야 이 플래그가 붙어 씬에 저장되지 않는다. `StageMap/MapRoot/Viewport/Content` 아래 `Node_01`~`Node_50`, `InfoCard`처럼 경로로 찾는다.
 
 ## 개발용 기능
 - 환경설정 `개발자` 묶음의 **개발자 모드**(`GameSettings.DevMode`, 에디터·디버그 빌드 한정)를 켜야 보인다. 같은 묶음의 `스테이지 전체 해금` 스위치로 모든 스테이지에 들어가고, 게임 화면 오른쪽 위 DEV 창의 `[DEV] 클리어`로 현재 스테이지를 바로 클리어한다(`즉시 클리어 버튼` 스위치로 숨길 수 있다). 그 아래 `속도·지표`는 진행 속도 보정 값이다(`진행 속도 표시` 스위치).
