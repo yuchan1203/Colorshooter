@@ -10,13 +10,13 @@ public class UpgradeTests
     // GameDesign 8.10 항목 표: 종류, 최대 레벨, 레벨당 비용, LV.0 값, 최대 레벨 값, 보이는 데 필요한 클리어 수
     private static readonly object[] Table =
     {
-        new object[] { UpgradeType.DropChance, 10, 500, 0.01f, 0.11f, 5 },
-        new object[] { UpgradeType.MaxHealth, 4, 2500, 1f, 5f, 0 },
-        new object[] { UpgradeType.MoveSpeed, 5, 500, 0f, 0.5f, 0 },
-        new object[] { UpgradeType.AttractRange, 5, 500, 1.1f, 2.1f, 5 },
-        new object[] { UpgradeType.ItemDuration, 5, 500, 0f, 0.5f, 5 },
-        new object[] { UpgradeType.StartShield, 1, 2500, 0f, 1f, 0 },
-        new object[] { UpgradeType.StartSupply, 1, 2500, 0f, 1f, 5 },
+        new object[] { UpgradeType.DropChance, 10, 750, 0.01f, 0.11f, 5 },
+        new object[] { UpgradeType.MaxHealth, 4, 3750, 1f, 5f, 0 },
+        new object[] { UpgradeType.MoveSpeed, 5, 750, 0f, 0.5f, 0 },
+        new object[] { UpgradeType.AttractRange, 5, 750, 1.1f, 2.1f, 5 },
+        new object[] { UpgradeType.ItemDuration, 5, 750, 0f, 0.5f, 5 },
+        new object[] { UpgradeType.StartShield, 1, 3750, 0f, 1f, 0 },
+        new object[] { UpgradeType.StartSupply, 1, 3750, 0f, 1f, 5 },
     };
 
     private static UpgradeConfig LoadAsset()

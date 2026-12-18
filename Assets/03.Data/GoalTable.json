@@ -1,5 +1,5 @@
 {
-    "SourceHash": "d811af1eb912ee8f9b086a536375273ac8f0a0c1a5c43c92278d6f19f95e6787",
+    "SourceHash": "e034b100a9924266cf0e7aa7f99989188ff0661e11fb32a81b1c62a2de3e9c3d",
     "Goals": [
         {
             "Id": "Q21",
@@ -101,13 +101,13 @@
             "Id": "A03",
             "Kind": "Achievement",
             "Title": "오발 금지",
-            "Description": "스테이지 13 이상을 틀린 색 타격 0회로 클리어",
+            "Description": "스테이지 26 이상을 틀린 색 타격 0회로 클리어",
             "Reward": 500,
             "Hidden": false,
             "Condition": "Run",
             "Stat": "",
             "Target": 0,
-            "Detail": "스테이지>=13, 토글스테이지, 오발==0"
+            "Detail": "스테이지>=26, 토글스테이지, 오발==0"
         },
         {
             "Id": "A04",
@@ -125,25 +125,25 @@
             "Id": "A06",
             "Kind": "Achievement",
             "Title": "맨손",
-            "Description": "아이템 없이 스테이지 19 이상 클리어",
+            "Description": "아이템 없이 스테이지 38 이상 클리어",
             "Reward": 400,
             "Hidden": false,
             "Condition": "Run",
             "Stat": "",
             "Target": 0,
-            "Detail": "스테이지>=19, 아이템==0"
+            "Detail": "스테이지>=38, 아이템==0"
         },
         {
             "Id": "A07",
             "Kind": "Achievement",
             "Title": "벼랑 끝",
-            "Description": "남은 HP 1로 스테이지 10 이상의 보스 스테이지 클리어",
+            "Description": "남은 HP 1로 스테이지 20 이상의 보스 스테이지 클리어",
             "Reward": 300,
             "Hidden": true,
             "Condition": "Run",
             "Stat": "",
             "Target": 0,
-            "Detail": "보스스테이지, 스테이지>=10, 남은HP==1"
+            "Detail": "보스스테이지, 스테이지>=20, 남은HP==1"
         },
         {
             "Id": "A08",

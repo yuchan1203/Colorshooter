@@ -7,13 +7,13 @@ public class UpgradeConfig : ScriptableObject
 {
     [SerializeField] private List<UpgradeDefinition> _items = new List<UpgradeDefinition>
     {
-        new UpgradeDefinition(UpgradeType.DropChance, "아이템 드롭 확률 증가", 10, 500, 0.01f, 0.01f, 5, UpgradeFormat.Percent),
-        new UpgradeDefinition(UpgradeType.MaxHealth, "최대 체력 증가", 4, 2500, 1f, 1f, 0, UpgradeFormat.Count),
-        new UpgradeDefinition(UpgradeType.MoveSpeed, "이동 속도 증가", 5, 500, 0f, 0.1f, 0, UpgradeFormat.BonusPercent),
-        new UpgradeDefinition(UpgradeType.AttractRange, "아이템 끌림 범위", 5, 500, 1.1f, 0.2f, 5, UpgradeFormat.Distance),
-        new UpgradeDefinition(UpgradeType.ItemDuration, "아이템 지속 시간", 5, 500, 0f, 0.1f, 5, UpgradeFormat.BonusPercent),
-        new UpgradeDefinition(UpgradeType.StartShield, "시작 방어막", 1, 2500, 0f, 1f, 0, UpgradeFormat.OnOff),
-        new UpgradeDefinition(UpgradeType.StartSupply, "시작 보급", 1, 2500, 0f, 1f, 5, UpgradeFormat.OnOff),
+        new UpgradeDefinition(UpgradeType.DropChance, "아이템 드롭 확률 증가", 10, 750, 0.01f, 0.01f, 5, UpgradeFormat.Percent),
+        new UpgradeDefinition(UpgradeType.MaxHealth, "최대 체력 증가", 4, 3750, 1f, 1f, 0, UpgradeFormat.Count),
+        new UpgradeDefinition(UpgradeType.MoveSpeed, "이동 속도 증가", 5, 750, 0f, 0.1f, 0, UpgradeFormat.BonusPercent),
+        new UpgradeDefinition(UpgradeType.AttractRange, "아이템 끌림 범위", 5, 750, 1.1f, 0.2f, 5, UpgradeFormat.Distance),
+        new UpgradeDefinition(UpgradeType.ItemDuration, "아이템 지속 시간", 5, 750, 0f, 0.1f, 5, UpgradeFormat.BonusPercent),
+        new UpgradeDefinition(UpgradeType.StartShield, "시작 방어막", 1, 3750, 0f, 1f, 0, UpgradeFormat.OnOff),
+        new UpgradeDefinition(UpgradeType.StartSupply, "시작 보급", 1, 3750, 0f, 1f, 5, UpgradeFormat.OnOff),
     };
 
     private static UpgradeConfig _instance;
