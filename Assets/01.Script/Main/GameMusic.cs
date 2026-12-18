@@ -8,10 +8,13 @@ using UnityEngine.SceneManagement;
 // 클립은 SoundSet 에셋(GameAssets에서 참조)의 게임 곡이며, 없으면 소리 없이 넘어간다. 볼륨은 GameSettings.BgmVolume을 바로 따른다.
 public class GameMusic : MonoBehaviour
 {
-    // 곡마다 기본 볼륨(일반 1, 일반 2, 보스 1, 보스 2 순서로 SoundSet과 같다).
+    // 곡마다 기본 볼륨(일반 1, 일반 2, 보스 1, 보스 2, 최종 보스, 엔딩 순서로 SoundSet과 같다).
     // 메뉴 곡(0.5)과 같은 음량으로 들리게 잰 값이다(가져오기 정규화 뒤 통합 음량).
-    private static readonly float[] Tracks = { 0.46f, 0.425f, 0.52f, 0.427f };
+    private static readonly float[] Tracks = { 0.46f, 0.425f, 0.52f, 0.427f, 0.599f, 0.429f };
     private const int BossTrackOffset = 2;
+    private const int FinalBossTrack = 4;       // 마지막 스테이지(50번)의 보스
+    private const int EndingTrack = 5;          // 캠페인 클리어 결과 화면
+    private const float EndingDelay = 3f;       // 캠페인 클리어 팡파레(약 3.3초)가 끝난 뒤에 커지기 시작한다
 
     private const float FadeInTime = 1.5f;      // 인트로에서 커지며 시작
     private const float CrossfadeTime = 1f;     // 막이 바뀌거나 보스가 나올 때
@@ -37,6 +40,7 @@ public class GameMusic : MonoBehaviour
     private StageManager _stage;
     private int _stageIndex;
     private float _pauseLevel = 1f;
+    private float _clearAge;    // 캠페인 클리어 상태가 된 뒤 지난 시간(실제 시간)
     private bool _leaving;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -90,13 +94,20 @@ public class GameMusic : MonoBehaviour
         switch (_stage.State)
         {
             case GameState.StageClear:
-            case GameState.CampaignClear:
             case GameState.GameOver:
                 fadeTime = StopTime;
                 return -1;
+            case GameState.CampaignClear:
+                // 팡파레가 들리도록 먼저 멈추고, 끝난 뒤 엔딩 곡이 커진다(GameDesign 8.1)
+                fadeTime = StopTime;
+                return _clearAge >= EndingDelay ? EndingTrack : -1;
             case GameState.Playing:
-                // 막 보스(10·20·…번)는 보스 곡 1, 중간 보스(5·15·…번)는 보스 곡 2(GameDesign 8.1)
-                if (BossEnemy.Current != null) return BossTrackOffset + (CampaignProgress.IsMidBossNumber(_stageIndex + 1) ? 1 : 0);
+                if (BossEnemy.Current != null)
+                {
+                    // 마지막 스테이지(50번)는 최종 보스 곡, 막 보스(10·20·…번)는 보스 곡 1, 중간 보스(5·15·…번)는 보스 곡 2(GameDesign 8.1)
+                    if (_stageIndex + 1 == CampaignProgress.TotalStages) return FinalBossTrack;
+                    return BossTrackOffset + (CampaignProgress.IsMidBossNumber(_stageIndex + 1) ? 1 : 0);
+                }
                 break;
         }
         return act % 2;
@@ -109,6 +120,7 @@ public class GameMusic : MonoBehaviour
 
         // 씬을 불러온 첫 프레임은 간격이 커서 페이드가 건너뛰어지므로 한 프레임 몫을 제한한다.
         float dt = Mathf.Min(Time.unscaledDeltaTime, MaxFrameTime);
+        _clearAge = _stage != null && _stage.State == GameState.CampaignClear ? _clearAge + dt : 0f;
         int desired = DesiredTrack(out float fadeTime);
         bool anyAudible = false;
 
@@ -129,7 +141,7 @@ public class GameMusic : MonoBehaviour
 
             if (wanted && !track.Source.isPlaying)
             {
-                // 보스 곡은 보스가 나올 때마다 처음부터, 일반 곡은 멈춘 자리부터 튼다.
+                // 보스 곡·엔딩 곡은 나올 때마다 처음부터, 일반 곡은 멈춘 자리부터 튼다.
                 if (!track.Started || i >= BossTrackOffset) track.Source.Play();
                 else track.Source.UnPause();
                 track.Started = true;

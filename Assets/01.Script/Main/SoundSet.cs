@@ -17,7 +17,7 @@ public class SoundSet : ScriptableObject
 
     [Header("배경음악")]
     [SerializeField] private AudioClip _menuBgm;
-    [Tooltip("일반 1, 일반 2, 보스 1, 보스 2 순서")]
+    [Tooltip("일반 1, 일반 2, 보스 1, 보스 2, 최종 보스, 엔딩 순서")]
     [SerializeField] private AudioClip[] _gameBgm;
 
     public AudioClip MenuBgm => _menuBgm;
