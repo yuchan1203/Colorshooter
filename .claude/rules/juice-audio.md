@@ -24,8 +24,8 @@ paths:
 - UI 소리(버튼, 팝업, 결과 화면, 알림 등)는 `UiAudio.Play(SfxId)`로 낸다. 씬이 바뀌어도 남는 재생기라 누르자마자 씬을 옮겨도 끊기지 않고, 시간이 멈춰도 난다. 버튼 규칙은 `ui.md`, 상황별 소리는 GameDesign 7.1.
 
 ## 배경음악
-- `05.Sound/Bgm`에 OGG로 두고 `SoundSet`의 메뉴 곡·게임 곡(일반 1, 일반 2, 보스 1, 보스 2 순서)에 연결해 반복 재생한다. 긴 곡은 스트리밍으로 임포트한다(Vorbis 0.7, 정규화 켬).
-- 메뉴 곡은 `MenuMusic`, 게임 곡은 `GameMusic`이 맡고 둘 다 씬이 바뀌어도 남는다. `GameMusic`은 `StageManager.RunStage`가 `Attach`로 붙이고, `StageManager.State`·`IsPaused`와 `BossEnemy.Current`를 보고 곡과 볼륨을 정한다(GameDesign 8.1). 곡마다 재생기를 따로 두어 멈춘 일반 곡은 이어서 튼다.
+- `05.Sound/Bgm`에 OGG로 두고 `SoundSet`의 메뉴 곡·게임 곡(일반 1, 일반 2, 보스 1, 보스 2, 최종 보스, 엔딩 순서)에 연결해 반복 재생한다. 긴 곡은 스트리밍으로 임포트한다(Vorbis 0.7, 정규화 켬).
+- 메뉴 곡은 `MenuMusic`, 게임 곡은 `GameMusic`이 맡고 둘 다 씬이 바뀌어도 남는다. `GameMusic`은 `StageManager.RunStage`가 `Attach`로 붙이고, `StageManager.State`·`IsPaused`와 `BossEnemy.Current`를 보고 곡과 볼륨을 정한다(GameDesign 8.1). 곡마다 재생기를 따로 두어 멈춘 일반 곡은 이어서 튼다. 마지막 스테이지(50번) 보스는 최종 보스 곡, 캠페인 클리어는 팡파레 뒤(`EndingDelay` 3초) 엔딩 곡이 켜진다.
 - 곡별 기본 볼륨은 가져오기 정규화 뒤 통합 음량을 재서 메뉴 곡(0.5)과 같게 맞춘 값이다. 페이드는 씬을 불러온 첫 프레임의 큰 간격에 건너뛰지 않도록 한 프레임 몫을 0.1초로 제한한다.
 
 ## 새 소리 만들기
