@@ -58,7 +58,7 @@ public static class GoalSheetMarkdown
             case GoalConditionType.Run:
                 return $"한 판: `{row.Detail}`";
             case GoalConditionType.KillsByKind:
-                return $"{GoalSheetLabels.AllKinds} ≥ {row.Target:N0} (보스 {Math.Max(1, row.Target / 10):N0})";
+                return $"{GoalSheetLabels.AllKinds} ≥ {row.Target:N0} (엘리트 {GoalCatalog.EliteTarget(row.Target):N0}, 보스 {GoalCatalog.BossTarget(row.Target):N0})";
             case GoalConditionType.Repeat:
                 Enum.TryParse(row.Stat, out StatKey repeatStat);
                 return $"{GoalSheetLabels.Label(repeatStat)} {row.Target:N0}마다 한 단계";

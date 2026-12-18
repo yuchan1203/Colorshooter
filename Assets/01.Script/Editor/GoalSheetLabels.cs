@@ -73,6 +73,6 @@ public static class GoalSheetLabels
 
     public static string AllKindsDescription(int target)
     {
-        return $"모든 적 종류 각 {target:N0}마리 처치 (보스 {System.Math.Max(1, target / 10):N0})";
+        return $"모든 적 종류 처치 (일반 각 {target:N0}마리, 엘리트 각 {GoalCatalog.EliteTarget(target):N0}마리, 보스 {GoalCatalog.BossTarget(target):N0}번)";
     }
 }

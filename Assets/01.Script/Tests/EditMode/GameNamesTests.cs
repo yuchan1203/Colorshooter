@@ -89,15 +89,24 @@ public class GameNamesTests
     }
 
     [Test]
-    public void 종류별_처치_목표는_모든_종류를_세고_보스는_10분의_1이다()
+    public void 종류별_처치_목표는_등급마다_다르다_일반_50_엘리트_20_보스_10()
     {
-        GoalDefinition goal = AllKindsGoal(100);
+        GoalDefinition goal = AllKindsGoal(50);
         Assert.AreEqual(RunStats.EnemyKindCount, goal.KindTargets.Length);
+        Assert.AreEqual(50, goal.KindTargets[(int)EnemyKind.Normal]);
+        Assert.AreEqual(50, goal.KindTargets[(int)EnemyKind.Heavy]);
+        Assert.AreEqual(20, goal.KindTargets[(int)EnemyKind.Elite], "갑옷 슬라임");
+        Assert.AreEqual(20, goal.KindTargets[(int)EnemyKind.Twin]);
         Assert.AreEqual(10, goal.KindTargets[(int)EnemyKind.Boss]);
+        for (int i = 0; i < goal.KindTargets.Length; i++)
+        {
+            int expected = ((EnemyKind)i).Grade() switch { EnemyGrade.Elite => 20, EnemyGrade.Boss => 10, _ => 50 };
+            if (!GameNames.RetiredEnemies.Contains((EnemyKind)i)) Assert.AreEqual(expected, goal.KindTargets[i], $"{(EnemyKind)i}");
+        }
 
         int[] kills = (int[])goal.KindTargets.Clone();
         Assert.AreEqual((RunStats.EnemyKindCount, RunStats.EnemyKindCount), GoalTracker.KindProgress(goal.KindTargets, kills));
-        kills[(int)EnemyKind.Twin] = 99;
+        kills[(int)EnemyKind.Twin] = 19;
         Assert.AreEqual((RunStats.EnemyKindCount - 1, RunStats.EnemyKindCount), GoalTracker.KindProgress(goal.KindTargets, kills));
     }
 

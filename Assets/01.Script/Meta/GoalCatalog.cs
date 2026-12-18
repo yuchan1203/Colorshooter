@@ -103,13 +103,25 @@ public static class GoalCatalog
         return true;
     }
 
-    // 모든 종류에 같은 목표를 넣는다. 보스는 한 판에 한 마리라 목표의 1/10로 둔다. 폐기한 종류는 0(대상 아님)이다.
+    // 등급마다 목표가 다르다(GameDesign 8.4). 시트의 목표는 일반 종류 한 종류당 처치 수이고,
+    // 엘리트는 그 2/5(50마리면 20), 보스는 한 판에 한 마리라 1/5(50마리면 10번)다. 폐기한 종류는 0(대상 아님)이다.
     // 종류 수는 실행할 때 정하므로 나중에 적 종류가 늘어도 새 종류에 목표가 붙는다.
+    public static int EliteTarget(int each) => Mathf.Max(1, each * 2 / 5);
+
+    public static int BossTarget(int each) => Mathf.Max(1, each / 5);
+
     private static int[] KindTargets(int each)
     {
         int[] targets = new int[RunStats.EnemyKindCount];
-        for (int i = 0; i < targets.Length; i++) targets[i] = each;
-        targets[(int)EnemyKind.Boss] = Mathf.Max(1, each / 10);
+        for (int i = 0; i < targets.Length; i++)
+        {
+            switch (((EnemyKind)i).Grade())
+            {
+                case EnemyGrade.Boss: targets[i] = BossTarget(each); break;
+                case EnemyGrade.Elite: targets[i] = EliteTarget(each); break;
+                default: targets[i] = each; break;
+            }
+        }
         foreach (EnemyKind retired in GameNames.RetiredEnemies) targets[(int)retired] = 0;
         return targets;
     }

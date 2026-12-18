@@ -1,5 +1,5 @@
 {
-    "SourceHash": "a17f93f6708bc884fde1f852289e846aaddf776dd09ef181d290a5baf9c33291",
+    "SourceHash": "94b454951dc418072d764820655eec2967473edc83f5a80be28919dc8019f11e",
     "Goals": [
         {
             "Id": "Q21",
@@ -86,16 +86,16 @@
             "Detail": ""
         },
         {
-            "Id": "A13",
+            "Id": "A14",
             "Kind": "Achievement",
             "Title": "무결점 피날레",
-            "Description": "스테이지 25를 피격 0회로 클리어",
+            "Description": "스테이지 50을 피격 0회로 클리어",
             "Reward": 600,
             "Hidden": false,
             "Condition": "Run",
             "Stat": "",
             "Target": 0,
-            "Detail": "스테이지==25, 피격==0"
+            "Detail": "스테이지==50, 피격==0"
         },
         {
             "Id": "A03",
@@ -170,15 +170,15 @@
             "Detail": ""
         },
         {
-            "Id": "A11",
+            "Id": "A15",
             "Kind": "Achievement",
             "Title": "만물 박사",
-            "Description": "모든 적 종류 각 100마리 처치 (보스 10)",
+            "Description": "모든 적 종류 처치 (일반 각 50마리, 엘리트 각 20마리, 보스 10번)",
             "Reward": 500,
             "Hidden": false,
             "Condition": "KillsByKind",
             "Stat": "",
-            "Target": 100,
+            "Target": 50,
             "Detail": ""
         },
         {
@@ -289,6 +289,14 @@
         },
         {
             "Id": "Q20",
+            "To": ""
+        },
+        {
+            "Id": "A13",
+            "To": ""
+        },
+        {
+            "Id": "A11",
             "To": ""
         }
     ]
