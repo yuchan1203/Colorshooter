@@ -22,8 +22,8 @@ MonoBehaviour:
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 8
-    Interval: 1.6
+    Count: 9
+    Interval: 1.5
     SpeedMultiplier: 1
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
@@ -99,7 +99,7 @@ MonoBehaviour:
         Y: 1.6
         Color: 5
     MirrorRandomly: 1
-    Count: 5
+    Count: 6
     Interval: 1.8
     SpeedMultiplier: 0.9
     DelayAfter: 2
@@ -112,9 +112,9 @@ MonoBehaviour:
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 14
-    Interval: 1.2
-    SpeedMultiplier: 1.1
+    Count: 8
+    Interval: 1.7
+    SpeedMultiplier: 1
     DelayAfter: 3
     PrefabOverride: {fileID: 0}
     SupplyItems: 

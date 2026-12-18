@@ -57,7 +57,7 @@ MonoBehaviour:
     PrefabOverride: {fileID: 0}
     SupplyItems: 
     InnerColors: 
-    StartWithPrevious: 0
+    StartWithPrevious: 1
   - Hint: 
     Kind: 6
     Colors: 03000000050000000600000007000000

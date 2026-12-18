@@ -91,7 +91,7 @@ MonoBehaviour:
         Y: 0
         Color: 4
     MirrorRandomly: 1
-    Count: 5
+    Count: 4
     Interval: 1.8
     SpeedMultiplier: 1
     DelayAfter: 2
@@ -117,8 +117,8 @@ MonoBehaviour:
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 10
-    Interval: 1.4
+    Count: 8
+    Interval: 1.6
     SpeedMultiplier: 1
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
@@ -143,14 +143,14 @@ MonoBehaviour:
     Colors: 030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 5
+    Count: 4
     Interval: 1.8
     SpeedMultiplier: 1
     DelayAfter: 2
     PrefabOverride: {fileID: 2729569105245499470, guid: 4c4654622b666d54fbe1d15f8f8bd39c, type: 3}
     SupplyItems: 
     InnerColors: 
-    StartWithPrevious: 1
+    StartWithPrevious: 0
   - Hint: 
     Kind: 20
     Colors: 010000000200000004000000030000000500000006000000
@@ -169,8 +169,8 @@ MonoBehaviour:
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 10
-    Interval: 1.3
+    Count: 8
+    Interval: 1.5
     SpeedMultiplier: 1
     DelayAfter: 2
     PrefabOverride: {fileID: 2729569105245499470, guid: 0328c3c8651c6c349b015125b63ee859, type: 3}

@@ -22,8 +22,8 @@ MonoBehaviour:
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 8
-    Interval: 1.6
+    Count: 4
+    Interval: 1.8
     SpeedMultiplier: 1
     DelayAfter: 2
     PrefabOverride: {fileID: 2729569105245499470, guid: c84fe585513baaa49bda97c9feabe4ce, type: 3}
@@ -35,10 +35,10 @@ MonoBehaviour:
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 8
-    Interval: 1.6
+    Count: 4
+    Interval: 1.8
     SpeedMultiplier: 1
-    DelayAfter: 2
+    DelayAfter: 3.5
     PrefabOverride: {fileID: 2729569105245499470, guid: bdf035b9629418b4b8a9eec9a3e564ea, type: 3}
     SupplyItems: 
     InnerColors: 
@@ -61,10 +61,10 @@ MonoBehaviour:
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 8
-    Interval: 1.5
+    Count: 6
+    Interval: 1.8
     SpeedMultiplier: 1
-    DelayAfter: 2
+    DelayAfter: 3
     PrefabOverride: {fileID: 0}
     SupplyItems: 
     InnerColors: 
@@ -77,7 +77,7 @@ MonoBehaviour:
     Count: 5
     Interval: 1.8
     SpeedMultiplier: 1
-    DelayAfter: 2
+    DelayAfter: 3
     PrefabOverride: {fileID: 2729569105245499470, guid: 4c4654622b666d54fbe1d15f8f8bd39c, type: 3}
     SupplyItems: 
     InnerColors: 
@@ -87,14 +87,14 @@ MonoBehaviour:
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 8
-    Interval: 1.4
+    Count: 5
+    Interval: 1.8
     SpeedMultiplier: 1
-    DelayAfter: 2
+    DelayAfter: 3.5
     PrefabOverride: {fileID: 2729569105245499470, guid: c84fe585513baaa49bda97c9feabe4ce, type: 3}
     SupplyItems: 
     InnerColors: 
-    StartWithPrevious: 1
+    StartWithPrevious: 0
   - Hint: 
     Kind: 0
     Colors: 
@@ -213,7 +213,7 @@ MonoBehaviour:
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 6
+    Count: 5
     Interval: 1.7
     SpeedMultiplier: 1
     DelayAfter: 2.5

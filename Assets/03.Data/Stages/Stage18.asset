@@ -57,7 +57,7 @@ MonoBehaviour:
     PrefabOverride: {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
     SupplyItems: 
     InnerColors: 
-    StartWithPrevious: 0
+    StartWithPrevious: 1
   - Hint: 
     Kind: 0
     Colors: 
