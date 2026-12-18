@@ -26,9 +26,12 @@ public static class StageMapCover
         float cut = layout.CoverY(revealedActs);
         float top = layout.VisibleHeight(revealedActs) + AboveLength;
 
-        // 몸통: 탭을 받아 아래 노드가 눌리지 않게 막는다.
-        Image body = MapUi.NewImage("Body", root, null, Body, true);
-        MapUi.Place(body, bottom, new Vector2(0f, (cut + top) * 0.5f), new Vector2(HalfWidth * 2f, top - cut));
+        // 몸통: 탭을 받아 아래 노드가 눌리지 않게 막는다. 공개 연출에서 구름이 좌우로 갈라지도록 왼쪽·오른쪽 반쪽으로 나눈다.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Image half = MapUi.NewImage(side < 0 ? "BodyL" : "BodyR", root, null, Body, true);
+            MapUi.Place(half, bottom, new Vector2(side * HalfWidth * 0.5f, (cut + top) * 0.5f), new Vector2(HalfWidth + 4f, top - cut));
+        }
 
         System.Random rng = new System.Random(revealedActs * 97 + 13);
 

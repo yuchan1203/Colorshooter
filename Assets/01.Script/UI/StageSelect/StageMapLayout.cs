@@ -15,6 +15,20 @@ public sealed class StageMapLayout
     private readonly float _curveAmplitude;
     private readonly float _bottomMargin;
 
+    // 지도 틀의 기본 수치. StageMapView의 직렬화 기본값과 막 공개 연출(ActRevealView)이 같이 쓰므로 지도 틀을 바꾸면 여기를 고친다.
+    public const float DefaultNodeSpacing = 312f;   // 씬의 StageMapView에 저장된 값과 같다
+    public const float DefaultCurveAmplitude = 300f;
+    public const float DefaultBottomMargin = 300f;
+    public const float DefaultTopMargin = 420f;
+    public const float DefaultNodeSize = 150f;
+    public const float DefaultPathWidth = 100f;
+    public const float DefaultPathFadeLength = 312f;
+
+    public static StageMapLayout Default(int stageCount)
+    {
+        return new StageMapLayout(stageCount, DefaultNodeSpacing, DefaultCurveAmplitude, DefaultBottomMargin, DefaultTopMargin, DefaultNodeSize);
+    }
+
     public StageMapLayout(int stageCount, float nodeSpacing, float curveAmplitude, float bottomMargin, float topMargin, float nodeSize)
     {
         _nodeSpacing = nodeSpacing;

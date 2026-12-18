@@ -17,20 +17,16 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     [SerializeField] private TMP_FontAsset _font;
 
     [Header("Layout")]
-    [SerializeField] private float _nodeSpacing = 260f;
-    [SerializeField] private float _curveAmplitude = 300f;
-    [SerializeField] private float _bottomMargin = 300f;
-    [SerializeField] private float _topMargin = 420f;
-    [SerializeField] private float _nodeSize = 150f;
-    [SerializeField] private float _pathWidth = 100f;
+    [SerializeField] private float _nodeSpacing = StageMapLayout.DefaultNodeSpacing;
+    [SerializeField] private float _curveAmplitude = StageMapLayout.DefaultCurveAmplitude;
+    [SerializeField] private float _bottomMargin = StageMapLayout.DefaultBottomMargin;
+    [SerializeField] private float _topMargin = StageMapLayout.DefaultTopMargin;
+    [SerializeField] private float _nodeSize = StageMapLayout.DefaultNodeSize;
+    [SerializeField] private float _pathWidth = StageMapLayout.DefaultPathWidth;
     [Tooltip("깬 길이 안 깬 길로 그라데이션되는 길이(px). 도전할 노드를 가운데로 둔다")]
-    [SerializeField] private float _pathFadeLength = 312f;
+    [SerializeField] private float _pathFadeLength = StageMapLayout.DefaultPathFadeLength;
 
     private const string RootName = "MapRoot";
-
-    // 길은 테두리 → 바탕 → 깬 구간(금색) 세 겹이다. 깬 구간은 1번부터 도전할 스테이지까지만 칠한다.
-    private const float PathOutlineExtra = 28f;
-    private const float PathDoneInset = 22f;
 
     // 화면 밖 노드의 별은 움직이지 않는다. 가장자리에서 멈춘 별이 보이지 않게 조금 넉넉히 본다.
     private const float TwinkleMargin = 200f;
@@ -39,14 +35,11 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     private const float CardTapVolume = 0.5f;
 
     private readonly List<StageMapNode> _nodes = new List<StageMapNode>();
-    private readonly List<Vector2> _pathPoints = new List<Vector2>();
     private StageMapLayout _layout;
     private ScrollRect _scroll;
     private RectTransform _viewport;
     private RectTransform _content;
-    private PathGraphic _pathOutline;
-    private PathGraphic _pathBase;
-    private PathGraphic _pathDone;
+    private StageMapRoad _road;
     private StageInfoCard _card;
     private RectTransform _cover;      // 공개되지 않은 막을 가리는 구름(모두 공개되면 null)
     private int _revealedActs;
@@ -83,11 +76,9 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
 
     private void ApplyPathColors()
     {
-        if (_pathOutline == null) return;
-        UIPalette palette = GameAssets.UIPalette;
-        _pathOutline.color = palette.PathOutline;
-        _pathBase.color = palette.PathBase;
-        UpdateDonePath();
+        if (_road == null) return;
+        _road.FadeLength = _pathFadeLength;
+        _road.ApplyColors();
     }
 
     [ContextMenu("Rebuild Map")]
@@ -102,7 +93,7 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
 
         int focus = GetFocusIndex();
         foreach (StageMapNode node in _nodes) ApplyState(node, focus);
-        UpdateDonePath();
+        _road?.UpdateDone();
         if (_card != null && _card.IsOpen) OpenCard(_card.StageIndex, false);
     }
 
@@ -195,8 +186,7 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
     private void ClearMap()
     {
         _nodes.Clear();
-        _pathPoints.Clear();
-        _pathDone = null;
+        _road = null;
         _card = null;
         _cover = null;
         _shaking = null;
@@ -216,54 +206,13 @@ public class StageMapView : MonoBehaviour, IPointerClickHandler
 
     private void BuildPath(RectTransform parent)
     {
-        _pathPoints.AddRange(_layout.RoadPoints());
-
-        UIPalette palette = GameAssets.UIPalette;
-        _pathOutline = MapUi.NewPath("PathOutline", parent, _pathPoints, _pathWidth + PathOutlineExtra, palette.PathOutline);
-        _pathBase = MapUi.NewPath("PathBase", parent, _pathPoints, _pathWidth, palette.PathBase);
-        _pathDone = MapUi.NewPath("PathDone", parent, _pathPoints, _pathWidth - PathDoneInset, palette.PathDone);
+        _road = new StageMapRoad(parent, _layout, _pathWidth, _pathFadeLength);
+        _road.UpdateDone();
     }
 
-    private void UpdateDonePath()
-    {
-        if (_pathDone == null) return;
+    private int GetFocusIndex() => StageMapProgress.FocusIndex(_campaign);
 
-        // 깬 길은 도전할 노드까지 이어지고, 그 노드를 가운데로 한 구간에서 안 깬 길 색으로 그라데이션된다.
-        int reached = Mathf.Min(CampaignProgress.ClearedCount, StageCount - 1);
-        float limit = _layout.NodeY(reached);
-        float half = _pathFadeLength * 0.5f;
-        List<Vector2> done = new List<Vector2>();
-        float length = 0f, fadeFrom = 0f;
-        for (int i = 0; i < _pathPoints.Count; i++)
-        {
-            Vector2 point = _pathPoints[i];
-            if (point.y > limit + half) break;
-            if (i > 0) length += Vector2.Distance(_pathPoints[i - 1], point);
-            if (point.y < limit - half) fadeFrom = length;
-            done.Add(point);
-        }
-
-        _pathDone.SetPath(done, _pathWidth - PathDoneInset, GameAssets.UIPalette.PathDone);
-        _pathDone.SetFade(fadeFrom, length);
-    }
-
-    // 현재 도전할 스테이지: 아직 깨지 않은 첫 스테이지 (준비 중이면 마지막 제작 스테이지)
-    private int GetFocusIndex()
-    {
-        int focus = Mathf.Min(CampaignProgress.ClearedCount, StageCount - 1);
-        while (focus > 0 && (_campaign == null || _campaign.GetStage(focus) == null)) focus--;
-        return focus;
-    }
-
-    private void ApplyState(StageMapNode node, int focusIndex)
-    {
-        StageConfig stage = _campaign != null ? _campaign.GetStage(node.Index) : null;
-        bool ready = stage != null;
-        bool unlocked = ready && CampaignProgress.IsUnlocked(node.Index);
-        bool cleared = unlocked && CampaignProgress.IsCleared(node.Index);
-        int stars = cleared ? CampaignProgress.GetStars(node.Index) : 0;
-        node.Apply(ready, unlocked, cleared, stars, node.Index == focusIndex);
-    }
+    private void ApplyState(StageMapNode node, int focusIndex) => StageMapProgress.Apply(node, _campaign, focusIndex);
 
     private void FocusOn(int index)
     {

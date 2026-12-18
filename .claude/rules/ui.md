@@ -42,6 +42,8 @@ paths:
 
 - 막 공개(GameDesign 5.2): 공개되지 않은 막은 `StageMapCover`의 구름 덮개가 가리고(`ActCover`), Content 높이는 `StageMapLayout.VisibleHeight`로 줄어 구름 띠 위까지만 스크롤된다. 지도에 새로 그리는 땅·배경은 Content 높이가 아니라 `ContentHeight` 기준 좌표로 놓는다(Content가 짧아져도 눌리지 않게). 시험은 플레이 중 `ColorShooter.ClearedStages`를 바꾸고 `StageMapView.Build`를 리플렉션으로 불러 다시 만든 뒤 `ScrollRect.verticalNormalizedPosition`을 1로 놓고 캡처한다(저장은 `PrefsBackup`).
 
+- 막 공개 연출 뷰(`ActRevealView`, GameScene, 정렬 205)는 지도 부품(`StageMapScenery`·`StageMapRoad`·`StageMapNode`·`StageMapProgress`·`StageMapCover`)을 다시 써서 읽기 전용 지도를 만든다. 지도 틀 수치는 `StageMapLayout.Default*`가 정하며 씬의 `StageMapView` 직렬화 값과 같게 둔다(바꾸면 둘 다). 단계별 모습은 플레이 중 `ActRevealView.Create`로 만들고 컴포넌트를 끈 뒤 `Prepare`·`ApplyAt(t)`를 리플렉션으로 불러 캡처한다(`Resources.FindObjectsOfTypeAll`로 찾는다. 코드로 만든 오브젝트는 `FindObjectsByType`에 안 잡힌다).
+
 ## 개발용 기능
 - 환경설정 `개발자` 묶음의 **개발자 모드**(`GameSettings.DevMode`, 에디터·디버그 빌드 한정)를 켜야 보인다. 같은 묶음의 `스테이지 전체 해금` 스위치로 모든 스테이지에 들어가고, 게임 화면 오른쪽 위 DEV 창의 `[DEV] 클리어`로 현재 스테이지를 바로 클리어한다(`즉시 클리어 버튼` 스위치로 숨길 수 있다). 그 아래 `속도·지표`는 진행 속도 보정 값이다(`진행 속도 표시` 스위치).
 - 새 개발용 기능도 `GameSettings.DevMode`로 감싸고, 켜고 끄는 설정은 개발자 묶음에 스위치 한 줄로 둔다. 다른 화면에는 개발용 버튼을 두지 않는다.
