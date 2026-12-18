@@ -6,7 +6,7 @@ using System.Text;
 // Docs/Stages.md: 스테이지 구성과 검증 결과를 표로, 표 파일에 쓸 수 있는 이름을 목록으로 남겨 조회한다. 직접 고치지 않는다.
 public static class StageSheetMarkdown
 {
-    public static string Build(List<StageSheet.Stage> stages, Dictionary<int, StageSheetCheck.Estimate> estimates)
+    public static string Build(List<StageSheet.Stage> stages, Dictionary<int, StageSheetCheck.Estimate> estimates, Dictionary<int, StageDifficulty.Result> difficulty = null)
     {
         StringBuilder sb = new StringBuilder();
         sb.AppendLine("# 스테이지 목록");
@@ -27,6 +27,8 @@ public static class StageSheetMarkdown
             sb.AppendLine($"| {s.Number} | {s.Name} | {StageSheetNames.KindName(s.Kind)} | {Mode(s)} | {intro} | {Enemies(e)} | {Seconds(e?.Length ?? 0f)} | {s.ComboGoal} | " +
                           $"{(e != null ? $"{e.Worst} / {e.Typical}" : "-")} | {(e != null ? (e.Worst - s.ComboGoal).ToString(CultureInfo.InvariantCulture) : "-")} |");
         }
+
+        if (difficulty != null) AppendDifficulty(sb, stages, difficulty);
 
         foreach (StageSheet.Stage s in stages)
         {
@@ -70,6 +72,26 @@ public static class StageSheetMarkdown
         }
         AppendNames(sb);
         return sb.ToString();
+    }
+
+    // 난이도 어림(GameDesign 5.4.1). 막 안 가운데 값과 견줘 눈여겨볼 곳을 적는다. 반영을 막지 않는 보고다.
+    private static void AppendDifficulty(StringBuilder sb, List<StageSheet.Stage> stages, Dictionary<int, StageDifficulty.Result> difficulty)
+    {
+        sb.AppendLine();
+        sb.AppendLine("## 난이도 어림(초안)");
+        sb.AppendLine();
+        sb.AppendLine($"> 적마다 가중치(`{StageSheetImporter.SourcePath}/{StageDifficulty.SheetName}.tsv`, 일반 슬라임 = 1)를 매기고, 기준 플레이어가 1초에 {StageDifficulty.Capacity:0.#}만큼 처치한다고 보고 일감이 쌓이는 모양을 본 값이다(GameDesign 5.4.1). 정확한 점수가 아니라 막 안에서 튀는 스테이지를 찾는 용도이고, 보스·레이저·토글 모드는 반영하지 않는다.");
+        sb.AppendLine($"> 총량은 가중치 합, 평균·최대·최소는 10초 구간에 나오는 일감의 초당 양(1 = 기준 플레이어가 쉬지 않고 처치하는 양)이다. 최장 공백은 기준 플레이어가 쉬는 가장 긴 시간, 최대 대기는 가장 오래 기다린 적의 대기(초), 밀림은 {StageDifficulty.WaitLimit:0}초 넘게 기다린 적 수다. 막 대비는 같은 막·같은 종류(보스 스테이지 제외) 평균의 가운데 값과의 차이다. 새 기믹은 일부러 가볍게 소개하므로 새 기믹끼리, 일반끼리 견준다.");
+        sb.AppendLine($"> 눈여겨볼 곳: 막 대비 ±{StageDifficulty.RelativeLimit:P0} 넘으면 바쁨·한가함, 공백 {StageDifficulty.GapLimit:0}초 초과 긴 공백, 최대/평균 {StageDifficulty.SpikeLimit:0.#}배 초과 몰림, 밀린 적 {StageDifficulty.BackloggedLimit:0}마리 이상이면 밀림.");
+        sb.AppendLine();
+        sb.AppendLine("| # | 이름 | 총량 | 평균 | 최대 | 최소 | 최장 공백 | 최대 대기 | 밀림 | 막 대비 | 눈여겨볼 곳 |");
+        sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|");
+        foreach (StageSheet.Stage s in stages)
+        {
+            if (!difficulty.TryGetValue(s.Number, out StageDifficulty.Result d)) continue;
+            string relative = d.HasBoss ? "-" : $"{d.ActRelative:+0%;-0%;0%}";
+            sb.AppendLine($"| {s.Number} | {s.Name} | {d.Total:0.#} | {d.Average:0.00} | {d.Peak:0.00} | {d.Trough:0.00} | {d.LongestGap:0.#}초 | {d.MaxWait:0.#}초 | {d.Backlogged:0.#} | {relative} | {string.Join(", ", d.Notes)} |");
+        }
     }
 
     // 표 파일에 쓸 수 있는 이름. 이름의 원본은 코드(GameNames, StageSheetNames)이고 작성 요령은 Docs/Data/README.md에 있다.

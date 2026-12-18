@@ -50,9 +50,18 @@ public static class StageSheetImporter
             return false;
         }
 
+        // 난이도 어림은 보고일 뿐이지만 가중치 표가 틀리면 보고를 만들 수 없어 오류로 멈춘다.
+        Dictionary<string, float> weights = StageDifficulty.ReadWeights(sheets, errors);
+        if (errors.Count > 0)
+        {
+            Source.Fail(hash, $"{SourcePath}에 오류가 {errors.Count}개 있어 반영하지 않았습니다.\n- " + string.Join("\n- ", errors));
+            return false;
+        }
+        Dictionary<int, StageDifficulty.Result> difficulty = StageDifficulty.Run(stages, weights);
+
         Source.Succeed();
         WriteAssets(campaign, stages, hash);
-        SheetFiles.WriteText(MarkdownPath, StageSheetMarkdown.Build(stages, estimates));
+        SheetFiles.WriteText(MarkdownPath, StageSheetMarkdown.Build(stages, estimates, difficulty));
         Debug.Log($"[Stages] {SourcePath} 반영: 스테이지 {stages.Count}개" + (warnings.Count > 0 ? $", 경고 {warnings.Count}개\n- " + string.Join("\n- ", warnings) : ""));
         return true;
     }

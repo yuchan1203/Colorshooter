@@ -15,7 +15,7 @@ public static class StageSheetCheck
     private const float HitTime = 0.15f;
     private const float ComboWindow = 2f;
     private const float MaxInterval = 1.8f;
-    private const float SpawnY = 6f;          // GameScene 스포너 높이
+    public const float SpawnY = 6f;          // GameScene 스포너 높이
     private const int Runs = 300;
     private const int MinEnemies = 10;
     private const int ComboMargin = 2;
@@ -140,7 +140,7 @@ public static class StageSheetCheck
     }
 
     // 양파는 속 색도 맞혀야 한다(가장 많은 쪽으로 어림한다). 애벌레는 뒤 마디를 모두 맞힌다.
-    private static int InnerBits(StageSheet.Wave wave)
+    public static int InnerBits(StageSheet.Wave wave)
     {
         if (wave.Inner.Count == 0) return 0;
         return IsCaterpillar(wave) ? wave.Inner.Sum(c => c.BitCount()) : wave.Inner.Max(c => c.BitCount());
@@ -149,7 +149,7 @@ public static class StageSheetCheck
     private static bool IsCaterpillar(StageSheet.Wave wave) => wave.Enemy == "애벌레";
 
     // 애벌레는 마디마다 한 마리로 센다(규칙 1).
-    private static int Segments(StageSheet.Wave wave) => IsCaterpillar(wave) ? 1 + wave.Inner.Count : 1;
+    public static int Segments(StageSheet.Wave wave) => IsCaterpillar(wave) ? 1 + wave.Inner.Count : 1;
 
     private static IEnumerable<ColorType> WaveColors(StageSheet.Wave wave)
     {
@@ -203,7 +203,7 @@ public static class StageSheetCheck
     private static bool IsSlow(StageSheet.Wave wave) =>
         StageSheetNames.Enemies.TryGetValue(wave.Enemy, out var e) && (e.Slow || e.Kind.Grade() == EnemyGrade.Elite);
 
-    private static bool IsBoss(StageSheet.Wave wave) => StageSheetNames.Enemies.TryGetValue(wave.Enemy, out var e) && e.Kind == EnemyKind.Boss;
+    public static bool IsBoss(StageSheet.Wave wave) => StageSheetNames.Enemies.TryGetValue(wave.Enemy, out var e) && e.Kind == EnemyKind.Boss;
 
     // 규칙 4: 콤보 목표 ≤ 어림 최대 콤보(나쁜 경우) − 2, 이를 채우는 웨이브 묶음이 2개 이상.
     // 규칙 8: 힐러와 물들이기는 같은 웨이브 묶음(동시 시작)에 내지 않는다.
@@ -239,7 +239,7 @@ public static class StageSheetCheck
         return groups;
     }
 
-    private static float SpeedOf(string enemyName)
+    public static float SpeedOf(string enemyName)
     {
         if (_speeds == null)
         {
