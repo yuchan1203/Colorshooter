@@ -159,6 +159,14 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: d0414fb4bdf84e31aa3d0b0fc7c5e00f, type: 3}
   - Id: 72
     Clip: {fileID: 8300000, guid: ab7ddfbc7b1e4968aa23ade04b1bc62f, type: 3}
+  - Id: 73
+    Clip: {fileID: 8300000, guid: c262827294c348f3b345db11345a3431, type: 3}
+  - Id: 74
+    Clip: {fileID: 8300000, guid: b2ed4c1dc6c444379c9c20018ba84948, type: 3}
+  - Id: 75
+    Clip: {fileID: 8300000, guid: 57a182d0887b4e6eb481e7338858c1f8, type: 3}
+  - Id: 76
+    Clip: {fileID: 8300000, guid: 6ab74c7e60c04ea6a0a8c06aae2236d1, type: 3}
   _menuBgm: {fileID: 8300000, guid: 8493292c081197b43aa47780c804e08c, type: 3}
   _gameBgm:
   - {fileID: 8300000, guid: f236f6fde4dd21f4993ae4cb2259f0cf, type: 3}

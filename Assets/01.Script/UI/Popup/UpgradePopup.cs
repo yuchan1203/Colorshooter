@@ -169,7 +169,7 @@ public class UpgradePopup : ListPopup
         return box.gameObject;
     }
 
-    // 받기와 같은 소리를 낸다(새 소리 없음, GameDesign 8.10). 버튼 클릭음은 붙이지 않는다.
+    // 구매 성공 때 구매 소리를 낸다(GameDesign 8.10). 버튼 클릭음은 붙이지 않는다.
     // 골드 칩에서 코인이 구매 버튼으로 날아가고, 도착하면 버튼이 출렁인다(GameDesign 8.12).
     // 이 구매로 최대 레벨이 되면 버튼이 MAX 판으로 바뀌어 꺼지므로 출렁임만 건너뛴다(파티클은 버튼이 있던 자리에서 터진다).
     private static void Buy(UpgradeType type, Button button)
@@ -179,7 +179,7 @@ public class UpgradePopup : ListPopup
         {
             if (press != null && button != null && button.gameObject.activeInHierarchy) press.Bump(wobble);
         });
-        if (UpgradeShop.TryBuy(type)) UiAudio.Play(SfxId.UiClaim);
+        if (UpgradeShop.TryBuy(type)) UiAudio.Play(SfxId.UiUpgrade);
     }
 
     // 표 순서대로, 지금 보이는 항목만 위에서부터 늘어놓는다.

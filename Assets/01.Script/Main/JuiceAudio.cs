@@ -77,7 +77,11 @@ public enum SfxId
     HeroGuard,      // 영웅 보호 아이템 획득(대왕 스펀지)
     HeroSlow,       // 영웅 감속 아이템 획득(회중시계)
     HeroHeal,       // 영웅 회복 아이템 획득(구급상자)
-    HeroBomb        // 영웅 폭탄 아이템 획득(물 양동이)
+    HeroBomb,       // 영웅 폭탄 아이템 획득(물 양동이)
+    UiCoinSpawn,    // 골드 연출: 코인이 받기 버튼에서 생김
+    UiCoinArrive,   // 골드 연출: 코인이 골드 칩에 도착
+    UiCoinDepart,   // 골드 연출: 코인이 골드 칩에서 출발
+    UiUpgrade       // 업그레이드 구매
 }
 
 // 효과음 재생. 클립은 SoundSet 에셋(GameAssets에서 참조)에 연결돼 있고, 없으면 건너뛴다. 볼륨은 아래 표에 둔다.
@@ -168,7 +172,13 @@ public sealed class JuiceAudio
         (SfxId.HeroGuard, 1f),
         (SfxId.HeroSlow, 0.85f),
         (SfxId.HeroHeal, 0.88f),
-        (SfxId.HeroBomb, 0.95f)
+        (SfxId.HeroBomb, 0.95f),
+
+        // 골드 연출 코인 소리는 한 번에 여러 개가 이어져서 작게(실효 -17.5~-19.5), 구매 소리는 받기·모두 받기보다 조금 크게 맞췄다.
+        (SfxId.UiCoinSpawn, 0.66f),
+        (SfxId.UiCoinArrive, 0.44f),
+        (SfxId.UiCoinDepart, 0.67f),
+        (SfxId.UiUpgrade, 0.8f)
     };
 
     private readonly AudioSource[] _sources;
@@ -214,6 +224,9 @@ public sealed class JuiceAudio
             case SfxId.EnemyShot: return 0.1f;
             case SfxId.BulletCancel: return 0.06f;
             case SfxId.ChameleonShift: return 0.2f;
+            case SfxId.UiCoinSpawn:
+            case SfxId.UiCoinArrive:
+            case SfxId.UiCoinDepart: return 0.02f; // 코인이 0.035초 간격으로 이어진다
             default: return 0.04f;
         }
     }

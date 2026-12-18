@@ -102,10 +102,37 @@ public class GoldFxLayer : MaskableGraphic
     {
         base.OnEnable();
         GoldFx.Register(this);
+        GoldFx.CoinSpawned += OnCoinSpawned;
+        GoldFx.CoinDeparted += OnCoinDeparted;
+        GoldFx.CoinArrived += OnCoinArrived;
+    }
+
+    // 코인 소리(GameDesign 8.12). 한 번에 6~16개가 잇따라 오므로 소리가 짧고, 도착음은 이어질수록 음이 올라간다.
+    // 쓸 때 코인이 구매 버튼에 닿는 소리는 내지 않는다(구매 소리가 따로 있다).
+    private const float ArriveStreakGap = 0.25f;
+    private const float ArrivePitchStep = 0.04f;
+    private const int ArrivePitchSteps = 12;
+    private float _lastArrive = -10f;
+    private int _arriveStreak;
+
+    private static void OnCoinSpawned() => UiAudio.Play(SfxId.UiCoinSpawn);
+
+    private static void OnCoinDeparted() => UiAudio.Play(SfxId.UiCoinDepart);
+
+    private void OnCoinArrived(GoldFxKind kind)
+    {
+        if (kind != GoldFxKind.Gain) return;
+        float now = Time.unscaledTime;
+        _arriveStreak = now - _lastArrive > ArriveStreakGap ? 0 : Mathf.Min(_arriveStreak + 1, ArrivePitchSteps);
+        _lastArrive = now;
+        UiAudio.Play(SfxId.UiCoinArrive, 1f + _arriveStreak * ArrivePitchStep);
     }
 
     protected override void OnDisable()
     {
+        GoldFx.CoinSpawned -= OnCoinSpawned;
+        GoldFx.CoinDeparted -= OnCoinDeparted;
+        GoldFx.CoinArrived -= OnCoinArrived;
         GoldFx.Unregister(this);
         CancelAll();
         _particles.Clear();
@@ -319,7 +346,7 @@ public class GoldFxLayer : MaskableGraphic
             if (last) SpendBurst(effect);
         }
 
-        GoldFx.RaiseArrived();
+        GoldFx.RaiseArrived(effect.Kind);
         effect.Remaining--;
         if (effect.Remaining == 0) Finish(effect);
     }
