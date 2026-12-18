@@ -53,7 +53,7 @@ public class FogEnemy : NormalEnemy
         Foggy = foggy;
         foreach (Collider2D c in _colliders)
             if (c != null) c.enabled = !foggy;
-        if (foggy) Juice.Sfx(SfxId.ShapePop, 0.7f, 0.5f);
+        if (foggy) Juice.Sfx(SfxId.Fog);
     }
 
     // 몸통은 지금 색, 나머지 부품은 흰색에 투명도만 곱한다.

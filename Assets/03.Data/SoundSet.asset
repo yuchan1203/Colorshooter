@@ -125,6 +125,30 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 358dd0653ece62d4cb0594513dbe75c4, type: 3}
   - Id: 55
     Clip: {fileID: 8300000, guid: c03edb8c062600943ab603198754b360, type: 3}
+  - Id: 56
+    Clip: {fileID: 8300000, guid: 80b864657b4e42f5815ce194abc9f0d3, type: 3}
+  - Id: 57
+    Clip: {fileID: 8300000, guid: d90f1888115a4765affa9bbfaa952992, type: 3}
+  - Id: 58
+    Clip: {fileID: 8300000, guid: 5031ffdf35ff4417b8e5d17aaff12638, type: 3}
+  - Id: 59
+    Clip: {fileID: 8300000, guid: 4469271b23aa413da703e15bb3af942e, type: 3}
+  - Id: 60
+    Clip: {fileID: 8300000, guid: 01437e4c9ec54db4ab5dada4ce679ee1, type: 3}
+  - Id: 61
+    Clip: {fileID: 8300000, guid: fab87920b25f4c64aea11ca01f969e12, type: 3}
+  - Id: 62
+    Clip: {fileID: 8300000, guid: 3d08e171bd2241209d0ddaaff41b7674, type: 3}
+  - Id: 63
+    Clip: {fileID: 8300000, guid: 25ecd805772e46c0a88d3ca23cbe4b0a, type: 3}
+  - Id: 64
+    Clip: {fileID: 8300000, guid: 79a5783d058448d4b002498b5af9a904, type: 3}
+  - Id: 65
+    Clip: {fileID: 8300000, guid: 7e2b04a28a9d4ee09035010cb27e7b5c, type: 3}
+  - Id: 66
+    Clip: {fileID: 8300000, guid: 003f00ee3d6e4c948ceb1aba42fca8e5, type: 3}
+  - Id: 67
+    Clip: {fileID: 8300000, guid: ee290d95a959498eb542705436dbc7b1, type: 3}
   _menuBgm: {fileID: 8300000, guid: 8493292c081197b43aa47780c804e08c, type: 3}
   _gameBgm:
   - {fileID: 8300000, guid: f236f6fde4dd21f4993ae4cb2259f0cf, type: 3}

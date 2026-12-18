@@ -48,7 +48,8 @@ public class Juice : MonoBehaviour
     public static void StageClear(bool campaign = false) => Instance?.DoStageClear(campaign);
     public static void StageFinish(Vector2 pos, bool hasPos, bool big) => Instance?.DoStageFinish(pos, hasPos, big);
     public static void BulletFizzle(Vector2 pos, ColorType color) => Instance?.DoBulletFizzle(pos, color);
-    public static void Split(Vector2 pos, ColorType color) => Instance?.DoSplit(pos, color);
+    // sound를 끄면 물감 튀김만 내고 소리는 부르는 쪽이 전용 소리로 낸다.
+    public static void Split(Vector2 pos, ColorType color, bool sound = true) => Instance?.DoSplit(pos, color, sound);
     public static void Chameleon(Vector2 pos, ColorType color) => Instance?.DoChameleon(pos, color);
     public static void Swallow(Vector2 mouth, ColorType absorbed) => Instance?.DoSwallow(mouth, absorbed);
     public static void MedicHeal(Vector2 from, Vector2 to) => Instance?.DoMedicHeal(from, to);
@@ -284,12 +285,12 @@ public class Juice : MonoBehaviour
         PlaySfx(sfx, 1f, 1f);
     }
 
-    private void DoSplit(Vector2 pos, ColorType color)
+    private void DoSplit(Vector2 pos, ColorType color, bool sound)
     {
         Color c = color.ToColor();
         _particles.Splat(pos, c, 0.9f, 0.35f);
         _particles.Drops(pos, c, 6, 0.75f, 0.4f);
-        PlaySfx(SfxId.Split, 1f, 1f);
+        if (sound) PlaySfx(SfxId.Split, 1f, 1f);
     }
 
     private void DoChameleon(Vector2 pos, ColorType color)
@@ -307,7 +308,7 @@ public class Juice : MonoBehaviour
             if (absorbed.Has(primary)) _particles.Suck(mouth, primary.ToColor(), 5, 0.9f, 0.32f, 0.16f);
         }
         _shake.Add(0.07f);
-        PlaySfx(SfxId.Hit, 0.55f, 1f);
+        PlaySfx(SfxId.Swallow, 1f, 1f);
     }
 
     private void DoMedicHeal(Vector2 from, Vector2 to)
@@ -326,7 +327,7 @@ public class Juice : MonoBehaviour
         _particles.Splat(from, c, 0.45f, 0.3f);
         _particles.Splat(to, c, 0.65f, 0.3f);
         _particles.Drops(to, c, 6, 0.55f, 0.5f);
-        PlaySfx(SfxId.MedicHeal, 0.8f, 0.8f);
+        PlaySfx(SfxId.Dye, 1f, 1f);
     }
 
     private void DoLaserFire(float x)

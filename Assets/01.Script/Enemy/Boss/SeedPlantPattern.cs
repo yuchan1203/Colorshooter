@@ -19,6 +19,6 @@ public class SeedPlantPattern : BossPattern
         float y = Random.Range(1.4f, 2.4f);
         minion.transform.position = new Vector3(x, y, minion.transform.position.z);
         minion.HoldAsSeed(GrowTime, Boss.PartSprite("SeedBody"), Boss.PartSprite("SeedPattern"));
-        if (index == 0) Juice.Sfx(SfxId.Split, 1.4f);
+        if (index == 0) Juice.Sfx(SfxId.SeedPlant);
     }
 }

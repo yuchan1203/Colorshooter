@@ -51,7 +51,7 @@ public class BalloonEnemy : NormalEnemy
             if (pick-- > 0) continue;
             ForceColor(CurrentColor | primary);
             Juice.EnemyHit(transform.position, CurrentColor);
-            Juice.Sfx(SfxId.Split, 1.5f, 0.7f);
+            Juice.Sfx(SfxId.BalloonInflate);
             break;
         }
     }

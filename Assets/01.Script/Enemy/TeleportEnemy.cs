@@ -71,10 +71,10 @@ public class TeleportEnemy : NormalEnemy
             to = candidate;
             break;
         }
-        Juice.Split(from, CurrentColor);
+        Juice.Split(from, CurrentColor, false);
         transform.position = new Vector3(to.x, to.y, transform.position.z);
-        Juice.Split(to, CurrentColor);
-        Juice.Sfx(SfxId.ShapePop, 1.6f, 0.8f);
+        Juice.Split(to, CurrentColor, false);
+        Juice.Sfx(SfxId.Teleport);
         _popTimer = PopTime;
     }
 }

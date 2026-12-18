@@ -33,10 +33,10 @@ public class BigTeleportPattern : BossPattern
             to = new Vector2(Random.Range(-1.5f, 1.5f), Random.Range(2.4f, 3.6f));
             if (Vector2.Distance(to, from) >= MinJump) break;
         }
-        Juice.Split(from, Boss.CurrentColor);
+        Juice.Split(from, Boss.CurrentColor, false);
         Boss.Teleport(to);
-        Juice.Split(to, Boss.CurrentColor);
-        Juice.Sfx(SfxId.ShapePop, 1.1f);
+        Juice.Split(to, Boss.CurrentColor, false);
+        Juice.Sfx(SfxId.Teleport, 0.8f);
         return false;
     }
 }

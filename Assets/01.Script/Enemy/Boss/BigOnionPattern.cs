@@ -27,8 +27,9 @@ public class BigOnionPattern : BossPattern
         for (int i = 0; i < 4; i++)
         {
             float angle = (i * 90f + 45f) * Mathf.Deg2Rad;
-            Juice.Split(center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * r, Boss.CurrentColor);
+            Juice.Split(center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * r, Boss.CurrentColor, false);
         }
+        Juice.Sfx(SfxId.OnionPeel, 0.8f);
         return false;
     }
 }

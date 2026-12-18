@@ -16,7 +16,7 @@ public class BeachRollPattern : BossPattern
         _rollTimer = RollTime;
         // 플레이어에게서 먼 쪽으로 먼저 구른다(바로 앞을 막지 않게).
         _direction = Boss.transform.position.x >= 0f ? -1f : 1f;
-        Juice.Sfx(SfxId.DashWarn, 1.3f);
+        Juice.Sfx(SfxId.ShellRoll);
         return true;
     }
 

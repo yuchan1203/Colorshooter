@@ -31,8 +31,8 @@ public class FireworkEnemy : NormalEnemy
         base.HandleDeath();
 
         Juice.ShellBreak(center);
-        Juice.Split(center, blast);
-        Juice.Sfx(SfxId.ItemBomb, 1.35f, 0.8f);
+        Juice.Split(center, blast, false);
+        Juice.Sfx(SfxId.Firework);
 
         float radius = _blastRadius;
         foreach (Enemy other in new List<Enemy>(All))

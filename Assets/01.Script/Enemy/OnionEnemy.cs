@@ -72,8 +72,8 @@ public class OnionEnemy : NormalEnemy, IInnerColors
         _peeled = true;
         _peelTimer = _peelTime;
         ForceColor(_inner);
-        Juice.Split(transform.position, InitialColor);
-        Juice.Sfx(SfxId.ShellBreak, 1.4f, 0.7f);
+        Juice.Split(transform.position, InitialColor, false);
+        Juice.Sfx(SfxId.OnionPeel);
         RefreshCore();
         return true;
     }

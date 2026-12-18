@@ -32,7 +32,8 @@ public class BigCaterpillarPattern : BossPattern
         ColorType tail = PickPrimary(Boss.ShellColor);
         Enemy spawned = Boss.Spawner.SpawnWorld(EnemyKind.Caterpillar, head, Boss.HitMode, 1f, at, Boss.DropPrefab);
         if (spawned is CaterpillarEnemy caterpillar) caterpillar.SetTail(tail);
-        Juice.Split(at, head);
+        Juice.Split(at, head, false);
+        Juice.Sfx(SfxId.CaterpillarDrop);
         return false;
     }
 

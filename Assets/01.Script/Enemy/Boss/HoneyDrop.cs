@@ -79,7 +79,7 @@ public class HoneyDrop : MonoBehaviour
         if (next == ColorType.None)
         {
             Juice.BulletCancel(transform.position, CurrentColor);
-            Juice.Sfx(SfxId.Split, 0.8f);
+            Juice.Sfx(SfxId.Honey);
             _respawnTimer = RespawnTime;
             SetVisible(false);
             return;

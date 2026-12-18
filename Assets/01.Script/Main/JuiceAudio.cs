@@ -60,7 +60,19 @@ public enum SfxId
     BossRegen,      // 보스 껍질 색 재생
     ChameleonShift, // 카멜레온 색 바뀜
     DiveStart,      // 돌진 시작
-    CampaignClear   // 캠페인 클리어
+    CampaignClear,  // 캠페인 클리어
+    Swallow,        // 먹보·흡수형이 색을 삼킴
+    BalloonInflate, // 풍선이 색을 삼키며 부풂
+    Firework,       // 폭죽 터짐
+    Teleport,       // 순간이동(보스 포함)
+    Fog,            // 안개가 흐려짐
+    OnionPeel,      // 양파 겉껍질이 벗겨짐
+    MotherBirth,    // 어미가 새끼를 낳음
+    Dye,            // 물들이기가 색을 옮김
+    CaterpillarDrop,// 대왕 애벌레의 마디가 떨어짐
+    ShellRoll,      // 해변 보스가 소라 속에서 구르기 시작
+    Honey,          // 꿀방울 방패가 터짐
+    SeedPlant       // 씨앗 심기
 }
 
 // 효과음 재생. 클립은 SoundSet 에셋(GameAssets에서 참조)에 연결돼 있고, 없으면 건너뛴다. 볼륨은 아래 표에 둔다.
@@ -129,7 +141,22 @@ public sealed class JuiceAudio
         (SfxId.BossRegen, 0.57f),
         (SfxId.ChameleonShift, 0.32f),
         (SfxId.DiveStart, 0.95f),
-        (SfxId.CampaignClear, 1f)
+        (SfxId.CampaignClear, 1f),
+
+        // 적 개편 소리: 기존 적 사건 소리의 음량(K-가중 실효 -16~-20)에 맞춰 파일마다 재서 정했다.
+        // 짧은 "탁" 소리(폭죽·애벌레 마디·씨앗)는 파일에 부드러운 압축을 걸어 음량을 올렸다.
+        (SfxId.Swallow, 0.64f),
+        (SfxId.BalloonInflate, 0.39f),
+        (SfxId.Firework, 1f),
+        (SfxId.Teleport, 0.39f),
+        (SfxId.Fog, 0.56f),
+        (SfxId.OnionPeel, 0.64f),
+        (SfxId.MotherBirth, 0.7f),
+        (SfxId.Dye, 0.94f),
+        (SfxId.CaterpillarDrop, 1f),
+        (SfxId.ShellRoll, 0.92f),
+        (SfxId.Honey, 0.68f),
+        (SfxId.SeedPlant, 0.84f)
     };
 
     private readonly AudioSource[] _sources;

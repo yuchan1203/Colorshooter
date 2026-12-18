@@ -55,7 +55,8 @@ public class MotherEnemy : NormalEnemy
         child.ScaleBase(_childScale);
         _children.Add(child);
         Pulse(0.12f, 0.35f);
-        Juice.Split(at, child.CurrentColor);
+        Juice.Split(at, child.CurrentColor, false);
+        Juice.Sfx(SfxId.MotherBirth);
     }
 
 }
