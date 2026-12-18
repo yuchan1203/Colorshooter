@@ -19,7 +19,7 @@ public class GameAssets : ScriptableObject
     [SerializeField] private CodexConfig _codex;
     [Tooltip("스테이지 목록. 메인 화면의 개발용 막 공개 연출 다시 보기가 쓴다")]
     [SerializeField] private CampaignConfig _campaign;
-    [Tooltip("Docs/Goals.xlsx에서 만든 퀘스트·업적 표")]
+    [Tooltip("Docs/Data/Goals에서 만든 퀘스트·업적 표")]
     [SerializeField] private TextAsset _goalTable;
 
     private static GameAssets _instance;

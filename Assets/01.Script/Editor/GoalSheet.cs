@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Docs/Goals.xlsx의 퀘스트·업적·폐기 시트를 읽어 목표 목록으로 바꾸고 검증한다. 오류는 시트·행 번호와 함께 errors에 모은다.
+// Docs/Data/Goals의 퀘스트·업적·폐기 시트(표 파일)를 읽어 목표 목록으로 바꾸고 검증한다. 오류는 시트·행 번호와 함께 errors에 모은다.
 // 문서는 GoalSheetMarkdown이, 원본 읽기·파일 쓰기와 반영 시점은 GoalSheetImporter가 맡는다.
 public static class GoalSheet
 {

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-// 업적의 한 판 조건식. Goals.xlsx 업적 시트의 '세부 조건' 칸을 읽는다.
+// 업적의 한 판 조건식. Docs/Data/Goals 업적 시트의 '한 판 조건' 칸을 읽는다.
 // 형식: "스테이지>=15, 혼합탄==0" — 쉼표로 나눈 항을 모두 만족해야 한다.
 // 참/거짓 항목은 이름만 쓰면 참, 앞에 !를 붙이면 거짓이다.
 public static class RunCondition

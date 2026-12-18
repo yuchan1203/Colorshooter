@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
-// 시트 시험용 도구. 실제 엑셀을 한 번 읽고, 시험마다 고쳐 쓸 사본을 만든다. 원본 파일은 건드리지 않는다.
+// 시트 시험용 도구. 실제 표 파일 폴더를 한 번 읽고, 시험마다 고쳐 쓸 사본을 만든다. 원본 파일은 건드리지 않는다.
 public static class SheetTestData
 {
     public static Dictionary<string, List<string[]>> Read(string projectPath) =>
-        XlsxReader.Read(SheetFiles.FullPath(projectPath));
+        TextSheets.Read(SheetFiles.FullPath(projectPath));
 
     public static Dictionary<string, List<string[]>> Copy(Dictionary<string, List<string[]>> sheets) =>
         sheets.ToDictionary(pair => pair.Key, pair => pair.Value.Select(row => (string[])row.Clone()).ToList());

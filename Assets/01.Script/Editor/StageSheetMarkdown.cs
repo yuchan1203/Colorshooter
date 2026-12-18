@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-// Docs/Stages.md: 엑셀은 diff가 안 보이므로 스테이지 구성과 검증 결과를 표로 남겨 리뷰한다. 직접 고치지 않는다.
+// Docs/Stages.md: 스테이지 구성과 검증 결과를 표로, 표 파일에 쓸 수 있는 이름을 목록으로 남겨 조회한다. 직접 고치지 않는다.
 public static class StageSheetMarkdown
 {
     public static string Build(List<StageSheet.Stage> stages, Dictionary<int, StageSheetCheck.Estimate> estimates)
@@ -68,7 +68,28 @@ public static class StageSheetMarkdown
                 }
             }
         }
+        AppendNames(sb);
         return sb.ToString();
+    }
+
+    // 표 파일에 쓸 수 있는 이름. 이름의 원본은 코드(GameNames, StageSheetNames)이고 작성 요령은 Docs/Data/README.md에 있다.
+    private static void AppendNames(StringBuilder sb)
+    {
+        sb.AppendLine();
+        sb.AppendLine("## 쓸 수 있는 이름");
+        sb.AppendLine();
+        sb.AppendLine("> 표 파일(`Docs/Data/Stages/`)에 쓰는 이름이다. 모르는 이름은 반영할 때 오류로 알린다. 작성 요령은 [Docs/Data/README.md](Data/README.md).");
+        sb.AppendLine();
+        sb.AppendLine("| 칸 | 이름 |");
+        sb.AppendLine("|---|---|");
+        sb.AppendLine($"| 적(웨이브 `적`, 보스 `졸개 종류`) | {string.Join(", ", GameNames.Enemies.Keys)} |");
+        sb.AppendLine($"| 색 | {string.Join(", ", GameNames.Colors.Keys)} |");
+        sb.AppendLine($"| 스테이지 `종류` | {string.Join(", ", StageSheetNames.Kinds.Keys)} |");
+        sb.AppendLine($"| 스테이지 `모드` | {string.Join(", ", StageSheetNames.Modes.Keys)} |");
+        sb.AppendLine($"| 아이템(`드롭 목록`, `보급`) | {string.Join(", ", GameNames.Items.Keys)} |");
+        sb.AppendLine($"| `소개 요소` | {string.Join(", ", GameNames.Elements)} |");
+        sb.AppendLine($"| 보스 `보스 종류` | {string.Join(", ", GameNames.Bosses.Keys)} |");
+        sb.AppendLine($"| 보스 `탄 종류` | {string.Join(", ", StageSheetNames.BossShots.Keys)} |");
     }
 
     private static string Mode(StageSheet.Stage s) => s.Mode == HitMode.Safe ? "안전" : "토글";

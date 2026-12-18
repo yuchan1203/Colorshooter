@@ -133,7 +133,7 @@ public static class MetaProfile
         data.Version = 2;
     }
 
-    // 옮긴 목표(Goals.xlsx 폐기 시트의 '옮긴 Id')의 저장 상태를 새 Id로 넘긴다. 다음 저장 때 함께 기록된다.
+    // 옮긴 목표(Docs/Data/Goals 폐기 시트의 '옮긴 Id')의 저장 상태를 새 Id로 넘긴다. 다음 저장 때 함께 기록된다.
     public static void MoveRetiredGoals(List<GoalRecord> goals, IReadOnlyList<GoalRetired> retired)
     {
         foreach (GoalRetired item in retired)

@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using UnityEngine;
 
-// Docs/Stages.xlsx의 시트를 읽어 스테이지 정의로 바꾼다. 형식 오류는 시트·행 번호와 함께 errors에 모은다.
+// Docs/Data/Stages의 시트(표 파일)를 읽어 스테이지 정의로 바꾼다. 형식 오류는 시트·행 번호와 함께 errors에 모은다.
 // 검증 규칙(GameDesign 5.4)은 StageSheetCheck가, 에셋 쓰기는 StageSheetImporter가 맡는다.
 public static class StageSheet
 {

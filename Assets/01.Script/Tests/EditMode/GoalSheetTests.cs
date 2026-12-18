@@ -4,8 +4,8 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// 퀘스트·업적 목록(Docs/Goals.xlsx)의 검증과, 생성 파일(GoalTable.json)이 원본과 같은지 본다.
-// 엑셀은 메모리에서만 고쳐 보고 파일은 건드리지 않는다.
+// 퀘스트·업적 목록(Docs/Data/Goals)의 검증과, 생성 파일(GoalTable.json)이 원본과 같은지 본다.
+// 표 파일은 메모리에서만 고쳐 보고 파일은 건드리지 않는다.
 public class GoalSheetTests
 {
     private Dictionary<string, List<string[]>> _sheets;
@@ -39,7 +39,7 @@ public class GoalSheetTests
     }
 
     [Test]
-    public void GoalTable_json은_엑셀을_다시_변환한_결과와_같다()
+    public void GoalTable_json은_표_파일을_다시_변환한_결과와_같다()
     {
         List<string> errors = new List<string>();
         GoalSheet.Result result = GoalSheet.Parse(_sheets, _table, errors);
@@ -51,7 +51,7 @@ public class GoalSheetTests
         GoalTableData saved = new GoalTableData { Goals = _table.Goals, Retired = _table.Retired };
 
         Assert.AreEqual(JsonUtility.ToJson(saved, true), JsonUtility.ToJson(rebuilt, true),
-            "Goals.xlsx가 바뀌었는데 GoalTable.json에 반영되지 않았습니다. 메뉴 ColorShooter/Import Goals로 다시 변환하세요.");
+            "Docs/Data/Goals가 바뀌었는데 GoalTable.json에 반영되지 않았습니다. 메뉴 ColorShooter/Import Goals로 다시 변환하세요.");
     }
 
     [Test]

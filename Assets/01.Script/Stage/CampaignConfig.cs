@@ -5,7 +5,7 @@ using UnityEngine;
 public class CampaignConfig : ScriptableObject
 {
     [SerializeField] private StageConfig[] _stages = new StageConfig[CampaignProgress.TotalStages];
-    // 마지막으로 반영한 Docs/Stages.xlsx의 해시. 바뀌었을 때만 다시 만든다.
+    // 마지막으로 반영한 Docs/Data/Stages 폴더의 해시. 바뀌었을 때만 다시 만든다.
     [SerializeField] private string _sourceHash;
 
     public string SourceHash => _sourceHash;

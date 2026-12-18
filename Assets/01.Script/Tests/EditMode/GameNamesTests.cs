@@ -3,53 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
-// 코드의 한국어 이름 표(GameNames, StageSheetNames, GoalSheetLabels, RunCondition)가 엑셀 '목록' 시트(드롭다운 출처)와 같은지,
-// 모든 적·아이템 종류에 이름이 있는지 본다.
+// 코드의 한국어 이름 표(GameNames, StageSheetNames, GoalSheetLabels, RunCondition)가 빠짐없는지 본다.
+// 모든 적·아이템 종류에 이름이 있는지, 목표 표의 이름이 README에 설명돼 있는지 본다.
 public class GameNamesTests
 {
-    private const string ListSheet = "목록";
+    private const string ReadmePath = "Docs/Data/README.md";
 
-    // '목록' 시트의 한 열에서 머리글 아래 첫 빈 칸까지의 값들(그 아래는 작성 방법 같은 설명 글이다)
-    private static List<string> ListColumn(string projectPath, string header)
-    {
-        List<string[]> rows = SheetTestData.Read(projectPath)[ListSheet];
-        int column = SheetTestData.Column(rows, header);
-        return rows.Skip(1)
-            .Select(row => column < row.Length ? (row[column] ?? string.Empty).Trim() : string.Empty)
-            .TakeWhile(cell => cell.Length > 0)
-            .ToList();
-    }
-
-    private static void AssertSameNames(IEnumerable<string> code, List<string> sheet, string what)
-    {
-        List<string> codeList = code.ToList();
-        List<string> onlyCode = codeList.Except(sheet).ToList();
-        List<string> onlySheet = sheet.Except(codeList).ToList();
-        Assert.IsTrue(onlyCode.Count == 0 && onlySheet.Count == 0,
-            $"{what}: 코드에만 [{string.Join(", ", onlyCode)}], 엑셀 목록 시트에만 [{string.Join(", ", onlySheet)}]");
-        Assert.AreEqual(sheet.Count, sheet.Distinct().Count(), $"{what}: 목록 시트에 같은 이름이 두 번 있습니다.");
-    }
-
+    // 목표 표 파일에 쓰는 이름(통계 키, 한 판 조건 이름)은 코드가 원본이고 뜻은 README에 적는다. 이름이 README에서 빠지면 알린다.
     [Test]
-    public void 스테이지_시트_목록과_코드_이름이_같다()
+    public void README가_모든_통계_키와_한_판_조건_이름을_설명한다()
     {
-        const string path = StageSheetImporter.SourcePath;
-        AssertSameNames(GameNames.Enemies.Keys, ListColumn(path, "적"), "적");
-        AssertSameNames(GameNames.Colors.Keys, ListColumn(path, "색"), "색");
-        AssertSameNames(StageSheetNames.Kinds.Keys, ListColumn(path, "종류"), "스테이지 종류");
-        AssertSameNames(StageSheetNames.Modes.Keys, ListColumn(path, "모드"), "모드");
-        AssertSameNames(GameNames.Items.Keys, ListColumn(path, "아이템"), "아이템");
-        AssertSameNames(GameNames.Elements, ListColumn(path, "소개 요소"), "소개 요소");
-        AssertSameNames(GameNames.Bosses.Keys, ListColumn(path, "보스 종류"), "보스 종류");
-        AssertSameNames(StageSheetNames.BossShots.Keys, ListColumn(path, "탄 종류"), "탄 종류");
-    }
-
-    [Test]
-    public void 목표_시트_목록과_코드_이름이_같다()
-    {
-        const string path = GoalSheetImporter.SourcePath;
-        AssertSameNames(GoalSheetLabels.Stats.Keys.Append(GoalSheetLabels.AllKinds), ListColumn(path, "통계 키"), "통계 키");
-        AssertSameNames(RunCondition.FieldNames, ListColumn(path, "한 판 조건 이름"), "한 판 조건 이름");
+        string readme = System.IO.File.ReadAllText(SheetFiles.FullPath(ReadmePath));
+        foreach (string name in GoalSheetLabels.Stats.Keys.Append(GoalSheetLabels.AllKinds).Concat(RunCondition.FieldNames))
+            StringAssert.Contains($"| {name} |", readme, $"{ReadmePath}에 '{name}' 설명이 없습니다.");
     }
 
     [Test]

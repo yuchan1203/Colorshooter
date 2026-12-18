@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-// Docs/Goals.md: 엑셀은 diff가 안 보이므로 퀘스트·업적 목록을 표로 남겨 리뷰한다. 직접 고치지 않는다.
+// Docs/Goals.md: 퀘스트·업적 목록을 표로, 표 파일에 쓸 수 있는 이름을 목록으로 남겨 조회한다. 직접 고치지 않는다.
 public static class GoalSheetMarkdown
 {
     public static string Build(GoalSheet.Result sheet)
     {
         StringBuilder md = new StringBuilder();
         md.Append("# 퀘스트·업적 목록\n\n");
-        md.Append("> `Docs/Goals.xlsx`에서 자동으로 만든 문서다. 직접 고치지 말고 엑셀을 고친 뒤 유니티로 돌아오면 다시 만들어진다.\n");
+        md.Append("> `Docs/Data/Goals/`의 표 파일에서 자동으로 만든 문서다. 직접 고치지 말고 표 파일을 고친 뒤 유니티로 돌아오면 다시 만들어진다.\n");
         md.Append("> 목록 표시·알림·판정 규칙은 [GameDesign 8.3·8.4](Design/08-Meta.md)에 있다. 표의 순서가 목록 팝업의 순서다.\n\n");
         md.Append($"다음 빈 Id: 퀘스트 **{sheet.NextQuestId}**, 업적 **{sheet.NextAchievementId}**\n\n");
 
@@ -44,6 +44,7 @@ public static class GoalSheetMarkdown
             md.Append("| Id | 옮긴 Id | 메모 |\n|---|---|---|\n");
             foreach ((GoalRetired r, string note) in sheet.Retired) md.Append($"| {r.Id} | {r.To} | {Md(note)} |\n");
         }
+        AppendNames(md);
         return md.ToString();
     }
 
@@ -65,6 +66,18 @@ public static class GoalSheetMarkdown
             default:
                 return string.Empty;
         }
+    }
+
+    // 표 파일에 쓸 수 있는 이름. 이름의 원본은 코드(GoalSheetLabels, RunCondition)이고 뜻과 작성 요령은 Docs/Data/README.md에 있다.
+    private static void AppendNames(StringBuilder md)
+    {
+        md.Append("\n## 쓸 수 있는 이름\n\n");
+        md.Append("> 뜻과 작성 요령은 [Docs/Data/README.md](Data/README.md)에 있다. 모르는 이름은 반영할 때 오류로 알린다.\n\n");
+        md.Append("| 통계 키 | 설명을 비웠을 때(N = 목표) |\n|---|---|\n");
+        foreach (KeyValuePair<string, StatKey> pair in GoalSheetLabels.Stats)
+            md.Append($"| {pair.Key} | {GoalSheetLabels.Template(pair.Value)} |\n");
+        md.Append($"| {GoalSheetLabels.AllKinds} | 모든 적 종류 처치 (일반 각 N마리, 엘리트 각 N×2/5마리, 보스 N/5번) |\n");
+        md.Append($"\n한 판 조건 이름: {string.Join(", ", RunCondition.FieldNames)}\n");
     }
 
     private static string SafeFormat(string format, int target)

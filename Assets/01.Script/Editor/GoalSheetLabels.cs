@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// Goals.xlsx에 쓰는 한국어 통계 키 이름과 자동 설명 문구. 엑셀 '목록' 시트의 드롭다운과 같아야 한다.
+// 목표 표 파일(Docs/Data/Goals)에 쓰는 한국어 통계 키 이름과 자동 설명 문구. 뜻은 Docs/Data/README.md에 적는다(GameNamesTests가 이름이 빠졌는지 본다).
 // 통계 키는 enum 이름(TotalKills)을 그대로 써도 된다.
 public static class GoalSheetLabels
 {
@@ -70,6 +70,9 @@ public static class GoalSheetLabels
     {
         return Descriptions.TryGetValue(key, out string format) ? string.Format(format, target.ToString("N0")) : $"{Label(key)} {target:N0}";
     }
+
+    // 설명 문구의 틀(N = 목표). 표 파일에 쓸 수 있는 이름 문서(Goals.md)에 보인다.
+    public static string Template(StatKey key) => Descriptions.TryGetValue(key, out string format) ? format.Replace("{0}", "N") : $"{Label(key)} N";
 
     public static string AllKindsDescription(int target)
     {

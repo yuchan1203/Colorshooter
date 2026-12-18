@@ -66,7 +66,7 @@ public class BossSettings
     public BossShot Shot;                 // 탄 모양(부채꼴·조준탄)
 }
 
-// 스테이지 데이터. Docs/Stages.xlsx에서 StageSheetImporter가 만든다. 에셋을 손으로 고치지 않는다.
+// 스테이지 데이터. Docs/Data/Stages의 표 파일에서 StageSheetImporter가 만든다. 에셋을 손으로 고치지 않는다.
 [CreateAssetMenu(menuName = "ColorShooter/Stage Config", fileName = "StageConfig")]
 public class StageConfig : ScriptableObject
 {

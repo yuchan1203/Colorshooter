@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// 적·색·아이템·소개 요소의 한국어 이름 한 벌. Docs/Stages.xlsx '목록' 시트(드롭다운 출처)와 같게 유지한다(GameNamesTests가 비교한다).
+// 적·색·아이템·소개 요소의 한국어 이름 한 벌. 스테이지 표 파일에 쓰는 이름의 원본이다(쓸 수 있는 이름은 Docs/Stages.md에 자동으로 나온다).
 // 스테이지 시트 임포터(StageSheetNames), 안내 카드 공식(IntroCardView), 첫 만남 표시(FirstEncounter)가 함께 쓴다.
 // 색 이름은 ColorType.ToKoreanName, 아이템 이름·소개 요소는 ItemConfig(03.Data/ItemConfig)가 원본이다. 새 적은 Enemies와 EnemyElement에 한 줄씩 더한다.
 public static class GameNames
@@ -29,7 +29,7 @@ public static class GameNames
         { "대왕 애벌레 슬라임", BossType.BigCaterpillar }, { "무지개의 주인", BossType.Rainbow }
     };
 
-    // 폐기해 더 나오지 않는 적 종류. enum 값은 지우지 않고(데이터에 숫자로 저장된다) 여기 더하며, 이름 표와 목록 시트에서는 뺀다.
+    // 폐기해 더 나오지 않는 적 종류. enum 값은 지우지 않고(데이터에 숫자로 저장된다) 여기 더하며, 이름 표와 쓸 수 있는 이름 목록에서는 뺀다.
     // 종류별 처치 목표(A11)의 대상에서 빠진다.
     public static readonly HashSet<EnemyKind> RetiredEnemies = new HashSet<EnemyKind>();
 

@@ -1,7 +1,7 @@
 using System;
 using NUnit.Framework;
 
-// 업적의 한 판 조건식(Goals.xlsx '한 판 조건' 칸). 경계값은 정확히 만족 / 1 모자람으로 본다.
+// 업적의 한 판 조건식(목표 표 파일의 '한 판 조건' 칸). 경계값은 정확히 만족 / 1 모자람으로 본다.
 public class RunConditionTests
 {
     private static Func<RunStats, bool> Parse(string text)

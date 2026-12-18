@@ -5,13 +5,13 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// Docs/Stages.xlsx(스테이지 데이터의 원본)를 검증해 스테이지 에셋(03.Data/Stages/StageNN)과 Docs/Stages.md를 만든다.
-// 엑셀에서 저장한 뒤 에디터로 돌아올 때, 플레이를 시작할 때, 스크립트를 다시 불러올 때 해시를 비교해 바뀌었으면 변환한다(SheetSource).
+// Docs/Data/Stages/의 표 파일(스테이지 데이터의 원본)을 검증해 스테이지 에셋(03.Data/Stages/StageNN)과 Docs/Stages.md를 만든다.
+// 파일을 고친 뒤 에디터로 돌아올 때, 플레이를 시작할 때, 스크립트를 다시 불러올 때 폴더 해시를 비교해 바뀌었으면 변환한다(SheetSource).
 // 오류가 있으면 아무것도 쓰지 않고 시트·행 번호와 함께 콘솔에 알린다. 에셋은 지우지 않고 제자리에서 고쳐 GUID를 지킨다.
 [InitializeOnLoad]
 public static class StageSheetImporter
 {
-    public const string SourcePath = "Docs/Stages.xlsx";
+    public const string SourcePath = "Docs/Data/Stages";
     public const string MarkdownPath = "Docs/Stages.md";
     public const string StageDir = "Assets/03.Data/Stages";
     public const string CampaignPath = "Assets/03.Data/CampaignConfig.asset";
@@ -23,7 +23,7 @@ public static class StageSheetImporter
     // [InitializeOnLoad]가 정적 생성자를 부를 때 Source가 만들어져 반영 시점 훅이 걸린다.
     static StageSheetImporter() { }
 
-    [MenuItem("ColorShooter/Import Stages (Stages.xlsx)")]
+    [MenuItem("ColorShooter/Import Stages")]
     private static void ImportMenu() => Source.ShowResult(Import(force: true), "스테이지를 반영했습니다. 경고는 콘솔과 Docs/Stages.md에 있습니다.");
 
     public static bool ImportIfChanged() => Import(force: false);
@@ -31,7 +31,7 @@ public static class StageSheetImporter
     // 반영했거나 이미 최신이면 true.
     public static bool Import(bool force)
     {
-        if (!Source.Read(force, out byte[] bytes, out string hash)) return false;
+        if (!Source.Read(force, out Dictionary<string, List<string[]>> sheets, out string hash)) return false;
 
         CampaignConfig campaign = AssetDatabase.LoadAssetAtPath<CampaignConfig>(CampaignPath);
         if (campaign == null)
@@ -43,7 +43,7 @@ public static class StageSheetImporter
 
         List<string> errors = new List<string>();
         List<string> warnings = new List<string>();
-        List<StageSheet.Stage> stages = Build(bytes, errors, warnings, out Dictionary<int, StageSheetCheck.Estimate> estimates);
+        List<StageSheet.Stage> stages = Build(sheets, errors, warnings, out Dictionary<int, StageSheetCheck.Estimate> estimates);
         if (errors.Count > 0)
         {
             Source.Fail(hash, $"{SourcePath}에 오류가 {errors.Count}개 있어 반영하지 않았습니다.\n- " + string.Join("\n- ", errors));
@@ -58,21 +58,9 @@ public static class StageSheetImporter
     }
 
     // 시트를 읽고 검증한다. 오류가 있어도 읽은 만큼 돌려준다(시험용).
-    public static List<StageSheet.Stage> Build(byte[] bytes, List<string> errors, List<string> warnings, out Dictionary<int, StageSheetCheck.Estimate> estimates)
+    public static List<StageSheet.Stage> Build(Dictionary<string, List<string[]>> sheets, List<string> errors, List<string> warnings, out Dictionary<int, StageSheetCheck.Estimate> estimates)
     {
         estimates = new Dictionary<int, StageSheetCheck.Estimate>();
-        Dictionary<string, List<string[]>> sheets;
-        try
-        {
-            using MemoryStream stream = new MemoryStream(bytes);
-            sheets = XlsxReader.Read(stream);
-        }
-        catch (Exception e)
-        {
-            errors.Add($"{SourcePath}을 열지 못했습니다: {e.Message}");
-            return new List<StageSheet.Stage>();
-        }
-
         List<StageSheet.Stage> stages = StageSheet.Parse(sheets, CampaignProgress.TotalStages, errors);
         if (errors.Count == 0) CheckPrefabs(stages, errors);
         if (errors.Count == 0) estimates = StageSheetCheck.Run(stages, errors, warnings);

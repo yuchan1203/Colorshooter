@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 퀘스트·업적 목록. 원본은 Docs/Goals.xlsx이고, 에디터 임포터(GoalSheetImporter)가 만든
+// 퀘스트·업적 목록. 원본은 Docs/Data/Goals의 표 파일이고, 에디터 임포터(GoalSheetImporter)가 만든
 // 03.Data/GoalTable.json(GameAssets에서 참조)을 읽는다. 목록 순서가 팝업의 표시 순서다. Id는 저장 키이므로 바꾸거나 재사용하지 않는다.
 public static class GoalCatalog
 {
@@ -37,7 +37,7 @@ public static class GoalCatalog
         return null;
     }
 
-    // 엑셀을 다시 변환한 뒤 부른다. 도메인 리로드가 꺼져 있어 캐시가 남기 때문이다. 플레이를 시작할 때도 부른다.
+    // 표 파일을 다시 변환한 뒤 부른다. 도메인 리로드가 꺼져 있어 캐시가 남기 때문이다. 플레이를 시작할 때도 부른다.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Reload()
     {
@@ -134,7 +134,7 @@ public static class GoalCatalog
         TextAsset asset = GameAssets.GoalTable;
         if (asset == null)
         {
-            Debug.LogError("[GoalCatalog] GameAssets에 목표 표(GoalTable.json)가 연결돼 있지 않습니다. Docs/Goals.xlsx를 변환하세요.");
+            Debug.LogError("[GoalCatalog] GameAssets에 목표 표(GoalTable.json)가 연결돼 있지 않습니다. Docs/Data/Goals를 변환하세요(메뉴 ColorShooter/Import Goals).");
             return;
         }
 

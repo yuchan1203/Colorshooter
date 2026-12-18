@@ -5,15 +5,15 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
-// 스테이지 데이터(Docs/Stages.xlsx)의 검증과, 스테이지 에셋이 원본과 같은지 본다.
+// 스테이지 데이터(Docs/Data/Stages)의 검증과, 스테이지 에셋이 원본과 같은지 본다.
 public class StageSheetTests
 {
-    private byte[] _bytes;
+    private Dictionary<string, List<string[]>> _sheets;
 
     [OneTimeSetUp]
     public void ReadFile()
     {
-        _bytes = File.ReadAllBytes(SheetFiles.FullPath(StageSheetImporter.SourcePath));
+        _sheets = SheetTestData.Read(StageSheetImporter.SourcePath);
     }
 
     private static string AssetPath(int number) => $"Assets/03.Data/Stages/Stage{number:00}.asset";
@@ -22,7 +22,7 @@ public class StageSheetTests
     public void 지금_시트는_오류_없이_1번부터_빈틈없이_채우고_나머지는_준비_중이다()
     {
         List<string> errors = new List<string>();
-        List<StageSheet.Stage> stages = StageSheetImporter.Build(_bytes, errors, new List<string>(), out _);
+        List<StageSheet.Stage> stages = StageSheetImporter.Build(SheetTestData.Copy(_sheets), errors, new List<string>(), out _);
         Assert.IsEmpty(errors, string.Join("\n", errors));
         Assert.That(stages.Count, Is.InRange(1, CampaignProgress.TotalStages));
         CollectionAssert.AreEqual(Enumerable.Range(1, stages.Count), stages.Select(s => s.Number));
@@ -31,7 +31,7 @@ public class StageSheetTests
     [Test]
     public void 시트가_캠페인_칸보다_많으면_막는다()
     {
-        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(XlsxReader.Read(new MemoryStream(_bytes)));
+        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(_sheets);
         List<string> errors = new List<string>();
         List<StageSheet.Stage> stages = StageSheet.Parse(sheets, CampaignProgress.TotalStages, errors);
         Assert.IsEmpty(errors, string.Join("\n", errors));
@@ -68,7 +68,7 @@ public class StageSheetTests
     public void 스테이지_에셋은_시트를_다시_변환한_결과와_같다()
     {
         List<string> errors = new List<string>();
-        List<StageSheet.Stage> stages = StageSheetImporter.Build(_bytes, errors, new List<string>(), out _);
+        List<StageSheet.Stage> stages = StageSheetImporter.Build(SheetTestData.Copy(_sheets), errors, new List<string>(), out _);
         Assert.IsEmpty(errors, string.Join("\n", errors));
 
         List<string> different = new List<string>();
@@ -92,7 +92,7 @@ public class StageSheetTests
         }
 
         Assert.IsEmpty(different,
-            "Stages.xlsx와 다른 스테이지 에셋: " + string.Join(", ", different) + ". 메뉴 ColorShooter/Import Stages로 다시 변환하세요.");
+            "표 파일과 다른 스테이지 에셋: " + string.Join(", ", different) + ". 메뉴 ColorShooter/Import Stages로 다시 변환하세요.");
     }
 
     [Test]
@@ -103,7 +103,7 @@ public class StageSheetTests
         CampaignConfig campaign = AssetDatabase.LoadAssetAtPath<CampaignConfig>(AssetDatabase.GUIDToAssetPath(guids[0]));
 
         List<string> errors = new List<string>();
-        int sheetCount = StageSheetImporter.Build(_bytes, errors, new List<string>(), out _).Count;
+        int sheetCount = StageSheetImporter.Build(SheetTestData.Copy(_sheets), errors, new List<string>(), out _).Count;
         Assert.IsEmpty(errors, string.Join("\n", errors));
 
         for (int i = 0; i < campaign.SlotCount; i++)
@@ -122,7 +122,7 @@ public class StageSheetTests
     [Test]
     public void 없는_적_이름은_막는다()
     {
-        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(XlsxReader.Read(new MemoryStream(_bytes)));
+        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(_sheets);
         List<string[]> waves = sheets[StageSheet.WaveSheetName];
         SheetTestData.Set(waves, SheetTestData.FirstDataRow(waves), "적", "없는적");
 
@@ -135,7 +135,7 @@ public class StageSheetTests
     [Test]
     public void 드롭_목록에_영웅_아이템을_적으면_막는다()
     {
-        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(XlsxReader.Read(new MemoryStream(_bytes)));
+        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(_sheets);
         List<string[]> stages = sheets[StageSheet.StageSheetName];
         SheetTestData.Set(stages, SheetTestData.FirstDataRow(stages), "드롭 목록", "스펀지, 프리즘");
 
@@ -154,7 +154,7 @@ public class StageSheetTests
     [TestCase(StageSheet.LaserSheetName, "x")]
     public void 필수_칸이_비면_막는다(string sheet, string column)
     {
-        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(XlsxReader.Read(new MemoryStream(_bytes)));
+        Dictionary<string, List<string[]>> sheets = SheetTestData.Copy(_sheets);
         List<string[]> rows = sheets[sheet];
         SheetTestData.Set(rows, SheetTestData.FirstDataRow(rows), column, "");
 
@@ -174,7 +174,7 @@ public class StageSheetTests
         try
         {
             List<string> errors = new List<string>();
-            StageSheetImporter.Build(_bytes, errors, new List<string>(), out _);
+            StageSheetImporter.Build(SheetTestData.Copy(_sheets), errors, new List<string>(), out _);
             Assert.IsTrue(errors.Any(e => e.Contains("없는프리팹")), "받은 오류:\n- " + string.Join("\n- ", errors));
         }
         finally

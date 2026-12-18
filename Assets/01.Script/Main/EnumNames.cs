@@ -1,6 +1,6 @@
 using System;
 
-// enum 값을 이름으로만 읽는다. Enum.TryParse는 "3"이나 정의되지 않은 숫자도 받아서 데이터(엑셀·JSON·안내 카드 공식)의 잘못된 값이 조용히 통과한다.
+// enum 값을 이름으로만 읽는다. Enum.TryParse는 "3"이나 정의되지 않은 숫자도 받아서 데이터(표 파일·JSON·안내 카드 공식)의 잘못된 값이 조용히 통과한다.
 public static class EnumNames
 {
     public static bool TryParse<T>(string text, out T value) where T : struct, Enum

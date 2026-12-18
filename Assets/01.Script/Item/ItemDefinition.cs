@@ -46,7 +46,7 @@ public class ItemDefinition
     [SerializeField] private string _grade;
     [Tooltip("짝인 기본 등급 아이템. 기본 등급 아이템은 자기 자신")]
     [SerializeField] private ItemType _base;
-    [Tooltip("소개 요소(GameDesign 5.4, 스테이지 시트 '목록'). 기본 등급만 적고 다른 등급은 짝을 따른다")]
+    [Tooltip("소개 요소(GameDesign 5.4, Docs/Stages.md의 이름 목록). 기본 등급만 적고 다른 등급은 짝을 따른다")]
     [SerializeField] private string _element;
     [SerializeField] private List<ItemEffect> _effects = new List<ItemEffect>();
     [Tooltip("먹을 때 연출 색. 적(R/G/B 계열)과 헷갈리지 않도록 원색이 아닌 색을 쓴다")]

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// Docs/Stages.xlsx에서 쓰는 한국어 이름. 엑셀 '목록' 시트(드롭다운 출처)와 같게 유지한다(GameNamesTests가 비교한다).
+// 스테이지 표 파일(Docs/Data/Stages)에 쓰는 한국어 이름. 이름의 원본이고, 쓸 수 있는 이름 목록은 Docs/Stages.md에 자동으로 나온다.
 // 스테이지 종류·모드는 시트에만 쓰여 여기 두고, 적·색·아이템·소개 요소는 GameNames를 가리킨다.
 public static class StageSheetNames
 {
