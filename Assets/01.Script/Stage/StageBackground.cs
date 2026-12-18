@@ -25,6 +25,12 @@ public class StageBackground : MonoBehaviour
     private const float FloodAlpha = 0.35f;
     private static readonly Color FloodColor = new Color32(0xff, 0xe9, 0xb8, 0xff);
 
+    // 배경 그림이 있는 막의 수(Act1~Act5). 막이 더 많으면 처음 막 그림부터 되풀이한다(새 막의 그림을 만들기 전까지의 대체).
+    public const int ArtActCount = 5;
+
+    // 막 번호(0부터)에 쓸 배경 그림의 막 번호(1부터)
+    public static int ArtActFor(int actIndex) => Mathf.Max(0, actIndex) % ArtActCount + 1;
+
     private static readonly string[] LayerNames = { "Far", "Road", "Near", "Fast" };
     private static readonly float[] LayerSpeeds = { 26f / PixelsPerUnit, RoadSpeed, 320f / PixelsPerUnit, 900f / PixelsPerUnit };
 
@@ -58,7 +64,7 @@ public class StageBackground : MonoBehaviour
         _stage = FindAnyObjectByType<StageManager>();
         _camera = Camera.main;
         int stageIndex = Mathf.Clamp(CampaignProgress.SelectedStageIndex, 0, CampaignProgress.TotalStages - 1);
-        int act = Mathf.Clamp(stageIndex / CampaignProgress.StagesPerAct, 0, CampaignProgress.TotalStages / CampaignProgress.StagesPerAct - 1) + 1;
+        int act = ArtActFor(CampaignProgress.ActOfStage(stageIndex));
 
         // 같은 막이라도 스테이지마다 흐름 시작 위치를 다르게 한다(같은 스테이지는 늘 같다).
         System.Random random = new System.Random(stageIndex * 31 + 7);

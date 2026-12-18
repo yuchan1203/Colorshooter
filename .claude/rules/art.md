@@ -38,6 +38,7 @@ paths:
 
 ## 배경 (GameDesign 7.2)
 - GameScene `Background`의 `StageBackground`가 `04.Image/Resources/Backgrounds/Act{막}_{Far|Road|Near|Fast}`를 막마다 불러 정렬 레이어 `Background`(Default 아래)에 타일로 깔고 실제 시간으로 흘린다. 흐름 속도는 `StageManager.State`와 `Enemy.All`의 보스로 정하므로 `StageManager`는 배경을 모른다.
+- 막 수는 `CampaignProgress.TotalActs`에서 나오고, 그림은 `Act1`~`Act5`(`StageBackground.ArtActCount`)뿐이라 6막부터는 `ArtActFor`가 처음 막 그림부터 되풀이한다. 막이 늘면 새 막의 그림을 만들고 `ArtActCount`를 늘린다(지도 땅색의 다섯 테마도 같은 방식으로 되풀이되며 `StageMapScenery.ThemeKeys`에 지역을 더한다).
 - 큰 텍스처라 메모리를 줄이려고 SVG 원본(`04.Image/BackgroundSource~`, 1080×1950, 195px = 1유닛)을 PNG로 구워 압축한다. 원본을 고치면 크롬 헤드리스(`--headless=new --window-size=1080,1950 --default-background-color=00000000 --screenshot`)로 다시 굽는다.
 - 위아래(길 외에는 좌우도)로 이어지는 타일이라 원본은 모든 내용을 한 장 크기만큼 옮긴 복사본과 함께 그리고, 줄 맞춘 무늬의 간격은 1950의 약수로 둔다. 가져오기는 스프라이트, ppu 195, 밉맵 없음, Clamp, FullRect다.
 - `Sprite-Unlit-Default` 재질로 그린다(`StageBackground._material`). 씬의 Global Light 2D는 `Default` 레이어만 비춰서, 새 정렬 레이어에 조명 재질(`Sprite-Lit-Default`)로 그리면 검게 나온다. 정렬 레이어를 추가한 직후의 에디터에서는 조명이 새 레이어를 비추는 것처럼 보일 수 있으니 확인은 에디터를 다시 불러온 뒤 메인 화면부터 들어가서 한다.

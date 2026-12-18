@@ -25,8 +25,12 @@ public static class StageMapScenery
     private static readonly Color Sand = new Color(0.93f, 0.84f, 0.62f);
     private static readonly Color SkyTop = new Color(0.60f, 0.80f, 0.96f);
 
-    // 다섯 지역이 다섯 막과 대략 맞도록 높이 비율로 잇는다(막 경계: 0.21, 0.40, 0.59, 0.77).
-    private static readonly (float t, Color color)[] GroundKeys =
+    // 땅색의 다섯 테마 지역(해변·초원·꿀빛 언덕·하늘·무지개 하늘). 키의 t는 5막 기준 높이 비율이고(지역 r은 r/5 ~ (r+1)/5),
+    // 실제 땅색은 막 수(CampaignProgress.TotalActs)에 맞춰 막마다 이 지역을 차례로 놓아 만든다(GroundKeys).
+    // 막이 다섯보다 많으면 지역이 처음부터 되풀이된다(새 막의 그림을 만들기 전까지의 대체).
+    private const int ThemeCount = 5;
+
+    private static readonly (float t, Color color)[] ThemeKeys =
     {
         (0.00f, Sand), // 모래사장
         (0.07f, Sand),
@@ -41,6 +45,48 @@ public static class StageMapScenery
         (0.94f, new Color(0.82f, 0.95f, 0.88f)),
         (1.00f, SkyTop)
     };
+
+    private static (float t, Color color)[] _groundKeys;
+    private static int _groundKeyActs;
+
+    private static (float t, Color color)[] GroundKeys
+    {
+        get
+        {
+            int acts = CampaignProgress.TotalActs;
+            if (_groundKeys == null || _groundKeyActs != acts)
+            {
+                _groundKeyActs = acts;
+                _groundKeys = BuildGroundKeys(acts);
+                _groundSprite = null;   // 키가 바뀌면 그라데이션 그림도 다시 만든다
+            }
+            return _groundKeys;
+        }
+    }
+
+    // 5막 기준 높이 비율 t5(지역 안의 위치)를 act번째 막 안의 지도 높이 비율로 옮긴다. 5막이면 t5 그대로다.
+    private static float ActT(float t5, int act)
+    {
+        int region = act % ThemeCount;
+        return (act + (t5 * ThemeCount - region)) / CampaignProgress.TotalActs;
+    }
+
+    private static (float t, Color color)[] BuildGroundKeys(int acts)
+    {
+        List<(float t, Color color)> keys = new List<(float t, Color color)>();
+        for (int act = 0; act < acts; act++)
+        {
+            int region = act % ThemeCount;
+            foreach ((float t5, Color color) in ThemeKeys)
+            {
+                float local = t5 * ThemeCount;
+                if (local < region || local >= region + 1) continue;
+                keys.Add((ActT(t5, act), color));
+            }
+        }
+        keys.Add((1f, SkyTop));
+        return keys.ToArray();
+    }
 
     // 무지개 하늘 지역의 고리 색(바깥부터)
     private static readonly Color[] RainbowBands =
@@ -117,13 +163,14 @@ public static class StageMapScenery
         AddWave(content, "Ripple", -ShoreDepth - 190f, 5f, 300f, 150f, 7f, new Color(1f, 1f, 1f, 0.28f));
     }
 
-    // 무지개 하늘 지역(5막)의 양옆 무지개 고리. 언덕·구름보다 먼저 그려 그 아래로 지나가게 한다.
+    // 무지개 하늘 지역(5막, 막이 더 많으면 그 지역이 되풀이되는 막)의 양옆 무지개 고리. 언덕·구름보다 먼저 그려 그 아래로 지나가게 한다.
     private static void BuildRainbows(RectTransform content, StageMapLayout layout)
     {
-        (float side, float t, float radius)[] arcs = { (-1f, 0.81f, 330f), (1f, 0.90f, 290f) };
-        foreach (var (side, t, radius) in arcs)
+        (float side, float t5, float radius)[] arcs = { (-1f, 0.81f, 330f), (1f, 0.90f, 290f) };
+        for (int act = ThemeCount - 1; act < CampaignProgress.TotalActs; act += ThemeCount)
+        foreach (var (side, t5, radius) in arcs)
         {
-            Vector2 center = new Vector2(side * 560f, layout.ContentHeight * t);
+            Vector2 center = new Vector2(side * 560f, layout.ContentHeight * ActT(t5, act));
             for (int band = 0; band < RainbowBands.Length; band++)
             {
                 float r = radius - band * 24f;

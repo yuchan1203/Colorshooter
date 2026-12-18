@@ -142,7 +142,13 @@ public static class StageSheetImporter
     private static bool IsNumberedName(string path)
     {
         string name = Path.GetFileNameWithoutExtension(path);
-        return name.Length == 7 && name.StartsWith("Stage", StringComparison.Ordinal) && char.IsDigit(name[5]) && char.IsDigit(name[6]);
+        // 두 자리 이상의 숫자(Stage01 ~ Stage100…)면 번호 이름이다.
+        if (name.Length < 7 || !name.StartsWith("Stage", StringComparison.Ordinal)) return false;
+        for (int i = 5; i < name.Length; i++)
+        {
+            if (!char.IsDigit(name[i])) return false;
+        }
+        return true;
     }
 
     public static void Apply(StageConfig asset, StageSheet.Stage stage)

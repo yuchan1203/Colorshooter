@@ -62,6 +62,15 @@ public class ActRevealTests
         Assert.AreEqual(2, CampaignProgress.ActToRevealOnClear(19, 5));
     }
 
+    [TestCase(0, 1)]
+    [TestCase(4, 5)]
+    [TestCase(5, 1)]   // 그림이 있는 막보다 많으면 처음 막 그림부터 되풀이한다
+    [TestCase(9, 5)]
+    public void 막이_그림보다_많으면_배경이_되풀이된다(int act, int art)
+    {
+        Assert.AreEqual(art, StageBackground.ArtActFor(act));
+    }
+
     [Test]
     public void 막과_스테이지_번호_계산이_맞다()
     {
