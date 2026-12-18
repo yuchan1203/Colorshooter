@@ -7,7 +7,7 @@
 | 파일 | 다루는 내용 |
 |---|---|
 | `stage.md` | 스테이지 시트·임포터, 인트로·끝 전환 흐름, `StageMechanics`, 안내 카드, 진행 속도 보정 시험 |
-| `meta-goals.md` | 판 기록·정산 흐름, 저장 구조, 퀘스트·업적(Goals.xlsx·임포터·판정), 목표 판정 시험 |
+| `meta-goals.md` | 판 기록·정산 흐름, 저장 구조, 퀘스트·업적(`Docs/Data/Goals` 표 파일·임포터·판정), 목표 판정 시험 |
 | `art.md` | 적 프리팹 `_kind`, 적·플레이어·아이템·탄·배경 그림과 SVG 가져오기 설정 |
 | `juice-audio.md` | 연출 수치, 효과음·UI 소리·배경음악, 음량 맞추기, 일래븐랩스로 소리 만들기 |
 | `ui.md` | UI 스타일·팝업·환경설정, 게임 화면 캔버스 순서, 스테이지 지도, 개발자 모드, UI 시험 요령 |
@@ -22,10 +22,11 @@
 | `CLAUDE.md`, `.claude/rules/` | 코드 지도, 코드·에디터·Git 작업 규칙 | 폴더 구조, 규칙, 작업 요령이 바뀔 때 |
 | `Docs/GameDesign.md` | 메인 기획서. 머리말·목차, 1~4장(컨셉·색 시스템·조작), 9~10장(로드맵·열린 질문) | 기획이 확정되거나 구현으로 사실이 바뀔 때 |
 | `Docs/Design/05-Campaign.md` ~ `08-Meta.md` | 기획서 5~8장(캠페인·게임 요소·UI·메인 화면과 메타 시스템). 장마다 파일 하나 | 같음 |
-| `Docs/Goals.xlsx` → `Goals.md` | 퀘스트·업적 목록 원본(GameDesign 8.4.1) → 자동 생성 표(직접 고치지 않음) | 목표를 추가·수정할 때 |
-| `Docs/Stages.xlsx` → `Stages.md` | 스테이지 데이터 원본(GameDesign 5.4) → 자동 생성 표·검증 결과(직접 고치지 않음) | 스테이지 구성·문구를 바꿀 때 |
+| `Docs/Data/Goals/*.tsv` → `Goals.md` | 퀘스트·업적 목록 원본(GameDesign 8.4.1, 탭으로 나눈 표 파일) → 자동 생성 표·쓸 수 있는 이름(직접 고치지 않음) | 목표를 추가·수정할 때 |
+| `Docs/Data/Stages/*.tsv` → `Stages.md` | 스테이지 데이터 원본(GameDesign 5.4) → 자동 생성 표·검증 결과·쓸 수 있는 이름(직접 고치지 않음) | 스테이지 구성·문구를 바꿀 때 |
+| `Docs/Data/README.md` | 표 파일 형식·작성 요령·이름의 뜻(직접 씀) | 형식·이름이 바뀔 때 |
 
-- 기획 내용(수치, 목록, 규칙)은 기획서(`GameDesign.md`와 `Docs/Design/`, 이하 GameDesign)에만 쓴다. 내용은 그 절이 속한 장의 파일에 쓰고, 「GameDesign 8.10」처럼 절 번호로 가리킨다(절 번호는 파일이 나뉘어도 이어진다). 새 장을 파일로 나누면 `GameDesign.md`의 목차에 한 줄 더한다. 단 퀘스트·업적 목록은 `Docs/Goals.xlsx`, 스테이지 데이터는 `Docs/Stages.xlsx`가 원본이다.
+- 기획 내용(수치, 목록, 규칙)은 기획서(`GameDesign.md`와 `Docs/Design/`, 이하 GameDesign)에만 쓴다. 내용은 그 절이 속한 장의 파일에 쓰고, 「GameDesign 8.10」처럼 절 번호로 가리킨다(절 번호는 파일이 나뉘어도 이어진다). 새 장을 파일로 나누면 `GameDesign.md`의 목차에 한 줄 더한다. 단 퀘스트·업적 목록은 `Docs/Data/Goals/`, 스테이지 데이터는 `Docs/Data/Stages/`의 표 파일(탭으로 나눈 텍스트)이 원본이다.
 - 여러 단계로 나뉘는 큰 작업은 `Docs/`에 임시 작업 계획서를 두고 단계를 끝낼 때마다 갱신한다. 계획서에는 기획 내용을 쓰지 않고 GameDesign 절 번호로 참조만 한다. 단계를 끝낸 진행 표시와 결과는 따로 docs 커밋을 만들지 않고 그 단계의 마지막 커밋에 함께 넣는다(진행 표시만 담은 커밋이 이력을 채우지 않게). 작업이 끝나면 남은 확정 사항을 GameDesign(기획)과 CLAUDE·규칙 파일(코드·작업 방식)로 옮기고, 계획서를 지운 뒤 README·CLAUDE의 링크를 정리한다.
 
 ## 씬 흐름
@@ -53,10 +54,10 @@ Assets/
 │  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, 발사 버튼(FireButtonColumn·FireButton), 결과 팝업(StageResultPanel), 조이스틱 그림(JoystickArt, 게임 중 표시 JoystickView)
 │  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)
 │  │  └─ Popup/      PopupBase, PopupManager, 목록 팝업 공용 틀(ListPopup), 도감(CodexPopup, 도감별 내용 CodexBook·SlimeCodexBook·ItemCodexBook, 미니 아이콘 묶음 CodexSheets, 그림 CodexPicture)·환경설정·통계·목표 목록·업그레이드 팝업, ResetConfirmButton
-│  ├─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 엑셀 읽기(XlsxReader)·파일 도구(SheetFiles)·반영 시점(SheetSource), 에디터 저장 백업·복원(PrefsBackup)
-│  └─ Tests/EditMode/ EditMode 테스트(색 규칙, 한 판 조건식, 시트 검증·생성 파일 일치, 이름 표와 목록 시트, 데이터 문구 글꼴·안내 카드 공식, 저장 데이터, 에셋 무결성)
+│  ├─ Editor/        스테이지 시트 변환(StageSheet*), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 표 파일 읽기(TextSheets)·파일 도구(SheetFiles)·반영 시점(SheetSource), 에디터 저장 백업·복원(PrefsBackup)
+│  └─ Tests/EditMode/ EditMode 테스트(색 규칙, 한 판 조건식, 시트 검증·생성 파일 일치, 이름 표, 데이터 문구 글꼴·안내 카드 공식, 저장 데이터, 에셋 무결성)
 ├─ 02.Prefab/        적, 탄, 아이템
-├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, UpgradeConfig, CodexConfig, StagePacingConfig, EnemyArtSet, ItemConfig, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Goals.xlsx에서 생성)
+├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, UpgradeConfig, CodexConfig, StagePacingConfig, EnemyArtSet, ItemConfig, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Docs/Data/Goals에서 생성)
 ├─ 04.Image/         Enemies/ (적 종류별 하위 폴더 + Common) Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
 ├─ 05.Sound/         Sfx/ (효과음, Combat·Enemy·Item·Stage·UI·MainScene 묶음), Bgm (배경음악 OGG)
 ├─ Plugins/WebGL/    웹 빌드 전용 JS 플러그인(SaveStore.jslib: localStorage 저장)
@@ -87,7 +88,7 @@ Assets/
 - 자주 쓰는 명령: `script run|eval|recompile`(+`recompile_status`), `console status|get`, `editor.playmode start|stop`, `capture game_view`, `test run`, `settings.player get|set`, `build run|status`. 에디터 안 도구 이름은 `settings.player`처럼 점이 들어가는 것도 있다.
 - 에셋 이름 변경·이동은 반드시 에디터(AssetDatabase)로 해서 `.meta` GUID를 유지한다. 셸에서 `mv` 하지 않는다.
 - 씬 구성은 일회용 빌더 스크립트를 `script run`(`--file`, `--entry`)으로 실행해 만들고 저장한다. 빌더 파일은 `Assets/` 밖(스크래치)에 둔다.
-- 스크립트 수정 후 `script recompile` → 콘솔 에러 확인(`console get`) → EditMode 테스트(`test run --filter-type Assembly --filter ColorShooter.Tests.EditMode`) → 플레이 모드에서 `capture game_view`로 화면 확인까지 한다. 에셋 이동·이름 변경, 엑셀 변환 뒤에도 테스트를 돌린다. 테스트는 엑셀·에셋을 메모리에서만 고쳐 보고 저장 데이터(`PlayerPrefs`)는 쓰지 않는다. 저장소를 쓰는 정산·목표 판정은 테스트하지 않고, 저장 문자열 변환(`MetaProfile.Parse`)과 정산 계산(별, 클리어 골드)만 테스트한다(`SaveDataTests`). 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
+- 스크립트 수정 후 `script recompile` → 콘솔 에러 확인(`console get`) → EditMode 테스트(`test run --filter-type Assembly --filter ColorShooter.Tests.EditMode`) → 플레이 모드에서 `capture game_view`로 화면 확인까지 한다. 에셋 이동·이름 변경, 표 파일 변환 뒤에도 테스트를 돌린다. 테스트는 표 파일·에셋을 메모리에서만 고쳐 보고 저장 데이터(`PlayerPrefs`)는 쓰지 않는다. 저장소를 쓰는 정산·목표 판정은 테스트하지 않고, 저장 문자열 변환(`MetaProfile.Parse`)과 정산 계산(별, 클리어 골드)만 테스트한다(`SaveDataTests`). 새 파일을 만든 직후에는 `AssetDatabase.Refresh()` 뒤 타입이 로드됐는지 확인한다.
 - `capture game_view`의 크기(`--width`·`--height`)가 Game 뷰 해상도와 다르면 그림이 늘어난다. 다른 화면비는 Game 뷰 해상도를 바꾼 뒤 보거나 수치(카메라 크기, 게임 영역 픽셀)로 확인한다.
 - 플레이 모드를 끈 직후에는 `EditorApplication.isPlayingOrWillChangePlaymode`가 false인지 확인한 뒤 씬을 고친다. 전환 중에 고친 내용은 저장되지 않는다.
 - 에디터 저장(PlayerPrefs) 백업·복원은 에디터 도구 `PrefsBackup`으로 한다. `script eval`로 `PrefsBackup.Backup()` → 시험 → 플레이 모드를 끈 뒤 `PrefsBackup.Restore()`(지금 키를 지우고 백업을 넣은 뒤 비교 결과를 돌려주고, 같으면 백업 파일 `Library/ColorShooter.PrefsBackup.tsv`를 지운다). 비교만 할 때는 `PrefsBackup.Compare()`. 백업 파일이 남아 있으면 `Backup`은 덮어쓰지 않는다(복원하지 않은 백업일 수 있다). 레지스트리 경로·형식과 `reg.exe`를 쓰지 않는 이유는 도구 머리 주석에 있다.
@@ -99,4 +100,4 @@ Assets/
 - 이모지는 직접 쓰지 않는다. 훅이 type에 맞춰 자동으로 붙인다(직접 쓰면 훅에서 거부된다).
 - `Packages/`의 에디터 도구 패키지 버전 변경, `ProjectSettings`의 줄바꿈만 바뀐 변경은 작업과 무관하면 커밋하지 않는다.
 - Rider/IDE 생성 파일(`.idea`, `*.csproj`, `*.sln`)은 커밋하지 않는다.
-- 엑셀 원본(`Goals.xlsx`, `Stages.xlsx`)은 임포터가 만든 파일(JSON·md)과 함께 커밋한다.
+- 표 파일 원본(`Docs/Data/Stages`, `Docs/Data/Goals`)은 임포터가 만든 파일(에셋·JSON·md)과 함께 커밋한다.
