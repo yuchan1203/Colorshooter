@@ -31,6 +31,12 @@ paths:
   - 새 곳에 붙일 때는 `Reserve` 한 줄이면 된다(버튼은 `JellyPress`가 붙은 것, 출렁임이 필요하면 `JellyPress.Bump(세기)`). 소리는 `GoldFxLayer`가 `GoldFx.CoinSpawned/CoinDeparted/CoinArrived`(도착은 종류를 함께 받는다) 이벤트에 붙여 낸다(도착음은 얻을 때만, 잇따를수록 음이 오른다). 코인 수·크기·간격 같은 수치는 8.12 표와 `GoldFxMath`의 상수·`Profile`이 같아야 한다(`GoldFxTests`가 표와 비교한다).
   - 시험: 저장을 백업하고, 플레이 모드에서 `GoldFx.Reserve` 뒤 `CurrencyWallet.Add`/`TrySpend`를 `script eval`로 부른 다음, `runInBackground`를 켜고 `EditorApplication.update` 콜백으로 원하는 시각에 `isPaused`를 걸어 `capture game_view`를 본다(멈춘 직후 첫 캡처는 낡은 화면일 수 있어 한 번 더 본다). 끝난 뒤 칩 글자와 `CurrencyWallet.Gold`가 같은지, `GoldDisplay.IsHeld`가 거짓인지 확인한다.
 
+## 커서·클릭 이펙트 (GameDesign 7.4)
+- 전역 객체 `PointerFx`가 게임이 시작될 때 만들어져 씬이 바뀌어도 남는다(`UiAudio`와 같은 방식). 정렬 1000의 오버레이 캔버스에 클릭 원(`RippleGraphic`, 곡선·수치 `ClickRippleMath`)을 풀(10개)로 돌려 쓰고, 마우스 왼쪽·터치 시작 입력을 `Update`에서 직접 읽는다(`FireInput`과 별개). 누름을 받지 않으므로(`raycastTarget` 꺼짐, `GraphicRaycaster` 없음) 아래 UI에 영향이 없다.
+- 커서 그림은 `GameCursor`가 코드로 128px로 그리고(기준 칸 32 단위, 일반·눌림 두 장, 색은 `UIPalette`) `PointerFx`가 시스템 커서를 숨기고 `RawImage`로 마우스를 따라 그린다. 모양을 바꾸면 `GameCursor.Pixels`의 기준점과 `Hotspot`을 함께 보고, 시험(`PointerFxTests`)과 미리보기(`script eval`로 `GameCursor.Pixels`를 PNG로 확대해 본다)로 확인한다.
+- **씬 안에서 `FindObjectsByType<Canvas>`·`FindAnyObjectByType<Canvas>`로 캔버스를 찾지 않는다.** 전역 오버레이 캔버스가 함께 잡힌다(메인 화면의 프롤로그 전환은 캔버스를 모두 끄므로 `PointerFx`는 건너뛴다). 속한 캔버스는 `GetComponentInParent<Canvas>()`로 얻는다.
+- 오버레이 캔버스는 에디터 `capture game_view`(source screen)에서도 보이지만, 시험은 플레이 중 `PointerFx`를 끄고(`enabled = false`) `_ripples`의 `Graphic.SetProgress`로 진행도를 고정한 뒤 캡처한다.
+
 ## 게임 화면 캔버스
 - GameScene은 Screen Space - Camera 캔버스라 스프라이트(적·탄·이펙트)가 UI 위에 그려질 수 있다. 게임 화면을 덮는 UI는 별도 Canvas에 정렬 순서를 높게(현재 상단 HUD `TopHud` 150, 인트로 안내·일시정지 `Overlay` 180, 결과 팝업 200, 목표 알림 210) 준다.
 - HUD 스테이지 카드와 인트로 카드는 크기·글자 배치를 `HudUi` 한 곳에서 정한다(인트로 카드가 HUD 카드 자리로 날아가 그대로 HUD 카드가 되므로 둘이 같아야 한다).
