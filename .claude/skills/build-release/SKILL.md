@@ -56,11 +56,14 @@ unity command settings.player get --project-path "<P>" --format json
    unity command script eval "return (UnityEditor.EditorUserBuildSettings.activeBuildTarget, UnityEditor.EditorUserBuildSettings.development, UnityEditor.PlayerSettings.WebGL.template).ToString();" --project-path "<P>" --format json
    ```
 
-3. EditMode 테스트가 모두 통과한다. `total`이 1 이상이고 `failed`가 0이어야 한다.
+3. EditMode 테스트가 모두 통과한다. `summary.total`이 1 이상이고 `summary.failed`가 0이어야 한다. 동기 실행(`--async-tests` 없이)은 테스트마다 한 줄씩만 주고 요약이 없으므로 쓰지 않는다. 비동기로 시작해 `id`를 받은 뒤 요약을 본다.
 
    ```
-   unity command test run --filter-type Assembly --filter ColorShooter.Tests.EditMode --project-path "<P>" --format json
+   unity command test run --filter-type Assembly --filter ColorShooter.Tests.EditMode --async-tests true --project-path "<P>" --format json
+   unity command test status --id <id> --detail summary --project-path "<P>" --format json
    ```
+
+   `status`가 `completed`가 될 때까지 몇 초 간격으로 다시 본다(보통 수 초). `summary`는 `{"total":N,"passed":N,"failed":N,...}` 형태다. 5분이 지나도 끝나지 않으면 멈춤.
 
 ## 4. 버전 바꾸기
 
