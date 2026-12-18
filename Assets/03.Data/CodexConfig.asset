@@ -265,28 +265,51 @@ MonoBehaviour:
     _rings: 0
     _scale: 1
     _bossType: 0
+  - _id: MidBoss1
+    _kind: 5
+    _name: "\uB300\uC655 \uC2AC\uB77C\uC784"
+    _color: 7
+    _description: "\uC655\uAD00\uC744 \uC4F4 \uCEE4\uB2E4\uB780 \uC2AC\uB77C\uC784. \uAECD\uC9C8 \uB450 \uACB9\uC744 \uD55C \uACB9\uC529 \uBC97\uACA8\uC57C \uC4F0\uB7EC\uC838\uC694. \uAECD\uC9C8\uC774 \uAE68\uC9C0\uBA74 \uC7A0\uAE50 \uB2E8\uB2E8\uD574\uC838\uC694."
+    _bossName: "\uC911\uAC04 \uBCF4\uC2A4 1"
+    _rings: 2
+    _scale: 0.8
+    _bossType: 0
   - _id: Boss05
     _kind: 5
     _name: "\uD574\uBCC0\uC758 \uC218\uBB38\uC7A5"
     _color: 3
-    _description: "\uC655\uAD00\uC744 \uC4F4 \uCEE4\uB2E4\uB780 \uC2AC\uB77C\uC784.
-      \uAECD\uC9C8 \uB450 \uACB9\uC744 \uD55C \uACB9\uC529 \uBC97\uACA8\uC57C \uC4F0\uB7EC\uC838\uC694.
-      \uC77C\uBC18 \uC2AC\uB77C\uC784\uC744 \uBD88\uB7EC\uB0B4\uC694."
+    _description: "\uC18C\uB77C \uAECD\uB370\uAE30\uB97C \uC4F4 \uC2AC\uB77C\uC784. \uAECD\uC9C8\uC774 \uAE68\uC9C0\uBA74 \uC18C\uB77C \uC18D\uC5D0 \uC228\uC5B4 \uAD74\uB7EC\uB2E4\uB140\uC694. \uC77C\uBC18 \uC2AC\uB77C\uC784\uACFC \uBC14\uD034\uB97C \uBD88\uB7EC\uB0B4\uC694."
     _bossName: "\uBCF4\uC2A4 1"
     _rings: 2
     _scale: 0.8
     _bossType: 1
+  - _id: MidBoss2
+    _kind: 5
+    _name: "\uB300\uC655 \uC0AC\uACA9 \uC2AC\uB77C\uC784"
+    _color: 6
+    _description: "\uD3EC\uC2E0 \uB458\uC744 \uB2E8 \uC2AC\uB77C\uC784 \uB300\uC7A5. \uC870\uC900\uD574\uC11C \uC3D8\uB294 \uD0C4\uC744 \uAC19\uC740 \uC0C9\uC73C\uB85C \uB9C9\uC73C\uBA70 \uAECD\uC9C8\uC744 \uBC97\uAE30\uC138\uC694."
+    _bossName: "\uC911\uAC04 \uBCF4\uC2A4 2"
+    _rings: 2
+    _scale: 0.85
+    _bossType: 2
   - _id: Boss10
     _kind: 5
     _name: "\uCD08\uC6D0\uC758 \uC218\uBB38\uC7A5"
-    _color: 3
-    _description: "\uAECD\uC9C8 \uB450 \uACB9\uC744 \uB450\uB974\uACE0 \uC5EC\uB7EC
-      \uC2AC\uB77C\uC784\uC744 \uBD88\uB7EC\uB0B4\uC694. \uD2C0\uB9B0 \uC0C9\uC744
-      \uC3D8\uBA74 \uBC97\uAE34 \uC0C9\uC774 \uB2E4\uC2DC \uCC28\uC62C\uB77C\uC694."
+    _color: 5
+    _description: "\uAECD\uC9C8\uC774 \uC138 \uACB9\uC73C\uB85C \uB298\uACE0 \uC528\uC557\uC744 \uC2EC\uC5B4 \uC878\uAC1C\uB97C \uD0A4\uC6CC\uC694. \uC790\uB77C\uAE30 \uC804\uC5D0 \uC528\uC557\uC744 \uC6D0\uC0C9 \uD55C \uBC1C\uB85C \uD130\uB728\uB9AC\uC138\uC694."
     _bossName: "\uBCF4\uC2A4 2"
-    _rings: 2
-    _scale: 0.85
+    _rings: 3
+    _scale: 0.88
     _bossType: 3
+  - _id: MidBoss3
+    _kind: 5
+    _name: "\uB300\uC655 \uC591\uD30C \uC2AC\uB77C\uC784"
+    _color: 5
+    _description: "\uACB9\uACB9\uC774 \uAECD\uC9C8\uC744 \uB450\uB978 \uC591\uD30C \uB300\uC7A5. \uB2E4\uC74C \uAECD\uC9C8\uC758 \uC0C9\uC774 \uAC89\uC73C\uB85C \uBE44\uCCD0 \uBBF8\uB9AC \uBCF4\uC5EC\uC694."
+    _bossName: "\uC911\uAC04 \uBCF4\uC2A4 3"
+    _rings: 3
+    _scale: 0.9
+    _bossType: 4
   - _id: Boss15
     _kind: 5
     _name: "\uC5B8\uB355\uC758 \uC218\uBB38\uC7A5"
@@ -298,6 +321,15 @@ MonoBehaviour:
     _rings: 3
     _scale: 0.92
     _bossType: 5
+  - _id: MidBoss4
+    _kind: 5
+    _name: "\uB300\uC655 \uC21C\uAC04\uC774\uB3D9 \uC2AC\uB77C\uC784"
+    _color: 3
+    _description: "\uC790\uB9AC\uB97C \uC62E\uACA8 \uB2E4\uB2C8\uB294 \uC2AC\uB77C\uC784 \uB300\uC7A5. \uC62E\uACA8 \uAC04 \uACF3\uC744 \uB530\uB77C\uAC00\uBA70 \uC3D8\uC138\uC694."
+    _bossName: "\uC911\uAC04 \uBCF4\uC2A4 4"
+    _rings: 2
+    _scale: 0.88
+    _bossType: 6
   - _id: Boss20
     _kind: 5
     _name: "\uBC24\uD558\uB298\uC758 \uC218\uBB38\uC7A5"
@@ -308,6 +340,15 @@ MonoBehaviour:
     _rings: 3
     _scale: 0.96
     _bossType: 7
+  - _id: MidBoss5
+    _kind: 5
+    _name: "\uB300\uC655 \uC560\uBC8C\uB808 \uC2AC\uB77C\uC784"
+    _color: 5
+    _description: "\uAECD\uC9C8\uC774 \uAE68\uC9C8 \uB54C\uB9C8\uB2E4 \uBAB8 \uB9C8\uB514\uAC00 \uB5A8\uC5B4\uC838 \uB098\uAC00\uB294 \uC560\uBC8C\uB808 \uB300\uC7A5. \uB5A8\uC5B4\uC9C4 \uB9C8\uB514\uC640 \uAECD\uC9C8 \uC911 \uBB34\uC5C7\uC744 \uBA3C\uC800 \uC7A1\uC744\uC9C0 \uC815\uD558\uC138\uC694."
+    _bossName: "\uC911\uAC04 \uBCF4\uC2A4 5"
+    _rings: 3
+    _scale: 0.95
+    _bossType: 8
   - _id: Boss25
     _kind: 5
     _name: "\uBB34\uC9C0\uAC1C\uC758 \uC8FC\uC778"

@@ -82,10 +82,10 @@ public static class StageSheetCheck
         bool bossWave = stage.Waves.Any(w => StageSheetNames.Enemies.TryGetValue(w.Enemy, out var e) && e.Kind == EnemyKind.Boss);
         if (bossNumber != (stage.Kind == StageKind.Boss)) estimate.Errors.Add("보스 스테이지는 5의 배수 번호에만, 5의 배수 번호는 보스 스테이지로 둡니다(규칙 7).");
         if (stage.Kind == StageKind.Boss && (!bossWave || stage.Boss == null)) estimate.Errors.Add("보스 스테이지에는 보스 웨이브와 '보스' 칸이 있어야 합니다.");
-        // 끝자리 5는 중간 보스, 0은 막 보스 종류여야 한다. 25스테이지 시트를 막 단위로 다시 쓰는 동안(7단계)은 경고로 두고, 끝나면 오류로 올린다.
+        // 끝자리 5는 중간 보스, 0은 막 보스 종류여야 한다.
         if (stage.Kind == StageKind.Boss && stage.Boss != null && stage.Boss.Type.IsMiddle() != CampaignProgress.IsMidBossNumber(stage.Number))
         {
-            estimate.Warnings.Add($"{(CampaignProgress.IsMidBossNumber(stage.Number) ? "중간 보스(5·15·25·35·45번)" : "막 보스(10·20·30·40·50번)")} 번호에 {(stage.Boss.Type.IsMiddle() ? "중간" : "막")} 보스 '{stage.Boss.Name}'를 둡니다(규칙 7).");
+            estimate.Errors.Add($"{(CampaignProgress.IsMidBossNumber(stage.Number) ? "중간 보스(5·15·25·35·45번)" : "막 보스(10·20·30·40·50번)")} 번호에 {(stage.Boss.Type.IsMiddle() ? "중간" : "막")} 보스 '{stage.Boss.Name}'를 둡니다(규칙 7).");
         }
         if (stage.Kind != StageKind.Boss && (bossWave || stage.Boss != null)) estimate.Errors.Add("보스 스테이지가 아닌데 보스가 있습니다(규칙 7).");
 

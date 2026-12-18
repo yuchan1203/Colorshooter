@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
   m_Name: Stage05
   m_EditorClassIdentifier: Assembly-CSharp::StageConfig
-  StageName: "\uD574\uBCC0\uC758 \uC218\uBB38\uC7A5"
+  StageName: "\uBAA8\uB798\uC131\uC758 \uB300\uC7A5"
   Kind: 2
   HitMode: 0
   IntroElements: []
@@ -82,7 +82,7 @@ MonoBehaviour:
   ComboGoal: 4
   ItemPool: 
   HasBoss: 1
-  BossName: "\uBCF4\uC2A4 1"
+  BossName: "\uC911\uAC04 \uBCF4\uC2A4 1"
   Boss:
     Shells: 2
     Regen: 0
@@ -92,6 +92,6 @@ MonoBehaviour:
     Minions:
     - {fileID: 2729569105245499470, guid: 7c25dd6f4c3b2f648824933407c64588, type: 3}
     Scale: 0.8
-    Type: 1
-    ShellColors: 0300000007000000
+    Type: 0
+    ShellColors: 0700000007000000
     Shot: 0

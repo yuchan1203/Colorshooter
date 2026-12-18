@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
+  m_Name: Stage40
+  m_EditorClassIdentifier: ColorShooter::StageConfig
+  StageName: "\uBC24\uD558\uB298\uC758 \uC218\uBB38\uC7A5"
+  Kind: 2
+  HitMode: 1
+  IntroElements: []
+  Waves:
+  - Hint: 
+    Kind: 16
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.6
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 2729569105245499470, guid: c84fe585513baaa49bda97c9feabe4ce, type: 3}
+    SupplyItems: 
+    InnerColors: 
+    StartWithPrevious: 0
+  - Hint: 
+    Kind: 18
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 4
+    Interval: 1.8
+    SpeedMultiplier: 1
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 2729569105245499470, guid: 291531a54718b514090312b3af7a83b6, type: 3}
+    SupplyItems: 
+    InnerColors: 
+    StartWithPrevious: 0
+  - Hint: 
+    Kind: 19
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 4
+    Interval: 1.8
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 2729569105245499470, guid: 34b931058e851294ca8532120dd81c6a, type: 3}
+    SupplyItems: 
+    InnerColors: 
+    StartWithPrevious: 1
+  - Hint: 
+    Kind: 0
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.5
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+    InnerColors: 
+    StartWithPrevious: 1
+  - Hint: 
+    Kind: 5
+    Colors: 07000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 1
+    Interval: 1
+    SpeedMultiplier: 1
+    DelayAfter: 0.5
+    PrefabOverride: {fileID: 2729569105245499470, guid: 722bcba343474249925ddc4bcd8fb16e, type: 3}
+    SupplyItems: 0200000003000000
+    InnerColors: 
+    StartWithPrevious: 0
+  Lasers: []
+  ComboGoal: 6
+  ItemPool: 00000000000000000100000002000000030000000500000006000000
+  HasBoss: 1
+  BossName: "\uBCF4\uC2A4 4"
+  Boss:
+    Shells: 3
+    Regen: 1
+    FireInterval: 2.5
+    SummonInterval: 7
+    MaxMinions: 6
+    Minions:
+    - {fileID: 2729569105245499470, guid: c84fe585513baaa49bda97c9feabe4ce, type: 3}
+    - {fileID: 2729569105245499470, guid: 291531a54718b514090312b3af7a83b6, type: 3}
+    - {fileID: 2729569105245499470, guid: 34b931058e851294ca8532120dd81c6a, type: 3}
+    Scale: 0.96
+    Type: 7
+    ShellColors: 030000000600000007000000
+    Shot: 0

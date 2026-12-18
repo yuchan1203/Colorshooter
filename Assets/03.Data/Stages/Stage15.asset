@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
   m_Name: Stage15
   m_EditorClassIdentifier: Assembly-CSharp::StageConfig
-  StageName: "\uC5B8\uB355\uC758 \uC218\uBB38\uC7A5"
+  StageName: "\uD3EC\uB300\uC758 \uB300\uC7A5"
   Kind: 2
   HitMode: 1
   IntroElements: []
   Waves:
   - Hint: 
-    Kind: 4
+    Kind: 1
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
@@ -26,7 +26,7 @@ MonoBehaviour:
     Interval: 1.5
     SpeedMultiplier: 1
     DelayAfter: 2
-    PrefabOverride: {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
+    PrefabOverride: {fileID: 0}
     SupplyItems: 
     InnerColors: 
     StartWithPrevious: 0
@@ -37,6 +37,32 @@ MonoBehaviour:
     MirrorRandomly: 1
     Count: 2
     Interval: 4
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+    InnerColors: 
+    StartWithPrevious: 0
+  - Hint: 
+    Kind: 0
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.5
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 0}
+    SupplyItems: 
+    InnerColors: 
+    StartWithPrevious: 1
+  - Hint: 
+    Kind: 2
+    Colors: 07000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 2
+    Interval: 5
     SpeedMultiplier: 1
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
@@ -71,19 +97,19 @@ MonoBehaviour:
     StartWithPrevious: 0
   Lasers: []
   ComboGoal: 5
-  ItemPool: 0000000000000000010000000200000003000000
+  ItemPool: 010000000200000003000000
   HasBoss: 1
-  BossName: "\uBCF4\uC2A4 3"
+  BossName: "\uC911\uAC04 \uBCF4\uC2A4 2"
   Boss:
-    Shells: 3
+    Shells: 2
     Regen: 0
     FireInterval: 2.8
     SummonInterval: 8
     MaxMinions: 6
     Minions:
-    - {fileID: 2729569105245499470, guid: af234dc58d672ea44990cb8468d2d337, type: 3}
-    - {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
-    Scale: 0.92
-    Type: 5
-    ShellColors: 060000000500000007000000
-    Shot: 0
+    - {fileID: 2729569105245499470, guid: 40a1c0201cbce5e4084b57a90baf6ef6, type: 3}
+    - {fileID: 2729569105245499470, guid: 5ce1e6feff8d3194093a0f35b70a9418, type: 3}
+    Scale: 0.85
+    Type: 2
+    ShellColors: 0600000007000000
+    Shot: 1

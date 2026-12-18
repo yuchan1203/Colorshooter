@@ -12,13 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
   m_Name: Stage20
   m_EditorClassIdentifier: Assembly-CSharp::StageConfig
-  StageName: "\uBC24\uD558\uB298\uC758 \uC218\uBB38\uC7A5"
+  StageName: "\uCD08\uC6D0\uC758 \uC218\uBB38\uC7A5"
   Kind: 2
   HitMode: 1
   IntroElements: []
   Waves:
   - Hint: 
-    Kind: 7
+    Kind: 4
+    Colors: 010000000200000004000000030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 8
+    Interval: 1.5
+    SpeedMultiplier: 1
+    DelayAfter: 2
+    PrefabOverride: {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
+    SupplyItems: 
+    InnerColors: 
+    StartWithPrevious: 0
+  - Hint: 
+    Kind: 14
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
@@ -26,20 +39,7 @@ MonoBehaviour:
     Interval: 1.6
     SpeedMultiplier: 1
     DelayAfter: 2
-    PrefabOverride: {fileID: 2729569105245499470, guid: bdf035b9629418b4b8a9eec9a3e564ea, type: 3}
-    SupplyItems: 
-    InnerColors: 
-    StartWithPrevious: 0
-  - Hint: 
-    Kind: 6
-    Colors: 030000000500000006000000
-    Formations: []
-    MirrorRandomly: 1
-    Count: 4
-    Interval: 1.8
-    SpeedMultiplier: 1
-    DelayAfter: 2
-    PrefabOverride: {fileID: 2729569105245499470, guid: 4c4654622b666d54fbe1d15f8f8bd39c, type: 3}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 4189bb22aa160ca4da0190249355425d, type: 3}
     SupplyItems: 
     InnerColors: 
     StartWithPrevious: 0
@@ -57,7 +57,7 @@ MonoBehaviour:
     InnerColors: 
     StartWithPrevious: 0
   - Hint: 
-    Kind: 0
+    Kind: 11
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
@@ -65,7 +65,7 @@ MonoBehaviour:
     Interval: 1.5
     SpeedMultiplier: 1
     DelayAfter: 2
-    PrefabOverride: {fileID: 0}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 8f9be79d44f0eb6429bb587255678b5f, type: 3}
     SupplyItems: 
     InnerColors: 
     StartWithPrevious: 1
@@ -84,19 +84,20 @@ MonoBehaviour:
     StartWithPrevious: 0
   Lasers: []
   ComboGoal: 5
-  ItemPool: 00000000000000000100000002000000030000000500000006000000
+  ItemPool: 0000000000000000010000000200000003000000
   HasBoss: 1
-  BossName: "\uBCF4\uC2A4 4"
+  BossName: "\uBCF4\uC2A4 2"
   Boss:
     Shells: 3
-    Regen: 1
-    FireInterval: 2.5
-    SummonInterval: 7
+    Regen: 0
+    FireInterval: 3
+    SummonInterval: 8
     MaxMinions: 6
     Minions:
-    - {fileID: 2729569105245499470, guid: 4c4654622b666d54fbe1d15f8f8bd39c, type: 3}
-    - {fileID: 2729569105245499470, guid: bdf035b9629418b4b8a9eec9a3e564ea, type: 3}
-    Scale: 0.96
-    Type: 7
-    ShellColors: 030000000600000007000000
+    - {fileID: 2729569105245499470, guid: af234dc58d672ea44990cb8468d2d337, type: 3}
+    - {fileID: 2729569105245499470, guid: 4189bb22aa160ca4da0190249355425d, type: 3}
+    - {fileID: 2729569105245499470, guid: 19e11407c42042b6afcda993ecef34d7, type: 3}
+    Scale: 0.88
+    Type: 3
+    ShellColors: 050000000300000007000000
     Shot: 0

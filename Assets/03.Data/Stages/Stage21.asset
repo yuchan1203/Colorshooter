@@ -12,58 +12,71 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26e87a0d774afa94cb2b1913966dfc90, type: 3}
   m_Name: Stage21
   m_EditorClassIdentifier: Assembly-CSharp::StageConfig
-  StageName: "\uB3CC\uC9C4\uACFC \uB808\uC774\uC800"
+  StageName: "\uBD84\uC5F4"
   Kind: 0
   HitMode: 1
   IntroElements:
-  - "\uB3CC\uC9C4\uD615"
-  - "\uB808\uC774\uC800"
+  - "\uBD84\uC5F4\uD615"
+  - "\uBAA8\uB798\uC2DC\uACC4"
   Waves:
+  - Hint: 
+    Kind: 6
+    Colors: 030000000500000006000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 4
+    Interval: 1.8
+    SpeedMultiplier: 0.9
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 2729569105245499470, guid: 4c4654622b666d54fbe1d15f8f8bd39c, type: 3}
+    SupplyItems: 
+    InnerColors: 
+    StartWithPrevious: 0
   - Hint: 
     Kind: 0
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 8
-    Interval: 1.6
+    Count: 0
+    Interval: 1.8
     SpeedMultiplier: 1
-    DelayAfter: 2
+    DelayAfter: 4
     PrefabOverride: {fileID: 0}
-    SupplyItems: 
-    InnerColors: 
-    StartWithPrevious: 0
-  - Hint: 
-    Kind: 9
-    Colors: 010000000200000004000000
-    Formations: []
-    MirrorRandomly: 1
-    Count: 4
-    Interval: 3.5
-    SpeedMultiplier: 1
-    DelayAfter: 2.5
-    PrefabOverride: {fileID: 2729569105245499470, guid: 4d888066b576d5b48b1d78063ae8002f, type: 3}
-    SupplyItems: 
+    SupplyItems: 0500000007000000
     InnerColors: 
     StartWithPrevious: 0
   - Hint: 
     Kind: 0
-    Colors: 030000000500000006000000
+    Colors: 010000000200000004000000
     Formations: []
     MirrorRandomly: 1
-    Count: 8
+    Count: 6
     Interval: 1.6
     SpeedMultiplier: 1
     DelayAfter: 2
     PrefabOverride: {fileID: 0}
     SupplyItems: 
     InnerColors: 
-    StartWithPrevious: 1
+    StartWithPrevious: 0
+  - Hint: 
+    Kind: 6
+    Colors: 03000000050000000600000007000000
+    Formations: []
+    MirrorRandomly: 1
+    Count: 5
+    Interval: 1.8
+    SpeedMultiplier: 1
+    DelayAfter: 2.5
+    PrefabOverride: {fileID: 2729569105245499470, guid: 4c4654622b666d54fbe1d15f8f8bd39c, type: 3}
+    SupplyItems: 
+    InnerColors: 
+    StartWithPrevious: 0
   - Hint: 
     Kind: 1
     Colors: 010000000200000004000000030000000500000006000000
     Formations: []
     MirrorRandomly: 1
-    Count: 8
+    Count: 6
     Interval: 1.6
     SpeedMultiplier: 1
     DelayAfter: 2
@@ -72,58 +85,21 @@ MonoBehaviour:
     InnerColors: 
     StartWithPrevious: 0
   - Hint: 
-    Kind: 9
-    Colors: 010000000200000004000000030000000500000006000000
+    Kind: 6
+    Colors: 03000000050000000600000007000000
     Formations: []
     MirrorRandomly: 1
-    Count: 5
-    Interval: 2.8
-    SpeedMultiplier: 1
+    Count: 6
+    Interval: 1.8
+    SpeedMultiplier: 1.05
     DelayAfter: 3
-    PrefabOverride: {fileID: 2729569105245499470, guid: 4d888066b576d5b48b1d78063ae8002f, type: 3}
-    SupplyItems: 
-    InnerColors: 
-    StartWithPrevious: 0
-  - Hint: 
-    Kind: 0
-    Colors: 010000000200000004000000030000000500000006000000
-    Formations: []
-    MirrorRandomly: 1
-    Count: 8
-    Interval: 1.6
-    SpeedMultiplier: 1
-    DelayAfter: 2
-    PrefabOverride: {fileID: 0}
+    PrefabOverride: {fileID: 2729569105245499470, guid: 4c4654622b666d54fbe1d15f8f8bd39c, type: 3}
     SupplyItems: 
     InnerColors: 
     StartWithPrevious: 1
-  Lasers:
-  - X: -1.4
-    SweepRange: 0
-    SweepSpeed: 1
-    StartDelay: 5
-    Interval: 4.5
-    WarnTime: 1.4
-    ActiveTime: 0.6
-    Width: 0.9
-  - X: 1.4
-    SweepRange: 0
-    SweepSpeed: 1
-    StartDelay: 7.5
-    Interval: 4.5
-    WarnTime: 1.4
-    ActiveTime: 0.6
-    Width: 0.9
-  - X: 0
-    SweepRange: 1.6
-    SweepSpeed: 0.8
-    StartDelay: 14
-    Interval: 7
-    WarnTime: 1.6
-    ActiveTime: 0.7
-    Width: 0.7
-  ComboGoal: 6
-  ItemPool: 00000000000000000100000002000000030000000500000006000000
+  Lasers: []
+  ComboGoal: 7
+  ItemPool: 000000000000000001000000020000000300000005000000
   HasBoss: 0
   BossName: 
   Boss:
