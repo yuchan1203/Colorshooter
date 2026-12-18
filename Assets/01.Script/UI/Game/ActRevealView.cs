@@ -139,7 +139,11 @@ public sealed class ActRevealView : MonoBehaviour
             }
         }
 
-        // 구름 덮개는 이 막이 공개되기 전 상태(act개 공개)로 만든다.
+        // 이 막이 공개된 뒤의 덮개(act+1개 공개): 새 막 끝에서 다음 막을 가린다. 갈라지지 않고 제자리에 있다(마지막 막이면 없다).
+        RectTransform after = StageMapCover.Build(_content, _layout, act + 1);
+        if (after != null) after.name = "ActCoverAfter";
+
+        // 구름 덮개는 이 막이 공개되기 전 상태(act개 공개)로 만든다. 갈라지며 새 막을 드러낸다.
         _cover = StageMapCover.Build(_content, _layout, act);
         if (_cover != null)
         {
@@ -175,7 +179,9 @@ public sealed class ActRevealView : MonoBehaviour
         int bossBefore = CampaignProgress.FirstStageOfAct(_act) - 1;
         int lastNode = CampaignProgress.FirstStageOfAct(_act + 1) - 1;
         _cameraStart = Mathf.Clamp(_layout.NodeY(bossBefore) - height * StartBossHeight, 0f, maxBottom);
-        _cameraEnd = Mathf.Clamp(_layout.NodeY(lastNode) + _layout.NodeSize * 2.2f - height * 0.7f, _cameraStart, maxBottom);
+        // 끝 카메라: 새 막 끝의 구름 띠가 화면 위 끝에 오게 한다(실제 스테이지 지도의 맨 위와 같은 모습). 마지막 막이면 노드 위 여백을 둔다.
+        float endTop = _layout.HasCover(_act + 1) ? _layout.VisibleHeight(_act + 1) : _layout.NodeY(lastNode) + _layout.NodeSize * 2.2f + height * 0.3f;
+        _cameraEnd = Mathf.Clamp(endTop - height, _cameraStart, maxBottom);
 
         // 노드는 카메라가 올라오다 화면 아래쪽에 닿을 때 차례로 튀어나온다. 구름이 어느 정도 갈라진 뒤부터다.
         float earliest = PartStart + PartTime * 0.5f;
