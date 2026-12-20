@@ -160,6 +160,114 @@ ITEMS["CorrectionTape"] = dict(shift=(4, 0), shapes=[
     f'<ellipse cx="-14" cy="-13" rx="5" ry="2.4" transform="rotate(-30 -14 -13)" {HI}/>',
 ])
 
+# ---- 2026-12-19 추가: 자석·스프링·운동화·색연필과 영웅 짝 나침반·태엽·로켓 신발·무지개 붓 ----
+
+ITEMS["Magnet"] = dict(shift=(0, 2), shapes=[
+    ("fill", path("M -28 -30 L -28 3 C -28 34 28 34 28 3 L 28 -30 L 11 -30 L 11 3 C 11 14 -11 14 -11 3 L -11 -30 Z"), "#c98f9a"),
+    ("fill", rect(-28, -31, 17, 13, 2), "#e3e8f2"),
+    ("fill", rect(11, -31, 17, 13, 2), "#e3e8f2"),
+], details=[
+    f'<path d="M -23 -6 L -23 5 C -23 14 -16 21 -9 24" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round"/>',
+    f'<path d="M -28 -18 L -11 -18 M 11 -18 L 28 -18" stroke="{N}" stroke-width="2.6"/>',
+])
+
+ITEMS["Spring"] = dict(shift=(0, 0), shapes=[
+    ("line", path("M -17 -24 L 17 -17 L -17 -9 L 17 -1 L -17 7 L 17 15 L -17 22"), "#9fb2cc", 7),
+    ("fill", rect(-26, -35, 52, 9, 4), "#8f99b3"),
+    ("fill", rect(-26, 24, 52, 9, 4), "#8f99b3"),
+], details=[
+    f'<rect x="-21" y="-33" width="14" height="3" rx="1.5" {HI}/>',
+    f'<path d="M -12 -19 L 4 -16" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2.4" stroke-linecap="round"/>',
+])
+
+def shoe(flame=False):
+    shapes = []
+    if flame:
+        shapes += [
+            ("fill", path("M -22 -2 C -34 -8 -42 -4 -46 2 C -40 4 -42 10 -36 14 C -32 10 -28 14 -22 14 Z"), "#efb98a"),
+            ("fill", path("M -23 2 C -30 0 -34 2 -37 5 C -33 6 -33 9 -29 11 L -23 10 Z"), "#f7e2a8"),
+        ]
+    shapes += [
+        ("fill", path("M -22 14 L -22 -12 C -22 -21 -15 -24 -8 -24 L -1 -24 C 1 -12 9 -7 18 -5 C 28 -3 34 3 34 14 Z"), "#a9bfd1" if not flame else "#c9cfdc"),
+        ("fill", rect(-25, 12, 63, 11, 5.5), "#f2f2f6"),
+    ]
+    details = [
+        f'<path d="M -7 -17 L 2 -13 M -4 -23 L 6 -17 M 1 -11 L 9 -7" stroke="{N}" stroke-width="2.4" stroke-linecap="round" fill="none"/>' if False else
+        f'<path d="M -6 -14 L 3 -19 M -2 -8 L 8 -13 M 4 -3 L 13 -8" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>',
+        f'<path d="M 17 14 C 21 6 28 5 33 8" fill="none" stroke="{N}" stroke-width="2.4" stroke-linecap="round"/>',
+        f'<path d="M -22 18 L 38 18" stroke="#c9cdda" stroke-width="2" stroke-linecap="round"/>',
+        f'<ellipse cx="-14" cy="-10" rx="2.6" ry="6" transform="rotate(15 -14 -10)" {HI}/>',
+    ]
+    return shapes, details
+
+sh, de = shoe(False)
+ITEMS["Sneakers"] = dict(shift=(-2, 0), shapes=sh, details=de)
+
+import math
+
+def gear(cx, cy, r_out, r_in, teeth):
+    pts = []
+    for i in range(teeth):
+        a0 = 2 * math.pi * i / teeth
+        step = 2 * math.pi / teeth
+        for frac, r in ((0.0, r_in), (0.18, r_in), (0.32, r_out), (0.68, r_out), (0.82, r_in)):
+            a = a0 + step * frac
+            pts.append(f"{cx + r * math.cos(a):.1f} {cy + r * math.sin(a):.1f}")
+    return "M " + " L ".join(pts) + " Z"
+
+ITEMS["ColorPencil"] = dict(shift=(0, 0), rotate=-40, shapes=[
+    ("fill", rect(-37, -9, 9, 18, 3.5), "#e9a8b8"),
+    ("fill", rect(-29, -9, 7, 18, 1), "#c6cedd"),
+    ("fill", rect(-23, -9, 40, 18, 1), "#8fb9aa"),
+    ("fill", path("M 16 -9 L 35 0 L 16 9 Z"), "#efd4a8"),
+    ("fill", path("M 28 -4 L 35 0 L 28 4 Z"), "#9a8fd0"),
+], details=[
+    '<rect x="-20" y="-6" width="34" height="3" rx="1.5" fill="#e3a1a1"/>',
+    '<rect x="-20" y="-1.5" width="34" height="3" rx="1.5" fill="#e8d08a"/>',
+    '<rect x="-20" y="3" width="34" height="3" rx="1.5" fill="#9aa5e0"/>',
+    f'<path d="M -27 -9 L -27 9 M -22 -9 L -22 9" stroke="{N}" stroke-width="2.2"/>',
+])
+
+ITEMS["Compass"] = dict(shift=(0, 3), shapes=[
+    ("line", circle(0, -33, 6), "#c9aa6c", 3.5),
+    ("fill", rect(-5, -32, 10, 8, 2), "#b8975a"),
+    ("fill", circle(0, 3, 30), "#c9aa6c"),
+    ("fill", circle(0, 3, 23), "#fbf3df"),
+], details=[
+    f'<path d="M 0 -17 L 0 -14 M 0 20 L 0 23 M -20 3 L -17 3 M 20 3 L 17 3" stroke="{N}" stroke-width="2.4" stroke-linecap="round"/>',
+    f'<path d="M 0 -15 L 6 3 L -6 3 Z" fill="#e29aa8" stroke="{N}" stroke-width="2.4" stroke-linejoin="round" transform="rotate(35 0 3)"/>',
+    f'<path d="M 0 21 L 6 3 L -6 3 Z" fill="#a8b2cc" stroke="{N}" stroke-width="2.4" stroke-linejoin="round" transform="rotate(35 0 3)"/>',
+    f'<circle cx="0" cy="3" r="3" fill="{N}"/>',
+    f'<ellipse cx="-16" cy="-12" rx="6" ry="3" transform="rotate(-45 -16 -12)" {HI}/>',
+])
+
+ITEMS["Clockwork"] = dict(shift=(0, 0), shapes=[
+    ("fill", path(gear(0, 0, 33, 26, 10)), "#c9a27a"),
+    ("fill", circle(0, 0, 17), "#eadfc6"),
+], details=[
+    f'<path d="M 0 0 C 3 -3 8 0 6 5 C 4 10 -5 10 -8 4 C -11 -3 -6 -10 2 -10 C 10 -10 13 -3 12 3" fill="none" stroke="{N}" stroke-width="2.6" stroke-linecap="round"/>',
+    f'<circle cx="0" cy="0" r="3.4" fill="#8f99b3" stroke="{N}" stroke-width="2.4"/>',
+    f'<ellipse cx="-19" cy="-17" rx="6" ry="2.6" transform="rotate(-45 -19 -17)" {HI}/>',
+])
+
+sh, de = shoe(True)
+ITEMS["RocketShoes"] = dict(shift=(3, 0), shapes=sh, details=de + [
+    f'<path d="M 22 -6 L 30 -17 L 31 -4 Z" fill="#e29aa8" stroke="{N}" stroke-width="3" stroke-linejoin="round"/>',
+])
+
+ITEMS["RainbowBrush"] = dict(shift=(0, 0), rotate=-40, shapes=[
+    ("fill", path("M -38 -4 C -38 -7 -35 -8 -32 -8 L 10 -6 L 10 6 L -32 8 C -35 8 -38 7 -38 4 Z"), "#cfa982"),
+    ("fill", rect(8, -8, 9, 16, 2), "#c6cedd"),
+    ("fill", path("M 17 -8 C 26 -9 33 -5 37 0 C 33 5 26 9 17 8 Z"), "#f1e6cc"),
+], details=[
+    '<path d="M 19 -5.5 C 25 -6 30 -3.5 33 -1.5" fill="none" stroke="#e3a1a1" stroke-width="3" stroke-linecap="round"/>',
+    '<path d="M 19 -1.5 C 25 -2 31 -0.5 34 0.5" fill="none" stroke="#e8d08a" stroke-width="3" stroke-linecap="round"/>',
+    '<path d="M 19 2.5 C 25 2.5 30 2.5 33 2" fill="none" stroke="#9fcfae" stroke-width="3" stroke-linecap="round"/>',
+    '<path d="M 19 5.5 C 24 6 28 5 31 4" fill="none" stroke="#9aa5e0" stroke-width="3" stroke-linecap="round"/>',
+    f'<rect x="-34" y="-4" width="26" height="3" rx="1.5" {HI}/>',
+    f'<path d="M 10 -8 L 10 8" stroke="{N}" stroke-width="2.2"/>',
+])
+
 def render(item, edge):
     out = []
     for entry in item["shapes"]:

@@ -31,7 +31,7 @@ public class PlayerMovement : MonoBehaviour
     private float _speedMultiplier = 1f;
 
     public VirtualStick Stick => _stick;
-    public float MaxSpeed => _moveSpeed * _speedMultiplier;
+    public float MaxSpeed => _moveSpeed * _speedMultiplier * PlayerEffects.MoveSpeedMultiplier;
 
     // 이동 속도 업그레이드(GameDesign 8.10). 1이면 기본 속도.
     public void SetSpeedMultiplier(float multiplier) => _speedMultiplier = Mathf.Max(0f, multiplier);

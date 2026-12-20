@@ -20,7 +20,12 @@ public class HudEffectChips : MonoBehaviour
         SafeZone,
         Spread,
         Slow,
-        Wild
+        Wild,
+        Magnet,
+        Compass,
+        FireRate,
+        MoveSpeed,
+        Mix
     }
 
     private class Chip
@@ -54,6 +59,11 @@ public class HudEffectChips : MonoBehaviour
         _chips[(int)Kind.Spread] = NewChip("Spread", null, font, ring);
         _chips[(int)Kind.Slow] = NewChip("Slow", null, font, ring);
         _chips[(int)Kind.Wild] = NewChip("Wild", null, font, ring);
+        _chips[(int)Kind.Magnet] = NewChip("Magnet", null, font, ring);
+        _chips[(int)Kind.Compass] = NewChip("Compass", null, font, ring);
+        _chips[(int)Kind.FireRate] = NewChip("FireRate", null, font, ring);
+        _chips[(int)Kind.MoveSpeed] = NewChip("MoveSpeed", null, font, ring);
+        _chips[(int)Kind.Mix] = NewChip("Mix", null, font, ring);
         Layout();
     }
 
@@ -114,6 +124,13 @@ public class HudEffectChips : MonoBehaviour
         int wild = PlayerEffects.WildCharges;
         count += Counted(SetCount(Kind.Wild, wild > 0, wild, 0));
         if (wild > 0) _chips[(int)Kind.Wild].Item.Show(_effects.SourceOf(ItemEffectKind.Wild));
+        count += Counted(SetTimed(Kind.Magnet, _effects.MagnetRemaining, ItemEffectKind.Magnet));
+        count += Counted(SetTimed(Kind.Compass, _effects.CompassRemaining, ItemEffectKind.MagnetAll));
+        count += Counted(SetTimed(Kind.FireRate, _effects.FireRateRemaining, ItemEffectKind.FireRate));
+        count += Counted(SetTimed(Kind.MoveSpeed, _effects.MoveSpeedRemaining, ItemEffectKind.MoveSpeed));
+        int mix = PlayerEffects.MixCharges;
+        count += Counted(SetCount(Kind.Mix, mix > 0, mix, 0));
+        if (mix > 0) _chips[(int)Kind.Mix].Item.Show(_effects.SourceOf(ItemEffectKind.Mix));
 
         if (count != _activeCount) Layout();
         Animate(Time.unscaledDeltaTime);
@@ -137,7 +154,7 @@ public class HudEffectChips : MonoBehaviour
         return true;
     }
 
-    // 배지: 보스는 남은 껍질/전체 껍질, 와일드는 2개 이상일 때 xN.
+    // 배지: 보스는 남은 껍질/전체 껍질, 와일드는 2개 이상일 때 xN, 합성탄은 남은 공격 횟수.
     private bool SetCount(Kind kind, bool active, int value, int total)
     {
         Chip chip = _chips[(int)kind];
@@ -148,7 +165,7 @@ public class HudEffectChips : MonoBehaviour
 
         chip.BadgeValue = value;
         chip.BadgeTotal = total;
-        string text = kind == Kind.Boss ? $"{value}/{total}" : value > 1 ? $"x{value}" : string.Empty;
+        string text = kind == Kind.Boss ? $"{value}/{total}" : kind == Kind.Mix ? $"{value}" : value > 1 ? $"x{value}" : string.Empty;
         if (chip.Badge.text != text) chip.Badge.text = text;
         return true;
     }

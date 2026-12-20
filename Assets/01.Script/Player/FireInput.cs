@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 // 화면 버튼은 UI 이벤트로 들어와 PlayerAttack.Update와 실행 순서가 정해져 있지 않으므로,
 // 새로 누름은 프레임 번호 대신 "읽을 때까지 남는 표시"로 넘겨 읽는 순서와 상관없이 놓치지 않게 한다.
 // 혼합탄이 꺼져 있으면(GameRules.MixedShots) 여러 색을 함께 눌러도 나중에 누른 색 하나만 쏜다(GameDesign 4장 함께 누르기).
+// 단 색연필·무지개 붓 효과 중에는 허용된 합성탄(PlayerEffects.CanMix)을 섞어 쏜다.
 public static class FireInput
 {
     private static readonly ColorType[] Primaries = { ColorType.Red, ColorType.Green, ColorType.Blue };
@@ -33,6 +34,8 @@ public static class FireInput
         {
             ColorType held = Held;
             if (GameRules.MixedShots) return held;
+            // 색연필·무지개 붓 효과 중에는 허용된 합성탄만 섞고, 허용되지 않은 조합은 기본 규칙대로 한 색만 쏜다(GameDesign 6.2).
+            if (held.BitCount() >= 2 && PlayerEffects.CanMix(held)) return held;
             StampKeyboardPresses();
             return PickLatest(held, _pressOrder[0], _pressOrder[1], _pressOrder[2]);
         }

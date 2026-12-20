@@ -17,7 +17,15 @@ public enum ItemType
     BigSponge,      // 대왕 스펀지
     FirstAidKit,    // 구급상자
     CorrectionTape, // 수정 테이프
-    PocketWatch     // 회중시계
+    PocketWatch,    // 회중시계
+    Magnet,         // 자석
+    Spring,         // 스프링
+    Sneakers,       // 운동화
+    ColorPencil,    // 색연필
+    Compass,        // 나침반
+    Clockwork,      // 태엽
+    RocketShoes,    // 로켓 신발
+    RainbowBrush    // 무지개 붓
 }
 
 // ItemConfig를 거쳐 읽는 짧은 도우미. 정의가 없는(없앤) 종류는 이름 "?", 회색, 기본 등급이 아닌 것으로 본다.

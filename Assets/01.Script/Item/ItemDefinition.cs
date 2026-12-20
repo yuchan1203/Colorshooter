@@ -12,7 +12,13 @@ public enum ItemEffectKind
     Shield,         // 방어막(이미 있으면 더 생기지 않는다)
     Heal,           // HP Amount 회복(최대 체력까지)
     MaxHealth,      // 그 판의 최대 체력 +Amount, 늘어난 칸도 채운다(ItemConfig.MaxHealthLimit까지)
-    Wild            // 다음 Amount발이 색과 무관하게 적의 색을 모두 지운다
+    Wild,           // 다음 Amount발이 색과 무관하게 적의 색을 모두 지운다
+    Magnet,         // Duration초 동안 아이템 끌림 범위를 ItemConfig.MagnetScale배로 늘린다
+    MagnetAll,      // Duration초 동안 스테이지 전체의 아이템을 끌어온다
+    FireRate,       // Duration초 동안 발사 속도를 ItemConfig.FireRateScale배로 높인다
+    MoveSpeed,      // Duration초 동안 이동 속도를 ItemConfig.MoveSpeedScale배로 높인다
+    Mix,            // 다음 Amount번의 공격에서 2차색(노랑·자홍·청록) 합성탄을 허용한다
+    MixWhite        // 다음 Amount번의 공격에서 흰색까지 합성탄을 허용한다
 }
 
 // 아이템 효과 하나. 쓰지 않는 칸(지속 효과의 Amount 등)은 비워 둔다.
@@ -20,9 +26,9 @@ public enum ItemEffectKind
 public class ItemEffect
 {
     public ItemEffectKind Kind;
-    [Tooltip("지울 색 수, 회복량, 늘릴 최대 체력, 지우개 탄 발수")]
+    [Tooltip("지울 색 수, 회복량, 늘릴 최대 체력, 지우개 탄 발수, 합성탄을 허용할 공격 횟수")]
     public int Amount;
-    [Tooltip("지속 효과(안전·세 갈래·감속)의 초. 아이템 지속 시간 업그레이드를 곱한다")]
+    [Tooltip("지속 효과(안전·세 갈래·감속·끌림·발사 속도·이동 속도)의 초. 아이템 지속 시간 업그레이드를 곱한다")]
     public float Duration;
 
     public ItemEffect(ItemEffectKind kind, int amount = 0, float duration = 0f)
@@ -32,7 +38,9 @@ public class ItemEffect
         Duration = duration;
     }
 
-    public bool IsTimed => Kind == ItemEffectKind.Safe || Kind == ItemEffectKind.Spread || Kind == ItemEffectKind.Slow;
+    public bool IsTimed => Kind == ItemEffectKind.Safe || Kind == ItemEffectKind.Spread || Kind == ItemEffectKind.Slow
+                           || Kind == ItemEffectKind.Magnet || Kind == ItemEffectKind.MagnetAll
+                           || Kind == ItemEffectKind.FireRate || Kind == ItemEffectKind.MoveSpeed;
 }
 
 // 아이템 한 줄(GameDesign 6.2). ItemConfig의 아이템 목록에 둔다. 줄을 지우면 그 아이템은 없앤 것으로 본다.

@@ -175,7 +175,7 @@ public class CodexTests
         List<string> itemIds = items.Select(i => CodexTracker.ItemPageId(i.Type)).ToList();
         Assert.AreEqual(items.Count, itemIds.Distinct().Count(), "아이템 페이지 Id가 겹친다");
         Assert.IsEmpty(itemIds.Intersect(LoadAsset().Pages.Select(p => p.Id)), "슬라임 페이지와 겹치는 Id");
-        Assert.AreEqual(12, new ItemCodexBook().Count);
+        Assert.AreEqual(20, new ItemCodexBook().Count);
     }
 
     [Test]
@@ -183,7 +183,7 @@ public class CodexTests
     {
         ItemCodexBook book = new ItemCodexBook();
         Assert.AreEqual(ItemType.Sponge, book.Type(0));
-        Assert.AreEqual(ItemType.BigSponge, book.Type(6));
+        Assert.AreEqual(ItemType.BigSponge, book.Type(10));
         for (int i = 0; i < book.Count; i++)
             Assert.AreEqual(book.Group(i) == 0, book.Type(i).IsBaseGrade(), $"{i + 1}쪽 {book.Type(i)}");
         Assert.AreEqual(2, CodexSheets.Split(Groups(book)).Count, "일반, 영웅 두 묶음");
@@ -247,7 +247,7 @@ public class CodexTests
     }
 
     [Test]
-    public void 아이템_보상은_일반_100_영웅_200이고_합이_1800이다()
+    public void 아이템_보상은_일반_100_영웅_200이고_합이_3000이다()
     {
         ItemCodexBook book = new ItemCodexBook();
         int total = 0;
@@ -256,7 +256,7 @@ public class CodexTests
             Assert.AreEqual(book.Type(i).IsBaseGrade() ? 100 : 200, book.Reward(i), book.Type(i).ToString());
             total += book.Reward(i);
         }
-        Assert.AreEqual(1800, total);
+        Assert.AreEqual(3000, total);
     }
 
     [Test]

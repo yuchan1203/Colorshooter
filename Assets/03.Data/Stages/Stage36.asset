@@ -17,6 +17,7 @@ MonoBehaviour:
   HitMode: 1
   IntroElements:
   - "\uC548\uAC1C"
+  - "\uC6B4\uB3D9\uD654"
   Waves:
   - Hint: 
     Kind: 18
@@ -151,7 +152,7 @@ MonoBehaviour:
     StartWithPrevious: 1
   Lasers: []
   ComboGoal: 7
-  ItemPool: 00000000000000000100000002000000030000000500000006000000
+  ItemPool: 000000000000000001000000020000000300000005000000060000000d0000000e0000000f000000
   HasBoss: 0
   BossName: 
   Boss:

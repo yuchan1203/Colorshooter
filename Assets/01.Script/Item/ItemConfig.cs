@@ -17,6 +17,14 @@ public class ItemConfig : ScriptableObject
     [SerializeField] private float _slowScale = 0.5f;
     [Tooltip("최대 체력 효과로 늘릴 수 있는 한계")]
     [SerializeField] private int _maxHealthLimit = 6;
+    [Tooltip("자석 효과 중 아이템 끌림 범위 배수(끌림 거리 업그레이드에 곱한다)")]
+    [SerializeField] private float _magnetScale = 2.5f;
+    [Tooltip("나침반 효과 중 아이템이 플레이어에게 끌려오는 속도(유닛/초)")]
+    [SerializeField] private float _compassPull = 3.4f;
+    [Tooltip("발사 속도 효과 중 발사 속도 배수(발사 간격을 이 값으로 나눈다)")]
+    [SerializeField] private float _fireRateScale = 1.5f;
+    [Tooltip("이동 속도 효과 중 이동 속도 배수(이동 속도 업그레이드에 곱한다)")]
+    [SerializeField] private float _moveSpeedScale = 1.4f;
 
     private static ItemConfig _empty;
 
@@ -44,6 +52,10 @@ public class ItemConfig : ScriptableObject
     public IReadOnlyList<ItemDefinition> Items => _items;
     public float SlowScale => _slowScale;
     public int MaxHealthLimit => _maxHealthLimit;
+    public float MagnetScale => _magnetScale;
+    public float CompassPull => _compassPull;
+    public float FireRateScale => _fireRateScale;
+    public float MoveSpeedScale => _moveSpeedScale;
     public ItemGradeDefinition BaseGrade => _grades.Count > 0 ? _grades[0] : null;
 
     public ItemDefinition Find(ItemType type)
@@ -114,6 +126,10 @@ public class ItemConfig : ScriptableObject
     {
         List<string> errors = new List<string>();
         if (_grades.Count == 0) errors.Add("등급이 하나도 없습니다.");
+        if (_magnetScale < 1f) errors.Add("자석 배수는 1 이상이어야 합니다.");
+        if (_compassPull <= 0f) errors.Add("나침반 끌림 속도는 0보다 커야 합니다.");
+        if (_fireRateScale < 1f) errors.Add("발사 속도 배수는 1 이상이어야 합니다.");
+        if (_moveSpeedScale < 1f) errors.Add("이동 속도 배수는 1 이상이어야 합니다.");
 
         HashSet<string> gradeIds = new HashSet<string>();
         for (int i = 0; i < _grades.Count; i++)

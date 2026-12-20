@@ -2,7 +2,7 @@ using UnityEngine;
 
 // J=빨강, K=초록, L=파랑(화면의 R/G/B 버튼도 같다, FireInput). 꾹 누르면 연사.
 // 여러 키를 함께 누르면 나중에 누른 색 하나를 쏜다(GameDesign 4장). 혼합탄을 켜면(GameRules.MixedShots)
-// 섞은 색을 쏜다(J+K=노랑, J+L=자홍, K+L=청록, J+K+L=흰색).
+// 섞은 색을 쏜다(J+K=노랑, J+L=자홍, K+L=청록, J+K+L=흰색). 색연필·무지개 붓 효과 중에는 허용된 합성탄만 섞는다(FireInput.Shot).
 public class PlayerAttack : MonoBehaviour
 {
     [SerializeField] private Transform _firePoint;
@@ -41,7 +41,7 @@ public class PlayerAttack : MonoBehaviour
         if (_cooldownTimer > 0f) return;
 
         bool newPress = FireInput.ConsumeNewPress();
-        if (newPress && GameRules.MixedShots && _combineWindow > 0f)
+        if (newPress && (GameRules.MixedShots || PlayerEffects.MixActive) && _combineWindow > 0f)
         {
             _pendingMask = held;
             _pendingTimer = _combineWindow;
@@ -68,7 +68,8 @@ public class PlayerAttack : MonoBehaviour
         }
 
         if (_playerColor != null) _playerColor.SetColor(color);
-        _cooldownTimer = _fireCooldown;
+        _cooldownTimer = _fireCooldown / PlayerEffects.FireRateMultiplier;
+        PlayerEffects.NotifyAttack(color);
 
         Juice.Fire(spawnPosition, color);
         Fired?.Invoke(color);

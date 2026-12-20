@@ -165,10 +165,19 @@ public class ItemPickup : MonoBehaviour
         {
             Vector3 toPlayer = _player.position - position;
             float distance = toPlayer.magnitude;
-            if (distance < AttractRadius && distance > 0.01f)
+            if (distance > 0.01f && PlayerEffects.CompassActive)
             {
-                float pull = AttractSpeed * (1f - distance / AttractRadius);
-                position += toPlayer / distance * Mathf.Min(distance, pull * dt);
+                // 나침반: 스테이지 어디에 있든 일정한 속도로 끌려온다(GameDesign 6.2).
+                position += toPlayer / distance * Mathf.Min(distance, ItemConfig.Instance.CompassPull * dt);
+            }
+            else
+            {
+                float radius = AttractRadius * PlayerEffects.AttractMultiplier;
+                if (distance < radius && distance > 0.01f)
+                {
+                    float pull = AttractSpeed * (1f - distance / radius);
+                    position += toPlayer / distance * Mathf.Min(distance, pull * dt);
+                }
             }
         }
         transform.position = position;

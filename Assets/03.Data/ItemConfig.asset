@@ -190,5 +190,109 @@ MonoBehaviour:
     _pickupSfx: 68
     _description: "\uB2E4\uC74C \uC138 \uBC1C\uC774 \uC0C9\uACFC \uC0C1\uAD00\uC5C6\uC774
       \uC2AC\uB77C\uC784\uC758 \uC0C9\uC744 \uBAA8\uB450 \uC9C0\uC6CC\uC694."
+  - _type: 13
+    _name: "\uC790\uC11D"
+    _grade: Common
+    _base: 13
+    _element: "\uC790\uC11D"
+    _effects:
+    - Kind: 8
+      Amount: 0
+      Duration: 20
+    _color: {r: 0.85, g: 0.55, b: 0.62, a: 1}
+    _pickupSfx: 46
+    _description: "20\uCD08 \uB3D9\uC548 \uC544\uC774\uD15C\uC744 \uB354 \uBA3C \uACF3\uC5D0\uC11C\uB3C4
+      \uB04C\uC5B4\uC640\uC694."
+  - _type: 14
+    _name: "\uC2A4\uD504\uB9C1"
+    _grade: Common
+    _base: 14
+    _element: "\uC2A4\uD504\uB9C1"
+    _effects:
+    - Kind: 10
+      Amount: 0
+      Duration: 10
+    _color: {r: 0.62, g: 0.72, b: 0.86, a: 1}
+    _pickupSfx: 45
+    _description: "10\uCD08 \uB3D9\uC548 \uD0C4\uC744 \uB354 \uBE60\uB974\uAC8C \uBC1C\uC0AC\uD574\uC694."
+  - _type: 15
+    _name: "\uC6B4\uB3D9\uD654"
+    _grade: Common
+    _base: 15
+    _element: "\uC6B4\uB3D9\uD654"
+    _effects:
+    - Kind: 11
+      Amount: 0
+      Duration: 10
+    _color: {r: 0.65, g: 0.78, b: 0.9, a: 1}
+    _pickupSfx: 46
+    _description: "10\uCD08 \uB3D9\uC548 \uB354 \uBE60\uB974\uAC8C \uC6C0\uC9C1\uC5EC\uC694."
+  - _type: 16
+    _name: "\uC0C9\uC5F0\uD544"
+    _grade: Common
+    _base: 16
+    _element: "\uC0C9\uC5F0\uD544"
+    _effects:
+    - Kind: 12
+      Amount: 10
+      Duration: 0
+    _color: {r: 0.9, g: 0.78, b: 0.5, a: 1}
+    _pickupSfx: 45
+    _description: "\uB2E4\uC74C 10\uBC88\uC758 \uACF5\uACA9\uC740 \uD558\uB298, \uB178\uB791,
+      \uBD84\uD64D \uD569\uC131\uD0C4\uC744 \uC3E0 \uC218 \uC788\uC5B4\uC694."
+  - _type: 17
+    _name: "\uB098\uCE68\uBC18"
+    _grade: Heroic
+    _base: 13
+    _element: 
+    _effects:
+    - Kind: 9
+      Amount: 0
+      Duration: 40
+    _color: {r: 0.85, g: 0.55, b: 0.62, a: 1}
+    _pickupSfx: 70
+    _description: "40\uCD08 \uB3D9\uC548 \uC2A4\uD14C\uC774\uC9C0 \uC5B4\uB514\uC5D0
+      \uC788\uB294 \uC544\uC774\uD15C\uC774\uB4E0 \uB04C\uC5B4\uC640\uC694."
+  - _type: 18
+    _name: "\uD0DC\uC5FD"
+    _grade: Heroic
+    _base: 14
+    _element: 
+    _effects:
+    - Kind: 10
+      Amount: 0
+      Duration: 20
+    _color: {r: 0.62, g: 0.72, b: 0.86, a: 1}
+    _pickupSfx: 70
+    _description: "20\uCD08 \uB3D9\uC548 \uD0C4\uC744 \uB354 \uBE60\uB974\uAC8C \uBC1C\uC0AC\uD574\uC694."
+  - _type: 19
+    _name: "\uB85C\uCF13 \uC2E0\uBC1C"
+    _grade: Heroic
+    _base: 15
+    _element: 
+    _effects:
+    - Kind: 11
+      Amount: 0
+      Duration: 20
+    _color: {r: 0.65, g: 0.78, b: 0.9, a: 1}
+    _pickupSfx: 70
+    _description: "20\uCD08 \uB3D9\uC548 \uB354 \uBE60\uB974\uAC8C \uC6C0\uC9C1\uC5EC\uC694."
+  - _type: 20
+    _name: "\uBB34\uC9C0\uAC1C \uBD93"
+    _grade: Heroic
+    _base: 16
+    _element: 
+    _effects:
+    - Kind: 13
+      Amount: 20
+      Duration: 0
+    _color: {r: 0.9, g: 0.78, b: 0.5, a: 1}
+    _pickupSfx: 68
+    _description: "\uB2E4\uC74C 20\uBC88\uC758 \uACF5\uACA9\uC740 \uD770\uC0C9\uC744
+      \uD3EC\uD568\uD55C \uD569\uC131\uD0C4\uC744 \uC3E0 \uC218 \uC788\uC5B4\uC694."
   _slowScale: 0.5
   _maxHealthLimit: 6
+  _magnetScale: 2.5
+  _compassPull: 3.4
+  _fireRateScale: 1.5
+  _moveSpeedScale: 1.4

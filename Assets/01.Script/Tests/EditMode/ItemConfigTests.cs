@@ -63,7 +63,8 @@ public class ItemConfigTests
     {
         ItemConfig config = LoadAsset();
         string[] order = { "스펀지", "냄비 뚜껑", "반창고", "물풍선", "모래시계", "지우개",
-                           "대왕 스펀지", "프리즘", "구급상자", "물 양동이", "회중시계", "수정 테이프" };
+                           "대왕 스펀지", "프리즘", "구급상자", "물 양동이", "회중시계", "수정 테이프",
+                           "자석", "스프링", "운동화", "색연필", "나침반", "태엽", "로켓 신발", "무지개 붓" };
         CollectionAssert.AreEqual(order, config.Items.Select(i => i.Name).ToArray(), "아이템 도감 순서(8.11.1)");
 
         CollectionAssert.AreEqual(new[] { "일반", "영웅" }, config.Grades.Select(g => g.Name).ToArray());
@@ -77,6 +78,25 @@ public class ItemConfigTests
         Assert.AreEqual(ItemType.Eraser, ItemType.CorrectionTape.BaseItem());
         Assert.AreEqual(ItemType.Hourglass, ItemType.PocketWatch.BaseItem());
         Assert.IsTrue(ItemType.Prism.Has(ItemEffectKind.Safe) && ItemType.Prism.Has(ItemEffectKind.Spread));
+
+        // 기획서 6.2: 자석·스프링·운동화·색연필과 영웅 짝
+        Assert.AreEqual(ItemType.Magnet, ItemType.Compass.BaseItem());
+        Assert.AreEqual(ItemType.Spring, ItemType.Clockwork.BaseItem());
+        Assert.AreEqual(ItemType.Sneakers, ItemType.RocketShoes.BaseItem());
+        Assert.AreEqual(ItemType.ColorPencil, ItemType.RainbowBrush.BaseItem());
+        Assert.IsTrue(ItemType.Magnet.Has(ItemEffectKind.Magnet) && ItemType.Compass.Has(ItemEffectKind.MagnetAll));
+        Assert.IsTrue(ItemType.Spring.Has(ItemEffectKind.FireRate) && ItemType.Clockwork.Has(ItemEffectKind.FireRate));
+        Assert.IsTrue(ItemType.Sneakers.Has(ItemEffectKind.MoveSpeed) && ItemType.RocketShoes.Has(ItemEffectKind.MoveSpeed));
+        Assert.IsTrue(ItemType.ColorPencil.Has(ItemEffectKind.Mix) && ItemType.RainbowBrush.Has(ItemEffectKind.MixWhite));
+
+        Assert.AreEqual(20f, config.Find(ItemType.Magnet).Effects[0].Duration);
+        Assert.AreEqual(40f, config.Find(ItemType.Compass).Effects[0].Duration);
+        Assert.AreEqual(10f, config.Find(ItemType.Spring).Effects[0].Duration);
+        Assert.AreEqual(20f, config.Find(ItemType.Clockwork).Effects[0].Duration);
+        Assert.AreEqual(10f, config.Find(ItemType.Sneakers).Effects[0].Duration);
+        Assert.AreEqual(20f, config.Find(ItemType.RocketShoes).Effects[0].Duration);
+        Assert.AreEqual(10, config.Find(ItemType.ColorPencil).Effects[0].Amount);
+        Assert.AreEqual(20, config.Find(ItemType.RainbowBrush).Effects[0].Amount);
     }
 
     [Test]

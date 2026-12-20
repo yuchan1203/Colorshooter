@@ -29,20 +29,52 @@ public class PlayerEffects : MonoBehaviour
     private readonly TimedEffect _safeZone = new TimedEffect("안전 효과 끝");
     private readonly TimedEffect _spread = new TimedEffect("세 갈래 끝");
     private readonly TimedEffect _slow = new TimedEffect("감속 효과 끝", () => GameClock.SlowScale = 1f);
+    private readonly TimedEffect _magnet = new TimedEffect("자석 효과 끝");
+    private readonly TimedEffect _compass = new TimedEffect("나침반 효과 끝");
+    private readonly TimedEffect _fireRate = new TimedEffect("빠른 발사 끝");
+    private readonly TimedEffect _moveSpeed = new TimedEffect("빠른 이동 끝");
     private TimedEffect[] _timedEffects;
 
     private HealthComponent _health;
     private int _wildCharges;
     private ItemType _wildSource;
+    // 합성탄을 허용하는 남은 공격 횟수. 노랑·자홍·청록까지(색연필)와 흰색까지(무지개 붓)를 따로 센다(GameDesign 6.2).
+    private int _mixCharges;
+    private int _mixWhiteCharges;
+    private ItemType _mixSource;
     private float _durationMultiplier = 1f;
 
     public static bool SafeZoneActive => _current != null && _current._safeZone.Active;
     public static bool SpreadActive => _current != null && _current._spread.Active;
     public static int WildCharges => _current != null ? _current._wildCharges : 0;
+    public static bool MagnetActive => _current != null && _current._magnet.Active;
+    public static bool CompassActive => _current != null && _current._compass.Active;
+    public static int MixCharges => _current != null ? _current._mixCharges + _current._mixWhiteCharges : 0;
+    public static bool MixActive => MixCharges > 0;
+
+    // 아이템 끌림 범위 배수(자석 효과 중). 나침반은 배수가 아니라 스테이지 전체라 CompassActive로 따로 본다.
+    public static float AttractMultiplier => MagnetActive ? ItemConfig.Instance.MagnetScale : 1f;
+
+    // 발사 간격을 나눌 배수와 이동 속도에 곱할 배수
+    public static float FireRateMultiplier => _current != null && _current._fireRate.Active ? ItemConfig.Instance.FireRateScale : 1f;
+    public static float MoveSpeedMultiplier => _current != null && _current._moveSpeed.Active ? ItemConfig.Instance.MoveSpeedScale : 1f;
+
+    // 이 색을 합성탄으로 쏠 수 있는가: 2차색은 색연필·무지개 붓, 흰색은 무지개 붓만(GameDesign 6.2).
+    public static bool CanMix(ColorType color)
+    {
+        if (_current == null) return false;
+        int bits = color.BitCount();
+        if (bits == 2) return _current._mixCharges + _current._mixWhiteCharges > 0;
+        return bits == 3 && _current._mixWhiteCharges > 0;
+    }
 
     public float SafeZoneRemaining => _safeZone.Remaining;
     public float SlowRemaining => _slow.Remaining;
     public float SpreadRemaining => _spread.Remaining;
+    public float MagnetRemaining => _magnet.Remaining;
+    public float CompassRemaining => _compass.Remaining;
+    public float FireRateRemaining => _fireRate.Remaining;
+    public float MoveSpeedRemaining => _moveSpeed.Remaining;
     public bool HasShield => _health != null && _health.HasShield;
 
     // 효과 칩에 보일 아이템: 시간 효과는 남은 시간을 정한 아이템, 지우개 탄은 마지막으로 발수를 더한 아이템(GameDesign 7장 효과 칩).
@@ -54,6 +86,11 @@ public class PlayerEffects : MonoBehaviour
             case ItemEffectKind.Spread: return _spread.Source;
             case ItemEffectKind.Slow: return _slow.Source;
             case ItemEffectKind.Wild: return _wildSource;
+            case ItemEffectKind.Magnet: return _magnet.Source;
+            case ItemEffectKind.MagnetAll: return _compass.Source;
+            case ItemEffectKind.FireRate: return _fireRate.Source;
+            case ItemEffectKind.MoveSpeed: return _moveSpeed.Source;
+            case ItemEffectKind.Mix: return _mixSource;
             default: return (ItemType)(-1);
         }
     }
@@ -69,7 +106,7 @@ public class PlayerEffects : MonoBehaviour
     private void Awake()
     {
         _health = GetComponent<HealthComponent>();
-        _timedEffects = new[] { _safeZone, _spread, _slow };
+        _timedEffects = new[] { _safeZone, _spread, _slow, _magnet, _compass, _fireRate, _moveSpeed };
     }
 
     private void OnEnable()
@@ -81,6 +118,8 @@ public class PlayerEffects : MonoBehaviour
     {
         foreach (TimedEffect effect in _timedEffects) effect.Remaining = 0f;
         _wildCharges = 0;
+        _mixCharges = 0;
+        _mixWhiteCharges = 0;
         GameClock.SlowScale = 1f;
         if (_current == this) _current = null;
     }
@@ -92,6 +131,26 @@ public class PlayerEffects : MonoBehaviour
 
         _current._wildCharges--;
         return true;
+    }
+
+    // 공격 한 번(세 갈래의 추가 탄은 세지 않는다)을 센다. 합성탄 허용 횟수가 하나 줄고, 다 쓰면 알린다.
+    // 2차색 이하는 색연필 횟수부터 쓰고(무지개 붓의 흰색 허용을 아낀다), 흰색은 무지개 붓 횟수만 쓴다.
+    public static void NotifyAttack(ColorType color)
+    {
+        if (_current != null) _current.CountAttack(color);
+    }
+
+    private void CountAttack(ColorType color)
+    {
+        if (_mixCharges + _mixWhiteCharges <= 0) return;
+
+        bool useWhite = color.BitCount() >= 3 || _mixCharges <= 0;
+        if (useWhite) _mixWhiteCharges--;
+        else _mixCharges--;
+        if (_mixCharges + _mixWhiteCharges > 0) return;
+
+        Juice.Sfx(SfxId.EffectEnd);
+        Message?.Invoke("합성탄 끝");
     }
 
     private void Update()
@@ -169,6 +228,26 @@ public class PlayerEffects : MonoBehaviour
             case ItemEffectKind.Wild:
                 _wildCharges += effect.Amount;
                 _wildSource = item.Type;
+                return null;
+            case ItemEffectKind.Magnet:
+                Extend(_magnet, item.Type, effect.Duration);
+                return null;
+            case ItemEffectKind.MagnetAll:
+                Extend(_compass, item.Type, effect.Duration);
+                return null;
+            case ItemEffectKind.FireRate:
+                Extend(_fireRate, item.Type, effect.Duration);
+                return null;
+            case ItemEffectKind.MoveSpeed:
+                Extend(_moveSpeed, item.Type, effect.Duration);
+                return null;
+            case ItemEffectKind.Mix:
+                _mixCharges += effect.Amount;
+                _mixSource = item.Type;
+                return null;
+            case ItemEffectKind.MixWhite:
+                _mixWhiteCharges += effect.Amount;
+                _mixSource = item.Type;
                 return null;
             default:
                 return null;
