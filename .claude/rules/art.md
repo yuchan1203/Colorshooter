@@ -39,12 +39,14 @@ paths:
 ## 배경 (GameDesign 7.2)
 - GameScene `Background`의 `StageBackground`가 `04.Image/Resources/Backgrounds/Act{막}_{Far|Road|Near|Fast}`를 막마다 불러 정렬 레이어 `Background`(Default 아래)에 타일로 깔고 실제 시간으로 흘린다. 흐름 속도는 `StageManager.State`와 `Enemy.All`의 보스로 정하므로 `StageManager`는 배경을 모른다.
 - 막 수는 `CampaignProgress.TotalActs`에서 나오고, 그림은 `Act1`~`Act5`(`StageBackground.ArtActCount`)뿐이라 6막부터는 `ArtActFor`가 처음 막 그림부터 되풀이한다. 막이 늘면 새 막의 그림을 만들고 `ArtActCount`를 늘린다(지도 땅색의 다섯 테마도 같은 방식으로 되풀이되며 `StageMapScenery.ThemeKeys`에 지역을 더한다).
+- 타일 줄 수(위아래)와 열 수(옆)는 `StageBackground.Layout`이 카메라가 보는 범위(`PlayfieldCamera.VisibleBottom`과 카메라 크기)로 정한다. 키 큰 화면은 게임 영역 아래로 더 보이므로 줄 수를 고정하면 아래가 빈다. 확인은 Game 뷰 해상도를 1080×2500처럼 길쭉하게 바꿔 본다(`ui.md` 시험).
 - 큰 텍스처라 메모리를 줄이려고 SVG 원본(`04.Image/BackgroundSource~`, 1080×1950, 195px = 1유닛)을 PNG로 구워 압축한다. 원본을 고치면 크롬 헤드리스(`--headless=new --window-size=1080,1950 --default-background-color=00000000 --screenshot`)로 다시 굽는다.
 - 위아래(길 외에는 좌우도)로 이어지는 타일이라 원본은 모든 내용을 한 장 크기만큼 옮긴 복사본과 함께 그리고, 줄 맞춘 무늬의 간격은 1950의 약수로 둔다. 가져오기는 스프라이트, ppu 195, 밉맵 없음, Clamp, FullRect다.
 - `Sprite-Unlit-Default` 재질로 그린다(`StageBackground._material`). 씬의 Global Light 2D는 `Default` 레이어만 비춰서, 새 정렬 레이어에 조명 재질(`Sprite-Lit-Default`)로 그리면 검게 나온다. 정렬 레이어를 추가한 직후의 에디터에서는 조명이 새 레이어를 비추는 것처럼 보일 수 있으니 확인은 에디터를 다시 불러온 뒤 메인 화면부터 들어가서 한다.
 
 ## 아이템 그림 (GameDesign 6.2)
 - `04.Image/Items`의 SVG다. 종류마다 물체 그림 `Item_{종류}`와 같은 모양을 조금 크게 칠한 흰 실루엣 `Item_{종류}_Edge`, 그리고 그림자·반짝임(`Item_Sparkle`) 한 장씩이다. 실루엣에 등급 색(`ItemConfig` 등급 줄)을 곱해 물체 뒤에 깔면 등급 윤곽이 된다. 가져오기 설정은 적 그림과 같다(반짝임은 `textureSize` 64).
+- 새 아이템 그림의 `.meta`는 같은 설정을 가진 기존 아이템의 `.meta`를 복사해 `guid`·`SpriteName`·`SpriteID`만 새로 만들어 두면 처음 가져올 때 설정이 맞는다(2026-12-19 아이템 8종을 이렇게 더했다).
 - SVG는 직접 고치지 않고 `Tools/item-svg.py`에서 물체의 윤곽 도형을 고친 뒤 다시 만든다(실루엣이 같은 도형에서 나와야 한다). 새 파일의 `.meta`는 만들지 않으므로 처음 가져온 뒤 위 설정을 맞춘다.
 - `03.Data/ItemArtSet`(GameAssets에서 참조)에 종류마다 한 줄(그림, 실루엣) 두고, 바닥 아이템은 `ItemPickup.Init`이, UI(HUD 효과 칩·안내 카드·도감)는 `ItemIcon`이 윤곽·물체·반짝임을 겹쳐 그린다. 줄이 없으면 짝인 기본 등급 그림을 쓰고, `ItemConfigTests`가 모든 아이템에 줄이 있는지 본다.
 - `Item` 프리팹은 루트가 땅의 자리(판정은 몸통 높이로 올림)이고 `Shadow`는 루트에, `Body`는 높이만큼 띄워 그린다. 정렬 순서는 몸통 −1·등급 윤곽 −2·그림자 −3으로 적(0)보다 아래다(윤곽·그림자 순서는 `ItemPickup.Dress`가 몸통 기준으로 정한다). 흐름 속도는 `StageBackground.Speed` × 길 속도(`StageBackground.RoadSpeed`)다.
