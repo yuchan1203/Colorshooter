@@ -53,6 +53,8 @@ public class StageBackground : MonoBehaviour
     private Camera _camera;
     private SpriteRenderer _flood;
     private int _columns = -1;
+    private int _rowMin = int.MaxValue;
+    private int _rowMax = int.MinValue;
     private float _speed;
     private float _floodAge = FloodTime;
     private GameState _lastState;
@@ -101,14 +103,26 @@ public class StageBackground : MonoBehaviour
         return renderer;
     }
 
-    // 화면 폭에 맞춰 옆으로 이을 타일 수를 정한다. 위아래는 세 줄이면 게임 영역을 늘 덮는다.
+    // 화면 크기에 맞춰 옆으로 이을 타일 수(폭)와 위아래 줄 범위(높이)를 정한다.
+    // 줄 범위는 카메라가 보는 위·아래 끝을 덮어야 한다. 키 큰 화면은 게임 영역(y −5~5) 아래로 더 보이므로(PlayfieldCamera.VisibleBottom) 줄 수가 고정이면 아래가 빈다.
     private void Layout()
     {
         if (_camera == null) return;
         float halfWidth = _camera.orthographicSize * _camera.aspect + EdgeMargin;
         int columns = Mathf.Max(0, Mathf.CeilToInt((halfWidth - TileWidth * 0.5f) / TileWidth));
-        if (columns == _columns) return;
+
+        // Offset은 0~TileHeight라 줄 r의 칸은 [Offset + r·H − H/2, Offset + r·H + H/2]다. 아래는 Offset이 H에 가까울 때, 위는 0일 때 가장 모자란다.
+        // 흔들림으로 카메라가 움직여도 줄이 다시 만들어지지 않도록 맞춘 위치(VisibleBottom)에서 구한다.
+        float visibleBottom = PlayfieldCamera.VisibleBottom;
+        float visibleTop = visibleBottom + _camera.orthographicSize * 2f;
+        float bottom = Mathf.Min(visibleBottom, PlayfieldCamera.FieldBottom) - EdgeMargin;
+        float top = Mathf.Max(visibleTop, PlayfieldCamera.FieldTop) + EdgeMargin;
+        int rowMin = Mathf.Min(-1, Mathf.FloorToInt((bottom - TileHeight * 0.5f) / TileHeight));
+        int rowMax = Mathf.Max(1, Mathf.CeilToInt((top - TileHeight * 0.5f) / TileHeight));
+        if (columns == _columns && rowMin == _rowMin && rowMax == _rowMax) return;
         _columns = columns;
+        _rowMin = rowMin;
+        _rowMax = rowMax;
 
         foreach (Layer layer in _layers)
         {
@@ -118,7 +132,7 @@ public class StageBackground : MonoBehaviour
             int side = layer.Wide ? columns : 0;
             for (int column = -side; column <= side; column++)
             {
-                for (int row = -1; row <= 1; row++)
+                for (int row = rowMin; row <= rowMax; row++)
                 {
                     SpriteRenderer tile = NewRenderer($"{layer.Sprite.name}_{column}_{row}", layer.Sprite, layer.Order);
                     tile.transform.localPosition = new Vector3(column * TileWidth, 0f, 0f);
@@ -185,7 +199,7 @@ public class StageBackground : MonoBehaviour
     }
 
     // 줄마다 타일 높이만큼 떨어뜨려 놓는다. Offset이 줄면 아래로 흐르고, 한 장만큼 내려가면 처음 자리로 돌아간다.
-    // 가운데 줄이 [Offset-5, Offset+5]를 덮으므로(Offset은 0~10) 세 줄이 게임 영역 위아래를 늘 덮는다.
+    // 줄 범위(_rowMin~_rowMax)는 Layout이 카메라가 보는 위·아래 끝에 맞춰 늘린다.
     private void PlaceTiles()
     {
         foreach (Layer layer in _layers)
