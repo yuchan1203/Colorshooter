@@ -12,7 +12,7 @@ paths:
 
 절차는 `build-release` 스킬에만 둔다. 이 문서는 절차가 기대는 사실과 이유만 적는다.
 - "빌드해줘"라고 하면 빌드 전 확인(작업 트리·빌드 설정·테스트) → 고정 폴더에 빌드 → 검증·ZIP(`Tools/zip-webgl.py`) → 태그·푸시를 한다. "0.25로 빌드해줘"처럼 새 번호를 말하면 빌드 직전에 버전을 바꿔 따로 커밋한다.
-- 스킬 원본은 `.claude/skills/build-release`다. `.agents/skills/build-release`는 `.claude/skills`를 읽지 않는 AI(Antigravity, Codex)가 원본을 찾아가게 하는 안내 파일이라 절차를 적지 않는다. 원본의 `description`을 고치면 안내 파일에도 똑같이 고친다.
+- 스킬 원본은 `.claude/skills/build-release`다. `.agents/skills/build-release`는 `.claude/skills`를 읽지 않는 AI(Antigravity, Codex)용 같은 사본으로 유지한다. 원본을 고치면 사본도 똑같이 맞춘다.
 
 ## 버전이 적히는 곳
 버전은 `0.NN` 꼴(0.10, 0.11 …)이다. 사용자가 요청하면 게임 내용이 바뀌지 않은 빌드(빌드 설정·템플릿·파이프라인만 바뀐 빌드)도 버전을 올린다. 기획서에는 버전을 적지 않는다.

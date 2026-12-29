@@ -75,6 +75,8 @@ unity command editor save_project --project-path "<P>" --format json
 git diff -U0 -- Assets ProjectSettings Packages
 ```
 
+Windows PowerShell 5.1에서는 내부 큰따옴표가 벗겨지므로 `'{\"bundle-version\":\"<버전>\"}'`로 이스케이프한다(PowerShell 7+와 Bash는 위 그대로 쓴다).
+
 - diff가 `ProjectSettings/ProjectSettings.asset`의 `bundleVersion` 한 줄뿐이면 커밋한다.
 
   ```
