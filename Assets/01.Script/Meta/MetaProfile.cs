@@ -13,7 +13,8 @@ public static class MetaProfile
     // 필드를 더하기만 하면(목록에 없으면 기본값) 올리지 않는다.
     // 0: 버전 칸이 없던 저장(2026-12-11 이전). 구조가 1과 같다.
     // 2: 퀘스트가 반복 퀘스트로 바뀜(2026-12-15). 옛 퀘스트 보상을 지급하고, 새 퀘스트는 지금 기록의 다음 단계부터 시작한다.
-    public const int CurrentVersion = 2;
+    // 3: 업그레이드 비용이 레벨마다 오르게 바뀜(2027-01-02). 옛 고정 가격으로 더 낸 골드를 돌려준다.
+    public const int CurrentVersion = 3;
 
     private static ProfileData _data;
 
@@ -93,6 +94,7 @@ public static class MetaProfile
     {
         if (data.Version < 1) data.Version = 1;
         if (data.Version < 2) MigrateToQuestRepeat(data);
+        if (data.Version < 3) MigrateToRisingCost(data);
     }
 
     // 옛 퀘스트가 받을 수 있던 보상. 과거 저장용으로 고정된 표라 GoalCatalog를 읽지 않는다.
@@ -131,6 +133,27 @@ public static class MetaProfile
             data.Goals.Add(new GoalRecord { Id = id, ClaimedValue = value, SeenValue = value });
         }
         data.Version = 2;
+    }
+
+    // 비용이 바뀐 항목의 (UpgradeType, 최대 레벨, 옛 고정 비용, 새 첫 비용, 새 비용 증가). 과거 저장용으로 고정된 표라 UpgradeConfig를 읽지 않는다.
+    private static readonly (int type, int maxLevel, int oldCost, int cost, int step)[] RisingCosts =
+    {
+        (0, 10, 750, 300, 100), (1, 4, 3750, 1500, 1500), (2, 5, 750, 350, 200), (3, 5, 750, 350, 200), (4, 5, 750, 350, 200)
+    };
+
+    // 버전 2 → 3. 옛 가격으로 낸 골드와 새 가격 누적의 차이를 돌려준다. 총액이 같아 최대 레벨이면 차이가 0이다.
+    // 이미 번 골드를 돌려받는 것이라 누적 획득 골드는 올리지 않는다.
+    private static void MigrateToRisingCost(ProfileData data)
+    {
+        foreach ((int type, int maxLevel, int oldCost, int cost, int step) in RisingCosts)
+        {
+            UpgradeRecord record = data.Upgrades.Find(u => u.Type == type);
+            if (record == null) continue;
+
+            int level = Mathf.Clamp(record.Level, 0, maxLevel);
+            data.Gold += oldCost * level - (cost * level + step * (level * (level - 1) / 2));
+        }
+        data.Version = 3;
     }
 
     // 옮긴 목표(Docs/Data/Goals 폐기 시트의 '옮긴 Id')의 저장 상태를 새 Id로 넘긴다. 다음 저장 때 함께 기록된다.

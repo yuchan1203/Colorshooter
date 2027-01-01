@@ -45,8 +45,9 @@ public static class UpgradeShop
             MetaProfile.Data.Upgrades.Add(record);
         }
 
+        int cost = definition.CostAt(record.Level);
         record.Level++;
-        if (!CurrencyWallet.TrySpend(definition.Cost, save: false))
+        if (!CurrencyWallet.TrySpend(cost, save: false))
         {
             record.Level--;
             return false;

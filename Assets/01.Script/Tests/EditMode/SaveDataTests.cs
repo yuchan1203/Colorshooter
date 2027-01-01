@@ -34,7 +34,7 @@ public class SaveDataTests
 
         Assert.IsFalse(corrupt);
         Assert.AreEqual(MetaProfile.CurrentVersion, data.Version);
-        Assert.AreEqual(120, data.Gold);
+        Assert.AreEqual(120 + 3000, data.Gold, "최대 체력 LV.2를 옛 가격으로 산 차액을 돌려받는다.");
         Assert.AreEqual(300, data.GoldEarnedTotal);
         Assert.AreEqual(5, data.Stats.GamesPlayed);
         Assert.AreEqual("Q01", data.Goals[0].Id);
@@ -84,6 +84,30 @@ public class SaveDataTests
         Assert.IsNotNull(data.Goals);
         Assert.IsNotNull(data.Upgrades);
         Assert.IsNotNull(data.Codex);
+    }
+
+    // 옛 고정 가격으로 낸 골드 − 새 가격 누적
+    [TestCase(UpgradeType.DropChance, 5, 1250)]
+    [TestCase(UpgradeType.DropChance, 10, 0)]
+    [TestCase(UpgradeType.MaxHealth, 2, 3000)]
+    [TestCase(UpgradeType.MaxHealth, 4, 0)]
+    [TestCase(UpgradeType.MoveSpeed, 1, 400)]
+    [TestCase(UpgradeType.ItemDuration, 5, 0)]
+    [TestCase(UpgradeType.StartShield, 1, 0)]
+    public void 옛_가격으로_더_낸_골드를_한_번_돌려준다(UpgradeType type, int level, int refund)
+    {
+        string json = "{\"Version\":2,\"Gold\":10,\"GoldEarnedTotal\":9000," +
+                      $"\"Upgrades\":[{{\"Type\":{(int)type},\"Level\":{level}}}]}}";
+
+        ProfileData data = MetaProfile.Parse(json, NoRetired, out _);
+
+        Assert.AreEqual(MetaProfile.CurrentVersion, data.Version);
+        Assert.AreEqual(10 + refund, data.Gold);
+        Assert.AreEqual(9000, data.GoldEarnedTotal, "누적 획득 골드는 그대로다.");
+        Assert.AreEqual(level, data.Upgrades[0].Level);
+
+        ProfileData again = MetaProfile.Parse(JsonUtility.ToJson(data), NoRetired, out _);
+        Assert.AreEqual(data.Gold, again.Gold, "다시 읽어도 또 주지 않는다.");
     }
 
     [Test]

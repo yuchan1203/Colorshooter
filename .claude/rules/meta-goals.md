@@ -22,13 +22,13 @@ paths:
 ## 저장
 - 모든 읽기·쓰기는 `SaveStore`를 거친다(키 접두사 `ColorShooter.`, 키 이름과 값 형식은 PlayerPrefs 시절 그대로). 에디터·데스크톱은 `PlayerPrefs` 그대로라 에디터 저장은 `PrefsBackup`(CLAUDE.md)으로 백업·복원한다. 웹 빌드(`UNITY_WEBGL && !UNITY_EDITOR`)는 `Plugins/WebGL/SaveStore.jslib`로 localStorage에 문자열로 쓴다. itch.io는 업로드마다 경로가 바뀌어 경로별 IndexedDB인 PlayerPrefs가 이어지지 않지만 localStorage는 출처 단위라 이어진다(GameDesign 8.7). 웹에서는 이번 실행의 값을 메모리에 먼저 두어 저장소가 막혀도(시크릿 창 등) 판이 이어지고, localStorage에 없는 키는 같은 경로의 옛 PlayerPrefs에서 한 번 읽는다.
 - 캠페인 진행은 `CampaignProgress`, 골드·통계·퀘스트·업적·업그레이드 레벨은 `MetaProfile`(JSON 1개), 사용자 설정은 `GameSettings`.
-- 프로필 JSON에는 구조 버전 `ProfileData.Version`(`MetaProfile.CurrentVersion`, 지금 2, 옛 저장은 0)이 있다. 버전 2(2026-12-15)는 퀘스트를 반복 퀘스트로 바꾼 변환이다(받지 않은 옛 퀘스트 보상 지급, 새 퀘스트는 지금 통계 값에서 시작). 변환은 과거 저장용으로 고정된 코드라 `GoalCatalog`를 읽지 않고 Id와 숫자를 직접 적는다. 필드 의미가 바뀌어 옛 저장을 고쳐 읽어야 하면 버전을 올리고 `MetaProfile.Migrate`에 변환을 더한다. 필드를 더하기만 하면 올리지 않는다. 저장 문자열을 프로필로 바꾸는 일(빈 칸 채우기, 버전 변환, 옮긴 목표 Id)은 저장소를 건드리지 않는 `MetaProfile.Parse` 한 곳이 하고 `SaveDataTests`가 시험한다.
+- 프로필 JSON에는 구조 버전 `ProfileData.Version`(`MetaProfile.CurrentVersion`, 지금 3, 옛 저장은 0)이 있다. 버전 2(2026-12-15)는 퀘스트를 반복 퀘스트로 바꾼 변환이다(받지 않은 옛 퀘스트 보상 지급, 새 퀘스트는 지금 통계 값에서 시작). 버전 3(2027-01-02)은 업그레이드 비용이 레벨마다 오르게 바뀌며 더 낸 골드를 돌려주는 변환이다. 변환은 과거 저장용으로 고정된 코드라 `GoalCatalog`·`UpgradeConfig`를 읽지 않고 Id와 숫자를 직접 적는다. 필드 의미가 바뀌어 옛 저장을 고쳐 읽어야 하면 버전을 올리고 `MetaProfile.Migrate`에 변환을 더한다. 필드를 더하기만 하면 올리지 않는다. 저장 문자열을 프로필로 바꾸는 일(빈 칸 채우기, 버전 변환, 옮긴 목표 Id)은 저장소를 건드리지 않는 `MetaProfile.Parse` 한 곳이 하고 `SaveDataTests`가 시험한다.
 - 프로필 JSON을 읽지 못하면 원문을 `ColorShooter.Profile.Corrupt`에 남기고 경고한 뒤 새 프로필로 시작한다(다음 저장이 원래 키를 덮어쓴다. 새로 깨지면 보관 키도 덮어쓴다).
 - 판 정산은 캠페인 진행(클리어 표시·최고 점수·별)·골드·통계·목표를 모두 기록한 뒤 `StageSettlement`가 마지막에 한 번 저장한다. `CampaignProgress`의 `MarkCleared`·`SubmitScore`·`SubmitStars`와 `save: false`로 부른 골드·목표 함수는 직접 저장하지 않는다. 그 밖의 쓰기(받기, 구매, 초기화)는 각 함수가 바로 저장한다.
 - 캠페인 키의 의미를 바꾸면 `CampaignProgress`의 저장 버전 마이그레이션을 따른다.
 
 ## 업그레이드(GameDesign 8.10)
-- 항목 정의(이름·최대 레벨·비용·수치·보이는 때·값 표시 형식)는 `03.Data/UpgradeConfig`(GameAssets에서 참조) 하나에서 고친다. 코드 기본값(`UpgradeConfig._items`)과 에셋 수치는 `UpgradeTests`가 8.10 표와 비교하므로 수치를 바꾸면 테스트의 표도 함께 고친다.
+- 항목 정의(이름·최대 레벨·비용·수치·보이는 때·값 표시 형식)는 `03.Data/UpgradeConfig`(GameAssets에서 참조) 하나에서 고친다. 코드 기본값(`UpgradeConfig._items`)과 에셋 수치는 `UpgradeTests`가 8.10 표와 비교하므로 수치를 바꾸면 테스트의 표도 함께 고친다. 비용은 `UpgradeDefinition.CostAt(레벨)`(다음 레벨)·`TotalCost(레벨)`(누적)로만 읽는다.
 - 레벨은 `ProfileData.Upgrades`(`UpgradeRecord`: Type, Level)에 저장하고 `UpgradeShop`으로만 읽고 산다(`TryBuy`는 레벨을 올리고 `CurrencyWallet.TrySpend(save: false)`로 골드를 뺀 뒤 한 번 저장한다. 비용이 0이어도 저장). 목록에 없는 항목은 LV.0이라 항목을 추가해도 저장 버전을 올리지 않는다. 진행 초기화(`MetaProfile.ResetAll`)가 골드와 함께 지운다.
 - `UpgradeType`은 저장에 숫자로 들어가므로 새 항목은 맨 뒤에 더한다. 효과는 판에서 `StageUpgrades`가 적용한다(능력치는 `StageManager.Awake`, 드롭·시작 방어막·시작 보급은 플레이 시작 때). 새 효과도 여기에 더한다.
 - 시험은 `script eval`로 `MetaProfile.Data.Upgrades`·`Gold`와 `ColorShooter.ClearedStages`를 바꾸고 `MetaProfile.Save()`한 뒤 플레이 모드에 들어간다(플레이를 시작하면 저장에서 다시 읽으므로 저장하지 않은 값은 사라진다. 저장 백업·복원 필수).

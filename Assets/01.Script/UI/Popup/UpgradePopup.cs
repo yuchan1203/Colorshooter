@@ -231,7 +231,7 @@ public class UpgradePopup : ListPopup
         card.BuyButton.gameObject.SetActive(!maxed);
         if (maxed) return;
 
-        card.Cost.text = definition.Cost.ToString("N0");
+        card.Cost.text = definition.CostAt(level).ToString("N0");
         bool canBuy = UpgradeShop.CanBuy(type);
         card.BuyButton.interactable = canBuy;
         if (canBuy)
