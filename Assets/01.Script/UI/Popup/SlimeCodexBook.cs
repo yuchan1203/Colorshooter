@@ -53,4 +53,5 @@ public sealed class SlimeCodexBook : CodexBook
     }
 
     public override bool Claim(int page) => CodexTracker.Claim(Pages[page].Id);
+    public override int ClaimAll() => CodexTracker.ClaimAllSlimes();
 }

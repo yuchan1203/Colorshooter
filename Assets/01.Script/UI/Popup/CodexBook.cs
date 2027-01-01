@@ -44,6 +44,9 @@ public abstract class CodexBook
 
     public abstract bool Claim(int page);
 
+    // 받을 수 있는 페이지를 모두 받고 합계를 돌려준다.
+    public abstract int ClaimAll();
+
     public bool HasClaimable => FirstClaimable >= 0;
 
     // 보상을 받을 수 있는 첫 페이지. 없으면 -1

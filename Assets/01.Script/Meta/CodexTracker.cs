@@ -140,6 +140,55 @@ public static class CodexTracker
         return true;
     }
 
+    // 슬라임 도감에서 받을 수 있는 보상을 모두 받는다. 받은 골드 합계를 돌려준다.
+    public static int ClaimAllSlimes()
+    {
+        int reward = GoldRewardConfig.Instance.CodexReward;
+        List<(string, int)> pages = new List<(string, int)>();
+        foreach (CodexPage page in CodexConfig.Instance.Pages) pages.Add((page.Id, reward));
+        return PayAll(pages);
+    }
+
+    // 아이템 도감에서 받을 수 있는 보상(등급마다 다름)을 모두 받는다. 받은 골드 합계를 돌려준다.
+    public static int ClaimAllItems()
+    {
+        List<(string, int)> pages = new List<(string, int)>();
+        foreach (ItemDefinition item in ItemConfig.Instance.Items)
+        {
+            ItemGradeDefinition grade = item?.Type.Grade();
+            if (grade != null) pages.Add((ItemPageId(item.Type), grade.CodexReward));
+        }
+        return PayAll(pages);
+    }
+
+    // 골드 연출이 한 번만 돌도록 합계로 지급하고 한 번만 저장한다.
+    private static int PayAll(List<(string id, int reward)> pages)
+    {
+        if (!MarkAllClaimed(MetaProfile.Data.Codex, pages, out int total)) return 0;
+
+        CurrencyWallet.Add(total, save: false);
+        MetaProfile.Save();
+        Changed?.Invoke();
+        return total;
+    }
+
+    // pages 가운데 받을 수 있는 것을 모두 받음으로 올리고 보상을 더한다. 바뀐 것이 있으면 true. 저장소를 건드리지 않아 테스트가 바로 부른다.
+    public static bool MarkAllClaimed(List<CodexRecord> records, IReadOnlyList<(string id, int reward)> pages, out int total)
+    {
+        total = 0;
+        bool changed = false;
+        foreach ((string id, int reward) in pages)
+        {
+            CodexRecord record = Find(records, id);
+            if (record == null || record.State != (int)CodexState.Killed) continue;
+
+            record.State = (int)CodexState.Claimed;
+            total += reward;
+            changed = true;
+        }
+        return changed;
+    }
+
     // 진행 초기화 직후 빨간 점과 팝업을 갱신하게 한다.
     internal static void NotifyReset() => Changed?.Invoke();
 

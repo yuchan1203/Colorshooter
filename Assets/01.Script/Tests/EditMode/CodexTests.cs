@@ -287,4 +287,25 @@ public class CodexTests
         Assert.IsFalse(CodexTracker.ApplyItems(records, GameAssets.Items.Items, run));
         Assert.AreEqual((int)CodexState.Claimed, StateOf(records, id));
     }
+
+    [Test]
+    public void 모두_받기는_받을_수_있는_페이지만_받고_합계를_낸다()
+    {
+        List<CodexRecord> records = new List<CodexRecord>
+        {
+            new CodexRecord { Id = "Met", State = (int)CodexState.Met },
+            new CodexRecord { Id = "A", State = (int)CodexState.Killed },
+            new CodexRecord { Id = "B", State = (int)CodexState.Killed },
+            new CodexRecord { Id = "Done", State = (int)CodexState.Claimed },
+            new CodexRecord { Id = "Other", State = (int)CodexState.Killed }
+        };
+        (string, int)[] pages = { ("None", 100), ("Met", 100), ("A", 100), ("B", 200), ("Done", 100) };
+
+        Assert.IsTrue(CodexTracker.MarkAllClaimed(records, pages, out int total));
+        Assert.AreEqual(300, total);
+        CollectionAssert.AreEqual(new[] { 1, 3, 3, 3, 2 }, records.ConvertAll(r => r.State), "다른 도감의 기록은 그대로다");
+
+        Assert.IsFalse(CodexTracker.MarkAllClaimed(records, pages, out total));
+        Assert.AreEqual(0, total);
+    }
 }

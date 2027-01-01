@@ -111,6 +111,7 @@ public class CodexPopup : ListPopup
         _descriptionText.alignment = TextAlignmentOptions.Center;
 
         BuildClaimButton(font);
+        BuildClaimAll(ClaimAll);
 
         _sheetCaption = JellyStyle.CreateText(_content, "SheetCaption", string.Empty, font, UiText.Small, paper.Text,
             new Vector2(0.5f, 1f), new Vector2(0f, SheetCaptionY), new Vector2(400f, 44f));
@@ -293,7 +294,7 @@ public class CodexPopup : ListPopup
     {
         _page = FirstPage(Book);
         BuildMiniArt();
-        Refresh();
+        Refresh(true);
     }
 
     private static int FirstPage(CodexBook book) => Mathf.Max(0, book.FirstClaimable);
@@ -326,7 +327,9 @@ public class CodexPopup : ListPopup
         return "<nobr>" + text.Replace(" ", "</nobr> <nobr>") + "</nobr>";
     }
 
-    private void Refresh()
+    private void Refresh() => Refresh(false);
+
+    private void Refresh(bool opening)
     {
         if (!IsBuilt) return;
 
@@ -374,6 +377,7 @@ public class CodexPopup : ListPopup
             _minis[i].Badge.SetActive(book.State(i) == CodexState.Killed);
         }
         RefreshSheets(book);
+        ShowClaimAll(book.HasClaimable, opening);
     }
 
     // 지금 페이지가 든 묶음만 보이고, 그 분류 이름(여러 묶음이면 몇째인지)을 위에 쓴다.
@@ -415,6 +419,14 @@ public class CodexPopup : ListPopup
     private void Claim()
     {
         GoldFx.Reserve(GoldFxKind.Gain, (RectTransform)_claimButton.transform);
-        if (Book.Claim(_page)) UiAudio.Play(SfxId.UiClaim);
+        if (Book.Claim(_page)) UiAudio.Play(GoldFxMath.ClaimSound(Book.Reward(_page)));
+    }
+
+    // 다른 묶음의 보상까지 이 도감 전체를 받고 합계로 한 번 연출한다. 보던 페이지는 그대로 둔다.
+    private void ClaimAll(RectTransform button)
+    {
+        GoldFx.Reserve(GoldFxKind.Gain, button);
+        int total = Book.ClaimAll();
+        if (total > 0) UiAudio.Play(GoldFxMath.ClaimSound(total));
     }
 }

@@ -1,18 +1,17 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 // 퀘스트·업적 목록 팝업. 같은 클래스를 _kind만 바꿔 두 팝업에 쓴다.
-// 줄은 처음 열 때 코드로 만들고, 열 때마다 받기 가능 → 진행 중 → 받음 순으로 다시 늘어놓는다.
-// 받기를 눌러도 바로 다시 정렬하지 않는다. 누른 줄이 눈앞에서 사라지지 않게 하기 위해서다.
-// 목표 하나가 한 줄이다. 반복 퀘스트는 단계를 받으면 그 줄이 제자리에서 다음 단계로 바뀐다.
+// 줄은 처음 열 때 코드로 만들고, 받기 가능 → 진행 중 → 받음 순으로 늘어놓는다.
+// 받으면(낱개든 모두든) 바뀐 모습을 잠깐 보여 준 뒤 줄이 새 자리로 미끄러진다. 무엇이 어디로 갔는지 보이게 하기 위해서다.
+// 목표 하나가 한 줄이다. 반복 퀘스트는 단계를 받으면 그 줄이 다음 단계로 바뀐다.
 public class GoalListPopup : ListPopup
 {
     private const float RowHeight = 150f;
     private const float RowGap = 10f;
-    private const float ClaimAllHeight = 90f;
-    private const float ClaimAllGap = 20f;
     private const string HiddenText = "???";
     private static readonly Vector2 ButtonSize = new Vector2(200f, 72f);
     private const float ButtonLeft = 548f;
@@ -23,12 +22,13 @@ public class GoalListPopup : ListPopup
     private const float ClaimEyeDrop = 0.18f;  // 배에 글자를 얹으려고 눈을 위로 올린다
 
     [SerializeField] private GoalKind _kind;
-    [SerializeField] private Button _claimAllButton;
 
     private class RowView
     {
         public GoalDefinition Goal;
         public RectTransform Rect;
+        public float SlideFrom;          // 재정렬로 미끄러지는 세로 자리
+        public float SlideTo;
         public TMP_Text Title;
         public TMP_Text Description;
         public RectTransform BarFill;
@@ -40,20 +40,14 @@ public class GoalListPopup : ListPopup
     }
 
     private readonly List<RowView> _rows = new List<RowView>();
-    private RectTransform _viewport;
-    private float _viewportTop;
-    private float _viewportHeight;
+    private Coroutine _slide;
+    private bool _sliding;   // 기다림이 끝나 줄이 움직이는 중
 
     public GoalKind Kind => _kind;
 
     protected override string TitleText => _kind == GoalKind.Quest ? "퀘스트" : "업적";
 
     protected override bool RaisesGold => true;
-
-    private void Awake()
-    {
-        if (_claimAllButton != null) _claimAllButton.onClick.AddListener(ClaimAll);
-    }
 
     private void OnEnable()
     {
@@ -67,19 +61,12 @@ public class GoalListPopup : ListPopup
 
     protected override void RefreshList()
     {
-        Arrange();
-        Refresh();
+        Arrange(true);
+        Refresh(true);
     }
 
     protected override void BuildList()
     {
-        if (_scroll != null)
-        {
-            _viewport = (RectTransform)_scroll.transform;
-            _viewportTop = _viewport.anchoredPosition.y;
-            _viewportHeight = _viewport.sizeDelta.y;
-        }
-
         TMP_FontAsset font = Font;
 
         foreach (GoalDefinition goal in GoalCatalog.All)
@@ -88,6 +75,7 @@ public class GoalListPopup : ListPopup
         }
 
         SetContentHeight(_rows.Count * (RowHeight + RowGap));
+        BuildClaimAll(ClaimAll);
     }
 
     // 목록 줄 판(흰 바탕, 연한 윤곽) 위 왼쪽에 이름·조건·진행도, 오른쪽에 보상과 상태 버튼.
@@ -141,7 +129,7 @@ public class GoalListPopup : ListPopup
         RectTransform rect = slime.Root;
         rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
         rect.anchoredPosition = new Vector2(ButtonLeft + ButtonSize.x * 0.5f, ClaimBottomY + lift);
-        button.onClick.AddListener(() => Claim(row.Goal.Id, rect));
+        button.onClick.AddListener(() => Claim(row.Goal, rect));
         return rect.gameObject;
     }
 
@@ -166,21 +154,23 @@ public class GoalListPopup : ListPopup
 
     // 받기 버튼은 클릭음 대신 동전 소리만 낸다. 코인이 버튼에서 골드 칩으로 날아간다(GameDesign 8.12).
     // 예약은 지갑이 바뀌기 전에 걸어야 하고, 받기가 되지 않으면 GoldFx가 알아서 거둔다.
-    private static void Claim(string id, RectTransform button)
+    private static void Claim(GoalDefinition goal, RectTransform button)
     {
         GoldFx.Reserve(GoldFxKind.Gain, button);
-        if (GoalTracker.Claim(id)) UiAudio.Play(SfxId.UiClaim);
+        if (GoalTracker.Claim(goal.Id)) UiAudio.Play(GoldFxMath.ClaimSound(goal.Reward));
     }
 
     // 모두 받기는 합계로 한 번 연출한다.
-    private void ClaimAll()
+    private void ClaimAll(RectTransform button)
     {
-        GoldFx.Reserve(GoldFxKind.Gain, (RectTransform)_claimAllButton.transform);
-        if (GoalTracker.ClaimAll(_kind) > 0) UiAudio.Play(SfxId.UiClaimAll);
+        GoldFx.Reserve(GoldFxKind.Gain, button);
+        int total = GoalTracker.ClaimAll(_kind);
+        if (total > 0) UiAudio.Play(GoldFxMath.ClaimSound(total));
     }
 
     // 받기 가능 → 진행 중 → 받음 순. 같은 상태 안에서는 카탈로그 순서.
-    private void Arrange()
+    // 열 때(instant)는 바로 놓고, 받은 뒤에는 미끄러뜨린다.
+    private void Arrange(bool instant)
     {
         List<RowView> ordered = new List<RowView>(_rows);
         ordered.Sort((a, b) =>
@@ -192,8 +182,48 @@ public class GoalListPopup : ListPopup
 
         for (int i = 0; i < ordered.Count; i++)
         {
-            ordered[i].Rect.anchoredPosition = new Vector2(0f, -i * (RowHeight + RowGap));
+            ordered[i].SlideTo = -i * (RowHeight + RowGap);
         }
+
+        if (instant || !isActiveAndEnabled)
+        {
+            if (_slide != null) StopCoroutine(_slide);
+            _slide = null;
+            _sliding = false;
+            foreach (RowView row in _rows) row.Rect.anchoredPosition = new Vector2(0f, row.SlideTo);
+            return;
+        }
+
+        // 기다리는 중이면 바뀐 자리만 반영하고, 이미 움직이는 중이면 지금 자리에서 바로 새 자리로 간다(연달아 눌러도 멈칫하지 않게).
+        if (_slide != null && !_sliding) return;
+        bool moving = _slide != null;
+        if (moving) StopCoroutine(_slide);
+        _slide = StartCoroutine(SlideRows(moving ? 0f : SettleDelay));
+    }
+
+    private IEnumerator SlideRows(float delay)
+    {
+        _sliding = false;
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+
+        _sliding = true;
+        foreach (RowView row in _rows)
+        {
+            row.SlideFrom = row.Rect.anchoredPosition.y;
+            // 내려가는 줄은 올라오는 줄 뒤로 지나간다.
+            if (row.SlideTo < row.SlideFrom) row.Rect.SetAsFirstSibling();
+        }
+
+        for (float t = 0f; t < SettleDuration; t += Time.unscaledDeltaTime)
+        {
+            float p = Mathf.SmoothStep(0f, 1f, t / SettleDuration);
+            foreach (RowView row in _rows) row.Rect.anchoredPosition = new Vector2(0f, Mathf.Lerp(row.SlideFrom, row.SlideTo, p));
+            yield return null;
+        }
+
+        foreach (RowView row in _rows) row.Rect.anchoredPosition = new Vector2(0f, row.SlideTo);
+        _slide = null;
+        _sliding = false;
     }
 
     private static int Rank(GoalState state) => state switch
@@ -206,18 +236,17 @@ public class GoalListPopup : ListPopup
     private void Refresh()
     {
         if (!IsBuilt) return;
+        Refresh(false);
+        Arrange(false);
+    }
+
+    private void Refresh(bool opening)
+    {
+        if (!IsBuilt) return;
 
         foreach (RowView row in _rows) RefreshRow(row);
 
-        // 받을 것이 2개 이상일 때만 [모두 받기]를 보이고, 그만큼 목록을 아래로 내린다.
-        bool showClaimAll = GoalTracker.CountClaimable(_kind) >= 2;
-        if (_claimAllButton != null) _claimAllButton.gameObject.SetActive(showClaimAll);
-        if (_viewport != null)
-        {
-            float shift = showClaimAll ? ClaimAllHeight + ClaimAllGap : 0f;
-            _viewport.anchoredPosition = new Vector2(_viewport.anchoredPosition.x, _viewportTop - shift);
-            _viewport.sizeDelta = new Vector2(_viewport.sizeDelta.x, _viewportHeight - shift);
-        }
+        ShowClaimAll(GoalTracker.HasClaimable(_kind), opening);
     }
 
     private static void RefreshRow(RowView row)

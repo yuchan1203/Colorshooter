@@ -65,4 +65,5 @@ public sealed class ItemCodexBook : CodexBook
     }
 
     public override bool Claim(int page) => CodexTracker.ClaimItem(Type(page));
+    public override int ClaimAll() => CodexTracker.ClaimAllItems();
 }
