@@ -3,7 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 업그레이드 팝업(GameDesign 8.10): 항목마다 카드 한 줄(아이콘, 이름 LV.n, 지금 값 → 다음 값, 동전 + 비용 버튼).
+// 업그레이드 팝업(GameDesign 8.10): 항목마다 카드 한 줄(아이콘, 이름, 강화 횟수 칸, 지금 값 → 다음 값, 동전 + 비용 버튼).
+// 강화 횟수 칸은 최대 레벨만큼 있고 지금 레벨만큼 차 있다. 레벨 숫자는 따로 쓰지 않는다.
 // 화살표는 UI 글꼴에 → 글자가 없어(폴백 글꼴에서 가져오면 ThirdParty 에셋이 바뀐다) 아이콘으로 그린다.
 // 카드는 처음 열 때 코드로 만들고, 열 때마다 보이는 항목(클리어 수 조건)을 다시 골라 늘어놓는다.
 // 버튼을 누르면 확인 없이 바로 산다. 골드가 모자라면 버튼이 흐려지고, 최대 레벨이면 버튼 자리에 MAX를 보인다.
@@ -24,6 +25,16 @@ public class UpgradePopup : ListPopup
     private const float ArrowSize = 24f;
     private const float ArrowGap = 10f;
 
+    // 카드 가운데 세 줄의 세로 자리(두께를 뺀 몸 가운데 기준)
+    private const float TitleY = 37f;
+    private const float CellsY = -1f;
+    private const float ValueY = -33f;
+
+    // 강화 횟수 칸. 가장 많은 10칸이 글자 폭(TextWidth) 안에 들어가는 크기를 모든 항목이 함께 쓴다.
+    private static readonly Vector2 CellSize = new Vector2(30f, 18f);
+    private const float CellGap = 8f;
+    private const float CellRadius = 8f;
+
     // 강화 되돌리기: 버튼 위 말풍선이 마지막 카드를 잠시 가린다.
     private const float RefundHeight = 130f;
     private const float RefundGap = 14f;
@@ -36,6 +47,7 @@ public class UpgradePopup : ListPopup
         public UpgradeDefinition Definition;
         public RectTransform Rect;
         public TMP_Text Title;
+        public JellyBoxGraphic[] Cells;
         public TMP_Text Value;      // 지금 값
         public IconGraphic Arrow;   // 글꼴에 → 글자가 없어 아이콘으로 그린다
         public TMP_Text NextValue;
@@ -172,25 +184,43 @@ public class UpgradePopup : ListPopup
         icon.raycastTarget = false;
         MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, iconBox.Depth * 0.5f), Vector2.one * IconSize);
 
-        // 가운데: 이름 LV.n, 그 아래 지금 값 → 다음 값
-        card.Title = Text(card.Rect, "Title", font, UiText.Body, paper.Text, new Vector2(TextLeft, 26f + lift));
+        // 가운데: 이름, 강화 횟수 칸, 지금 값 → 다음 값
+        card.Title = Text(card.Rect, "Title", font, UiText.Body, paper.Text, new Vector2(TextLeft, TitleY + lift));
         card.Title.enableAutoSizing = true;
         card.Title.fontSizeMin = 28f;
         card.Title.fontSizeMax = UiText.Body;
-        card.Value = Text(card.Rect, "Value", font, UiText.Small, paper.Text, new Vector2(TextLeft, -28f + lift));
-        card.NextValue = Text(card.Rect, "NextValue", font, UiText.Small, paper.Text, new Vector2(TextLeft, -28f + lift));
+        card.Title.text = definition.Name;
+        card.Cells = BuildCells(card.Rect, definition.MaxLevel, CellsY + lift);
+        card.Value = Text(card.Rect, "Value", font, UiText.Small, paper.Text, new Vector2(TextLeft, ValueY + lift));
+        card.NextValue = Text(card.Rect, "NextValue", font, UiText.Small, paper.Text, new Vector2(TextLeft, ValueY + lift));
         card.Arrow = MapUi.New<IconGraphic>("Arrow", card.Rect);
         card.Arrow.IconShape = IconGraphic.Shape.ArrowRight;
         card.Arrow.color = paper.Text;
         card.Arrow.raycastTarget = false;
-        PlaceLeft(card.Arrow.rectTransform, new Vector2(TextLeft, -28f + lift), Vector2.one * ArrowSize);
+        PlaceLeft(card.Arrow.rectTransform, new Vector2(TextLeft, ValueY + lift), Vector2.one * ArrowSize);
 
         BuildBuyButton(card, font, lift);
         card.MaxBox = BuildMaxBox(card.Rect, font, lift);
         return card;
     }
 
-    // 동전 + 레벨당 비용. 살 수 있으면 주 행동 색, 골드가 모자라면 잠긴 색으로 흐려지고 누를 수 없다.
+    private static JellyBoxGraphic[] BuildCells(RectTransform parent, int count, float y)
+    {
+        JellyBoxGraphic[] cells = new JellyBoxGraphic[count];
+        for (int i = 0; i < count; i++)
+        {
+            JellyBoxGraphic cell = JellyStyle.Box(parent, "Cell_" + (i + 1), UIRole.Reward);
+            cell.Flat = true;
+            cell.Highlight = false;
+            cell.Radius = CellRadius;
+            cell.raycastTarget = false;
+            PlaceLeft(cell.rectTransform, new Vector2(TextLeft + i * (CellSize.x + CellGap), y), CellSize);
+            cells[i] = cell;
+        }
+        return cells;
+    }
+
+    // 동전 + 다음 레벨 비용. 살 수 있으면 주 행동 색, 골드가 모자라면 잠긴 색으로 흐려지고 누를 수 없다.
     private void BuildBuyButton(CardView card, TMP_FontAsset font, float lift)
     {
         JellyBoxGraphic box = JellyStyle.Box(card.Rect, "BuyButton", UIRole.Primary);
@@ -280,7 +310,12 @@ public class UpgradePopup : ListPopup
         int level = UpgradeShop.Level(type);
         bool maxed = definition.IsMaxed(level);
 
-        card.Title.text = $"{definition.Name} LV.{level}";
+        // 채운 칸은 보상 색, 남은 칸은 빈 칸 색(지도 노드의 별과 같은 규칙)
+        for (int i = 0; i < card.Cells.Length; i++)
+        {
+            if (i < level) card.Cells[i].Role = UIRole.Reward;
+            else card.Cells[i].SetColors(palette.EmptyFill, palette.EmptyEdge);
+        }
         card.Value.text = definition.FormatValue(level);
         card.Arrow.gameObject.SetActive(!maxed);
         card.NextValue.gameObject.SetActive(!maxed);
