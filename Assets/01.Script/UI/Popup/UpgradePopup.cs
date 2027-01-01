@@ -14,27 +14,27 @@ using UnityEngine.UI;
 public class UpgradePopup : ListPopup
 {
     private const int Columns = 2;
-    private static readonly Vector2 CardSize = new Vector2(385f, 276f);   // 두 장과 간격이 목록 폭(780)을 채운다
+    private static readonly Vector2 CardSize = new Vector2(385f, 260f);   // 두 장이 목록 폭(780)을 채우고, 네 줄과 강화 되돌리기가 목록 높이(1240)에 들어간다
     private const float CardGap = 10f;
     private const float Inset = 22f;          // 카드 왼쪽 끝에서 내용까지
     private const float IconBoxSize = 86f;
     private const float IconSize = 54f;
     private const float TextLeft = Inset + IconBoxSize + 14f;
     private static readonly float TextWidth = CardSize.x - TextLeft - Inset;
-    private static readonly Vector2 ButtonSize = new Vector2(CardSize.x - Inset * 2f, 76f);
+    private static readonly Vector2 ButtonSize = new Vector2(CardSize.x - Inset * 2f, 72f);
     private const float CoinSize = 40f;
     private const float CoinGap = 12f;
 
     // 카드 안 세로 자리(카드 가운데 기준)
-    private const float IconY = 77f;
-    private const float TitleY = 97f;
-    private const float ValueY = 54f;
-    private const float CellsY = 5f;
-    private const float ButtonY = -64f;
+    private const float IconY = 71f;
+    private const float TitleY = 91f;
+    private const float ValueY = 48f;
+    private const float CellsY = 4f;
+    private const float ButtonY = -60f;
 
     // 강화 횟수 칸. 한 줄에 다섯 칸씩 가운데로 모으고, 넘으면 두 줄이 된다.
     private const int CellsPerLine = 5;
-    private static readonly Vector2 CellSize = new Vector2(40f, 18f);
+    private static readonly Vector2 CellSize = new Vector2(40f, 16f);
     private const float CellGap = 8f;
     private const float CellRadius = 8f;
 
