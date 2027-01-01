@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 // 벡터로 그리는 단색 아이콘. 결과 화면 버튼(다음, 다시, 스테이지 선택),
 // 게임 화면 HUD(하트, 일시정지, 아이템 효과 칩), 메인 화면 메뉴(톱니바퀴, 통계 막대, 트로피, 체크, 위쪽 화살표)와 골드(동전),
-// 업그레이드 항목(젤리 방울, 하트, 날개, 자석, 모래시계, 방패, 낙하산 상자)에 쓴다.
+// 업그레이드 항목(젤리 방울, 하트, 운동화, 탄, 자석, 모래시계, 방패, 낙하산 상자)에 쓴다.
 // 좌표는 RectTransform 짧은 변을 1로 본 단위 좌표(-0.5 ~ 0.5)로 설계했다.
 [RequireComponent(typeof(CanvasRenderer))]
 public class IconGraphic : MaskableGraphic
@@ -40,12 +40,14 @@ public class IconGraphic : MaskableGraphic
         Coin,       // 골드
         ArrowUp,    // 업그레이드 메뉴
         Drop,       // 업그레이드: 아이템 드롭 확률(젤리 방울)
-        Wing,       // 업그레이드: 이동 속도
+        Wing,       // 쓰지 않는다(그리지 않음). 뒤 값들의 숫자를 지키려고 남겨 둔다
         Magnet,     // 업그레이드: 아이템 끌림 범위
         Crate,      // 업그레이드: 시작 보급(낙하산 상자)
         Trophy,     // 업적 메뉴
         Book,       // 도감 메뉴
-        Padlock     // 잠긴 스테이지(스테이지 정보 카드)
+        Padlock,    // 잠긴 스테이지(스테이지 정보 카드)
+        Shoe,       // 업그레이드: 이동 속도(달리는 운동화)
+        Shot        // 업그레이드: 탄 속도
     }
 
     [SerializeField] private Shape _shape = Shape.ArrowRight;
@@ -254,18 +256,17 @@ public class IconGraphic : MaskableGraphic
                 break;
             }
 
-            case Shape.Wing:
+            case Shape.Shoe:
+                AddShoe(vh, c, size, col);
+                break;
+
+            case Shape.Shot:
             {
-                // 왼쪽 아래 뿌리에서 부채꼴로 펼친 깃털 넷. 위 깃털일수록 길다.
-                Vector2 root = new Vector2(-0.34f, -0.3f);
-                float[] angles = { 8f, 30f, 52f, 74f };
-                float[] lengths = { 0.5f, 0.66f, 0.78f, 0.8f };
-                for (int i = 0; i < angles.Length; i++)
-                {
-                    float rad = angles[i] * Mathf.Deg2Rad;
-                    Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-                    AddEllipse(vh, c + (root + dir * (lengths[i] * 0.5f)) * size, lengths[i] * 0.5f * size, 0.085f * size, rad, col);
-                }
+                // 오른쪽 위로 나는 둥근 탄과 뒤로 남는 속도선 셋. 가운데 선이 가장 길다.
+                VectorShapes.AddPolygonFan(vh, P(0.18f, 0.18f), VectorShapes.CircleOutline(P(0.18f, 0.18f), 0.24f * size, 32), col);
+                AddLine(vh, P(-0.05f, -0.05f), P(-0.41f, -0.41f), 0.1f * size, col);
+                AddLine(vh, P(-0.11f, 0.17f), P(-0.33f, -0.05f), 0.1f * size, col);
+                AddLine(vh, P(0.17f, -0.11f), P(-0.05f, -0.33f), 0.1f * size, col);
                 break;
             }
 
@@ -325,20 +326,6 @@ public class IconGraphic : MaskableGraphic
                 break;
             }
         }
-    }
-
-    private static void AddEllipse(VertexHelper vh, Vector2 center, float radiusX, float radiusY, float angle, Color32 color)
-    {
-        const int segments = 24;
-        Vector2 axisX = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-        Vector2 axisY = new Vector2(-axisX.y, axisX.x);
-        Vector2[] outline = new Vector2[segments];
-        for (int i = 0; i < segments; i++)
-        {
-            float a = i * Mathf.PI * 2f / segments;
-            outline[i] = center + axisX * (Mathf.Cos(a) * radiusX) + axisY * (Mathf.Sin(a) * radiusY);
-        }
-        VectorShapes.AddPolygonFan(vh, center, outline, color);
     }
 
     // 톱니 8개를 몸과 한 외곽선으로 잇고 가운데를 뚫는다. 겹친 면이 없어 반투명해도 고르게 보인다.
@@ -411,6 +398,44 @@ public class IconGraphic : MaskableGraphic
         VectorShapes.AddRect(vh, Rect.MinMaxRect(c.x - 0.06f * size, c.y - 0.25f * size, c.x + 0.06f * size, c.y + 0.0f * size), col);
         Rect foot = Rect.MinMaxRect(c.x - 0.2f * size, c.y - 0.4f * size, c.x + 0.2f * size, c.y - 0.24f * size);
         VectorShapes.AddPolygonFan(vh, foot.center, VectorShapes.RoundedRectOutline(foot, 0.05f * size, 3), col);
+    }
+
+    // 오른쪽으로 달리는 운동화 옆모습(운동화 아이템과 같은 모양): 몸, 틈을 둔 밑창, 뒤꿈치 뒤 속도선 셋
+    private static void AddShoe(VertexHelper vh, Vector2 c, float size, Color32 col)
+    {
+        Vector2 P(float x, float y) => c + new Vector2(x, y) * size;
+
+        // 뒤꿈치에서 시작해 발목, 발등, 앞코로 돈다. 발등이 오목해 부채꼴의 중심을 발목 아래에 둔다.
+        List<Vector2> upper = new List<Vector2> { P(-0.2f, -0.12f), P(-0.2f, 0.16f) };
+        AddCurve(upper, P(-0.2f, 0.16f), P(-0.2f, 0.27f), P(-0.12f, 0.29f), P(-0.05f, 0.29f));
+        upper.Add(P(0.03f, 0.29f));
+        AddCurve(upper, P(0.03f, 0.29f), P(0.06f, 0.15f), P(0.14f, 0.1f), P(0.25f, 0.07f));
+        AddCurve(upper, P(0.25f, 0.07f), P(0.38f, 0.04f), P(0.45f, -0.02f), P(0.46f, -0.12f));
+        VectorShapes.AddPolygonFan(vh, P(-0.04f, -0.06f), upper, col);
+
+        AddBar(vh, c, size, -0.23f, -0.3f, 0.48f, -0.17f, col);
+        AddBar(vh, c, size, -0.41f, 0.11f, -0.27f, 0.19f, col);
+        AddBar(vh, c, size, -0.49f, -0.03f, -0.27f, 0.05f, col);
+        AddBar(vh, c, size, -0.41f, -0.17f, -0.27f, -0.09f, col);
+    }
+
+    // 양 끝이 둥근 막대. 좌표는 단위 좌표의 왼쪽·아래·오른쪽·위다.
+    private static void AddBar(VertexHelper vh, Vector2 c, float size, float left, float bottom, float right, float top, Color32 color)
+    {
+        Rect bar = Rect.MinMaxRect(c.x + left * size, c.y + bottom * size, c.x + right * size, c.y + top * size);
+        VectorShapes.AddPolygonFan(vh, bar.center, VectorShapes.RoundedRectOutline(bar, Mathf.Min(bar.width, bar.height) * 0.5f, 4), color);
+    }
+
+    // 3차 베지어 곡선의 점(시작점 제외)을 더한다.
+    private static void AddCurve(List<Vector2> points, Vector2 from, Vector2 control1, Vector2 control2, Vector2 to)
+    {
+        const int segments = 8;
+        for (int i = 1; i <= segments; i++)
+        {
+            float t = i / (float)segments;
+            float u = 1f - t;
+            points.Add(from * (u * u * u) + control1 * (3f * u * u * t) + control2 * (3f * u * t * t) + to * (t * t * t));
+        }
     }
 
     private static void AddLine(VertexHelper vh, Vector2 from, Vector2 to, float thickness, Color32 color)

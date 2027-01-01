@@ -101,7 +101,8 @@ public class UpgradePopup : ListPopup
     {
         UpgradeType.DropChance => IconGraphic.Shape.Drop,
         UpgradeType.MaxHealth => IconGraphic.Shape.Heart,
-        UpgradeType.MoveSpeed => IconGraphic.Shape.Wing,
+        UpgradeType.MoveSpeed => IconGraphic.Shape.Shoe,
+        UpgradeType.BulletSpeed => IconGraphic.Shape.Shot,
         UpgradeType.AttractRange => IconGraphic.Shape.Magnet,
         UpgradeType.ItemDuration => IconGraphic.Shape.Slow,
         UpgradeType.StartShield => IconGraphic.Shape.Shield,
