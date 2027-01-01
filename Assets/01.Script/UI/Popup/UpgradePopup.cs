@@ -7,6 +7,7 @@ using UnityEngine.UI;
 // 화살표는 UI 글꼴에 → 글자가 없어(폴백 글꼴에서 가져오면 ThirdParty 에셋이 바뀐다) 아이콘으로 그린다.
 // 카드는 처음 열 때 코드로 만들고, 열 때마다 보이는 항목(클리어 수 조건)을 다시 골라 늘어놓는다.
 // 버튼을 누르면 확인 없이 바로 산다. 골드가 모자라면 버튼이 흐려지고, 최대 레벨이면 버튼 자리에 MAX를 보인다.
+// 목록 맨 아래의 [강화 되돌리기]는 두 번 눌러 모두 LV.0으로 되돌리고 쓴 골드를 돌려받는다.
 // 보유 골드는 팝업 안에 따로 두지 않는다. 메인 화면 왼쪽 위 골드(GoldDisplay)를 열려 있는 동안 어두운 막 위로 올려 보이고
 // (RaisesGold, 올리고 내리는 일은 PopupManager), 사면 그 숫자가 줄어든다.
 public class UpgradePopup : ListPopup
@@ -22,6 +23,13 @@ public class UpgradePopup : ListPopup
     private const float CoinSize = 40f;
     private const float ArrowSize = 24f;
     private const float ArrowGap = 10f;
+
+    // 강화 되돌리기: 버튼 위 말풍선이 마지막 카드를 잠시 가린다.
+    private const float RefundHeight = 130f;
+    private const float RefundGap = 14f;
+    public const string RefundLabel = "강화 되돌리기";
+    public const string RefundHint = "강화를 모두 되돌리고 쓴 골드를 돌려받습니다.\n한 번 더 눌러 되돌리세요.";
+    public const string RefundDone = "모두 되돌렸습니다";
 
     private class CardView
     {
@@ -40,6 +48,10 @@ public class UpgradePopup : ListPopup
 
     private readonly List<CardView> _cards = new List<CardView>();
 
+    private RectTransform _refundRow;
+    private ResetConfirmButton _refund;
+    private IconGraphic _refundCoin;
+
     protected override string TitleText => "업그레이드";
 
     protected override bool RaisesGold => true;
@@ -54,6 +66,11 @@ public class UpgradePopup : ListPopup
     {
         UpgradeShop.Changed -= OnUpgradeChanged;
         CurrencyWallet.Changed -= OnGoldChanged;
+    }
+
+    protected override void OnClosed()
+    {
+        if (_refund != null) _refund.Cancel();
     }
 
     protected override void RefreshList()
@@ -86,6 +103,52 @@ public class UpgradePopup : ListPopup
         {
             _cards.Add(BuildCard(definition, font));
         }
+        BuildRefund(font);
+    }
+
+    // 목록의 마지막 줄. 카드보다 나중에 만들어 말풍선이 카드 위에 그려진다.
+    private void BuildRefund(TMP_FontAsset font)
+    {
+        _refundRow = MapUi.NewRect("Refund", _content);
+        _refundRow.anchorMin = new Vector2(0f, 1f);
+        _refundRow.anchorMax = new Vector2(1f, 1f);
+        _refundRow.pivot = new Vector2(0.5f, 1f);
+        _refundRow.sizeDelta = new Vector2(0f, RefundHeight);
+
+        _refund = ResetConfirmButton.Create(_refundRow, font, UIRole.Back, RefundLabel, RefundHint, RefundDone);
+        _refund.Confirmed += Refund;
+        _refundCoin = MapUi.New<IconGraphic>("Coin", _refund.Content);
+        _refundCoin.IconShape = IconGraphic.Shape.Coin;
+        _refundCoin.raycastTarget = false;
+        MapUi.Place(_refundCoin.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * CoinSize);
+    }
+
+    // 코인이 버튼에서 골드 칩으로 날아간다(GameDesign 8.12 얻을 때).
+    private void Refund()
+    {
+        GoldFx.Reserve(GoldFxKind.Gain, _refund.ButtonRect);
+        UpgradeShop.TryRefundAll();
+    }
+
+    // 돌려받을 금액을 동전과 함께 보인다. 산 것이 없으면 글자만 두고 잠근다.
+    private void RefreshRefund()
+    {
+        int amount = UpgradeShop.RefundAmount;
+        _refund.SetInteractable(amount > 0);
+        _refundCoin.gameObject.SetActive(amount > 0);
+
+        TMP_Text label = _refund.Label;
+        label.text = RefundLabel;
+        if (amount <= 0) return;
+
+        // 글자 가운데 맞춤은 그대로 두고, 이름과 금액 사이에 비운 칸에 동전을 놓는다.
+        const float slot = CoinSize + 36f;
+        float nameWidth = label.GetPreferredValues(RefundLabel).x;
+        string text = $"{RefundLabel}<space={slot}>{amount:N0}";
+        float width = label.GetPreferredValues(text).x;
+        label.text = text;
+        _refundCoin.color = GameAssets.UIPalette.Get(UIRole.Back).Text;
+        _refundCoin.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + nameWidth + slot * 0.5f + 6f, label.margin.w * 0.5f);
     }
 
     // 목록 줄 판(흰 바탕, 연한 윤곽) 위 왼쪽에 아이콘 판, 가운데 이름·값, 오른쪽에 구매 버튼 또는 MAX 판.
@@ -196,7 +259,9 @@ public class UpgradePopup : ListPopup
             shown++;
         }
 
-        SetContentHeight(shown * (RowHeight + RowGap));
+        float top = shown * (RowHeight + RowGap) + RefundGap;
+        _refundRow.anchoredPosition = new Vector2(0f, -top);
+        SetContentHeight(top + RefundHeight + RowGap);
     }
 
     private void Refresh()
@@ -205,6 +270,7 @@ public class UpgradePopup : ListPopup
 
         UIPalette palette = GameAssets.UIPalette;
         foreach (CardView card in _cards) RefreshCard(card, palette);
+        RefreshRefund();
     }
 
     private static void RefreshCard(CardView card, UIPalette palette)

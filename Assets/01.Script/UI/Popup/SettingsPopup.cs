@@ -303,7 +303,8 @@ public class SettingsPopup : ListPopup
     private void BuildReset(Item item)
     {
         RectTransform row = CreateRow(item, "Reset", ResetButtonHeight, false);
-        _resetButton = ResetConfirmButton.Create(row, _font);
+        _resetButton = ResetConfirmButton.Create(row, _font, UIRole.Danger, "초기화",
+            "계정 정보가 모두 초기화됩니다.\n한 번 더 눌러 초기화하세요.", "초기화했습니다");
         _resetButton.Confirmed += OnResetConfirmed;
     }
 

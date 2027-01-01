@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 
-// 업그레이드 레벨 읽기와 구매(GameDesign 8.10). 레벨은 메타 프로필에 저장되어 진행 초기화 때 골드와 함께 지워진다.
+// 업그레이드 레벨 읽기와 구매, 전체 환불(GameDesign 8.10). 레벨은 메타 프로필에 저장되어 진행 초기화 때 골드와 함께 지워진다.
 public static class UpgradeShop
 {
-    // (항목, 새 레벨). 진행 초기화 때는 항목마다 0으로 알린다.
+    // (항목, 새 레벨). 진행 초기화와 전체 환불 때는 항목마다 0으로 알린다.
     public static event Action<UpgradeType, int> Changed;
 
     public static int Level(UpgradeType type)
@@ -56,6 +56,35 @@ public static class UpgradeShop
         MetaProfile.Save();
 
         Changed?.Invoke(type, record.Level);
+        return true;
+    }
+
+    // 지금 레벨까지 올리는 데 쓴 골드의 합(전체 환불 금액)
+    public static int RefundAmount
+    {
+        get
+        {
+            int sum = 0;
+            foreach (UpgradeDefinition definition in UpgradeConfig.Instance.Items) sum += definition.TotalCost(Level(definition.Type));
+            return sum;
+        }
+    }
+
+    // 모든 업그레이드를 LV.0으로 되돌리고 쓴 골드를 모두 돌려준다. 레벨과 골드를 한 번에 저장한다.
+    public static bool TryRefundAll()
+    {
+        int amount = RefundAmount;
+        if (amount <= 0) return false;
+
+        foreach (UpgradeDefinition definition in UpgradeConfig.Instance.Items)
+        {
+            UpgradeRecord record = Find(definition.Type);
+            if (record != null) record.Level = 0;
+        }
+        CurrencyWallet.Refund(amount, save: false);
+        MetaProfile.Save();
+
+        NotifyReset();
         return true;
     }
 

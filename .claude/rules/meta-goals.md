@@ -29,7 +29,7 @@ paths:
 
 ## 업그레이드(GameDesign 8.10)
 - 항목 정의(이름·최대 레벨·비용·수치·보이는 때·값 표시 형식)는 `03.Data/UpgradeConfig`(GameAssets에서 참조) 하나에서 고친다. 코드 기본값(`UpgradeConfig._items`)과 에셋 수치는 `UpgradeTests`가 8.10 표와 비교하므로 수치를 바꾸면 테스트의 표도 함께 고친다. 비용은 `UpgradeDefinition.CostAt(레벨)`(다음 레벨)·`TotalCost(레벨)`(누적)로만 읽는다.
-- 레벨은 `ProfileData.Upgrades`(`UpgradeRecord`: Type, Level)에 저장하고 `UpgradeShop`으로만 읽고 산다(`TryBuy`는 레벨을 올리고 `CurrencyWallet.TrySpend(save: false)`로 골드를 뺀 뒤 한 번 저장한다. 비용이 0이어도 저장). 목록에 없는 항목은 LV.0이라 항목을 추가해도 저장 버전을 올리지 않는다. 진행 초기화(`MetaProfile.ResetAll`)가 골드와 함께 지운다.
+- 레벨은 `ProfileData.Upgrades`(`UpgradeRecord`: Type, Level)에 저장하고 `UpgradeShop`으로만 읽고 산다(`TryBuy`는 레벨을 올리고 `CurrencyWallet.TrySpend(save: false)`로 골드를 뺀 뒤 한 번 저장한다. 비용이 0이어도 저장). 전체 환불은 `TryRefundAll`이 `RefundAmount`(항목마다 `TotalCost`의 합)를 `CurrencyWallet.Refund`(누적 획득 골드는 올리지 않음)로 돌려준다. 환불액은 저장하지 않고 레벨과 지금 가격표로 계산하므로, 가격을 바꾸면 옛 저장의 차액을 `MetaProfile.Migrate`에서 맞춘다. 목록에 없는 항목은 LV.0이라 항목을 추가해도 저장 버전을 올리지 않는다. 진행 초기화(`MetaProfile.ResetAll`)가 골드와 함께 지운다.
 - `UpgradeType`은 저장에 숫자로 들어가므로 새 항목은 맨 뒤에 더한다. 효과는 판에서 `StageUpgrades`가 적용한다(능력치는 `StageManager.Awake`, 드롭·시작 방어막·시작 보급은 플레이 시작 때). 새 효과도 여기에 더한다.
 - 시험은 `script eval`로 `MetaProfile.Data.Upgrades`·`Gold`와 `ColorShooter.ClearedStages`를 바꾸고 `MetaProfile.Save()`한 뒤 플레이 모드에 들어간다(플레이를 시작하면 저장에서 다시 읽으므로 저장하지 않은 값은 사라진다. 저장 백업·복원 필수).
 

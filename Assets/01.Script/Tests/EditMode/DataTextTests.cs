@@ -72,6 +72,9 @@ public class DataTextTests
         foreach (string color in GameNames.Colors.Keys) yield return ("색 이름", color);
 
         foreach (UpgradeDefinition upgrade in GameAssets.Upgrades.Items) yield return ($"업그레이드 {upgrade.Type}", upgrade.Name);
+        yield return ("강화 되돌리기", UpgradePopup.RefundLabel);
+        yield return ("강화 되돌리기", UpgradePopup.RefundHint);
+        yield return ("강화 되돌리기", UpgradePopup.RefundDone);
 
         yield return ("도감 문구", CodexPopup.UnknownName);
         yield return ("도감 문구", CodexPopup.UnknownText);
