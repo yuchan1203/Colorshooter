@@ -13,7 +13,7 @@ public class PlayerMovement : MonoBehaviour
     private const int NoPointer = int.MinValue;
     private const int MousePointer = -1;
 
-    [SerializeField] private float _moveSpeed = 5f;
+    [SerializeField] private float _moveSpeed = 2f;
     [Tooltip("몸 가운데에서 몸 옆 끝까지(유닛). 좌우 이동 범위를 이만큼 줄인다")]
     [SerializeField] private float _sideMargin = 0.45f;
     [Tooltip("자리에서 대포 끝까지(유닛). 위 이동 범위를 이만큼 줄인다")]

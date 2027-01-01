@@ -55,7 +55,7 @@ public class PlayerLook : MonoBehaviour
     [SerializeField] private int _sortingOrder = 1;
     [SerializeField] private Transform _firePoint;
     [Tooltip("이 속도(유닛/초)로 움직이면 가장 크게 기울인다")]
-    [SerializeField] private float _fullPoseSpeed = 5f;
+    [SerializeField] private float _fullPoseSpeed = 2.5f;
 
     // 밝기(피격 번쩍임)를 곱하기 전 색을 함께 들고 있다.
     private sealed class Layer

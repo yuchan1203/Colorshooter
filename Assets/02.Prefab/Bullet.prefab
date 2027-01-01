@@ -199,7 +199,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb92cbe703effd14fb10f9a4eb15d736, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BulletMove
-  _bulletSpeed: 15
+  _bulletSpeed: 7.5
 --- !u!114 &1023782455473901412
 MonoBehaviour:
   m_ObjectHideFlags: 0
