@@ -3,9 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 업그레이드 팝업(GameDesign 8.10): 항목마다 카드 한 줄(아이콘, 이름, 강화 횟수 칸, 지금 값 → 다음 값, 동전 + 비용 버튼).
+// 업그레이드 팝업(GameDesign 8.10): 항목마다 카드 한 줄(아이콘, 이름, 강화 횟수 칸, 지금 값, 동전 + 비용 버튼).
 // 강화 횟수 칸은 최대 레벨만큼 있고 지금 레벨만큼 차 있다. 레벨 숫자는 따로 쓰지 않는다.
-// 화살표는 UI 글꼴에 → 글자가 없어(폴백 글꼴에서 가져오면 ThirdParty 에셋이 바뀐다) 아이콘으로 그린다.
 // 카드는 처음 열 때 코드로 만들고, 열 때마다 보이는 항목(클리어 수 조건)을 다시 골라 늘어놓는다.
 // 버튼을 누르면 확인 없이 바로 산다. 골드가 모자라면 버튼이 흐려지고, 최대 레벨이면 버튼 자리에 MAX를 보인다.
 // 목록 맨 아래의 [강화 되돌리기]는 두 번 눌러 모두 LV.0으로 되돌리고 쓴 골드를 돌려받는다.
@@ -22,8 +21,6 @@ public class UpgradePopup : ListPopup
     private static readonly Vector2 ButtonSize = new Vector2(200f, 90f);
     private const float ButtonLeft = 556f;
     private const float CoinSize = 40f;
-    private const float ArrowSize = 24f;
-    private const float ArrowGap = 10f;
 
     // 카드 가운데 세 줄의 세로 자리(두께를 뺀 몸 가운데 기준)
     private const float TitleY = 37f;
@@ -49,8 +46,6 @@ public class UpgradePopup : ListPopup
         public TMP_Text Title;
         public JellyBoxGraphic[] Cells;
         public TMP_Text Value;      // 지금 값
-        public IconGraphic Arrow;   // 글꼴에 → 글자가 없어 아이콘으로 그린다
-        public TMP_Text NextValue;
         public Button BuyButton;
         public JellyBoxGraphic BuyBox;
         public IconGraphic BuyCoin;
@@ -184,7 +179,7 @@ public class UpgradePopup : ListPopup
         icon.raycastTarget = false;
         MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, iconBox.Depth * 0.5f), Vector2.one * IconSize);
 
-        // 가운데: 이름, 강화 횟수 칸, 지금 값 → 다음 값
+        // 가운데: 이름, 강화 횟수 칸, 지금 값
         card.Title = Text(card.Rect, "Title", font, UiText.Body, paper.Text, new Vector2(TextLeft, TitleY + lift));
         card.Title.enableAutoSizing = true;
         card.Title.fontSizeMin = 28f;
@@ -192,12 +187,6 @@ public class UpgradePopup : ListPopup
         card.Title.text = definition.Name;
         card.Cells = BuildCells(card.Rect, definition.MaxLevel, CellsY + lift);
         card.Value = Text(card.Rect, "Value", font, UiText.Small, paper.Text, new Vector2(TextLeft, ValueY + lift));
-        card.NextValue = Text(card.Rect, "NextValue", font, UiText.Small, paper.Text, new Vector2(TextLeft, ValueY + lift));
-        card.Arrow = MapUi.New<IconGraphic>("Arrow", card.Rect);
-        card.Arrow.IconShape = IconGraphic.Shape.ArrowRight;
-        card.Arrow.color = paper.Text;
-        card.Arrow.raycastTarget = false;
-        PlaceLeft(card.Arrow.rectTransform, new Vector2(TextLeft, ValueY + lift), Vector2.one * ArrowSize);
 
         BuildBuyButton(card, font, lift);
         card.MaxBox = BuildMaxBox(card.Rect, font, lift);
@@ -317,16 +306,6 @@ public class UpgradePopup : ListPopup
             else card.Cells[i].SetColors(palette.EmptyFill, palette.EmptyEdge);
         }
         card.Value.text = definition.FormatValue(level);
-        card.Arrow.gameObject.SetActive(!maxed);
-        card.NextValue.gameObject.SetActive(!maxed);
-        if (!maxed)
-        {
-            // 지금 값 글자 폭 뒤에 화살표와 다음 값을 잇는다.
-            card.NextValue.text = definition.FormatValue(level + 1);
-            float arrowX = TextLeft + card.Value.GetPreferredValues(card.Value.text).x + ArrowGap;
-            card.Arrow.rectTransform.anchoredPosition = new Vector2(arrowX, card.Arrow.rectTransform.anchoredPosition.y);
-            card.NextValue.rectTransform.anchoredPosition = new Vector2(arrowX + ArrowSize + ArrowGap, card.NextValue.rectTransform.anchoredPosition.y);
-        }
 
         card.MaxBox.SetActive(maxed);
         card.BuyButton.gameObject.SetActive(!maxed);

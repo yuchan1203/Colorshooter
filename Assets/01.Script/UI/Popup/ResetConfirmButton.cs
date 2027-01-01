@@ -9,8 +9,9 @@ using UnityEngine.UI;
 public class ResetConfirmButton : MonoBehaviour
 {
     // 말풍선: 버튼 바로 위에 떠서 위 줄을 잠시 가린다(손가락이 버튼과 그 아래를 가리므로 위에 둔다).
-    // 버튼에 바로 붙이고 폭도 버튼과 같게 해서 `진행` 제목을 다 덮는다. 바탕은 어두운 판(불투명)이다.
+    // 버튼과 살짝 띄우고 폭은 버튼과 같게 한다. 바탕은 어두운 판(불투명)이다.
     private const float BubbleHeight = 120f;
+    private const float BubbleGap = 14f;      // 버튼과 말풍선 사이 여백
     private const float ConfirmBarInset = 60f;
     private const float ConfirmBarHeight = 10f;
     private const float ConfirmBarGap = 14f;   // 두께를 뺀 몸 아래 가장자리에서 막대까지
@@ -177,8 +178,8 @@ public class ResetConfirmButton : MonoBehaviour
         bubbleRect.anchorMin = new Vector2(0f, 1f);
         bubbleRect.anchorMax = new Vector2(1f, 1f);
         bubbleRect.pivot = new Vector2(0.5f, 0f);
-        bubbleRect.offsetMin = Vector2.zero;
-        bubbleRect.offsetMax = new Vector2(0f, BubbleHeight);
+        bubbleRect.offsetMin = new Vector2(0f, BubbleGap);
+        bubbleRect.offsetMax = new Vector2(0f, BubbleGap + BubbleHeight);
         _bubbleText = JellyStyle.CreateText(bubbleRect, "Text", string.Empty, font, UiText.Small, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         MapUi.Stretch(_bubbleText.rectTransform);

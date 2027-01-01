@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ColorShooter::UpgradeConfig
   _items:
   - Type: 0
-    Name: "\uC544\uC774\uD15C \uB4DC\uB86D \uD655\uB960 \uC99D\uAC00"
+    Name: "\uC544\uC774\uD15C \uD655\uB960"
     MaxLevel: 10
     Cost: 300
     CostStep: 100
@@ -23,7 +23,7 @@ MonoBehaviour:
     RequiredClears: 5
     Format: 0
   - Type: 1
-    Name: "\uCD5C\uB300 \uCCB4\uB825 \uC99D\uAC00"
+    Name: "\uCCB4\uB825"
     MaxLevel: 4
     Cost: 1500
     CostStep: 1500
@@ -32,7 +32,7 @@ MonoBehaviour:
     RequiredClears: 0
     Format: 1
   - Type: 2
-    Name: "\uC774\uB3D9 \uC18D\uB3C4 \uC99D\uAC00"
+    Name: "\uC774\uB3D9 \uC18D\uB3C4"
     MaxLevel: 5
     Cost: 350
     CostStep: 200
@@ -41,7 +41,7 @@ MonoBehaviour:
     RequiredClears: 0
     Format: 2
   - Type: 3
-    Name: "\uC544\uC774\uD15C \uB04C\uB9BC \uBC94\uC704"
+    Name: "\uB04C\uB9BC \uBC94\uC704"
     MaxLevel: 5
     Cost: 350
     CostStep: 200
@@ -50,7 +50,7 @@ MonoBehaviour:
     RequiredClears: 5
     Format: 3
   - Type: 4
-    Name: "\uC544\uC774\uD15C \uC9C0\uC18D \uC2DC\uAC04"
+    Name: "\uC9C0\uC18D \uC2DC\uAC04"
     MaxLevel: 5
     Cost: 350
     CostStep: 200

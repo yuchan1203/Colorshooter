@@ -29,6 +29,7 @@ public class SettingsPopup : ListPopup
     private const float HandleSize = 54f;
     private const float SliderCenterY = -14f;   // 줄 가운데 기준. 위의 이름·값 글자와 줄 판 아래 가장자리 사이에 손잡이가 고르게 놓이는 높이
     private const float ResetButtonHeight = 130f;
+    private const float ResetTopGap = 18f;   // 말풍선이 `진행` 제목을 다 덮게 버튼을 조금 내린다(말풍선 아래 여백으로 제목이 비치지 않게)
     private const float ActionButtonWidth = 116f;
     private const float ActionButtonHeight = 52f;    // 두께를 뺀 몸 높이. 줄 판의 흰 영역 안에 사방 여백이 남는 크기
     private const float ActionButtonRight = 19f;     // 줄 오른쪽 끝에서 버튼까지. 흰 영역 위·아래 여백과 비슷하게 맞춘다
@@ -382,6 +383,7 @@ public class SettingsPopup : ListPopup
             if (!visible) continue;
 
             if (item.Kind == ItemKind.Header && !first) y -= SectionGap;
+            if (item.Kind == ItemKind.Reset) y -= ResetTopGap;
             first = false;
 
             item.Rect.offsetMax = new Vector2(0f, y);
