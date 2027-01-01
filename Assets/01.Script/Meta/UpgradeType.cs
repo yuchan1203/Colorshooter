@@ -8,4 +8,5 @@ public enum UpgradeType
     ItemDuration = 4,
     StartShield = 5,
     StartSupply = 6,
+    BulletSpeed = 7,
 }

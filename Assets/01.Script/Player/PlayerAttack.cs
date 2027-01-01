@@ -23,6 +23,10 @@ public class PlayerAttack : MonoBehaviour
     private float _pendingTimer;
     private ColorType _pendingMask;
     private readonly PressMemory _memory = new PressMemory();
+    private float _bulletSpeedMultiplier = 1f;
+
+    // 탄 속도 업그레이드(GameDesign 8.10). 1이면 기본 속도.
+    public void SetBulletSpeedMultiplier(float multiplier) => _bulletSpeedMultiplier = Mathf.Max(0f, multiplier);
 
     // 꺼져 있는 동안(인트로·끝 전환) 누른 것은 버린다.
     private void OnEnable() => DiscardInput();
@@ -104,7 +108,7 @@ public class PlayerAttack : MonoBehaviour
         }
         if (bulletObj.TryGetComponent<BulletMove>(out var move))
         {
-            move.SetSpeedMultiplier(PlayerEffects.BulletSpeedMultiplier);
+            move.SetSpeedMultiplier(_bulletSpeedMultiplier * PlayerEffects.BulletSpeedMultiplier);
         }
     }
 }

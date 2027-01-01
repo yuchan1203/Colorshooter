@@ -40,6 +40,15 @@ MonoBehaviour:
     PerLevel: 0.1
     RequiredClears: 0
     Format: 2
+  - Type: 7
+    Name: "\uD0C4 \uC18D\uB3C4"
+    MaxLevel: 5
+    Cost: 350
+    CostStep: 200
+    BaseValue: 0
+    PerLevel: 0.2
+    RequiredClears: 0
+    Format: 2
   - Type: 3
     Name: "\uB04C\uB9BC \uBC94\uC704"
     MaxLevel: 5

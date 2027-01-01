@@ -13,6 +13,7 @@ public class UpgradeTests
         new object[] { UpgradeType.DropChance, 10, 300, 100, 7500, 0.01f, 0.11f, 5 },
         new object[] { UpgradeType.MaxHealth, 4, 1500, 1500, 15000, 1f, 5f, 0 },
         new object[] { UpgradeType.MoveSpeed, 5, 350, 200, 3750, 0f, 0.5f, 0 },
+        new object[] { UpgradeType.BulletSpeed, 5, 350, 200, 3750, 0f, 1f, 0 },
         new object[] { UpgradeType.AttractRange, 5, 350, 200, 3750, 1.1f, 2.1f, 5 },
         new object[] { UpgradeType.ItemDuration, 5, 350, 200, 3750, 0f, 0.5f, 5 },
         new object[] { UpgradeType.StartShield, 1, 3750, 0, 3750, 0f, 1f, 0 },
@@ -79,11 +80,11 @@ public class UpgradeTests
     }
 
     [Test]
-    public void 다_사는_총액은_41250이다()
+    public void 다_사는_총액은_45000이다()
     {
         int total = 0;
         foreach (UpgradeDefinition item in LoadAsset().Items) total += item.TotalCost(item.MaxLevel);
-        Assert.AreEqual(41250, total);
+        Assert.AreEqual(45000, total);
     }
 
     [Test]
@@ -142,6 +143,7 @@ public class UpgradeTests
     [TestCase(UpgradeType.DropChance, 2, "3%")]
     [TestCase(UpgradeType.MaxHealth, 1, "2")]
     [TestCase(UpgradeType.MoveSpeed, 2, "+20%")]
+    [TestCase(UpgradeType.BulletSpeed, 3, "+60%")]
     [TestCase(UpgradeType.AttractRange, 1, "1.3")]
     [TestCase(UpgradeType.ItemDuration, 1, "+10%")]
     [TestCase(UpgradeType.StartShield, 0, "없음")]

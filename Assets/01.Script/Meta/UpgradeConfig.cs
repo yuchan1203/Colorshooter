@@ -10,6 +10,7 @@ public class UpgradeConfig : ScriptableObject
         new UpgradeDefinition(UpgradeType.DropChance, "아이템 확률", 10, 300, 100, 0.01f, 0.01f, 5, UpgradeFormat.Percent),
         new UpgradeDefinition(UpgradeType.MaxHealth, "체력", 4, 1500, 1500, 1f, 1f, 0, UpgradeFormat.Count),
         new UpgradeDefinition(UpgradeType.MoveSpeed, "이동 속도", 5, 350, 200, 0f, 0.1f, 0, UpgradeFormat.BonusPercent),
+        new UpgradeDefinition(UpgradeType.BulletSpeed, "탄 속도", 5, 350, 200, 0f, 0.2f, 0, UpgradeFormat.BonusPercent),
         new UpgradeDefinition(UpgradeType.AttractRange, "끌림 범위", 5, 350, 200, 1.1f, 0.2f, 5, UpgradeFormat.Distance),
         new UpgradeDefinition(UpgradeType.ItemDuration, "지속 시간", 5, 350, 200, 0f, 0.1f, 5, UpgradeFormat.BonusPercent),
         new UpgradeDefinition(UpgradeType.StartShield, "시작 방어막", 1, 3750, 0, 0f, 1f, 0, UpgradeFormat.OnOff),
