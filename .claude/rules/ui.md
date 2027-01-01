@@ -28,7 +28,7 @@ paths:
   - 얻거나 쓰는 쪽은 지갑을 바꾸기 **전에** `GoldFx.Reserve(GoldFxKind.Gain|Spend, 버튼 RectTransform, [끝났을 때 부를 출렁임 콜백])`을 건다. 같은 프레임에 `CurrencyWallet.Changed`가 부호가 맞게 오면 그 금액으로 연출하고, 오지 않으면(받기·구매 실패) `GoldFxLayer.LateUpdate`가 그 프레임 끝에 예약을 거둬 숫자만 굴린다. 호출 쪽은 성공 여부를 따로 알릴 필요가 없다.
   - 숫자는 `GoldDisplay`가 코인이 오가는 동안 직접 맡는다(`BeginHold`로 굴리기를 멈추고 `AddShown`·`Pulse`로 코인 몫만큼 바꾼다). 끝나면 지갑 값으로 맞추므로 중간에 진행 초기화(`Changed` delta 0)가 와도 `CancelAll` 뒤 `SyncToWallet`으로 어긋나지 않는다.
   - 정렬 순서: 층(6) > 올린 칩(5) > 팝업 층(0). 층은 루트 캔버스 아래 중첩 `Canvas`(overrideSorting)이고 코인은 팝업이 닫혀도 끝까지 난다. 칩 올리기는 `PopupBase.RaisesGold`가 참인 팝업(두 도감·업적·퀘스트·업그레이드)이 `PopupManager`를 통해 한다.
-  - 새 곳에 붙일 때는 `Reserve` 한 줄이면 된다(버튼은 `JellyPress`가 붙은 것, 출렁임이 필요하면 `JellyPress.Bump(세기)`). 소리는 `GoldFxLayer`가 `GoldFx.CoinSpawned/CoinDeparted/CoinArrived`(도착은 종류를 함께 받는다) 이벤트에 붙여 낸다(도착음은 얻을 때만, 잇따를수록 음이 오른다). 코인 수·크기·간격 같은 수치는 8.12 표와 `GoldFxMath`의 상수·`Profile`이 같아야 한다(`GoldFxTests`가 표와 비교한다).
+  - 새 곳에 붙일 때는 `Reserve` 한 줄이면 된다(버튼은 `JellyPress`가 붙은 것, 출렁임이 필요하면 `JellyPress.Bump(세기)`). 소리는 `GoldFxLayer`가 `GoldFx.CoinSpawned/CoinDeparted/CoinArrived`(도착은 종류를 함께 받는다) 이벤트에 붙여 낸다(도착음은 얻을 때만, 잇따를수록 음이 오른다). 소리 크기는 이벤트가 강도에 맞춰 넘긴다. 받기 소리는 버튼이 아니라 금액으로 `GoldFxMath.ClaimSound`가 고른다. 강도 곡선은 얻을 때(제곱근)와 쓸 때(로그)가 다르다. 코인 수·크기·간격 같은 수치는 8.12 표와 `GoldFxMath`의 상수·`Profile`이 같아야 한다(`GoldFxTests`가 표와 비교한다).
   - 시험: 저장을 백업하고, 플레이 모드에서 `GoldFx.Reserve` 뒤 `CurrencyWallet.Add`/`TrySpend`를 `script eval`로 부른 다음, `runInBackground`를 켜고 `EditorApplication.update` 콜백으로 원하는 시각에 `isPaused`를 걸어 `capture game_view`를 본다(멈춘 직후 첫 캡처는 낡은 화면일 수 있어 한 번 더 본다). 끝난 뒤 칩 글자와 `CurrencyWallet.Gold`가 같은지, `GoldDisplay.IsHeld`가 거짓인지 확인한다.
 
 ## 커서·클릭 이펙트 (GameDesign 7.4)

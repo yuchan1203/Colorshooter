@@ -13,10 +13,14 @@ public struct GoldFxProfile
     public int Coins;                // 0이면 연출하지 않는다
     public float CoinScale;          // 코인 크기 배율
     public float SpawnInterval;      // 코인 출발(생성) 간격(초)
+    public float SpawnSpread;        // 코인이 생기는 좌우 폭의 한쪽 최대(얻을 때)
     public int ArrivalSparks;        // 칩 도착 반짝이 개수(얻을 때)
     public float ArrivalSparkScale;  // 칩 도착 반짝이 크기 배율(얻을 때)
     public float ChipPunch;          // 코인이 도착할 때마다 칩이 튀는 배율(얻을 때)
     public float FinalPunch;         // 마지막 코인이 도착할 때 마무리로 튀는 배율(얻을 때)
+    public int FinalFragments;       // 마지막 코인이 도착할 때 칩에서 터지는 조각 수(얻을 때)
+    public float FinalRingScale;     // 마지막 코인의 고리 크기 배율(얻을 때)
+    public float SoundVolume;        // 코인 소리 크기 배율
     public float ChipNudge;          // 코인이 출발할 때마다 칩이 움찔하는 배율(쓸 때, 1보다 작다)
     public int BurstFragments;       // 구매 버튼 도착 파티클 조각 수(쓸 때)
     public float BurstRingScale;     // 구매 버튼 고리·섬광 크기 배율(쓸 때)
@@ -27,9 +31,15 @@ public struct GoldFxProfile
 // 연출 수치는 모두 여기 상수 한 곳에서 고친다(고치면 8.12도 함께 고친다).
 public static class GoldFxMath
 {
-    // 강도 기준 금액. 이 이하는 가장 약하고 이상은 가장 강하다. 사이는 금액의 로그로 편다.
-    public const int IntensityMinGold = 100;
-    public const int IntensityMaxGold = 5000;
+    // 강도 기준 금액. 이 이하는 가장 약하고 이상은 가장 강하다.
+    // 얻을 때는 제곱근으로 편다. 로그로 펴면 100 G부터 강해져 작은 보상과 모두 받기의 차이가 줄어든다. 쓸 때는 로그로 편다.
+    public const int GainMinGold = 10;
+    public const int GainMaxGold = 5000;
+    public const int SpendMinGold = 100;
+    public const int SpendMaxGold = 5000;
+
+    // 이 금액부터 받기 소리가 쏟아지는 소리로 바뀐다.
+    public const int BigClaimGold = 1000;
 
     // 화면에 동시에 있는 코인 상한. 넘치는 분량은 연출 없이 숫자만 바로 반영한다.
     public const int MaxLiveCoins = 120;
@@ -67,21 +77,28 @@ public static class GoldFxMath
     // 코인이 도는 각도에서 가로 폭 비율(1 = 정면, MinSpinWidth = 옆면)
     public static float SpinWidth(float angle) => Mathf.Max(MinSpinWidth, Mathf.Abs(Mathf.Cos(angle)));
 
-    private const int GainCoinsMin = 6;
-    private const int GainCoinsMax = 16;
+    private const int GainCoinsMin = 1;
+    private const int GainCoinsMax = 40;
     private const int SpendCoinsMin = 5;
     private const int SpendCoinsMax = 10;
 
-    // 금액 → 강도 0 ~ 1. 100 → 500 → 2,500처럼 곱으로 커질 때 일정하게 세진다.
-    public static float Intensity(int amount)
+    // 금액 → 강도 0 ~ 1
+    public static float Intensity(GoldFxKind kind, int amount)
     {
-        if (amount <= IntensityMinGold) return 0f;
-        if (amount >= IntensityMaxGold) return 1f;
+        bool gain = kind == GoldFxKind.Gain;
+        int minGold = gain ? GainMinGold : SpendMinGold;
+        int maxGold = gain ? GainMaxGold : SpendMaxGold;
+        if (amount <= minGold) return 0f;
+        if (amount >= maxGold) return 1f;
 
-        float min = Mathf.Log(IntensityMinGold);
-        float max = Mathf.Log(IntensityMaxGold);
-        return Mathf.Clamp01((Mathf.Log(amount) - min) / (max - min));
+        float min = Curve(gain, minGold);
+        return Mathf.Clamp01((Curve(gain, amount) - min) / (Curve(gain, maxGold) - min));
     }
+
+    private static float Curve(bool gain, int amount) => gain ? Mathf.Sqrt(amount) : Mathf.Log(amount);
+
+    // 받기 소리. 누른 버튼이 아니라 받은 금액으로 고른다.
+    public static SfxId ClaimSound(int amount) => amount >= BigClaimGold ? SfxId.UiClaimAll : SfxId.UiClaim;
 
     // 금액이 0 이하면 연출하지 않는다.
     public static bool Plays(int amount) => amount > 0;
@@ -89,7 +106,7 @@ public static class GoldFxMath
     // 금액과 종류에서 연출 수치를 정한다. 금액이 0 이하면 코인이 0개다.
     public static GoldFxProfile Profile(GoldFxKind kind, int amount)
     {
-        float s = Intensity(amount);
+        float s = Intensity(kind, amount);
         bool gain = kind == GoldFxKind.Gain;
 
         int coins = Mathf.RoundToInt(Mathf.Lerp(gain ? GainCoinsMin : SpendCoinsMin, gain ? GainCoinsMax : SpendCoinsMax, s));
@@ -100,12 +117,16 @@ public static class GoldFxMath
         {
             Intensity = s,
             Coins = coins,
-            CoinScale = Mathf.Lerp(0.85f, 1.2f, s),
-            SpawnInterval = Mathf.Lerp(0.05f, 0.035f, s),
-            ArrivalSparks = Mathf.RoundToInt(Mathf.Lerp(2f, 5f, s)),
-            ArrivalSparkScale = Mathf.Lerp(0.7f, 1.3f, s),
-            ChipPunch = Mathf.Lerp(1.03f, 1.08f, s),
-            FinalPunch = Mathf.Lerp(1.06f, 1.16f, s),
+            CoinScale = gain ? Mathf.Lerp(0.7f, 1.4f, s) : Mathf.Lerp(0.85f, 1.2f, s),
+            SpawnInterval = gain ? Mathf.Lerp(0.06f, 0.03f, s) : Mathf.Lerp(0.05f, 0.035f, s),
+            SpawnSpread = Mathf.Lerp(50f, 150f, s),
+            ArrivalSparks = Mathf.RoundToInt(Mathf.Lerp(1f, 7f, s)),
+            ArrivalSparkScale = Mathf.Lerp(0.5f, 1.6f, s),
+            ChipPunch = Mathf.Lerp(1.01f, 1.1f, s),
+            FinalPunch = Mathf.Lerp(1.03f, 1.28f, s),
+            FinalFragments = Mathf.RoundToInt(Mathf.Lerp(0f, 18f, s)),
+            FinalRingScale = Mathf.Lerp(0.7f, 2f, s),
+            SoundVolume = gain ? Mathf.Lerp(0.6f, 1.2f, s) : 1f,
             ChipNudge = Mathf.Lerp(0.98f, 0.94f, s),
             BurstFragments = Mathf.RoundToInt(Mathf.Lerp(6f, 14f, s)),
             BurstRingScale = Mathf.Lerp(0.9f, 1.4f, s),

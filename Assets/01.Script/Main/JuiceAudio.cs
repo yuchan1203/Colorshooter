@@ -226,7 +226,7 @@ public sealed class JuiceAudio
             case SfxId.ChameleonShift: return 0.2f;
             case SfxId.UiCoinSpawn:
             case SfxId.UiCoinArrive:
-            case SfxId.UiCoinDepart: return 0.02f; // 코인이 0.035초 간격으로 이어진다
+            case SfxId.UiCoinDepart: return 0.02f; // 코인이 0.03초 간격까지 이어진다
             default: return 0.04f;
         }
     }

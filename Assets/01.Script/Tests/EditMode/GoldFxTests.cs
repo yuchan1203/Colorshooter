@@ -6,47 +6,67 @@ public class GoldFxTests
 {
     private const float Tolerance = 0.001f;
 
-    [TestCase(-5, 0f)]
-    [TestCase(0, 0f)]
-    [TestCase(50, 0f)]
-    [TestCase(100, 0f)]
-    [TestCase(5000, 1f)]
-    [TestCase(123456, 1f)]
-    public void 강도는_기준_금액_이하에서_0_이상에서_1이다(int amount, float expected)
+    [TestCase(GoldFxKind.Gain, -5, 0f)]
+    [TestCase(GoldFxKind.Gain, 0, 0f)]
+    [TestCase(GoldFxKind.Gain, 10, 0f)]
+    [TestCase(GoldFxKind.Gain, 5000, 1f)]
+    [TestCase(GoldFxKind.Gain, 123456, 1f)]
+    [TestCase(GoldFxKind.Spend, 50, 0f)]
+    [TestCase(GoldFxKind.Spend, 100, 0f)]
+    [TestCase(GoldFxKind.Spend, 5000, 1f)]
+    public void 강도는_기준_금액_이하에서_0_이상에서_1이다(GoldFxKind kind, int amount, float expected)
     {
-        Assert.AreEqual(expected, GoldFxMath.Intensity(amount), Tolerance);
+        Assert.AreEqual(expected, GoldFxMath.Intensity(kind, amount), Tolerance);
     }
 
     // 기획서 8.12의 예시 값
-    [TestCase(300, 0.28f)]
-    [TestCase(500, 0.41f)]
-    [TestCase(600, 0.46f)]
-    [TestCase(2500, 0.82f)]
-    public void 강도는_기획서_예시와_같다(int amount, float expected)
+    [TestCase(GoldFxKind.Gain, 100, 0.10f)]
+    [TestCase(GoldFxKind.Gain, 600, 0.32f)]
+    [TestCase(GoldFxKind.Gain, 1000, 0.42f)]
+    [TestCase(GoldFxKind.Gain, 2500, 0.69f)]
+    [TestCase(GoldFxKind.Spend, 500, 0.41f)]
+    [TestCase(GoldFxKind.Spend, 2500, 0.82f)]
+    public void 강도는_기획서_예시와_같다(GoldFxKind kind, int amount, float expected)
     {
-        Assert.AreEqual(expected, GoldFxMath.Intensity(amount), 0.01f);
+        Assert.AreEqual(expected, GoldFxMath.Intensity(kind, amount), 0.01f);
     }
 
     [Test]
-    public void 금액이_클수록_강도는_같거나_커진다()
+    public void 금액이_클수록_강도는_같거나_커진다([Values] GoldFxKind kind)
     {
         float previous = -1f;
         for (int amount = 0; amount <= 10000; amount += 7)
         {
-            float s = GoldFxMath.Intensity(amount);
+            float s = GoldFxMath.Intensity(kind, amount);
             Assert.GreaterOrEqual(s, previous, $"{amount} G");
             Assert.That(s, Is.InRange(0f, 1f));
             previous = s;
         }
     }
 
-    [Test]
-    public void 곱으로_커지면_강도는_일정하게_는다()
+    // 기획서 8.12의 금액별 코인 수
+    [TestCase(10, 1)]
+    [TestCase(100, 5)]
+    [TestCase(600, 13)]
+    [TestCase(1000, 17)]
+    [TestCase(2500, 28)]
+    [TestCase(5000, 40)]
+    public void 얻을_때_코인_수는_기획서_예시와_같다(int amount, int coins)
     {
-        // 100 → 500 → 2,500은 모두 5배라 강도 차이가 같다.
-        float step1 = GoldFxMath.Intensity(500) - GoldFxMath.Intensity(100);
-        float step2 = GoldFxMath.Intensity(2500) - GoldFxMath.Intensity(500);
-        Assert.AreEqual(step1, step2, Tolerance);
+        Assert.AreEqual(coins, GoldFxMath.Profile(GoldFxKind.Gain, amount).Coins);
+    }
+
+    [Test]
+    public void 천_골드는_백_골드보다_코인이_세_배_이상이다()
+    {
+        Assert.GreaterOrEqual(GoldFxMath.Profile(GoldFxKind.Gain, 1000).Coins, GoldFxMath.Profile(GoldFxKind.Gain, 100).Coins * 3);
+    }
+
+    [Test]
+    public void 받기_소리는_금액으로_고른다()
+    {
+        Assert.AreEqual(SfxId.UiClaim, GoldFxMath.ClaimSound(999));
+        Assert.AreEqual(SfxId.UiClaimAll, GoldFxMath.ClaimSound(1000));
     }
 
     [TestCase(-1)]
@@ -61,16 +81,23 @@ public class GoldFxTests
     [Test]
     public void 가장_약할_때의_수치는_기획서_표와_같다()
     {
-        GoldFxProfile gain = GoldFxMath.Profile(GoldFxKind.Gain, GoldFxMath.IntensityMinGold);
-        Assert.AreEqual(6, gain.Coins);
-        Assert.AreEqual(0.85f, gain.CoinScale, Tolerance);
-        Assert.AreEqual(0.05f, gain.SpawnInterval, Tolerance);
-        Assert.AreEqual(2, gain.ArrivalSparks);
-        Assert.AreEqual(1.03f, gain.ChipPunch, Tolerance);
-        Assert.AreEqual(1.06f, gain.FinalPunch, Tolerance);
+        GoldFxProfile gain = GoldFxMath.Profile(GoldFxKind.Gain, GoldFxMath.GainMinGold);
+        Assert.AreEqual(1, gain.Coins);
+        Assert.AreEqual(0.7f, gain.CoinScale, Tolerance);
+        Assert.AreEqual(0.06f, gain.SpawnInterval, Tolerance);
+        Assert.AreEqual(1, gain.ArrivalSparks);
+        Assert.AreEqual(0.5f, gain.ArrivalSparkScale, Tolerance);
+        Assert.AreEqual(50f, gain.SpawnSpread, Tolerance);
+        Assert.AreEqual(0, gain.FinalFragments);
+        Assert.AreEqual(0.7f, gain.FinalRingScale, Tolerance);
+        Assert.AreEqual(0.6f, gain.SoundVolume, Tolerance);
+        Assert.AreEqual(1.01f, gain.ChipPunch, Tolerance);
+        Assert.AreEqual(1.03f, gain.FinalPunch, Tolerance);
 
-        GoldFxProfile spend = GoldFxMath.Profile(GoldFxKind.Spend, GoldFxMath.IntensityMinGold);
+        GoldFxProfile spend = GoldFxMath.Profile(GoldFxKind.Spend, GoldFxMath.SpendMinGold);
         Assert.AreEqual(5, spend.Coins);
+        Assert.AreEqual(0.85f, spend.CoinScale, Tolerance);
+        Assert.AreEqual(0.05f, spend.SpawnInterval, Tolerance);
         Assert.AreEqual(0.98f, spend.ChipNudge, Tolerance);
         Assert.AreEqual(6, spend.BurstFragments);
         Assert.AreEqual(0.9f, spend.BurstRingScale, Tolerance);
@@ -79,16 +106,23 @@ public class GoldFxTests
     [Test]
     public void 가장_강할_때의_수치는_기획서_표와_같다()
     {
-        GoldFxProfile gain = GoldFxMath.Profile(GoldFxKind.Gain, GoldFxMath.IntensityMaxGold);
-        Assert.AreEqual(16, gain.Coins);
-        Assert.AreEqual(1.2f, gain.CoinScale, Tolerance);
-        Assert.AreEqual(0.035f, gain.SpawnInterval, Tolerance);
-        Assert.AreEqual(5, gain.ArrivalSparks);
-        Assert.AreEqual(1.08f, gain.ChipPunch, Tolerance);
-        Assert.AreEqual(1.16f, gain.FinalPunch, Tolerance);
+        GoldFxProfile gain = GoldFxMath.Profile(GoldFxKind.Gain, GoldFxMath.GainMaxGold);
+        Assert.AreEqual(40, gain.Coins);
+        Assert.AreEqual(1.4f, gain.CoinScale, Tolerance);
+        Assert.AreEqual(0.03f, gain.SpawnInterval, Tolerance);
+        Assert.AreEqual(7, gain.ArrivalSparks);
+        Assert.AreEqual(1.6f, gain.ArrivalSparkScale, Tolerance);
+        Assert.AreEqual(150f, gain.SpawnSpread, Tolerance);
+        Assert.AreEqual(18, gain.FinalFragments);
+        Assert.AreEqual(2f, gain.FinalRingScale, Tolerance);
+        Assert.AreEqual(1.2f, gain.SoundVolume, Tolerance);
+        Assert.AreEqual(1.1f, gain.ChipPunch, Tolerance);
+        Assert.AreEqual(1.28f, gain.FinalPunch, Tolerance);
 
-        GoldFxProfile spend = GoldFxMath.Profile(GoldFxKind.Spend, GoldFxMath.IntensityMaxGold);
+        GoldFxProfile spend = GoldFxMath.Profile(GoldFxKind.Spend, GoldFxMath.SpendMaxGold);
         Assert.AreEqual(10, spend.Coins);
+        Assert.AreEqual(1.2f, spend.CoinScale, Tolerance);
+        Assert.AreEqual(0.035f, spend.SpawnInterval, Tolerance);
         Assert.AreEqual(0.94f, spend.ChipNudge, Tolerance);
         Assert.AreEqual(14, spend.BurstFragments);
         Assert.AreEqual(1.4f, spend.BurstRingScale, Tolerance);

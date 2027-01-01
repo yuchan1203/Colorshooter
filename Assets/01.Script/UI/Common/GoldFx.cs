@@ -8,10 +8,10 @@ using UnityEngine;
 // 예약이 없는 골드 변화(스테이지 정산, 진행 초기화 등)는 지금처럼 숫자만 굴러 올라간다. 연출을 못 틀어도 숫자는 늘 맞다.
 public static class GoldFx
 {
-    // 소리를 붙이는 자리. GoldFxLayer가 구독해 코인 소리를 낸다.
-    public static event Action CoinSpawned;             // 얻을 때 코인이 버튼에서 생길 때
-    public static event Action CoinDeparted;            // 쓸 때 코인이 칩에서 출발할 때
-    public static event Action<GoldFxKind> CoinArrived; // 코인이 도착할 때(얻을 때는 칩, 쓸 때는 버튼)
+    // 소리를 붙이는 자리. GoldFxLayer가 구독해 코인 소리를 낸다. float은 소리 크기 배율이다.
+    public static event Action<float> CoinSpawned;             // 얻을 때 코인이 버튼에서 생길 때
+    public static event Action CoinDeparted;                   // 쓸 때 코인이 칩에서 출발할 때
+    public static event Action<GoldFxKind, float> CoinArrived; // 코인이 도착할 때(얻을 때는 칩, 쓸 때는 버튼)
 
     private static GoldFxLayer _layer;
     private static bool _reserved;
@@ -107,7 +107,7 @@ public static class GoldFx
         _layer.Display.RollToWallet();
     }
 
-    public static void RaiseSpawned() => CoinSpawned?.Invoke();
+    public static void RaiseSpawned(float volume) => CoinSpawned?.Invoke(volume);
     public static void RaiseDeparted() => CoinDeparted?.Invoke();
-    public static void RaiseArrived(GoldFxKind kind) => CoinArrived?.Invoke(kind);
+    public static void RaiseArrived(GoldFxKind kind, float volume) => CoinArrived?.Invoke(kind, volume);
 }

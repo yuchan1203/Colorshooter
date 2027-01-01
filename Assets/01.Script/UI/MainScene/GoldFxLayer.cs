@@ -16,6 +16,7 @@ public class GoldFxLayer : MaskableGraphic
     private const int DotSegments = 10;
     private const int RingSegments = 40;
     private const float TrailInterval = 0.03f;
+    private const float FinalBurstRadius = 60f;   // 마지막 코인이 칩에서 터뜨리는 조각의 기준 반지름
 
     // 버튼·칩처럼 연출이 가리키는 자리. 누른 순간 붙잡아 두면 버튼이 사라지거나 MAX 판으로 바뀌어도 그 자리에서 연출한다.
     public struct Spot
@@ -107,25 +108,25 @@ public class GoldFxLayer : MaskableGraphic
         GoldFx.CoinArrived += OnCoinArrived;
     }
 
-    // 코인 소리(GameDesign 8.12). 한 번에 6~16개가 잇따라 오므로 소리가 짧고, 도착음은 이어질수록 음이 올라간다.
+    // 코인 소리(GameDesign 8.12). 한 번에 많으면 40개가 잇따라 오므로 소리가 짧고, 도착음은 이어질수록 음이 올라간다.
     // 쓸 때 코인이 구매 버튼에 닿는 소리는 내지 않는다(구매 소리가 따로 있다).
     private const float ArriveStreakGap = 0.25f;
-    private const float ArrivePitchStep = 0.04f;
-    private const int ArrivePitchSteps = 12;
+    private const float ArrivePitchStep = 0.025f;
+    private const int ArrivePitchSteps = 24;
     private float _lastArrive = -10f;
     private int _arriveStreak;
 
-    private static void OnCoinSpawned() => UiAudio.Play(SfxId.UiCoinSpawn);
+    private static void OnCoinSpawned(float volume) => UiAudio.Play(SfxId.UiCoinSpawn, 1f, volume);
 
     private static void OnCoinDeparted() => UiAudio.Play(SfxId.UiCoinDepart);
 
-    private void OnCoinArrived(GoldFxKind kind)
+    private void OnCoinArrived(GoldFxKind kind, float volume)
     {
         if (kind != GoldFxKind.Gain) return;
         float now = Time.unscaledTime;
         _arriveStreak = now - _lastArrive > ArriveStreakGap ? 0 : Mathf.Min(_arriveStreak + 1, ArrivePitchSteps);
         _lastArrive = now;
-        UiAudio.Play(SfxId.UiCoinArrive, 1f + _arriveStreak * ArrivePitchStep);
+        UiAudio.Play(SfxId.UiCoinArrive, 1f + _arriveStreak * ArrivePitchStep, volume);
     }
 
     protected override void OnDisable()
@@ -198,7 +199,7 @@ public class GoldFxLayer : MaskableGraphic
                 + UnityEngine.Random.Range(-GoldFxMath.BendJitter, GoldFxMath.BendJitter);
             if (gain)
             {
-                float reach = Mathf.Min(spot.Size.x * 0.35f, 90f);
+                float reach = Mathf.Min(spot.Size.x * 0.35f, profile.SpawnSpread);
                 coin.Origin = spot.Center + new Vector2(UnityEngine.Random.Range(-reach, reach), spot.Size.y * 0.5f);
                 coin.Start = coin.Origin + new Vector2(UnityEngine.Random.Range(-14f, 14f), GoldFxMath.PopRise);
                 coin.End = chip;
@@ -259,7 +260,7 @@ public class GoldFxLayer : MaskableGraphic
             if (!coin.Started)
             {
                 coin.Started = true;
-                if (gain) GoldFx.RaiseSpawned();
+                if (gain) GoldFx.RaiseSpawned(coin.Effect.Profile.SoundVolume);
                 else
                 {
                     _display.AddShown(-coin.Share);
@@ -337,7 +338,11 @@ public class GoldFxLayer : MaskableGraphic
             float r = GoldFxMath.CoinRadius * profile.ArrivalSparkScale;
             Spawn(ParticleKind.Flash, coin.End, Vector2.zero, 0f, 0.16f, r * 0.7f, r * 1.5f, new Color(1f, 1f, 1f, 0.5f), false);
             for (int i = 0; i < profile.ArrivalSparks; i++) SpawnSpark(coin.End, r * 0.2f, 180f, 360f, i % 2 == 0 ? light : Color.white);
-            if (last) Spawn(ParticleKind.Ring, coin.End, Vector2.zero, 0f, 0.38f, r * 0.8f, r * 2.4f, edge, false);
+            if (last)
+            {
+                Spawn(ParticleKind.Ring, coin.End, Vector2.zero, 0f, 0.38f, r * 0.8f, r * 2.4f * profile.FinalRingScale, edge, false);
+                SpawnFragments(coin.End, FinalBurstRadius, profile.FinalFragments);
+            }
         }
         else
         {
@@ -346,7 +351,7 @@ public class GoldFxLayer : MaskableGraphic
             if (last) SpendBurst(effect);
         }
 
-        GoldFx.RaiseArrived(effect.Kind);
+        GoldFx.RaiseArrived(effect.Kind, profile.SoundVolume);
         effect.Remaining--;
         if (effect.Remaining == 0) Finish(effect);
     }
@@ -357,14 +362,21 @@ public class GoldFxLayer : MaskableGraphic
         GoldFxProfile profile = effect.Profile;
         Vector2 position = effect.Spot.Center;
         float r = Mathf.Max(effect.Spot.Size.y * 0.5f, 40f);
-        Palette(out Color fill, out Color edge);
+        Palette(out Color fill, out Color _);
 
         Spawn(ParticleKind.Flash, position, Vector2.zero, 0f, 0.2f, r * 0.6f, r * 1.2f * profile.BurstRingScale, new Color(1f, 1f, 1f, 0.55f), false);
         Spawn(ParticleKind.Ring, position, Vector2.zero, 0f, 0.45f, r * 0.5f, r * 1.6f * profile.BurstRingScale, fill, false);
 
-        for (int i = 0; i < profile.BurstFragments; i++)
+        SpawnFragments(position, r, profile.BurstFragments);
+    }
+
+    // 사방으로 고르게 튀는 둥근 조각. r은 터지는 자리의 반지름이다.
+    private void SpawnFragments(Vector2 position, float r, int count)
+    {
+        Palette(out Color fill, out Color edge);
+        for (int i = 0; i < count; i++)
         {
-            float angle = (i + UnityEngine.Random.Range(-0.35f, 0.35f)) / profile.BurstFragments * Mathf.PI * 2f;
+            float angle = (i + UnityEngine.Random.Range(-0.35f, 0.35f)) / count * Mathf.PI * 2f;
             Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             float size = r * UnityEngine.Random.Range(0.1f, 0.17f);
             Color tint = Color.Lerp(i % 3 == 0 ? edge : fill, Color.white, UnityEngine.Random.Range(0f, 0.3f));
