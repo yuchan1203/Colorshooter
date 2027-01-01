@@ -3,7 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 업그레이드 팝업(GameDesign 8.10): 항목마다 카드 한 줄(아이콘, 이름, 강화 횟수 칸, 지금 값, 동전 + 비용 버튼).
+// 업그레이드 팝업(GameDesign 8.10): 항목마다 카드 하나를 두 열로 늘어놓는다.
+// 카드는 위에서부터 아이콘 옆에 이름·지금 값, 강화 횟수 칸(한 줄에 다섯), 동전 + 비용 버튼이다.
 // 강화 횟수 칸은 최대 레벨만큼 있고 지금 레벨만큼 차 있다. 레벨 숫자는 따로 쓰지 않는다.
 // 카드는 처음 열 때 코드로 만들고, 열 때마다 보이는 항목(클리어 수 조건)을 다시 골라 늘어놓는다.
 // 버튼을 누르면 확인 없이 바로 산다. 골드가 모자라면 버튼이 흐려지고, 최대 레벨이면 버튼 자리에 MAX를 보인다.
@@ -12,23 +13,28 @@ using UnityEngine.UI;
 // (RaisesGold, 올리고 내리는 일은 PopupManager), 사면 그 숫자가 줄어든다.
 public class UpgradePopup : ListPopup
 {
-    private const float RowHeight = 150f;
-    private const float RowGap = 10f;
-    private const float IconBoxSize = 104f;
-    private const float IconSize = 64f;
-    private const float TextLeft = 148f;
-    private const float TextWidth = 392f;
-    private static readonly Vector2 ButtonSize = new Vector2(200f, 90f);
-    private const float ButtonLeft = 556f;
+    private const int Columns = 2;
+    private static readonly Vector2 CardSize = new Vector2(385f, 276f);   // 두 장과 간격이 목록 폭(780)을 채운다
+    private const float CardGap = 10f;
+    private const float Inset = 22f;          // 카드 왼쪽 끝에서 내용까지
+    private const float IconBoxSize = 86f;
+    private const float IconSize = 54f;
+    private const float TextLeft = Inset + IconBoxSize + 14f;
+    private static readonly float TextWidth = CardSize.x - TextLeft - Inset;
+    private static readonly Vector2 ButtonSize = new Vector2(CardSize.x - Inset * 2f, 76f);
     private const float CoinSize = 40f;
+    private const float CoinGap = 12f;
 
-    // 카드 가운데 세 줄의 세로 자리(두께를 뺀 몸 가운데 기준)
-    private const float TitleY = 37f;
-    private const float CellsY = -1f;
-    private const float ValueY = -33f;
+    // 카드 안 세로 자리(카드 가운데 기준)
+    private const float IconY = 77f;
+    private const float TitleY = 97f;
+    private const float ValueY = 54f;
+    private const float CellsY = 5f;
+    private const float ButtonY = -64f;
 
-    // 강화 횟수 칸. 가장 많은 10칸이 글자 폭(TextWidth) 안에 들어가는 크기를 모든 항목이 함께 쓴다.
-    private static readonly Vector2 CellSize = new Vector2(30f, 18f);
+    // 강화 횟수 칸. 한 줄에 다섯 칸씩 가운데로 모으고, 넘으면 두 줄이 된다.
+    private const int CellsPerLine = 5;
+    private static readonly Vector2 CellSize = new Vector2(40f, 18f);
     private const float CellGap = 8f;
     private const float CellRadius = 8f;
 
@@ -158,43 +164,45 @@ public class UpgradePopup : ListPopup
         _refundCoin.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + nameWidth + slot * 0.5f + 6f, label.margin.w * 0.5f);
     }
 
-    // 목록 줄 판(흰 바탕, 연한 윤곽) 위 왼쪽에 아이콘 판, 가운데 이름·값, 오른쪽에 구매 버튼 또는 MAX 판.
-    // 글자와 버튼은 두께를 뺀 몸 가운데를 기준으로 둔다(lift).
+    // 목록 줄 판(흰 바탕, 연한 윤곽) 위에 아이콘 판과 이름·값, 가운데 강화 횟수 칸, 아래에 구매 버튼 또는 MAX 판.
     private CardView BuildCard(UpgradeDefinition definition, TMP_FontAsset font)
     {
         UIPalette palette = GameAssets.UIPalette;
         UIRoleColors paper = palette.Get(UIRole.Paper);
         CardView card = new CardView { Definition = definition };
 
-        card.Rect = NewRow("Card_" + definition.Type, RowHeight, out JellyBoxGraphic background);
-        float lift = background.Depth * 0.5f;
+        card.Rect = NewRow("Card_" + definition.Type, CardSize.y, out _);
+        card.Rect.anchorMin = card.Rect.anchorMax = new Vector2(0f, 1f);
+        card.Rect.pivot = new Vector2(0f, 1f);
+        card.Rect.sizeDelta = CardSize;
 
         // 아이콘: 메뉴 색 판에 흰 아이콘(메인 화면 메뉴 슬라임과 같은 색)
         JellyBoxGraphic iconBox = JellyStyle.Box(card.Rect, "IconBox", UIRole.Menu);
         iconBox.raycastTarget = false;
-        PlaceLeft(iconBox.rectTransform, new Vector2(24f, lift), Vector2.one * IconBoxSize);
+        PlaceLeft(iconBox.rectTransform, new Vector2(Inset, IconY), Vector2.one * IconBoxSize);
         IconGraphic icon = MapUi.New<IconGraphic>("Icon", iconBox.rectTransform);
         icon.IconShape = IconOf(definition.Type);
         icon.color = palette.Get(UIRole.Menu).Text;
         icon.raycastTarget = false;
         MapUi.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, iconBox.Depth * 0.5f), Vector2.one * IconSize);
 
-        // 가운데: 이름, 강화 횟수 칸, 지금 값
-        card.Title = Text(card.Rect, "Title", font, UiText.Body, paper.Text, new Vector2(TextLeft, TitleY + lift));
+        // 아이콘 오른쪽에 이름과 지금 값, 그 아래 강화 횟수 칸
+        card.Title = Text(card.Rect, "Title", font, UiText.Body, paper.Text, new Vector2(TextLeft, TitleY));
         card.Title.enableAutoSizing = true;
         card.Title.fontSizeMin = 28f;
         card.Title.fontSizeMax = UiText.Body;
         card.Title.text = definition.Name;
-        card.Cells = BuildCells(card.Rect, definition.MaxLevel, CellsY + lift);
-        card.Value = Text(card.Rect, "Value", font, UiText.Small, paper.Text, new Vector2(TextLeft, ValueY + lift));
+        card.Cells = BuildCells(card.Rect, definition.MaxLevel, CellsY);
+        card.Value = Text(card.Rect, "Value", font, UiText.Small, paper.Text, new Vector2(TextLeft, ValueY));
 
-        BuildBuyButton(card, font, lift);
-        card.MaxBox = BuildMaxBox(card.Rect, font, lift);
+        BuildBuyButton(card, font);
+        card.MaxBox = BuildMaxBox(card.Rect, font);
         return card;
     }
 
     private static JellyBoxGraphic[] BuildCells(RectTransform parent, int count, float y)
     {
+        int lines = (count + CellsPerLine - 1) / CellsPerLine;
         JellyBoxGraphic[] cells = new JellyBoxGraphic[count];
         for (int i = 0; i < count; i++)
         {
@@ -203,17 +211,22 @@ public class UpgradePopup : ListPopup
             cell.Highlight = false;
             cell.Radius = CellRadius;
             cell.raycastTarget = false;
-            PlaceLeft(cell.rectTransform, new Vector2(TextLeft + i * (CellSize.x + CellGap), y), CellSize);
+
+            int line = i / CellsPerLine;
+            int inLine = Mathf.Min(CellsPerLine, count - line * CellsPerLine);
+            float x = (i % CellsPerLine - (inLine - 1) * 0.5f) * (CellSize.x + CellGap);
+            float lineY = ((lines - 1) * 0.5f - line) * (CellSize.y + CellGap);
+            MapUi.Place(cell.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, y + lineY), CellSize);
             cells[i] = cell;
         }
         return cells;
     }
 
     // 동전 + 다음 레벨 비용. 살 수 있으면 주 행동 색, 골드가 모자라면 잠긴 색으로 흐려지고 누를 수 없다.
-    private void BuildBuyButton(CardView card, TMP_FontAsset font, float lift)
+    private void BuildBuyButton(CardView card, TMP_FontAsset font)
     {
         JellyBoxGraphic box = JellyStyle.Box(card.Rect, "BuyButton", UIRole.Primary);
-        PlaceLeft(box.rectTransform, new Vector2(ButtonLeft, lift), ButtonSize);
+        PlaceLeft(box.rectTransform, new Vector2(Inset, ButtonY), ButtonSize);
 
         // 두께를 뺀 몸 자리. 누르면 JellyPress가 함께 내린다.
         RectTransform content = MapUi.NewRect("Content", box.rectTransform);
@@ -223,10 +236,10 @@ public class UpgradePopup : ListPopup
         card.BuyCoin = MapUi.New<IconGraphic>("Coin", content);
         card.BuyCoin.IconShape = IconGraphic.Shape.Coin;
         card.BuyCoin.raycastTarget = false;
-        MapUi.Place(card.BuyCoin.rectTransform, new Vector2(0f, 0.5f), new Vector2(22f + CoinSize * 0.5f, 0f), Vector2.one * CoinSize);
+        MapUi.Place(card.BuyCoin.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * CoinSize);
 
         card.Cost = JellyStyle.CreateText(content, "Cost", string.Empty, font, UiText.Small, Color.white,
-            new Vector2(0.5f, 0.5f), new Vector2(CoinSize * 0.5f + 6f, 0f), new Vector2(ButtonSize.x - CoinSize - 40f, ButtonSize.y));
+            new Vector2(0.5f, 0.5f), new Vector2((CoinSize + CoinGap) * 0.5f, 0f), new Vector2(ButtonSize.x - CoinSize - 40f, ButtonSize.y));
 
         Button button = box.gameObject.AddComponent<Button>();
         UpgradeType type = card.Definition.Type;
@@ -237,11 +250,11 @@ public class UpgradePopup : ListPopup
     }
 
     // 최대 레벨: 보상 색 판에 MAX. 버튼이 아니라 누를 수 없다.
-    private static GameObject BuildMaxBox(RectTransform parent, TMP_FontAsset font, float lift)
+    private static GameObject BuildMaxBox(RectTransform parent, TMP_FontAsset font)
     {
         JellyBoxGraphic box = JellyStyle.Box(parent, "MaxBox", UIRole.Reward);
         box.raycastTarget = false;
-        PlaceLeft(box.rectTransform, new Vector2(ButtonLeft, lift), ButtonSize);
+        PlaceLeft(box.rectTransform, new Vector2(Inset, ButtonY), ButtonSize);
 
         TMP_Text label = JellyStyle.CreateText(box.rectTransform, "Label", "MAX", font, UiText.Body, Color.white,
             new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
@@ -264,7 +277,7 @@ public class UpgradePopup : ListPopup
         if (UpgradeShop.TryBuy(type)) UiAudio.Play(SfxId.UiUpgrade);
     }
 
-    // 표 순서대로, 지금 보이는 항목만 위에서부터 늘어놓는다.
+    // 표 순서대로, 지금 보이는 항목만 위에서부터 왼쪽, 오른쪽 차례로 늘어놓는다.
     private void Arrange()
     {
         int shown = 0;
@@ -274,13 +287,14 @@ public class UpgradePopup : ListPopup
             card.Rect.gameObject.SetActive(visible);
             if (!visible) continue;
 
-            card.Rect.anchoredPosition = new Vector2(0f, -shown * (RowHeight + RowGap));
+            card.Rect.anchoredPosition = new Vector2(shown % Columns * (CardSize.x + CardGap), -(shown / Columns) * (CardSize.y + CardGap));
             shown++;
         }
 
-        float top = shown * (RowHeight + RowGap) + RefundGap;
+        int lines = (shown + Columns - 1) / Columns;
+        float top = lines * (CardSize.y + CardGap) + RefundGap;
         _refundRow.anchoredPosition = new Vector2(0f, -top);
-        SetContentHeight(top + RefundHeight + RowGap);
+        SetContentHeight(top + RefundHeight + CardGap);
     }
 
     private void Refresh()
@@ -312,6 +326,9 @@ public class UpgradePopup : ListPopup
         if (maxed) return;
 
         card.Cost.text = definition.CostAt(level).ToString("N0");
+        // 동전과 금액을 한 묶음으로 버튼 가운데에 둔다.
+        float costWidth = card.Cost.GetPreferredValues(card.Cost.text).x;
+        card.BuyCoin.rectTransform.anchoredPosition = new Vector2(-(costWidth + CoinGap) * 0.5f, 0f);
         bool canBuy = UpgradeShop.CanBuy(type);
         card.BuyButton.interactable = canBuy;
         if (canBuy)
