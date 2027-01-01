@@ -28,6 +28,14 @@ public class EnemyBullet : MonoBehaviour
         }
     }
 
+    public static void Fire(GameObject prefab, ColorType color, Vector2 velocity, Vector2 origin, HitMode hitMode)
+    {
+        if (prefab == null) return;
+
+        GameObject bulletObj = Instantiate(prefab, origin, Quaternion.identity);
+        if (bulletObj.TryGetComponent<EnemyBullet>(out var bullet)) bullet.Init(color, velocity, hitMode);
+    }
+
     [SerializeField] private int _damage = 1;
     [SerializeField] private float _lifeTime = 10f;
 

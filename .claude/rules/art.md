@@ -22,7 +22,7 @@ paths:
 - 줄마다 맞은 무늬(`Hit`, `> <`)와 깜빡임 무늬(`Blink`, 없으면 깜빡이지 않음)를 둔다. `Enemy`가 색이 바뀌거나 헛탄을 맞을 때 `Look.Hit()`을 부른다.
 - 흡수형·먹보는 입을 무늬에 그리지 않고 부품 `Mouth`(벌린 입)·`MouthShut`(다문 입)으로 둔다. 게임에서는 `AbsorberEnemy`가 둘을 켜고 끄고, 도감(`CodexPicture`)과 안내 카드(`IntroCardView`)는 `AbsorberEnemy.MouthPart(종류, 색)`로 색에 맞는 입을 골라 무늬 위에 그린다. 먹보는 흡수형의 몸통·무늬를 함께 쓰고 입만 `Glutton` 폴더에 따로 있다.
 - 보스는 종류가 하나(`EnemyKind.Boss`)라 보스 종류(`BossType`)마다 `ForBoss`를 켠 줄을 따로 둔다. `EnemyArtSet.FindBoss(종류)`가 찾고(없으면 `ForBoss`가 꺼진 기본 보스 줄), 보스는 `Configure`에서 `Look.Restyle`로 그 줄로 바꾼다. 보스 종류마다의 움직임·껍질 반응은 `Enemy/Boss`의 `BossPattern` 자식 클래스가 맡는다(`BossPattern.Create`에 한 줄). 보스 줄도 껍질 고리(`Ring1~3`)·별빛(`Spark`) 부품을 가져야 한다. 도감 보스 쪽은 `CodexPage.BossType`으로 그림을 고른다(시트의 보스 종류와 같아야 하고 `CodexTests`가 본다). 보스 패턴이 프리팹을 내야 하면(대왕 애벌레가 떨어뜨리는 애벌레) 보스 프리팹의 직렬화 필드(`BossEnemy._dropPrefab`)에 연결한다. 보스 줄 그림은 종류 그림을 `Boss` 폴더에 `Enemy_Boss_{종류}_{부품}`으로 복사해 쓴다(부품 파일 경로가 `Boss` 폴더 기준이다).
-- 종류별 장식은 줄의 `Parts`(이름·자리·정렬 순서)에 둔다. `AutoAttach`인 것(포신·줄무늬·고리·뿔)은 `EnemyLook`이 바로 붙여 `Look.Part(이름)`으로 찾고, 상태에 따라 만드는 것(보스 고리 `Ring1~3`·별빛 `Spark`, 분열 반쪽, 점선 `Dash`)은 적 클래스가 `Look.NewPart(이름)`로 만든다. 상태가 필요한 동작(포신 조준, 줄무늬 번쩍임, 껍질 고리 수)은 해당 적 클래스가 맡고, 모양 변형은 `Enemy.ShapeScale`·`Pulse`로 크기에 더한다.
+- 종류별 장식은 줄의 `Parts`(이름·자리·정렬 순서)에 둔다. `AutoAttach`인 것(포신·줄무늬·고리·뿔)은 `EnemyLook`이 바로 붙여 `Look.Part(이름)`으로 찾고, 상태에 따라 만드는 것(보스 고리 `Ring1~3`·별빛 `Spark`, 분열 반쪽, 점선 `Dash`)은 적 클래스(보스 고리·별빛은 `BossShellRings`)가 `Look.NewPart(이름)`로 만든다. 상태가 필요한 동작(포신 조준, 줄무늬 번쩍임, 껍질 고리 수)은 해당 적 클래스가 맡고, 모양 변형은 `Enemy.ShapeScale`·`Pulse`로 크기에 더한다.
 
 ## SVG 가져오기
 - 그림 원본은 `04.Image/Enemies`의 SVG다. 적 종류마다 하위 폴더(`Normal`, `Boss` 등, 파일 이름 `Enemy_{종류}_{부품}`)에 두고, 종류가 없는 그림(대시, 그림자)은 `Common`에 둔다. 에디터 내장 SVG 가져오기(패키지 없음)로 텍스처 스프라이트로 가져온다: `svgType` 1(TexturedSprite), `useSVGPixelsPerUnit` 켬, `svgPixelsPerUnit` 94(viewBox 94 = 1유닛), 뷰포트 유지, `textureSize`는 1유닛 256px 기준으로 큰 적(엘리트·보스)은 화면 크기만큼 키운다(그림자 128), `sampleCount` 4.
@@ -37,7 +37,7 @@ paths:
 - 색이 바뀌는 부분(통, 띠, 포구 빛, 섬광)은 흰 그림에 색을 곱한다. 피격 번쩍임은 `SpriteRenderer.color`를 1보다 크게 줘서 밝힌다. `PlayerColor`는 마지막으로 쏜 색만 들고 그림은 칠하지 않는다. `FirePoint`는 실행 때 포구 아래로 옮겨진다.
 
 ## 배경 (GameDesign 7.2)
-- GameScene `Background`의 `StageBackground`가 `04.Image/Resources/Backgrounds/Act{막}_{Far|Road|Near|Fast}`를 막마다 불러 정렬 레이어 `Background`(Default 아래)에 타일로 깔고 실제 시간으로 흘린다. 흐름 속도는 `StageManager.State`와 `Enemy.All`의 보스로 정하므로 `StageManager`는 배경을 모른다.
+- GameScene `Background`의 `StageBackground`가 `04.Image/Resources/Backgrounds/Act{막}_{Far|Road|Near|Fast}`를 막마다 불러 정렬 레이어 `Background`(Default 아래)에 타일로 깔고 실제 시간으로 흘린다. 흐름 속도는 `StageManager.State`와 `EnemyRegistry.All`의 보스로 정하므로 `StageManager`는 배경을 모른다.
 - 막 수는 `CampaignProgress.TotalActs`에서 나오고, 그림은 `Act1`~`Act5`(`StageBackground.ArtActCount`)뿐이라 6막부터는 `ArtActFor`가 처음 막 그림부터 되풀이한다. 막이 늘면 새 막의 그림을 만들고 `ArtActCount`를 늘린다(지도 땅색의 다섯 테마도 같은 방식으로 되풀이되며 `StageMapScenery.ThemeKeys`에 지역을 더한다).
 - 타일 줄 수(위아래)와 열 수(옆)는 `StageBackground.Layout`이 카메라가 보는 범위(`PlayfieldCamera.VisibleBottom`과 카메라 크기)로 정한다. 키 큰 화면은 게임 영역 아래로 더 보이므로 줄 수를 고정하면 아래가 빈다. 확인은 Game 뷰 해상도를 1080×2500처럼 길쭉하게 바꿔 본다(`ui.md` 시험).
 - 큰 텍스처라 메모리를 줄이려고 SVG 원본(`04.Image/BackgroundSource~`, 1080×1950, 195px = 1유닛)을 PNG로 구워 압축한다. 원본을 고치면 크롬 헤드리스(`--headless=new --window-size=1080,1950 --default-background-color=00000000 --screenshot`)로 다시 굽는다.

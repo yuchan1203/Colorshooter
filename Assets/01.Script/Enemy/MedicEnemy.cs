@@ -36,7 +36,7 @@ public class MedicEnemy : NormalEnemy
         Enemy best = null;
         float bestDistance = _healRadius * _healRadius;
 
-        foreach (Enemy enemy in All)
+        foreach (Enemy enemy in EnemyRegistry.All)
         {
             if (enemy == this || enemy is MedicEnemy || enemy.IsBoss) continue;
             if (enemy.CurrentColor == ColorType.White) continue;

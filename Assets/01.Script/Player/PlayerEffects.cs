@@ -266,12 +266,12 @@ public class PlayerEffects : MonoBehaviour
     private string RemoveColors(ItemDefinition item, int amount)
     {
         List<ColorType> present = new List<ColorType>();
-        foreach (Enemy enemy in Enemy.All) present.Add(enemy.CurrentColor);
+        foreach (Enemy enemy in EnemyRegistry.All) present.Add(enemy.CurrentColor);
         List<ColorType> colors = ItemEffectRules.PickColors(present, amount, n => UnityEngine.Random.Range(0, n));
 
         ColorType mask = ColorType.None;
         foreach (ColorType color in colors) mask |= color;
-        for (int i = Enemy.All.Count - 1; i >= 0; i--) Enemy.All[i].ApplyBomb(mask);
+        for (int i = EnemyRegistry.All.Count - 1; i >= 0; i--) EnemyRegistry.All[i].ApplyBomb(mask);
         return $"{item.Name}! {ItemEffectRules.ColorNames(colors)} 제거";
     }
 }

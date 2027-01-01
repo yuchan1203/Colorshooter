@@ -96,7 +96,7 @@ public class ControlGuide : MonoBehaviour
     private void UpdatePress()
     {
         Enemy lowest = null;
-        foreach (Enemy enemy in Enemy.All)
+        foreach (Enemy enemy in EnemyRegistry.All)
         {
             if (enemy == null || enemy.transform.position.y > PlayfieldCamera.FieldTop) continue;
             if (lowest == null || enemy.transform.position.y < lowest.transform.position.y) lowest = enemy;

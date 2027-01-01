@@ -74,7 +74,7 @@ public class FirstEncounter : MonoBehaviour
         if (_watch.Count > 0)
         {
             float top = PlayfieldCamera.FieldTop - EnterMargin;
-            foreach (Enemy enemy in Enemy.All)
+            foreach (Enemy enemy in EnemyRegistry.All)
             {
                 if (enemy == null || enemy.transform.position.y > top) continue;
                 if (!_watch.TryGetValue(enemy.Kind, out string name)) continue;

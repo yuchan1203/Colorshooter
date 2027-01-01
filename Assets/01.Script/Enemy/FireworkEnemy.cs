@@ -35,7 +35,7 @@ public class FireworkEnemy : NormalEnemy
         Juice.Sfx(SfxId.Firework);
 
         float radius = _blastRadius;
-        foreach (Enemy other in new List<Enemy>(All))
+        foreach (Enemy other in new List<Enemy>(EnemyRegistry.All))
         {
             if (other == null || other == this || !other.IsInPlay) continue;
             if (Vector2.Distance(center, other.transform.position) > radius) continue;

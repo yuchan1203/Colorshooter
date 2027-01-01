@@ -196,7 +196,7 @@ public sealed class StagePacing
     {
         int count = 0;
         float lowest = float.MaxValue;
-        IReadOnlyList<Enemy> enemies = Enemy.All;
+        IReadOnlyList<Enemy> enemies = EnemyRegistry.All;
         for (int i = 0; i < enemies.Count; i++)
         {
             float y = enemies[i].transform.position.y;

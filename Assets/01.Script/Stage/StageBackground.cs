@@ -190,7 +190,7 @@ public class StageBackground : MonoBehaviour
 
     private static bool BossPresent()
     {
-        IReadOnlyList<Enemy> enemies = Enemy.All;
+        IReadOnlyList<Enemy> enemies = EnemyRegistry.All;
         for (int i = 0; i < enemies.Count; i++)
         {
             if (enemies[i] != null && enemies[i].IsBoss) return true;

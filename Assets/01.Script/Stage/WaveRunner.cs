@@ -43,7 +43,7 @@ public sealed class WaveRunner
             start = end;
         }
 
-        yield return new WaitUntil(() => !Enemy.AnyInPlay());
+        yield return new WaitUntil(() => !EnemyRegistry.AnyInPlay());
     }
 
     private IEnumerator RunWave(WaveData wave, bool lastGroup, Action done)

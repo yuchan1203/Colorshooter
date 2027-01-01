@@ -38,7 +38,7 @@ public class HudOcclusion : MonoBehaviour
         if (_worldCamera == null) return;
 
         float step = FadeSpeed * Time.unscaledDeltaTime;
-        bool anyThreat = Enemy.All.Count > 0 || EnemyBullet.All.Count > 0;
+        bool anyThreat = EnemyRegistry.All.Count > 0 || EnemyBullet.All.Count > 0;
         foreach (Target target in _targets)
         {
             if (!target.Rect.gameObject.activeInHierarchy) continue;
@@ -64,7 +64,7 @@ public class HudOcclusion : MonoBehaviour
     {
         if (card.width <= 0f || card.height <= 0f) return false;
 
-        IReadOnlyList<Enemy> enemies = Enemy.All;
+        IReadOnlyList<Enemy> enemies = EnemyRegistry.All;
         for (int i = 0; i < enemies.Count; i++)
         {
             if (Overlaps(card, enemies[i].VisualBounds)) return true;

@@ -34,7 +34,7 @@ public class DyeEnemy : NormalEnemy
         ColorType bestPick = ColorType.None;
         float bestDistance = _dyeRadius * _dyeRadius;
 
-        foreach (Enemy enemy in All)
+        foreach (Enemy enemy in EnemyRegistry.All)
         {
             if (enemy == this || enemy is DyeEnemy || enemy.IsBoss || !enemy.IsInPlay) continue;
             if (enemy.CurrentColor == ColorType.White) continue;
