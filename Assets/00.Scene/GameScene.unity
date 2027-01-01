@@ -2929,7 +2929,6 @@ MonoBehaviour:
   _bulletPrefab: {fileID: 8770327233455672874, guid: af46ca9cb97c2424786fbffea6e57525, type: 3}
   _playerColor: {fileID: 1491475986}
   _fireCooldown: 0.15
-  _allowHoldFire: 1
   _combineWindow: 0.04
 --- !u!114 &1491475986
 MonoBehaviour:

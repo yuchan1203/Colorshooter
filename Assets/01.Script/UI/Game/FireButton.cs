@@ -64,6 +64,7 @@ public class FireButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
     {
         foreach (FireButton button in Buttons) button._pointers.Clear();
         Publish();
+        FireInput.DiscardPresses();
     }
 
     private static void Publish()

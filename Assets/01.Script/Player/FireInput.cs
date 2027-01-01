@@ -11,7 +11,7 @@ public static class FireInput
     private static readonly ColorType[] Primaries = { ColorType.Red, ColorType.Green, ColorType.Blue };
 
     private static ColorType _screenHeld;
-    private static bool _screenNewPress;
+    private static ColorType _screenPressed;   // 화면 버튼으로 새로 누른 색. 읽을 때까지 남는다
     // 색마다 마지막으로 눌린 순번(클수록 나중). 키보드와 화면 버튼이 같은 순번을 쓴다.
     private static readonly int[] _pressOrder = new int[3];
     private static int _pressCounter;
@@ -21,24 +21,23 @@ public static class FireInput
     private static void ResetStatics()
     {
         _screenHeld = ColorType.None;
-        _screenNewPress = false;
+        _screenPressed = ColorType.None;
         _pressCounter = 0;
         _keyboardFrame = -1;
         for (int i = 0; i < _pressOrder.Length; i++) _pressOrder[i] = 0;
     }
 
-    // 지금 쏠 색. 혼합탄이 켜져 있으면 누른 색을 모두 섞고, 꺼져 있으면 누른 색 가운데 가장 나중에 누른 것 하나다.
-    public static ColorType Shot
+    // 누르고 있는 색에서 나올 탄 색(물감 통 표시). 실제 발사는 새로 누를 때만 한다(TakePress).
+    public static ColorType Shot => Resolve(Held);
+
+    // 누른 색(mask)에서 쏠 색. 혼합탄이 켜져 있으면 모두 섞고, 꺼져 있으면 가장 나중에 누른 것 하나다.
+    public static ColorType Resolve(ColorType mask)
     {
-        get
-        {
-            ColorType held = Held;
-            if (GameRules.MixedShots) return held;
-            // 색연필·무지개 붓 효과 중에는 허용된 합성탄만 섞고, 허용되지 않은 조합은 기본 규칙대로 한 색만 쏜다(GameDesign 6.2).
-            if (held.BitCount() >= 2 && PlayerEffects.CanMix(held)) return held;
-            StampKeyboardPresses();
-            return PickLatest(held, _pressOrder[0], _pressOrder[1], _pressOrder[2]);
-        }
+        if (GameRules.MixedShots) return mask;
+        // 색연필·무지개 붓 효과 중에는 허용된 합성탄만 섞고, 허용되지 않은 조합은 기본 규칙대로 한 색만 쏜다(GameDesign 6.2).
+        if (mask.BitCount() >= 2 && PlayerEffects.CanMix(mask)) return mask;
+        StampKeyboardPresses();
+        return PickLatest(mask, _pressOrder[0], _pressOrder[1], _pressOrder[2]);
     }
 
     // 누르고 있는 원색(held) 가운데 순번이 가장 큰 것. 순번은 빨강·초록·파랑 순이다. 같으면 앞 색이다.
@@ -89,29 +88,35 @@ public static class FireInput
         }
     }
 
-    // 이번에 새로 누른 색이 있는지. 화면 버튼의 누름 표시는 읽으면 지워진다.
-    public static bool ConsumeNewPress()
+    // 새로 누른 것이 있으면 쏠 색, 없으면 무색. 화면 버튼의 누름은 읽으면 지워진다.
+    // 한 프레임 안에 눌렀다 떼어 지금은 누르고 있지 않은 색도 친다.
+    public static ColorType TakePress()
     {
-        bool screen = _screenNewPress;
-        _screenNewPress = false;
+        ColorType pressed = _screenPressed;
+        _screenPressed = ColorType.None;
 
         Keyboard keyboard = Keyboard.current;
-        bool key = keyboard != null && (keyboard.jKey.wasPressedThisFrame
-                                        || keyboard.kKey.wasPressedThisFrame
-                                        || keyboard.lKey.wasPressedThisFrame);
-        return key || screen;
+        if (keyboard != null)
+        {
+            if (keyboard.jKey.wasPressedThisFrame) pressed |= ColorType.Red;
+            if (keyboard.kKey.wasPressedThisFrame) pressed |= ColorType.Green;
+            if (keyboard.lKey.wasPressedThisFrame) pressed |= ColorType.Blue;
+        }
+        return pressed == ColorType.None ? ColorType.None : Resolve(Held | pressed);
     }
+
+    // 아직 읽지 않은 화면 버튼 누름을 버린다(인트로·일시정지 중에 누른 것이 나중에 나가지 않게).
+    public static void DiscardPresses() => _screenPressed = ColorType.None;
 
     // FireButton이 누르는 손가락이 바뀔 때마다 화면 버튼 전체의 색을 넘긴다.
     public static void SetScreenHeld(ColorType mask)
     {
         ColorType added = mask & ~_screenHeld;
-        if (added != ColorType.None) _screenNewPress = true;
+        _screenPressed |= added;
         for (int i = 0; i < Primaries.Length; i++)
         {
             if (added.Has(Primaries[i])) Stamp(i);
         }
-        if (mask == ColorType.None) _screenNewPress = false;
         _screenHeld = mask;
     }
 }

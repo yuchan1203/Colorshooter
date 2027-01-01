@@ -16,10 +16,6 @@ MonoBehaviour:
   - Key: "\uC6D0\uC0C9"
     Name: "\uC6D0\uC0C9"
     Formula: "\uC801:\uC77C\uBC18:\uBE68\uAC15 <- \uBC84\uD2BC:R = \uD391 ok"
-  - Key: "\uC5F0\uC0AC"
-    Name: "\uAFB9 \uB20C\uB7EC \uC5F0\uC0AC"
-    Formula: "\uAE00:\uAFB9 \uBC84\uD2BC:R = \uD0C4:\uBE68\uAC15 \uD0C4:\uBE68\uAC15
-      \uD0C4:\uBE68\uAC15"
   - Key: "2\uCC28\uC0C9"
     Name: "2\uCC28\uC0C9"
     Formula: "\uC801:\uC77C\uBC18:\uB178\uB791 <- \uD0C4:\uBE68\uAC15 = \uC801:\uC77C\uBC18:\uCD08\uB85D
