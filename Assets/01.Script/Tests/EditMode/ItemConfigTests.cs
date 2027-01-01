@@ -85,7 +85,7 @@ public class ItemConfigTests
         Assert.AreEqual(ItemType.Sneakers, ItemType.RocketShoes.BaseItem());
         Assert.AreEqual(ItemType.ColorPencil, ItemType.RainbowBrush.BaseItem());
         Assert.IsTrue(ItemType.Magnet.Has(ItemEffectKind.Magnet) && ItemType.Compass.Has(ItemEffectKind.MagnetAll));
-        Assert.IsTrue(ItemType.Spring.Has(ItemEffectKind.FireRate) && ItemType.Clockwork.Has(ItemEffectKind.FireRate));
+        Assert.IsTrue(ItemType.Spring.Has(ItemEffectKind.BulletSpeed) && ItemType.Clockwork.Has(ItemEffectKind.BulletSpeed));
         Assert.IsTrue(ItemType.Sneakers.Has(ItemEffectKind.MoveSpeed) && ItemType.RocketShoes.Has(ItemEffectKind.MoveSpeed));
         Assert.IsTrue(ItemType.ColorPencil.Has(ItemEffectKind.Mix) && ItemType.RainbowBrush.Has(ItemEffectKind.MixWhite));
 

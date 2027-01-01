@@ -15,8 +15,8 @@ public class Bullet : MonoBehaviour
     private TrailRenderer _trail;
     private static Material _trailMaterial;
 
-    // 화면 위끝을 넘은 탄은 맞히지 않고(GameDesign 3.3), 꼬리(0.16초 × 15유닛/초)가 화면을 벗어날 만큼 더 간 뒤 지운다.
-    private const float RemoveAboveTop = 3f;
+    // 화면 위끝을 넘은 탄은 맞히지 않고(GameDesign 3.3), 꼬리(0.16초 × 최고 22.5유닛/초)가 화면을 벗어날 만큼 더 간 뒤 지운다.
+    private const float RemoveAboveTop = 4f;
     private Collider2D _collider;
 
     private void Awake()

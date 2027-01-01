@@ -31,7 +31,7 @@ public class PlayerEffects : MonoBehaviour
     private readonly TimedEffect _slow = new TimedEffect("감속 효과 끝", () => GameClock.SlowScale = 1f);
     private readonly TimedEffect _magnet = new TimedEffect("자석 효과 끝");
     private readonly TimedEffect _compass = new TimedEffect("나침반 효과 끝");
-    private readonly TimedEffect _fireRate = new TimedEffect("빠른 발사 끝");
+    private readonly TimedEffect _bulletSpeed = new TimedEffect("빠른 탄 끝");
     private readonly TimedEffect _moveSpeed = new TimedEffect("빠른 이동 끝");
     private TimedEffect[] _timedEffects;
 
@@ -55,8 +55,8 @@ public class PlayerEffects : MonoBehaviour
     // 아이템 끌림 범위 배수(자석 효과 중). 나침반은 배수가 아니라 스테이지 전체라 CompassActive로 따로 본다.
     public static float AttractMultiplier => MagnetActive ? ItemConfig.Instance.MagnetScale : 1f;
 
-    // 발사 간격을 나눌 배수와 이동 속도에 곱할 배수
-    public static float FireRateMultiplier => _current != null && _current._fireRate.Active ? ItemConfig.Instance.FireRateScale : 1f;
+    // 탄 속도와 이동 속도에 곱할 배수
+    public static float BulletSpeedMultiplier => _current != null && _current._bulletSpeed.Active ? ItemConfig.Instance.BulletSpeedScale : 1f;
     public static float MoveSpeedMultiplier => _current != null && _current._moveSpeed.Active ? ItemConfig.Instance.MoveSpeedScale : 1f;
 
     // 이 색을 합성탄으로 쏠 수 있는가: 2차색은 색연필·무지개 붓, 흰색은 무지개 붓만(GameDesign 6.2).
@@ -73,7 +73,7 @@ public class PlayerEffects : MonoBehaviour
     public float SpreadRemaining => _spread.Remaining;
     public float MagnetRemaining => _magnet.Remaining;
     public float CompassRemaining => _compass.Remaining;
-    public float FireRateRemaining => _fireRate.Remaining;
+    public float BulletSpeedRemaining => _bulletSpeed.Remaining;
     public float MoveSpeedRemaining => _moveSpeed.Remaining;
     public bool HasShield => _health != null && _health.HasShield;
 
@@ -88,7 +88,7 @@ public class PlayerEffects : MonoBehaviour
             case ItemEffectKind.Wild: return _wildSource;
             case ItemEffectKind.Magnet: return _magnet.Source;
             case ItemEffectKind.MagnetAll: return _compass.Source;
-            case ItemEffectKind.FireRate: return _fireRate.Source;
+            case ItemEffectKind.BulletSpeed: return _bulletSpeed.Source;
             case ItemEffectKind.MoveSpeed: return _moveSpeed.Source;
             case ItemEffectKind.Mix: return _mixSource;
             default: return (ItemType)(-1);
@@ -106,7 +106,7 @@ public class PlayerEffects : MonoBehaviour
     private void Awake()
     {
         _health = GetComponent<HealthComponent>();
-        _timedEffects = new[] { _safeZone, _spread, _slow, _magnet, _compass, _fireRate, _moveSpeed };
+        _timedEffects = new[] { _safeZone, _spread, _slow, _magnet, _compass, _bulletSpeed, _moveSpeed };
     }
 
     private void OnEnable()
@@ -235,8 +235,8 @@ public class PlayerEffects : MonoBehaviour
             case ItemEffectKind.MagnetAll:
                 Extend(_compass, item.Type, effect.Duration);
                 return null;
-            case ItemEffectKind.FireRate:
-                Extend(_fireRate, item.Type, effect.Duration);
+            case ItemEffectKind.BulletSpeed:
+                Extend(_bulletSpeed, item.Type, effect.Duration);
                 return null;
             case ItemEffectKind.MoveSpeed:
                 Extend(_moveSpeed, item.Type, effect.Duration);

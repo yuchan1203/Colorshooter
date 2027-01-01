@@ -23,7 +23,7 @@ public class HudEffectChips : MonoBehaviour
         Wild,
         Magnet,
         Compass,
-        FireRate,
+        BulletSpeed,
         MoveSpeed,
         Mix
     }
@@ -61,7 +61,7 @@ public class HudEffectChips : MonoBehaviour
         _chips[(int)Kind.Wild] = NewChip("Wild", null, font, ring);
         _chips[(int)Kind.Magnet] = NewChip("Magnet", null, font, ring);
         _chips[(int)Kind.Compass] = NewChip("Compass", null, font, ring);
-        _chips[(int)Kind.FireRate] = NewChip("FireRate", null, font, ring);
+        _chips[(int)Kind.BulletSpeed] = NewChip("BulletSpeed", null, font, ring);
         _chips[(int)Kind.MoveSpeed] = NewChip("MoveSpeed", null, font, ring);
         _chips[(int)Kind.Mix] = NewChip("Mix", null, font, ring);
         Layout();
@@ -126,7 +126,7 @@ public class HudEffectChips : MonoBehaviour
         if (wild > 0) _chips[(int)Kind.Wild].Item.Show(_effects.SourceOf(ItemEffectKind.Wild));
         count += Counted(SetTimed(Kind.Magnet, _effects.MagnetRemaining, ItemEffectKind.Magnet));
         count += Counted(SetTimed(Kind.Compass, _effects.CompassRemaining, ItemEffectKind.MagnetAll));
-        count += Counted(SetTimed(Kind.FireRate, _effects.FireRateRemaining, ItemEffectKind.FireRate));
+        count += Counted(SetTimed(Kind.BulletSpeed, _effects.BulletSpeedRemaining, ItemEffectKind.BulletSpeed));
         count += Counted(SetTimed(Kind.MoveSpeed, _effects.MoveSpeedRemaining, ItemEffectKind.MoveSpeed));
         int mix = PlayerEffects.MixCharges;
         count += Counted(SetCount(Kind.Mix, mix > 0, mix, 0));

@@ -88,7 +88,7 @@ public class PlayerAttack : MonoBehaviour
         }
 
         if (_playerColor != null) _playerColor.SetColor(color);
-        _cooldownTimer = _fireCooldown / PlayerEffects.FireRateMultiplier;
+        _cooldownTimer = _fireCooldown;
         PlayerEffects.NotifyAttack(color);
 
         Juice.Fire(spawnPosition, color);
@@ -101,6 +101,10 @@ public class PlayerAttack : MonoBehaviour
         if (bulletObj.TryGetComponent<Bullet>(out var bullet))
         {
             bullet.Init(color, wild);
+        }
+        if (bulletObj.TryGetComponent<BulletMove>(out var move))
+        {
+            move.SetSpeedMultiplier(PlayerEffects.BulletSpeedMultiplier);
         }
     }
 }

@@ -214,7 +214,7 @@ MonoBehaviour:
       Duration: 10
     _color: {r: 0.62, g: 0.72, b: 0.86, a: 1}
     _pickupSfx: 45
-    _description: "10\uCD08 \uB3D9\uC548 \uD0C4\uC744 \uB354 \uBE60\uB974\uAC8C \uBC1C\uC0AC\uD574\uC694."
+    _description: "10\uCD08 \uB3D9\uC548 \uD0C4\uC774 \uB354 \uBE60\uB974\uAC8C \uB0A0\uC544\uAC00\uC694."
   - _type: 15
     _name: "\uC6B4\uB3D9\uD654"
     _grade: Common
@@ -264,7 +264,7 @@ MonoBehaviour:
       Duration: 20
     _color: {r: 0.62, g: 0.72, b: 0.86, a: 1}
     _pickupSfx: 70
-    _description: "20\uCD08 \uB3D9\uC548 \uD0C4\uC744 \uB354 \uBE60\uB974\uAC8C \uBC1C\uC0AC\uD574\uC694."
+    _description: "20\uCD08 \uB3D9\uC548 \uD0C4\uC774 \uB354 \uBE60\uB974\uAC8C \uB0A0\uC544\uAC00\uC694."
   - _type: 19
     _name: "\uB85C\uCF13 \uC2E0\uBC1C"
     _grade: Heroic
@@ -294,5 +294,5 @@ MonoBehaviour:
   _maxHealthLimit: 6
   _magnetScale: 2.5
   _compassPull: 3.4
-  _fireRateScale: 1.5
+  _bulletSpeedScale: 1.5
   _moveSpeedScale: 1.4

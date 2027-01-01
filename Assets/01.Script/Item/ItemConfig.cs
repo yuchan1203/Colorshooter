@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 아이템과 등급의 정의(GameDesign 6.2). 03.Data/ItemConfig 한 곳에서 고치고 GameAssets에 연결한다.
 // 아이템을 더하려면 ItemType 맨 뒤에 값을 하나 더하고 아이템 목록에 줄을 더한다(기존 효과의 조합이면 코드는 그것뿐이다).
@@ -21,8 +22,9 @@ public class ItemConfig : ScriptableObject
     [SerializeField] private float _magnetScale = 2.5f;
     [Tooltip("나침반 효과 중 아이템이 플레이어에게 끌려오는 속도(유닛/초)")]
     [SerializeField] private float _compassPull = 3.4f;
-    [Tooltip("발사 속도 효과 중 발사 속도 배수(발사 간격을 이 값으로 나눈다)")]
-    [SerializeField] private float _fireRateScale = 1.5f;
+    [Tooltip("탄 속도 효과 중 탄 속도 배수(탄 속도 업그레이드에 곱한다)")]
+    [FormerlySerializedAs("_fireRateScale")]
+    [SerializeField] private float _bulletSpeedScale = 1.5f;
     [Tooltip("이동 속도 효과 중 이동 속도 배수(이동 속도 업그레이드에 곱한다)")]
     [SerializeField] private float _moveSpeedScale = 1.4f;
 
@@ -54,7 +56,7 @@ public class ItemConfig : ScriptableObject
     public int MaxHealthLimit => _maxHealthLimit;
     public float MagnetScale => _magnetScale;
     public float CompassPull => _compassPull;
-    public float FireRateScale => _fireRateScale;
+    public float BulletSpeedScale => _bulletSpeedScale;
     public float MoveSpeedScale => _moveSpeedScale;
     public ItemGradeDefinition BaseGrade => _grades.Count > 0 ? _grades[0] : null;
 
@@ -128,7 +130,7 @@ public class ItemConfig : ScriptableObject
         if (_grades.Count == 0) errors.Add("등급이 하나도 없습니다.");
         if (_magnetScale < 1f) errors.Add("자석 배수는 1 이상이어야 합니다.");
         if (_compassPull <= 0f) errors.Add("나침반 끌림 속도는 0보다 커야 합니다.");
-        if (_fireRateScale < 1f) errors.Add("발사 속도 배수는 1 이상이어야 합니다.");
+        if (_bulletSpeedScale < 1f) errors.Add("탄 속도 배수는 1 이상이어야 합니다.");
         if (_moveSpeedScale < 1f) errors.Add("이동 속도 배수는 1 이상이어야 합니다.");
 
         HashSet<string> gradeIds = new HashSet<string>();
