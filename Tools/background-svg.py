@@ -1,10 +1,11 @@
 # 배경 그림 생성기(GameDesign 7.2 배경, 5.2 지도). 인게임 막별 타일과 스테이지 지도 장식을 SVG로 만들고 크롬으로 PNG를 굽는다.
 # 규칙: 물체는 짙은 톤 윤곽 + 아래 음영 + 왼쪽 위 반사광, 땅은 여러 단계 명암과 굽은 경계선. 난수는 모두 고정 시드라 다시 만들어도 같다.
 # 그림을 고칠 때는 SVG를 직접 고치지 말고 여기서 고친 뒤 다시 만든다.
-# 사용: python Tools/background-svg.py act1     인게임 1막(Far·Road·Near)
+# 사용: python Tools/background-svg.py act1     인게임 한 막(act1~act5, 여러 개를 이어 적어도 된다)
 #       python Tools/background-svg.py map      스테이지 지도 장식
 # 새 PNG의 .meta는 만들지 않는다(가져오기 설정은 .claude/rules/art.md).
 import math, os, random, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMAGE = os.path.join(ROOT, "Assets", "04.Image")
@@ -35,6 +36,10 @@ def smooth(points, closed=True):
         d += (f" C {p1[0] + (p2[0] - p0[0]) / 6:.1f} {p1[1] + (p2[1] - p0[1]) / 6:.1f}"
               f" {p2[0] - (p3[0] - p1[0]) / 6:.1f} {p2[1] - (p3[1] - p1[1]) / 6:.1f} {p2[0]:.1f} {p2[1]:.1f}")
     return d + (" Z" if closed else "")
+
+def joined(d):
+    """앞 길에 곧은 선으로 이어 붙일 수 있게 첫 M을 L로 바꾼다."""
+    return "L" + d[1:]
 
 def blob(rng, rx, ry, n=9, jitter=0.1, cx=0, cy=0):
     pts = []
@@ -277,6 +282,321 @@ def act1():
     near = tile(1, "Near", "", wrapped, True)
     return {"Act1_Far": far, "Act1_Road": road, "Act1_Near": near}
 
+# ---------- 2~5막 물체 ----------
+
+def scallop(points, r=0.56):
+    """점 사이를 바깥으로 볼록한 호로 잇는다(구름, 잎 뭉치). 점은 시계 방향이다."""
+    d = f"M {points[0][0]:.1f} {points[0][1]:.1f}"
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        q = math.hypot(x1 - x0, y1 - y0) * r
+        d += f" A {q:.1f} {q:.1f} 0 0 1 {x1:.1f} {y1:.1f}"
+    return d
+
+def cloud_path(w, h, top=5, bottom=4):
+    """바닥이 평평한 뭉게구름. 바닥 가운데가 원점이다."""
+    pts = [(-math.cos(math.pi * i / top) * w / 2, -math.sin(math.pi * i / top) ** 0.8 * h * (0.86 + 0.14 * math.sin(i * 2.3))) for i in range(top + 1)]
+    pts += [(w / 2 - w * i / bottom, (0.06 if i % 2 else 0) * h) for i in range(1, bottom)] + [pts[0]]
+    return scallop(pts) + " Z"
+
+def cloud(w, h, main, edge, shade, lit, top=5, sw=5, glow=None):
+    inner = f'<path d="{cloud_path(w * 0.5, h * 0.42, 4, 3)}" fill="{lit}" fill-opacity="0.7" transform="translate({-w * 0.12:.0f} {-h * 0.5:.0f})"/>'
+    if glow:        # 바닥에 비친 무지개 빛
+        inner += "".join(f'<path d="M {-w * 0.6:.0f} {-h * 0.1 + i * h * 0.09:.0f} Q 0 {h * 0.05 + i * h * 0.09:.0f} {w * 0.6:.0f} {-h * 0.1 + i * h * 0.09:.0f}" fill="none" stroke="{c}" stroke-width="{h * 0.1:.0f}" stroke-opacity="0.8"/>'
+                         for i, c in enumerate(glow))
+    return jelly(cloud_path(w, h, top), main, edge, shade, sw, (-4, -h * 0.13), inner) + gloss(-w * 0.2, -h * 0.72, w * 0.06, h * 0.06, "#ffffff", 0.4)
+
+def crown(seed, pal, r, count=9):
+    """위에서 본 둥근 나무(그림자, 몸): 잎 뭉치를 세 겹으로 쌓는다."""
+    rng = random.Random(seed)
+    def ring(q, n, turn):
+        pts = [(math.cos(turn + 2 * math.pi * i / n) * q * rng.uniform(0.92, 1.08), math.sin(turn + 2 * math.pi * i / n) * q * rng.uniform(0.92, 1.08)) for i in range(n)]
+        return scallop(pts + [pts[0]], 0.6) + " Z"
+    turn = rng.uniform(0, 6)
+    out = jelly(ring(r, count, turn), pal["leaf"], pal["edge"], sw=7, off=(-7, -13))
+    out += at(-r * 0.09, -r * 0.13, jelly(ring(r * 0.64, count - 2, turn + 0.4), mix(pal["leaf"], pal["leaf_hi"], 0.5), mix(pal["leaf"], pal["edge"], 0.6), sw=4.5, off=(-5, -10)))
+    out += at(-r * 0.17, -r * 0.25, jelly(ring(r * 0.3, 5, turn), pal["leaf_hi"], mix(pal["leaf"], pal["edge"], 0.35), sw=4, off=(-3, -6)))
+    return (f'<path d="{blob(rng, r * 1.06, r, 10, 0.05, r * 0.14, r * 0.24)}" fill="{pal["shadow"]}" fill-opacity="0.34"/>',
+            out + gloss(-r * 0.3, -r * 0.42, r * 0.1, r * 0.055, pal["gloss"], 0.55))
+
+def tuft(h, color, edge):
+    return "".join(f'<path d="M {x - 4} 0 Q {x - 3 + l * 0.2:.0f} {-k * h * 0.6:.0f} {x + l} {-k * h:.0f} Q {x + 5 + l * 0.2:.0f} {-k * h * 0.5:.0f} {x + 5} 0 Z" fill="{color}" stroke="{edge}" stroke-width="2.5" stroke-linejoin="round"/>'
+                   for x, k, l in ((-10, 0.7, -8), (9, 0.75, 9), (0, 1, 1)))
+
+def blossom(r, petal, edge, core):
+    pts = []
+    for i in range(20):
+        a = 2 * math.pi * i / 20 - math.pi / 2
+        q = r * (0.7 + 0.34 * abs(math.cos(a * 2.5 + math.pi * 1.25)))
+        pts.append((math.cos(a) * q, math.sin(a) * q))
+    return jelly(smooth(pts), petal, edge, sw=3, off=(-1, -2)) + f'<circle r="{r * 0.28:.1f}" fill="{core}"/>'
+
+def hive(pal, k=1.0):
+    """짚으로 엮은 벌통(옆모습)"""
+    d = "M -46 0 C -52 -34 -44 -92 0 -94 C 44 -92 52 -34 46 0 Q 0 12 -46 0 Z"
+    rings = "".join(f'<path d="M -60 {y} Q 0 {y + 15} 60 {y}" fill="none" stroke="{mix(pal["hay"], pal["hay_edge"], 0.62)}" stroke-width="4.5"/>' for y in (-76, -58, -40, -22))
+    hole = f'<path d="M -13 4 C -15 -22 15 -22 13 4 Z" fill="{pal["hay_edge"]}"/>'
+    return (f'<ellipse cx="8" cy="4" rx="58" ry="15" fill="{pal["shadow"]}" fill-opacity="0.38"/>',
+            jelly(d, pal["hay"], pal["hay_edge"], sw=6, off=(-7, -5), extra=rings) + hole + gloss(-20, -70, 9, 5, pal["gloss"], 0.5))
+
+def bale(pal):
+    """누인 둥근 건초 더미"""
+    spiral = smooth([(math.cos(a * 0.55) * (40 - a * 2.1), math.sin(a * 0.55) * (40 - a * 2.1)) for a in range(18)], False)
+    side = "M -22 -50 L 46 -42 C 78 -34 78 34 46 44 L -22 50 Z"
+    straw = "".join(line([(-10, y), (30, y + 2), (64, y * 0.8)], mix(pal["hay"], pal["hay_edge"], 0.55), 3, 0.8) for y in (-30, -10, 12, 32))
+    face = "M -74 0 C -74 -68 30 -68 30 0 C 30 68 -74 68 -74 0 Z"
+    return (f'<path d="M -66 30 C -60 74 90 72 92 30 Z" fill="{pal["shadow"]}" fill-opacity="0.38"/>',
+            jelly(side, mix(pal["hay"], pal["hay_edge"], 0.25), pal["hay_edge"], sw=6, extra=straw) + jelly(face, pal["hay"], pal["hay_edge"], sw=6, off=(-5, -9))
+            + f'<path d="{spiral}" transform="translate(-22 0)" fill="none" stroke="{mix(pal["hay"], pal["hay_edge"], 0.62)}" stroke-width="5" stroke-linecap="round"/>' + gloss(-50, -30, 9, 5, pal["gloss"], 0.5))
+
+def flower_bed(seed, pal, petals, count=7):
+    rng = random.Random(seed)
+    out = jelly(lumps(56, 40, 8, 0.1), pal["leaf"], pal["edge"], sw=5, off=(-4, -8))
+    spots = [(math.cos(i * 2.4) * 9 * math.sqrt(i) * 1.7, math.sin(i * 2.4) * 9 * math.sqrt(i) * 1.15 - 4) for i in range(count)]
+    for i, (x, y) in enumerate(spots):
+        c = petals[i % len(petals)]
+        out += at(x, y, blossom(rng.uniform(12, 15), c, mix(c, pal["edge"], 0.6), pal["core"]))
+    return f'<path d="{lumps(58, 40, 8, 0.08, 8, 14)}" fill="{pal["shadow"]}" fill-opacity="0.34"/>', out
+
+def island(seed, pal, tree=True):
+    """떠 있는 작은 섬(옆모습). 윗면 풀과 아래로 뾰족한 바위"""
+    rng = random.Random(seed)
+    rock = smooth([(-76, 0), (-58, 34), (-34, 46), (-20, 84), (4, 104), (22, 72), (44, 50), (62, 30), (76, 0), (0, -14)])
+    cracks = line([(-30, 20), (-22, 40), (-28, 54)], mix(pal["rock"], pal["edge"], 0.6), 4) + line([(24, 16), (18, 38), (26, 52)], mix(pal["rock"], pal["edge"], 0.6), 4)
+    grass = scallop([(-82, 0), (-60, -18), (-20, -24), (22, -24), (62, -18), (82, 0), (56, 12), (28, 15), (0, 17), (-28, 15), (-56, 12), (-82, 0)], 0.6) + " Z"
+    out = jelly(rock, pal["rock"], pal["edge"], sw=6, off=(-9, -6), extra=cracks) + jelly(grass, pal["leaf"], pal["edge"], sw=6, off=(-4, -9))
+    if tree:
+        out += jelly("M 12 -14 L 14 -46 L 26 -46 L 28 -14 Z", pal["trunk"], pal["edge"], sw=5, off=(-3, 0)) + at(20, -66, jelly(lumps(36, 30, 7, 0.1), mix(pal["leaf"], pal["leaf_hi"], 0.5), pal["edge"], sw=5, off=(-4, -9)) + gloss(-12, -14, 6, 3.5, pal["gloss"], 0.5))
+    return "", out + at(-38, -14, tuft(20, pal["leaf_hi"], pal["edge"]))
+
+def crystal(color, edge, lit, r=46):
+    """떠 있는 프리즘 조각"""
+    w, h = r * 0.62, r
+    d = f"M 0 {-h} L {w} {-h * 0.3:.0f} L {w * 0.8:.0f} {h * 0.35:.0f} L 0 {h} L {-w * 0.8:.0f} {h * 0.35:.0f} L {-w} {-h * 0.3:.0f} Z"
+    facet = (f'<path d="M 0 {-h} L {w * 0.25:.0f} {-h * 0.2:.0f} L 0 {h} L {-w * 1.1} {h * 0.35:.0f} L {-w * 1.1} {-h * 0.3:.0f} Z" fill="{lit}" fill-opacity="0.5"/>'
+             f'<path d="M {-w} {-h * 0.3:.0f} L {w * 0.25:.0f} {-h * 0.2:.0f} L {w} {-h * 0.3:.0f} M {w * 0.25:.0f} {-h * 0.2:.0f} L 0 {h}" fill="none" stroke="{mix(color, edge, 0.45)}" stroke-width="3"/>')
+    return jelly(d, color, edge, sw=5, off=(-3, -4), extra=facet) + gloss(-w * 0.42, -h * 0.5, 3.5, 8, "#ffffff", 0.55, 28)
+
+def twinkle(r, color, opacity):
+    k = r * 0.16
+    return f'<path d="M 0 {-r} Q {k} {-k} {r} 0 Q {k} {k} 0 {r} Q {-k} {k} {-r} 0 Q {-k} {-k} 0 {-r} Z" fill="{color}" fill-opacity="{opacity}"/>'
+
+def place(items, pal):
+    """(x, y, 그리는 함수, 크기, 좌우 뒤집기) 목록. 그림자를 모두 먼저 깐다."""
+    shadows = bodies = ""
+    for x, y, draw, scale, *flip in items:
+        shadow, body = draw()
+        shadows += at(x, y, shadow, 0, scale)
+        bodies += at(x, y, body, 0, scale, bool(flip and flip[0]))
+    return shadows + bodies
+
+# 2막: 해 질 녘 초원과 숲
+ACT2 = dict(ground="#333f38", verge="#3b483e", woods="#2a3530", deep="#232d29", line="#4b5a4c", leaf="#34483b", leaf_hi="#587059", edge="#19231e", gloss="#b4c4ae",
+            shadow="#0c1210", dirt="#4a423b", dirt_hi="#574d44", dirt_edge="#2c2621", rock="#686460", rock_edge="#2b2927", wood="#6a5b4b", wood_edge="#2a221c")
+
+def act2():
+    p, rng = ACT2, random.Random(2201)
+    left, right = periodic(rng, 210, [(1, 26), (2, 20), (5, 9)]), periodic(rng, 870, [(1, 28), (3, 18), (4, 10)])
+    base = f'<rect width="{W}" height="{H}" fill="{p["verge"]}"/>'
+    for curve, edge, s in ((left, 0, 1), (right, W, -1)):
+        base += side_band(curve, 44 * s, edge, p["ground"]) + along(curve, 44 * s, p["line"], 5, 0.5)
+        base += side_band(curve, -56 * s, edge, p["woods"]) + along(curve, -56 * s, p["ground"], 6, 0.9) + side_band(curve, -138 * s, edge, p["deep"])
+    wrapped, taken = "", []
+    for i, (x, y) in enumerate(scatter(rng, 40, (20, 320), 74, taken) + scatter(rng, 40, (760, 1060), 74, taken)):
+        if i % 5 == 1:
+            wrapped += at(x, y, blossom(11, "#83807a", "#332f2b", "#a89468"))
+        elif i % 5 == 3:
+            wrapped += at(x, y, jelly(blob(rng, 12, 9, 7), p["rock"], p["rock_edge"], sw=3, off=(-1, -3)))
+        else:
+            wrapped += at(x, y, tuft(rng.uniform(22, 32), "#4a5c4b", "#222c26"))
+    far = tile(2, "Far", base, wrapped, True)
+
+    rng = random.Random(2202)
+    lo, hi = periodic(rng, 366, [(1, 9), (3, 7), (8, 4)]), periodic(rng, 714, [(2, 9), (3, 6), (7, 4)])
+    def strip(a, b, color):
+        pts = [(lo(y) + a, y) for y in range(-30, H + 31, 15)]
+        back = [(hi(y) - b, y) for y in range(H + 30, -31, -15)]
+        return f'<path d="{smooth(pts, False)} {joined(smooth(back, False))} Z" fill="{color}"/>'
+    base = strip(-16, -16, p["dirt_edge"]) + strip(-6, -6, mix(p["dirt"], p["dirt_edge"], 0.45)) + strip(8, 8, p["dirt"])
+    for x in (462, 618):        # 수레바퀴 자국
+        rut = periodic(rng, x, [(1, 8), (2, 6)])
+        base += along(rut, 0, p["dirt_hi"], 54, 0.55) + along(rut, -16, mix(p["dirt"], p["dirt_edge"], 0.5), 5, 0.6) + along(rut, 18, mix(p["dirt"], p["dirt_edge"], 0.5), 4, 0.45)
+    wrapped, taken = "", []
+    for i, (x, y) in enumerate(scatter(rng, 34, (400, 680), 74, taken)):
+        if i % 3:
+            r = rng.uniform(6, 13)
+            wrapped += at(x, y, jelly(blob(rng, r, r * 0.72, 7), mix(p["rock"], p["dirt"], 0.35), p["dirt_edge"], sw=3, off=(-1, -3)))
+        else:
+            wrapped += at(x, y, line([(-22, 0), (0, rng.uniform(-5, 5)), (22, 0)], p["dirt_edge"], 3, 0.55))
+    for curve, s in ((lo, -1), (hi, 1)):
+        for i in range(44):
+            y = (i + rng.uniform(0.1, 0.9)) * H / 44
+            wrapped += at(curve(y) + s * rng.uniform(8, 20), y + 10, tuft(rng.uniform(22, 36), mix("#465847", "#5a6e57", rng.random()), "#1f2923"))
+    for x, s, sections in ((312, -1, (0, 1, 3)), (768, 1, (0, 2, 3))):      # 울타리. 군데군데 끊긴다.
+        for i in sections:
+            y0 = i * H / 5 + 40
+            for dx in (-7, 7):
+                wrapped += line([(x + dx, y0), (x + dx, y0 + 330)], p["wood_edge"], 12) + line([(x + dx - 1, y0), (x + dx - 1, y0 + 330)], p["wood"], 5.5)
+            for k in range(4):
+                wrapped += at(x, y0 + k * 110, f'<ellipse cx="5" cy="9" rx="19" ry="17" fill="{p["shadow"]}" fill-opacity="0.4"/>'
+                              + jelly("M -15 -13 Q 0 -19 15 -13 Q 18 0 15 13 Q 0 19 -15 13 Q -18 0 -15 -13 Z", "#786858", p["wood_edge"], sw=4.5, off=(-2, -4)) + gloss(-6, -7, 4, 2.3, p["gloss"], 0.5))
+    road = tile(2, "Road", base, wrapped, False)
+    T = lambda seed, r=104, n=9: (lambda: crown(seed, p, r, n))
+    R = lambda seed: (lambda: rock_top(seed, p))
+    near = tile(2, "Near", "", place([(84, 130, T(1), 1.1), (212, 250, T(2, 64, 7), 1), (30, 480, T(3), 1.2), (186, 620, T(4, 60, 7), 0.9), (236, 690, R(5), 0.7), (70, 860, T(6), 1.0), (40, 1180, T(7), 1.25), (196, 1130, T(8, 66, 7), 1),
+                                      (226, 1420, R(9), 0.95), (96, 1560, T(10), 1.08), (22, 1790, T(11, 70, 8), 1), (1000, 260, T(12), 1.15), (872, 380, T(13, 62, 7), 1), (1052, 560, T(14, 70, 8), 1), (880, 720, R(15), 0.9),
+                                      (980, 860, T(16), 1.2), (1050, 1090, T(17, 72, 8), 1), (878, 1240, T(18, 60, 7), 0.95), (1010, 1390, T(19), 1.1), (860, 1640, R(20), 0.75), (1000, 1700, T(21), 1.18), (890, 1830, T(22, 58, 7), 0.9)], p), True)
+    return {"Act2_Far": far, "Act2_Road": road, "Act2_Near": near}
+
+# 3막: 저녁 꿀빛 언덕
+ACT3 = dict(hill=("#40352a", "#493b2d", "#3a3028", "#4f412f"), rim="#6b5839", hay="#7d6740", hay_edge="#2c2318", gloss="#dcc99a", shadow="#120d08", leaf="#4a4a34", edge="#211d14", core="#c9a85a",
+            petals=("#85698a", "#6f7f92", "#96705f"), stone=("#56494a", "#5e5150", "#665854", "#51474a"), mortar="#2c2423", rock="#6e6258", rock_edge="#2a221c")
+
+def act3():
+    p, rng = ACT3, random.Random(3301)
+    base, n = f'<rect width="{W}" height="{H}" fill="{p["hill"][0]}"/>', 10
+    waves = [[(k, a, rng.uniform(0, 6.28)) for k, a in ((1, 30), (2, 15), (3, 6))] for _ in range(n)]
+    for i in range(-1, n + 1):      # 가로로도 세로로도 이어지는 언덕 겹
+        w = waves[i % n]
+        pts = [(x, i * H / n + 40 + sum(a * math.sin(2 * math.pi * k * x / W + q) for k, a, q in w)) for x in range(-40, W + 41, 20)]
+        c = p["hill"][(i % n) % 4 if i % n < 8 else (i % n) % 2 * 2 + 1 - (i % n) % 2]
+        base += f'<path d="{smooth(pts, False)} L {W + 40} {(i + 1) * H / n + 100:.0f} L -40 {(i + 1) * H / n + 100:.0f} Z" fill="{c}"/>' + line(pts, p["rim"], 6, 0.75)
+        for k in (26, 48):
+            base += line([(x, y + k) for x, y in pts], mix(c, p["rim"], 0.3), 3.5, 0.55)
+    # 마지막 겹 아래로 첫 겹이 다시 이어지게 위아래 한 겹씩 더 그렸다
+    wrapped, taken = "", []
+    for i, (x, y) in enumerate(scatter(rng, 34, (20, 320), 78, taken) + scatter(rng, 34, (760, 1060), 78, taken)):
+        wrapped += at(x, y, blossom(11, p["petals"][i % 3], "#2a211d", p["core"]) if i % 3 == 0 else tuft(rng.uniform(22, 32), "#75623c", "#2b2216"))
+    far = tile(3, "Far", base, wrapped, True)
+
+    rng = random.Random(3302)
+    base = f'<rect x="326" y="0" width="428" height="{H}" fill="{p["shadow"]}" fill-opacity="0.4"/><rect x="342" y="0" width="396" height="{H}" fill="{p["mortar"]}"/>'
+    wrapped, rows = "", 30
+    step = H / rows
+    for r in range(rows):
+        x = 364.0 if r % 2 else 332.0
+        y = r * step + step / 2
+        while x < 708:
+            w = min(rng.uniform(58, 88), 716 - x)
+            if 716 - x - w < 34:
+                w = 716 - x
+            if w < 34:
+                break
+            lo = max(x, 364)
+            if x + w - lo > 26:
+                cx, rx = (lo + x + w) / 2, (x + w - lo) / 2 - 3
+                ry = step / 2 - 4
+                j = lambda k: rng.uniform(-k, k)
+                d = smooth([(cx - rx, y + j(5)), (cx - rx * 0.8, y - ry + j(2)), (cx, y - ry + j(2)), (cx + rx * 0.8, y - ry + j(2)), (cx + rx, y + j(5)), (cx + rx * 0.8, y + ry + j(2)), (cx, y + ry + j(2)), (cx - rx * 0.8, y + ry + j(2))])
+                c = rng.choice(p["stone"])
+                wrapped += jelly(d, c, p["mortar"], sw=3, off=(-2, -6)) + f'<path d="M {cx - rx * 0.6:.1f} {y - ry + 11:.1f} q {rx * 0.35:.1f} -5 {rx * 0.7:.1f} -3" fill="none" stroke="{mix(c, "#ffffff", 0.16)}" stroke-width="4" stroke-linecap="round"/>'
+            x += w
+    for i in range(22):      # 양옆 경계석
+        y = (i + 0.5) * H / 22
+        for cx in (344, 736):
+            wrapped += at(cx, y, jelly(blob(rng, 19, 39, 8, 0.05), "#6f6058", p["mortar"], sw=4.5, off=(-3, -6)) + gloss(-6, -22, 4, 6, p["gloss"], 0.35, 10))
+    for i in range(16):
+        wrapped += at(rng.choice((318, 760)) + rng.uniform(-8, 8), (i + rng.random()) * H / 16, tuft(rng.uniform(24, 34), "#75623c", "#2b2216"))
+    road = tile(3, "Road", base, wrapped, False)
+    B, V = (lambda: bale(p)), (lambda: hive(p))
+    F = lambda s, c=7: (lambda: flower_bed(s, p, p["petals"][s % 3:] + p["petals"][:s % 3], c))
+    R = lambda s: (lambda: rock_top(s, p))
+    near = tile(3, "Near", "", place([(96, 150, B, 1.15), (214, 260, F(1), 0.95), (66, 470, V, 1.15), (184, 520, V, 0.85), (40, 760, F(2), 1.2), (200, 830, R(3), 0.85), (104, 1040, B, 1.25, True), (226, 1180, F(4, 5), 0.8),
+                                      (60, 1330, F(5), 1.1), (170, 1480, V, 1.2), (48, 1620, R(6), 1.1), (210, 1740, F(7), 1.0), (986, 320, V, 1.2), (872, 380, F(8, 5), 0.85), (1020, 560, F(9), 1.15), (900, 700, B, 1.0, True),
+                                      (1040, 880, R(10), 1.1), (890, 1010, F(11), 0.95), (1000, 1190, B, 1.2), (866, 1350, R(12), 0.75), (980, 1500, V, 1.0), (1052, 1560, V, 0.8), (890, 1660, F(13), 1.05), (1020, 1850, F(14, 5), 1.0)], p), True)
+    return {"Act3_Far": far, "Act3_Road": road, "Act3_Near": near}
+
+def sky(act, seed, c, star_colors):
+    """밤하늘 먼 겹: 굽은 은하수 띠, 별, 먼 구름"""
+    rng = random.Random(seed)
+    mid = periodic(rng, 540, [(1, 90), (2, 40)])
+    base = f'<rect width="{W}" height="{H}" fill="{c[0]}"/>'
+    for half, color in ((395, c[1]), (280, c[2]), (150, c[3])):
+        ys = range(-30, H + 31, 30)     # 굵은 선으로 그리면 끝이 기울어 이음새가 어긋나므로 면으로 채운다
+        base += f'<path d="{smooth([(mid(y) - half, y) for y in ys], False)} {joined(smooth([(mid(y) + half, y) for y in reversed(ys)], False))} Z" fill="{color}"/>'
+    wrapped, taken = "", []
+    for x, y in scatter(rng, 110, (0, W), 46, taken):
+        wrapped += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rng.uniform(1.6, 4.2):.1f}" fill="{rng.choice(star_colors)}" fill-opacity="{rng.uniform(0.25, 0.75):.2f}"/>'
+    for x, y in scatter(rng, 26, (0, W), 60, taken):
+        wrapped += at(x, y, twinkle(rng.uniform(9, 20), rng.choice(star_colors), round(rng.uniform(0.35, 0.7), 2)))
+    return base, wrapped, rng, taken
+
+def cloud_road(seed, mains, edge, inner):
+    """구름 다리: 양옆이 뭉게뭉게한 구름 길. mains는 바깥부터의 색, inner(y 0~H에 이어지는 안쪽 그림)."""
+    rng = random.Random(seed)
+    out = ""
+    for k, (half, n, main) in enumerate(mains):
+        lo, hi = periodic(rng, 540 - half, [(1, 10), (2, 7)]), periodic(rng, 540 + half, [(1, 10), (3, 7)])
+        ys = [i * H / n for i in range(-2, n + 3)]
+        d = scallop([(lo(y), y) for y in reversed(ys)], 0.58) + " " + joined(scallop([(hi(y), y) for y in ys], 0.58)) + " Z"
+        if k == 0:
+            out += f'<path d="{d}" fill="#080a18" fill-opacity="0.35" transform="translate(8 16)"/>'
+        out += jelly(d, main, edge if k == 0 else mix(main, edge, 0.4), mix(main, edge, 0.4), sw=7 if k == 0 else 4, off=(0, -9))
+    return out + inner
+
+# 4막: 밤하늘
+ACT4 = dict(edge="#171a35", leaf="#37605e", leaf_hi="#5f8f82", rock="#544a70", trunk="#6a5566", gloss="#cfd8f5", shadow="#080a18", cloud="#414b7c", shade="#2c3460", lit="#5d69a0")
+
+def act4():
+    p = ACT4
+    base, wrapped, rng, taken = sky(4, 4401, ("#191f3c", "#1d2445", "#222a50", "#28315b"), ("#ffffff", "#cfd8ff", "#fff1c9"))
+    for x, y in scatter(rng, 9, (0, W), 190, []):
+        w = rng.uniform(150, 260)
+        wrapped += at(x, y, cloud(w, w * 0.3, "#2c3561", "#242c54", "#262e57", "#39437a", 6, 4))
+    far = tile(4, "Far", base, wrapped, True)
+    rng = random.Random(4403)
+    marks = ""
+    for x, y in scatter(rng, 24, (430, 650), 92, []):
+        w = rng.uniform(26, 44)
+        marks += at(x, y, f'<path d="M {-w} 0 A {w * 0.5:.0f} {w * 0.5:.0f} 0 0 1 0 0 A {w * 0.5:.0f} {w * 0.5:.0f} 0 0 1 {w:.0f} 0" fill="none" stroke="#6975ad" stroke-width="5" stroke-linecap="round" stroke-opacity="0.75"/>')
+    for x, y in scatter(rng, 12, (420, 660), 120, []):
+        marks += at(x, y, twinkle(10, "#dfe6ff", 0.5))
+    road = tile(4, "Road", cloud_road(4402, ((204, 20, "#3e487a"), (160, 15, "#475187"), (104, 13, "#4f5a93")), p["edge"], ""), marks, False)
+    C = lambda w, h, t=5: (lambda: (f'<ellipse cx="6" cy="{h * 0.2:.0f}" rx="{w * 0.4:.0f}" ry="{h * 0.12:.0f}" fill="{p["shadow"]}" fill-opacity="0.3"/>', cloud(w, h, p["cloud"], p["edge"], p["shade"], p["lit"], t, 6)))
+    I = lambda s, t=True: (lambda: island(s, p, t))
+    near = tile(4, "Near", "", place([(110, 160, C(230, 110), 1), (50, 400, I(1), 1.0), (210, 500, C(140, 70, 4), 1), (70, 740, C(250, 120, 6), 1), (188, 950, I(2, False), 0.72), (60, 1150, C(180, 90), 1), (136, 1380, I(3), 1.12),
+                                      (40, 1640, C(240, 116, 6), 1), (222, 1740, C(130, 66, 4), 1), (980, 300, I(4), 1.15, True), (880, 560, C(150, 76, 4), 1), (1010, 680, C(240, 118, 6), 1), (900, 900, I(5, False), 0.8),
+                                      (1000, 1120, C(200, 100), 1), (1040, 1400, I(6), 0.95, True), (880, 1530, C(170, 84, 5), 1), (990, 1800, C(250, 122, 6), 1)], p), True)
+    return {"Act4_Far": far, "Act4_Road": road, "Act4_Near": near}
+
+# 5막: 색을 되찾은 무지개 하늘(가장 색이 많지만 적보다는 채도가 낮다)
+ACT5 = dict(edge="#1c1b3a", gloss="#eef0ff", shadow="#0a0a1e", cloud="#50588f", shade="#3a3f70", lit="#7079b2")
+BOW = ("#8a5368", "#936651", "#8c8257", "#5a8064", "#50758a", "#5c5f92", "#775a8a")
+
+def act5():
+    p = ACT5
+    base, wrapped, rng, taken = sky(5, 5501, ("#1f2350", "#252a5b", "#2c3066", "#343771"), ("#ffffff", "#ffd9e8", "#fff1c9", "#d6ffe6", "#d6ecff", "#ead6ff"))
+    bows = ""
+    for cx, cy, r in ((-10, 560, 330), (1090, 1130, 350), (40, 1750, 300)):      # 구름에서 솟은 무지개 고리
+        for i, color in enumerate(BOW):
+            q = r - i * 19
+            bows += f'<path d="M {cx - q} {cy} A {q} {q} 0 0 1 {cx + q} {cy}" fill="none" stroke="{color}" stroke-width="19.6" stroke-opacity="0.5"/>'
+        for side in (-1, 1):
+            bows += at(cx + side * (r - 57), cy + 26, cloud(230, 84, "#3a4079", "#2c3066", "#323870", "#4b528e", 6, 4))
+    for x, y in scatter(rng, 5, (300, 780), 260, []):
+        bows += at(x, y, cloud(180, 52, "#353b72", "#2c3066", "#30366b", "#454c88", 6, 4))
+    far = tile(5, "Far", base, wrapped + bows, True)
+    rng = random.Random(5503)
+    lanes, marks, width = "", "", 46
+    x0 = 540 - width * 3.5
+    lanes += f'<rect x="{x0 - 7}" y="-5" width="{width * 7 + 14}" height="{H + 10}" fill="{mix(p["cloud"], p["edge"], 0.5)}"/>'
+    for i, color in enumerate(BOW):
+        x = x0 + i * width
+        lanes += f'<rect x="{x}" y="-5" width="{width + 0.5}" height="{H + 10}" fill="{color}"/><rect x="{x + 6}" y="-5" width="7" height="{H + 10}" fill="{mix(color, "#ffffff", 0.16)}"/><rect x="{x + width - 7}" y="-5" width="7.5" height="{H + 10}" fill="{mix(color, p["edge"], 0.24)}"/>'
+        for k in range(10):      # 젤리 반사광 조각
+            y = (k + rng.random() * 0.8) * H / 10
+            marks += line([(x + 20, y), (x + 20, y + rng.uniform(18, 60))], mix(color, "#ffffff", 0.3), 6, 0.6)
+    for x, y in scatter(rng, 14, (400, 680), 130, []):
+        marks += at(x, y, twinkle(13, "#ffffff", 0.42))
+    road = tile(5, "Road", cloud_road(5502, ((214, 20, "#5d659d"), (186, 24, "#6f78b0")), p["edge"], lanes), marks, False)
+    def C(w, h, k, t=5):
+        glow = [BOW[(k + j) % 7] for j in range(3)]
+        return lambda: (f'<ellipse cx="6" cy="{h * 0.2:.0f}" rx="{w * 0.4:.0f}" ry="{h * 0.12:.0f}" fill="{p["shadow"]}" fill-opacity="0.3"/>', cloud(w, h, p["cloud"], p["edge"], p["shade"], p["lit"], t, 6, glow))
+    G = lambda k: (lambda: ("", at(0, 0, crystal(BOW[k], p["edge"], mix(BOW[k], "#ffffff", 0.45)), 12) + at(34, 22, crystal(BOW[(k + 2) % 7], p["edge"], mix(BOW[(k + 2) % 7], "#ffffff", 0.45), 26), 28)))
+    near = tile(5, "Near", "", place([(104, 170, C(240, 116, 0, 6), 1), (206, 330, G(3), 1.0), (54, 520, C(200, 100, 2), 1), (150, 700, G(0), 1.15), (80, 960, C(250, 122, 4, 6), 1), (214, 1100, G(5), 0.85), (50, 1300, G(2), 1.1),
+                                      (140, 1500, C(210, 104, 1), 1), (40, 1760, C(230, 112, 5, 6), 1), (218, 1850, G(6), 0.95), (990, 280, C(230, 114, 3, 6), 1), (878, 440, G(1), 0.95), (1030, 640, G(4), 1.2), (930, 830, C(190, 96, 6), 1),
+                                      (1020, 1080, C(240, 118, 0, 6), 1), (872, 1230, G(5), 0.9), (1000, 1440, G(0), 1.1), (910, 1640, C(210, 104, 2), 1), (1030, 1880, G(3), 1.05)], p), True)
+    return {"Act5_Far": far, "Act5_Road": road, "Act5_Near": near}
+
 # ---------- 스테이지 지도 장식(비스듬히 본 옆모습, 바닥 가운데가 땅에 닿는 자리) ----------
 
 def ground_shadow(rx, ry, color, opacity=0.3, x=0):
@@ -398,11 +718,14 @@ def write(path, text):
         f.write(text)
 
 def build_act(svgs):
-    for name, text in svgs.items():
+    def bake(item):
+        name, text = item
         svg = os.path.join(IMAGE, "BackgroundSource~", name + ".svg")
         write(svg, text)
         chrome(svg, os.path.join(IMAGE, "Resources", "Backgrounds", name + ".png"), W, H)
         print(name)
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(bake, svgs.items()))
 
 def build_map():
     """작은 창은 크롬이 늘려 버리므로 한 장에 늘어놓고 구운 뒤 잘라 낸다."""
@@ -428,6 +751,11 @@ def build_map():
                 print(name)
 
 if __name__ == "__main__":
-    targets = {"act1": lambda: build_act(act1()), "map": build_map}
+    acts = {"act1": act1, "act2": act2, "act3": act3, "act4": act4, "act5": act5}
+    svgs = {}
     for target in sys.argv[1:]:
-        targets[target]()
+        if target == "map":
+            build_map()
+        else:
+            svgs.update(acts[target]())
+    build_act(svgs)
