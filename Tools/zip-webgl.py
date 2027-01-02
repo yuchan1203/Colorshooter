@@ -1,7 +1,7 @@
 """고정 빌드 폴더(Builds/ColorShooter)를 검사하고 배포용 ZIP으로 묶는다.
 
-사용: python Tools/zip-webgl.py 0.13
-결과: Builds/Zip Files/ColorShooter v0.13.zip (안의 맨 위 폴더는 ColorShooter v0.13/)
+사용: python Tools/zip-webgl.py 0.3.2
+결과: Builds/Zip Files/ColorShooter v0.3.2.zip (안의 맨 위 폴더는 ColorShooter v0.3.2/)
 검사: 빌드 파일 네 개가 모두 있고 그 밖의 빌드 파일이 없는지, index.html이 그 파일과 반응형 템플릿을 쓰는지,
       index.html의 productVersion이 주어진 버전과 같은지. 하나라도 틀리면 ZIP을 만들지 않고 끝낸다.
 """
@@ -72,8 +72,8 @@ def main():
     # 윈도 콘솔(cp949)에서도 한글 안내가 깨지지 않게 한다.
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    if len(sys.argv) != 2 or not re.fullmatch(r"\d+\.\d+", sys.argv[1]):
-        sys.exit("사용: python Tools/zip-webgl.py 0.13")
+    if len(sys.argv) != 2 or not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[1]):
+        sys.exit("사용: python Tools/zip-webgl.py 0.3.2")
     version = sys.argv[1]
     check(version)
     make_zip(version)

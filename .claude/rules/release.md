@@ -11,26 +11,26 @@ paths:
 피드백용 배포는 **WebGL 빌드를 itch.io에 올린다.** Unity Play는 모바일(세로) 화면비를 지원하지 않아 쓰지 않는다.
 
 절차는 `build-release` 스킬에만 둔다. 이 문서는 절차가 기대는 사실과 이유만 적는다.
-- "빌드해줘"라고 하면 빌드 전 확인(작업 트리·빌드 설정·테스트) → 고정 폴더에 빌드 → 검증·ZIP(`Tools/zip-webgl.py`) → 태그·푸시를 한다. "0.25로 빌드해줘"처럼 새 번호를 말하면 빌드 직전에 버전을 바꿔 따로 커밋한다.
+- "빌드해줘"라고 하면 빌드 전 확인(작업 트리·빌드 설정·테스트) → 고정 폴더에 빌드 → 검증·ZIP(`Tools/zip-webgl.py`) → 태그·푸시를 한다. "0.3.3으로 빌드해줘"처럼 새 번호를 말하면 빌드 직전에 버전을 바꿔 따로 커밋한다.
 - 스킬 원본은 `.claude/skills/build-release`다. `.agents/skills/build-release`는 `.claude/skills`를 읽지 않는 AI(Antigravity, Codex)용 같은 사본으로 유지한다. 원본을 고치면 사본도 똑같이 맞춘다.
 
 ## 버전이 적히는 곳
-버전은 `0.NN` 꼴(0.10, 0.11 …)이다. 사용자가 요청하면 게임 내용이 바뀌지 않은 빌드(빌드 설정·템플릿·파이프라인만 바뀐 빌드)도 버전을 올린다. 기획서에는 버전을 적지 않는다.
+버전은 `0.3.2` 꼴(숫자 셋을 점으로 나눈 형식)이다. 사용자가 요청하면 게임 내용이 바뀌지 않은 빌드(빌드 설정·템플릿·파이프라인만 바뀐 빌드)도 버전을 올린다. 기획서에는 버전을 적지 않는다.
 
 | 위치 | 형식 | 고치는 때·방법 |
 |---|---|---|
-| `PlayerSettings` 버전(`ProjectSettings.asset`의 `bundleVersion`) | `0.13` | 새 버전마다 빌드 전에. `unity command settings.player set`의 `bundle-version`(저장은 `editor save_project`). 환경설정 팝업이 `"v" + Application.version`으로, `index.html`이 `productVersion`으로 그대로 쓴다. `chore: 앱 버전을 0.13으로 변경`처럼 따로 커밋한다 |
-| ZIP `Builds/Zip Files/ColorShooter v0.13.zip` | `v0.13` | 빌드마다. 안의 맨 위 폴더도 `ColorShooter v0.13/` |
-| 태그 `v0.13` | `v0.13` | 빌드한 커밋에. 원격에도 올린다 |
-| 썸네일 `Builds/Thumnail/ColorShooter 0.13.png` | `0.13`(v 없음) | 썸네일을 새로 만들었을 때만. 폴더 이름 `Thumnail`은 사용자가 정한 철자 그대로 둔다 |
+| `PlayerSettings` 버전(`ProjectSettings.asset`의 `bundleVersion`) | `0.3.2` | 새 버전마다 빌드 전에. `unity command settings.player set`의 `bundle-version`(저장은 `editor save_project`). 환경설정 팝업이 `"v" + Application.version`으로, `index.html`이 `productVersion`으로 그대로 쓴다. `chore: 앱 버전을 0.3.2로 변경`처럼 따로 커밋한다 |
+| ZIP `Builds/Zip Files/ColorShooter v0.3.2.zip` | `v0.3.2` | 빌드마다. 안의 맨 위 폴더도 `ColorShooter v0.3.2/` |
+| 태그 `v0.3.2` | `v0.3.2` | 빌드한 커밋에. 원격에도 올린다 |
+| 썸네일 `Builds/Thumnail/ColorShooter 0.3.2.png` | `0.3.2`(v 없음) | 썸네일을 새로 만들었을 때만. 폴더 이름 `Thumnail`은 사용자가 정한 철자 그대로 둔다 |
 | itch.io 페이지의 버전 설명·업로드 | — | 저장소 밖이라 사용자가 직접 한다. 올릴 파일은 위 ZIP |
 
 ## 빌드 폴더와 ZIP
 ```
 Builds/                  .gitignore(/[Bb]uilds/)라 커밋되지 않는다
 ├─ ColorShooter/         고정 빌드 폴더. 버전마다 같은 폴더에 덮어 빌드한다
-├─ Zip Files/            버전별 ZIP(ColorShooter v0.NN.zip). 옛 버전은 ZIP으로만 보관
-└─ Thumnail/             배포에 쓴 썸네일(ColorShooter 0.NN.png)
+├─ Zip Files/            버전별 ZIP(ColorShooter v0.N.N.zip). 옛 버전은 ZIP으로만 보관
+└─ Thumnail/             배포에 쓴 썸네일(ColorShooter 0.N.N.png)
 ```
 - Unity는 빌드 파일 이름을 출력 폴더 이름으로 짓고(`Build/ColorShooter.*`), 이름이 다른 옛 파일은 지우지 않는다. 그래서 폴더 이름을 고정해 두면 옛 파일이 남지 않고 빌드 캐시도 이어 쓴다. 버전은 ZIP 이름과 ZIP 안 맨 위 폴더 이름에만 붙인다.
 - 2026-12-11 전까지는 버전마다 폴더 이름(`ColorShooter v0.NN`)을 바꿔 빌드했다. 그때 ZIP(v0.10~v0.13) 안의 파일 이름에는 버전이 들어 있다. v0.12 ZIP은 옛 파일이 섞여 v0.10·v0.11 파일만 들어 있고 v0.12 태그와 내용이 다르다.
@@ -39,7 +39,7 @@ Builds/                  .gitignore(/[Bb]uilds/)라 커밋되지 않는다
 - 릴리스 빌드는 Development Build를 끈다. 개발자 모드(`GameSettings.DevMode`)는 에디터·디버그 빌드에서만 켜지므로 릴리스 빌드의 환경설정에는 개발자 묶음이 보이지 않아야 한다.
 
 ## 버전 태그
-- 버전마다 `v0.NN` 주석 태그를 빌드한 커밋(`HEAD`)에 달고 `git push origin v0.NN`으로 원격에 올린다. 이미 단 태그는 옮기지 않는다.
+- 버전마다 `v0.N.N` 주석 태그를 빌드한 커밋(`HEAD`)에 달고 `git push origin v0.N.N`으로 원격에 올린다. 이미 단 태그는 옮기지 않는다.
 - v0.01~v0.12는 예전 기획서 변경 이력의 각 버전이 처음 반영된 커밋에 소급해 달았다. v0.11은 코드 변경 없이 캔버스 크기만 바꾼 빌드라 템플릿 커밋에 어림으로 붙였다. 2026-12-11에 v0.01~v0.13을 원격에 올렸다.
 - 지금 어느 커밋이 어느 버전인지는 `git log --oneline --decorate --simplify-by-decoration`으로 본다.
 
