@@ -1,7 +1,7 @@
 """고정 빌드 폴더(Builds/ColorShooter)를 검사하고 배포용 ZIP으로 묶는다.
 
 사용: python Tools/zip-webgl.py 0.3.2
-결과: Builds/Zip Files/ColorShooter v0.3.2.zip (안의 맨 위 폴더는 ColorShooter v0.3.2/)
+결과: Builds/Zip Files/ColorShooter 0.3.2.zip (안의 맨 위 폴더는 ColorShooter 0.3.2/)
 검사: 빌드 파일 네 개가 모두 있고 그 밖의 빌드 파일이 없는지, index.html이 그 파일과 반응형 템플릿을 쓰는지,
       index.html의 productVersion이 주어진 버전과 같은지. 하나라도 틀리면 ZIP을 만들지 않고 끝낸다.
 """
@@ -51,8 +51,8 @@ def check(version):
 
 def make_zip(version):
     ZIP_DIR.mkdir(parents=True, exist_ok=True)
-    target = ZIP_DIR / f"ColorShooter v{version}.zip"
-    top = f"ColorShooter v{version}"
+    target = ZIP_DIR / f"ColorShooter {version}.zip"
+    top = f"ColorShooter {version}"
     if target.exists():
         print(f"같은 이름의 ZIP을 덮어씁니다({target.stat().st_size / 1e6:.1f}MB)")
     count = 0
