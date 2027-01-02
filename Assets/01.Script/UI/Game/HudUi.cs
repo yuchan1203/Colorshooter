@@ -9,7 +9,7 @@ public static class HudUi
     public const float StageCardWidth = 380f;
     public const float StageCardHeight = 140f;
 
-    // HUD 카드는 어두운 판을 반투명하게 쓴다. 적이 카드 뒤를 지나면 HudOcclusion이 더 흐리게 한다.
+    // HUD 카드는 어두운 판을 반투명하게 쓴다. GameHUD가 카드마다 고정 투명도를 한 번 더 곱한다(적이 뒤를 지나가도 바뀌지 않는다).
     public const float CardAlpha = 0.85f;
 
     // 카드의 작은 머리글(STAGE, SCORE) 색: 메뉴 바탕색

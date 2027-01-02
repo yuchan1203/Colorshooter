@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // 게임 화면 HUD. 상단 HUD(스테이지 카드, 일시정지 버튼, 하트, 점수, DEV 창, 효과 칩, 토스트)는 적 스프라이트 위에 보이도록
 // 정렬 순서가 높은 별도 Canvas(TopHud, 150)에 코드로 만들고, 기기 안전 영역 안에 둔다. 카드 판은 반투명한 어두운 판이고,
-// 적·적 탄이 카드 뒤에 있으면 그 카드가 더 흐려진다(HudOcclusion).
+// 카드는 항상 같은 투명도(CardGroupAlpha)라 적이 뒤를 지나가도 깜빡이지 않는다.
 // 오른쪽 아래에는 R/G/B 발사 버튼(FireButtonColumn)을 게임 영역 위에 띄우고, 카메라는 게임 영역이 안전 영역에 맞도록 PlayfieldCamera가 맞춘다.
 // 스테이지 인트로(StageIntro)와 일시정지 팝업은 그 위 Canvas(Overlay, 180)에 둔다. 결과 팝업(200)과 목표 알림(210)은 씬에 따로 있다.
 public class GameHUD : MonoBehaviour
@@ -20,6 +20,7 @@ public class GameHUD : MonoBehaviour
     private const float HealthCardHeight = 100f;
     private const float ScoreCardHeight = 76f;
     private const float ScoreLabelGap = 20f;
+    private const float CardGroupAlpha = 0.85f;
     private const float ToastTop = 420f;
     private const float PillRadius = 1000f;
     private const float HintMaxWidth = 900f;
@@ -67,6 +68,14 @@ public class GameHUD : MonoBehaviour
     private FirstEncounter _firstEncounter;
     private ControlGuide _controlGuide;
 
+    // 적이 카드 뒤를 지나가도 투명도가 바뀌지 않게 카드마다 고정 값을 준다(카드 판 알파 HudUi.CardAlpha에 곱해진다).
+    private static void FixAlpha(RectTransform card)
+    {
+        CanvasGroup group = card.GetComponent<CanvasGroup>();
+        if (group == null) group = card.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = CardGroupAlpha;
+    }
+
     private void Awake()
     {
         Canvas rootCanvas = GetComponentInParent<Canvas>().rootCanvas;
@@ -79,16 +88,13 @@ public class GameHUD : MonoBehaviour
         MapUi.Stretch(_safeArea);
         _safeArea.gameObject.AddComponent<SafeArea>();
 
-        HudOcclusion occlusion = topHud.gameObject.AddComponent<HudOcclusion>();
-        occlusion.Init(rootCanvas.worldCamera);
-
         _stageCard = BuildStageCard();
-        occlusion.Add(_stageCard);
-        occlusion.Add(BuildPauseButton());
-        occlusion.Add(_healthCard = BuildHealthCard());
-        occlusion.Add(_scoreCard = BuildScoreCard());
-        occlusion.Add(BuildDevCard());
-        occlusion.Add(BuildEffectChips());
+        FixAlpha(_stageCard);
+        FixAlpha(BuildPauseButton());
+        FixAlpha(_healthCard = BuildHealthCard());
+        FixAlpha(_scoreCard = BuildScoreCard());
+        FixAlpha(BuildDevCard());
+        FixAlpha(BuildEffectChips());
         MoveToast();
         FireButtonColumn strip = BuildFireButtons(rootCanvas);
 
