@@ -622,9 +622,9 @@ def map_palm(lean, seed):
         out += at(*top, jelly(nut, "#a8683a", "#69391a", sw=4, off=(-2, -4)) + gloss(x - 4, y - 4, 3.5, 2.2))
     return out
 
-def map_tree(rx, ry, count, phase, leaf, edge, hi):
+def map_tree(rx, ry, count, phase, leaf, edge, hi, ground="#3f7d22"):
     cy = -62 - ry
-    out = ground_shadow(rx * 0.72, 16, "#3f7d22", 0.35, 8)
+    out = ground_shadow(rx * 0.72, 16, ground, 0.35, 8)
     out += jelly(f"M -17 -4 Q -11 -40 -13 {cy + 20:.0f} L 13 {cy + 20:.0f} Q 11 -40 17 -4 Q 0 6 -17 -4 Z", "#b57a45", "#74451f", sw=6, off=(-5, 0))
     tufts = "".join(f'<path d="M {x} {cy + y} q 12 12 24 0 q 10 10 20 0" fill="none" stroke="{mix(leaf, edge, 0.5)}" stroke-width="5" stroke-linecap="round"/>'
                     for x, y in ((-rx * 0.1, -ry * 0.1), (-rx * 0.62, ry * 0.22), (rx * 0.2, ry * 0.42)))
@@ -648,8 +648,8 @@ def map_rock(rx, ry, seed, main="#b9a58c", edge="#7a6449", ground="#a07a3a", fri
     out = ground_shadow(rx * 1.15, 12, ground, 0.35, 6) + one(rx, ry)
     return out + (at(rx * 0.95, 4, one(rx * 0.45, ry * 0.45)) if friend else "")
 
-def map_flowers(spots, petal, petal_edge, core="#ffe27a"):
-    out = ground_shadow(46, 9, "#3f7d22", 0.28)
+def map_flowers(spots, petal, petal_edge, core="#ffe27a", ground="#3f7d22"):
+    out = ground_shadow(46, 9, ground, 0.28)
     for x, y, r in spots:
         out += f'<path d="M {x * 0.5:.0f} 0 Q {x * 0.7:.0f} {y * 0.5:.0f} {x} {y}" fill="none" stroke="#4c9a34" stroke-width="6" stroke-linecap="round"/>'
         lx, ly = x * 0.68, y * 0.4
@@ -677,6 +677,58 @@ def map_mushroom():
     return (ground_shadow(32, 9, "#3f7d22", 0.35, 5) + jelly("M -14 -4 Q -10 -20 -13 -38 L 13 -38 Q 10 -20 14 -4 Q 0 4 -14 -4 Z", "#fbe9c8", "#a97c4a", sw=5, off=(-4, 0))
             + jelly(cap, "#ff9a7a", "#b4533c", sw=5, off=(-4, -9), extra=dots) + gloss(-24, -58, 4, 7, rot=20))
 
+def map_hive():
+    pal = dict(hay="#f0b24a", hay_edge="#9a5f1c", shadow="#a8702a", gloss="#ffffff")
+    shadow, body = hive(pal)
+    bee = ('<path d="M -3 -7 Q -12 -20 2 -18 Q 8 -14 3 -7 Z" fill="#ffffff" stroke="#9fb4c8" stroke-width="2"/><ellipse rx="12" ry="8" fill="#ffd24d" stroke="#5a3a1a" stroke-width="3"/>'
+           '<path d="M -3 -7 V 7 M 4 -7 V 7" stroke="#5a3a1a" stroke-width="3"/>')
+    return at(0, -4, shadow + body) + at(58, -74, bee, -12) + at(-62, -44, bee, 14, 0.8, True)
+
+def map_bale():
+    pal = dict(hay="#f3cd62", hay_edge="#a4742a", shadow="#a8702a", gloss="#ffffff")
+    shadow, body = bale(pal)
+    return at(0, -52, shadow + body)
+
+def map_sunflower():
+    out = ground_shadow(34, 9, "#a8702a", 0.3)
+    for x, y, r in ((-4, -104, 30), (34, -58, 20)):
+        out += f'<path d="M {x * 0.2:.0f} 0 Q {x * 0.9:.0f} {y * 0.4:.0f} {x} {y}" fill="none" stroke="#5f9a3a" stroke-width="7" stroke-linecap="round"/>'
+        out += f'<path d="M {x * 0.5:.0f} {y * 0.42:.0f} q -24 -18 -34 -4 q 12 16 34 4 Z" fill="#7cc04e" stroke="#4b8430" stroke-width="3.5" stroke-linejoin="round"/>'
+        pts = []
+        for i in range(40):
+            a = 2 * math.pi * i / 40
+            q = r * (0.8 + 0.24 * abs(math.cos(a * 5)))
+            pts.append((x + math.cos(a) * q, y + math.sin(a) * q))
+        out += jelly(smooth(pts), "#ffd24d", "#c98a1e", sw=4.5, off=(-2, -5)) + f'<circle cx="{x}" cy="{y}" r="{r * 0.44:.0f}" fill="#9a5f2e" stroke="#6b3d17" stroke-width="3.5"/>' + gloss(x - r * 0.14, y - r * 0.18, r * 0.12, r * 0.07)
+    return out
+
+def map_cloud(w, h, top, glow=None):
+    return at(0, -12, cloud(w, h, "#fbfdff", "#a9c6e8", "#d5e5f8", "#ffffff", top, 5, glow))
+
+def map_island(leaf, leaf_hi, rock):
+    pal = dict(leaf=leaf, leaf_hi=leaf_hi, rock=rock, trunk="#b57a45", edge=mix(rock, "#2c2456", 0.5), gloss="#ffffff")
+    return at(0, -150, island(3, pal)[1], 0, 1.3)
+
+def map_star(r, main, edge):
+    pts = []
+    for i in range(10):
+        a, q = math.pi * i / 5 - math.pi / 2, r if i % 2 == 0 else r * 0.56
+        pts.append((math.cos(a) * q, math.sin(a) * q))
+    return jelly(smooth(pts), main, edge, sw=4.5, off=(-2, -5)) + gloss(-r * 0.28, -r * 0.24, r * 0.16, r * 0.09)
+
+def map_crystals(parts):
+    """땅에서 솟은 프리즘 무리. (x, 크기, 기울기, 색)"""
+    out = ground_shadow(54, 11, "#7a6aa8", 0.28)
+    for x, r, rot, color in parts:
+        out += at(x, -r * 0.82, crystal(color, mix(color, "#3b2a78", 0.5), "#ffffff", r), rot)
+    return out
+
+def map_cloud_edge():
+    """막을 덮은 구름의 아래 가장자리. 옆으로 이어 붙이는 600 폭 조각이라 양 끝 높이가 같다."""
+    xs = [330, 300, 196, 70, -52, -170, -300, -330]
+    ys = [-52, -52, -44, -56, -46, -54, -52, -52]
+    return jelly("M -330 -200 L 330 -200 " + joined(scallop(list(zip(xs, ys)), 0.54)) + " Z", "#f7fbff", "#a9c6e8", "#d5e5f8", 6, (0, -14))
+
 # 이름: (폭, 높이, 그림). 1080 폭 지도에서의 표시 크기이며 2배로 굽는다. 바닥 선은 아래에서 MAP_BASE 위다.
 MAP_BASE = 22
 MAP = {
@@ -695,6 +747,26 @@ MAP = {
     "Meadow_Flowers2": (130, 120, lambda: map_flowers(((-28, -58, 20), (26, -46, 21)), "#fffaf0", "#c9a878", "#ffc94d")),
     "Meadow_Grass": (100, 90, lambda: map_grass("#6db83c", "#3f8527", ((-22, 36, -14), (22, 38, 15), (-7, 56, -6), (9, 50, 7)))),
     "Meadow_Mushroom": (110, 110, lambda: map_mushroom()),
+    "Honey_Tree1": (260, 300, lambda: map_tree(100, 86, 9, 0.5, "#f6b83e", "#a8651a", "#ffe08a", "#a8702a")),
+    "Honey_Tree2": (220, 310, lambda: map_tree(76, 98, 8, 0.1, "#f08f45", "#9c4a1c", "#ffc27c", "#a8702a")),
+    "Honey_Hive": (190, 150, map_hive),
+    "Honey_Bale": (230, 150, map_bale),
+    "Honey_Sunflower": (120, 170, map_sunflower),
+    "Honey_Lavender": (140, 130, lambda: map_flowers(((-32, -50, 19), (2, -78, 21), (34, -44, 18)), "#b99af0", "#7656b4", ground="#a8702a")),
+    "Honey_Grass": (100, 90, lambda: map_grass("#dcb53f", "#98741c", ((-22, 36, -14), (22, 38, 15), (-7, 56, -6), (9, 50, 7)))),
+    "Sky_Island": (260, 320, lambda: map_island("#7fd08a", "#b6f0a8", "#b9a3d8")),
+    "Sky_CloudBig": (326, 176, lambda: map_cloud(280, 132, 6)),
+    "Sky_Cloud": (210, 120, lambda: map_cloud(180, 84, 5)),
+    "Sky_CloudSmall": (120, 80, lambda: map_cloud(92, 46, 4)),
+    "Sky_Star": (76, 84, lambda: at(0, -22, map_star(27, "#ffe27a", "#cf9a2c"), 10)),
+    "Rainbow_Tree1": (260, 300, lambda: map_tree(98, 84, 9, 0.9, "#ffacc9", "#b8588a", "#ffdcea", "#7a6aa8")),
+    "Rainbow_Tree2": (220, 310, lambda: map_tree(76, 96, 8, 0.4, "#b9a4f5", "#6d54b8", "#e0d4ff", "#7a6aa8")),
+    "Rainbow_Cloud": (240, 140, lambda: map_cloud(206, 100, 5, ("#ffc2cf", "#ffe6a8", "#b8e8c4"))),
+    "Rainbow_Crystals": (170, 180, lambda: map_crystals(((-34, 44, -16, "#8fd4f2"), (34, 48, 15, "#ffa9c6"), (0, 72, 0, "#b9a0f2")))),
+    "Rainbow_Crystal": (130, 100, lambda: map_crystals(((-12, 26, -12, "#9fe6b8"), (13, 34, 10, "#ffd27a")))),
+    "Rainbow_Star": (76, 84, lambda: at(0, -22, map_star(27, "#ffb3d0", "#bf6090"), -10)),
+    "Rainbow_Flowers": (140, 130, lambda: map_flowers(((-34, -48, 20), (4, -76, 22), (36, -42, 18)), "#a6dcf7", "#4f8fc0", ground="#7a6aa8")),
+    "Common_CloudEdge": (600, 150, map_cloud_edge),     # 옆으로 이어 붙인다
 }
 
 def map_svgs():

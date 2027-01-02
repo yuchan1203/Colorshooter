@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 // 스테이지 지도의 배경 풍경: 땅·하늘 그라데이션, 무지개 고리, 언덕·나무·꽃·구름, 지도 끝 너머의 모래사장·바다·하늘, 나무 부두, 길 끝 구름.
 // 한 번 만들면 바뀌지 않는다. 장식은 고정 시드로 놓으므로 매번 같은 자리에 나온다(난수를 뽑는 순서를 바꾸면 배치가 달라진다).
+// 나무·꽃·구름 그림은 StageMapArtSet에서 꺼낸다.
 public static class StageMapScenery
 {
     // 지도 위·아래 끝 너머에 이어 붙이는 배경 길이. 끝에서 끌면 탄성 스크롤은 뷰포트 높이보다 덜 밀리지만,
@@ -12,8 +13,6 @@ public static class StageMapScenery
     // 지도 아래 끝에서 물가까지 이어지는 모래사장 깊이. 맨 아래 언덕(끝 너머로 최대 220)이 물에 걸리지 않는다.
     private const float ShoreDepth = 300f;
     private const float WaveHalfWidth = 800f;
-    // 지도 안 장식 수의 기준 높이(노드 간격 260일 때의 지도 높이). 지도가 이보다 길면 장식도 그만큼 늘린다.
-    private const float DecorHeight = 6960f;
 
     private const float PierBottom = -470f;
     private const float PierWidth = 112f;
@@ -89,7 +88,7 @@ public static class StageMapScenery
     }
 
     // 그림 장식(StageMapArtSet)을 놓는 지역별 높이 범위(5막 기준 비율). 땅색이 바뀌는 중간에서 다음 지역으로 넘긴다.
-    private static readonly (float from, float to)[] ArtZones = { (0f, 0.103f), (0.103f, 0.42f) };
+    private static readonly (float from, float to)[] ArtZones = { (0f, 0.103f), (0.103f, 0.42f), (0.42f, 0.58f), (0.58f, 0.76f), (0.76f, 1f) };
     private const float HillHalfWidth = 1400f;      // StageMapCover처럼 어떤 화면비에서도 옆이 비지 않는 폭
     private const float HillStep = 330f;
 
@@ -134,9 +133,9 @@ public static class StageMapScenery
     public static void BuildUnderPath(RectTransform content, StageMapLayout layout)
     {
         BuildBackground(content, layout);
+        BuildHills(content, layout);
         BuildRainbows(content, layout);
         BuildDecor(content, layout);
-        BuildArtZones(content, layout);
         BuildEdgeDecor(content, layout);
     }
 
@@ -175,7 +174,7 @@ public static class StageMapScenery
         AddWave(content, "Ripple", -ShoreDepth - 190f, 5f, 300f, 150f, 7f, new Color(1f, 1f, 1f, 0.28f));
     }
 
-    // 무지개 하늘 지역(5막, 막이 더 많으면 그 지역이 되풀이되는 막)의 양옆 무지개 고리. 언덕·구름보다 먼저 그려 그 아래로 지나가게 한다.
+    // 무지개 하늘 지역(5막, 막이 더 많으면 그 지역이 되풀이되는 막)의 양옆 무지개 고리. 언덕보다 나중, 나무·구름보다 먼저 그린다. 안쪽 끝은 구름에서 솟는 것처럼 구름으로 덮는다.
     private static void BuildRainbows(RectTransform content, StageMapLayout layout)
     {
         (float side, float t5, float radius)[] arcs = { (-1f, 0.81f, 330f), (1f, 0.90f, 290f) };
@@ -196,6 +195,7 @@ public static class StageMapScenery
                 color.a = 0.75f;
                 MapUi.NewPath("Rainbow", content, points, 24f, color);
             }
+            AddCloud(content, "RainbowCloud", 1, center + new Vector2(-side * (radius - 60f), -4f), 1.15f, Color.white);
         }
     }
 
@@ -212,33 +212,27 @@ public static class StageMapScenery
         return region;
     }
 
-    // 이 높이를 그림 장식이 맡는지. 예전 장식은 이 구간을 비운다.
-    private static bool InArtZone(StageMapLayout layout, float y)
-    {
-        for (int act = 0; act < CampaignProgress.TotalActs; act++)
-        {
-            if (ArtRegion(layout, act, out float from, out float to) != null && y >= from && y <= to) return true;
-        }
-        return false;
-    }
-
-    // 그림이 있는 지역: 굽은 언덕을 겹겹이 깔고 그 위에 나무·바위·꽃 무리를 놓는다.
-    // 언덕은 아래로 번지므로 모든 지역의 언덕을 먼저 깐다(지역마다 따로 그리면 위 지역 언덕이 아래 지역 나무를 덮는다). 위 막부터 그린다.
-    private static void BuildArtZones(RectTransform content, StageMapLayout layout)
+    // 굽은 언덕을 겹겹이 깐다. 언덕은 아래로 번지므로 모든 지역의 언덕을 장식보다 먼저 깐다
+    // (지역마다 따로 그리면 위 지역 언덕이 아래 지역 나무를 덮는다). 위 막부터 그린다.
+    private static void BuildHills(RectTransform content, StageMapLayout layout)
     {
         for (int act = CampaignProgress.TotalActs - 1; act >= 0; act--)
         {
             if (ArtRegion(layout, act, out float from, out float to) != null) BuildHills(content, layout, from, to, 20270102 + act);
         }
+    }
 
+    // 지역마다 나무·바위·꽃·구름 무리를 놓는다. 길 위는 비운다.
+    private static void BuildDecor(RectTransform content, StageMapLayout layout)
+    {
         for (int act = CampaignProgress.TotalActs - 1; act >= 0; act--)
         {
             StageMapArtSet.Region region = ArtRegion(layout, act, out float from, out float to);
-            if (region != null) BuildArtDecor(content, layout, region, act, from, to);
+            if (region != null) BuildRegionDecor(content, layout, region, act, from, to);
         }
     }
 
-    private static void BuildArtDecor(RectTransform content, StageMapLayout layout, StageMapArtSet.Region region, int act, float from, float to)
+    private static void BuildRegionDecor(RectTransform content, StageMapLayout layout, StageMapArtSet.Region region, int act, float from, float to)
     {
         Vector2[][] sizes = new Vector2[StageMapDecorLayout.TierCount][];
         for (int tier = 0; tier < sizes.Length; tier++) sizes[tier] = System.Array.ConvertAll(region.Tier(tier), StageMapArtSet.SizeOf);
@@ -255,7 +249,7 @@ public static class StageMapScenery
         }
     }
 
-    // 언덕은 땅색에서 밝게·어둡게 번갈아 얻는다. 위(먼 것)부터 그려 아래 언덕이 앞에 온다.
+    // 언덕은 땅색에서 밝게·어둡게 번갈아 얻는다. 어두운 쪽은 검정을 섞으면 옅은 하늘색이 탁해지므로 땅색을 제곱해 색을 살린다. 위(먼 것)부터 그려 아래 언덕이 앞에 온다.
     private static void BuildHills(RectTransform content, StageMapLayout layout, float from, float to, int seed)
     {
         System.Random rng = new System.Random(seed);
@@ -275,7 +269,7 @@ public static class StageMapScenery
             }
 
             Color ground = MapArt.SampleKeys(GroundKeys, y / layout.ContentHeight);
-            Color fill = index % 2 == 0 ? Color.Lerp(ground, Color.black, 0.09f) : Color.Lerp(ground, Color.white, 0.14f);
+            Color fill = index % 2 == 0 ? Color.Lerp(ground, ground * ground, 0.3f) : Color.Lerp(ground, Color.white, 0.14f);
             HillBandGraphic band = MapUi.New<HillBandGraphic>("HillBand", content);
             MapUi.Stretch(band.rectTransform);
             band.raycastTarget = false;
@@ -283,107 +277,21 @@ public static class StageMapScenery
         }
     }
 
-    // 그림이 없는 지역의 장식: 양옆 언덕, 위쪽 구름, 색 점, 반짝이. 길 위는 비운다.
-    // 언덕·점·반짝이 수는 지도 높이에 비례해 노드 간격을 바꿔도 밀도가 같다(DecorHeight일 때의 수가 기준).
-    private static void BuildDecor(RectTransform content, StageMapLayout layout)
+    // 구름 그림 하나를 바닥 가운데가 position에 오게 놓는다. variant가 그림 수보다 크면 되풀이한다.
+    private static void AddCloud(RectTransform content, string name, int variant, Vector2 position, float scale, Color color)
     {
-        System.Random rng = new System.Random(20240607);
-        float height = layout.ContentHeight;
-        Vector2 bottom = new Vector2(0.5f, 0f);
-        int Scaled(int count) => Mathf.Max(1, Mathf.RoundToInt(count * height / DecorHeight));
-
-        int hills = Scaled(30);
-        for (int i = 0; i < hills; i++)
-        {
-            float y = Mathf.Lerp(60f, height - 360f, i / (float)hills) + Range(rng, -50f, 50f);
-            float t = y / height;
-            float side = i % 2 == 0 ? -1f : 1f;
-            float x = side * Range(rng, 430f, 560f);
-            float size = Range(rng, 260f, 460f);
-
-            Color ground = MapArt.SampleKeys(GroundKeys, t);
-            Color tint = rng.NextDouble() < 0.5 ? Color.Lerp(ground, Color.black, 0.10f) : Color.Lerp(ground, Color.white, 0.18f);
-            if (InArtZone(layout, y)) continue;
-            MapUi.Place(MapUi.NewImage("Hill", content, MapArt.Circle, tint), bottom, new Vector2(x, y), new Vector2(size * 1.3f, size));
-        }
-
-        for (int i = 0; i < 9; i++)
-        {
-            float y = height - Range(rng, 80f, 700f);
-            float x = Range(rng, -420f, 420f);
-            int puffs = 3 + rng.Next(3);
-            for (int p = 0; p < puffs; p++)
-            {
-                float size = Range(rng, 140f, 260f);
-                MapUi.Place(MapUi.NewImage("Cloud", content, MapArt.Circle, new Color(1f, 1f, 1f, 0.92f)),
-                    bottom, new Vector2(x + (p - puffs * 0.5f) * 120f, y + Range(rng, -30f, 30f)),
-                    new Vector2(size * 1.2f, size * 0.8f));
-            }
-        }
-
-        Color[] sprinkles =
-        {
-            new Color(1f, 0.55f, 0.75f), Color.white, new Color(1f, 0.9f, 0.3f), new Color(0.75f, 0.55f, 1f)
-        };
-        for (int i = 0, dots = Scaled(90); i < dots; i++)
-        {
-            float y = Range(rng, 40f, height - 500f);
-            float x = Range(rng, -520f, 520f);
-            if (Mathf.Abs(x - layout.PathX(y)) < 130f) continue; // 길 위는 비운다
-
-            float size = Range(rng, 16f, 34f);
-            Color color = sprinkles[rng.Next(sprinkles.Length)];
-            if (InArtZone(layout, y)) continue;
-            MapUi.Place(MapUi.NewImage("Dot", content, MapArt.Circle, color), bottom, new Vector2(x, y), new Vector2(size, size));
-        }
-
-        for (int i = 0, sparkles = Scaled(16); i < sparkles; i++)
-        {
-            float y = Range(rng, 200f, height - 200f);
-            float x = Range(rng, -500f, 500f);
-            if (Mathf.Abs(x - layout.PathX(y)) < 140f) continue;
-
-            float size = Range(rng, 28f, 56f);
-            if (InArtZone(layout, y)) continue;
-            MapUi.Place(MapUi.NewImage("Sparkle", content, MapArt.Star, new Color(1f, 1f, 1f, 0.8f)),
-                bottom, new Vector2(x, y), new Vector2(size, size));
-        }
+        StageMapArtSet art = GameAssets.StageMapArt;
+        if (art == null || art.Clouds == null || art.Clouds.Length == 0) return;
+        Sprite sprite = art.Clouds[variant % art.Clouds.Length];
+        Vector2 size = StageMapArtSet.SizeOf(sprite) * scale;
+        Vector2 center = position + Vector2.up * (size.y * 0.5f - StageMapArtSet.GroundInset * scale);
+        MapUi.Place(MapUi.NewImage(name, content, sprite, color), new Vector2(0.5f, 0f), center, size);
     }
 
-    // 지도 끝 너머 장식: 모래사장의 불가사리·조개, 바다의 물결 표시, 지도 위 하늘의 구름.
-    // 시드를 따로 써서 지도 안 장식의 배치를 바꾸지 않는다.
+    // 지도 끝 너머 장식: 바다의 물결 표시, 지도 위 하늘의 구름. 모래사장의 불가사리·조개는 BuildRegionDecor가 놓는다.
     private static void BuildEdgeDecor(RectTransform content, StageMapLayout layout)
     {
         System.Random rng = new System.Random(20261202);
-        Vector2 bottom = new Vector2(0.5f, 0f);
-
-        // 해변 그림이 있으면 불가사리·조개는 BuildArtZones가 그림으로 놓는다.
-        bool beachArt = GameAssets.StageMapArt != null && GameAssets.StageMapArt.Find(0) != null;
-
-        // 모래사장 장식은 부두로 내려가는 길(왼쪽)을 비켜 놓는다.
-        float[] starfishX = { -120f, 130f, 410f };
-        foreach (float baseX in starfishX)
-        {
-            float size = Range(rng, 44f, 62f);
-            if (beachArt)
-            {
-                for (int skip = 0; skip < 3; skip++) rng.NextDouble();  // 뒤에 놓는 물결·구름 자리가 바뀌지 않게 난수만 넘긴다
-                continue;
-            }
-            Image starfish = MapUi.NewImage("Starfish", content, MapArt.Star, new Color(1f, 0.56f, 0.42f));
-            MapUi.Place(starfish, bottom, new Vector2(baseX + Range(rng, -40f, 40f), -Range(rng, 90f, 230f)), Vector2.one * size);
-            starfish.rectTransform.localEulerAngles = new Vector3(0f, 0f, Range(rng, 0f, 72f));
-        }
-
-        for (int i = 0; i < 5; i++)
-        {
-            float size = Range(rng, 18f, 28f);
-            Vector2 position = new Vector2(Range(rng, -480f, 480f), -Range(rng, 40f, 250f));
-            if (Mathf.Abs(position.x - layout.RoadX(position.y)) < 110f || beachArt) continue;
-
-            MapUi.Place(MapUi.NewImage("Shell", content, MapArt.Circle, new Color(1f, 0.88f, 0.84f)), bottom, position,
-                new Vector2(size * 1.25f, size));
-        }
 
         for (int i = 0; i < 10; i++)
         {
@@ -392,24 +300,13 @@ public static class StageMapScenery
             AddWaveMark(content, new Vector2(x, y), Range(rng, 54f, 84f), new Color(1f, 1f, 1f, Range(rng, 0.3f, 0.5f)));
         }
 
-        // 높이 올라갈수록 구름을 작게, 하늘색에 섞어 멀어 보이게 한다. 투명도로 흐리게 하면 겹친 원의 테두리가 드러나서
-        // 투명도는 지도 안 구름과 같게 두고 색만 섞는다.
-        for (int i = 0; i < 5; i++)
+        // 높이 올라갈수록 구름을 작게, 하늘색에 섞어 멀어 보이게 한다.
+        for (int i = 0; i < 7; i++)
         {
-            float k = i / 4f;
-            float y = layout.ContentHeight + Mathf.Lerp(200f, 1700f, k) + Range(rng, -80f, 80f);
-            float x = (i % 2 == 0 ? -1f : 1f) * Range(rng, 80f, 420f);
-            float scale = Mathf.Lerp(1f, 0.72f, k);
-            Color cloud = Color.Lerp(Color.white, SkyTop, k * 0.45f);
-            cloud.a = 0.92f;
-            int puffs = 3 + rng.Next(3);
-            for (int p = 0; p < puffs; p++)
-            {
-                float size = Range(rng, 140f, 260f) * scale;
-                MapUi.Place(MapUi.NewImage("Cloud", content, MapArt.Circle, cloud), bottom,
-                    new Vector2(x + (p - (puffs - 1) * 0.5f) * 120f * scale, y + Range(rng, -30f, 30f) * scale),
-                    new Vector2(size * 1.2f, size * 0.8f));
-            }
+            float k = i / 6f;
+            float y = layout.ContentHeight + Mathf.Lerp(320f, 1800f, k) + Range(rng, -60f, 60f);
+            float x = (i % 2 == 0 ? -1f : 1f) * Range(rng, 120f, 420f);
+            AddCloud(content, "Cloud", rng.Next(2), new Vector2(x, y), Mathf.Lerp(1.15f, 0.75f, k), Color.Lerp(Color.white, SkyTop, k * 0.45f));
         }
     }
 
@@ -478,13 +375,10 @@ public static class StageMapScenery
     {
         float y = layout.ContentHeight + StageMapLayout.PathTopOverhang - 40f;
         float x = layout.PathX(y);
-        float[] offsets = { -180f, -65f, 60f, 175f };
-        float[] sizes = { 210f, 285f, 265f, 205f };
-        for (int i = 0; i < offsets.Length; i++)
-        {
-            MapUi.Place(MapUi.NewImage("PathEndCloud", content, MapArt.Circle, new Color(1f, 1f, 1f, 0.97f)), new Vector2(0.5f, 0f),
-                new Vector2(x + offsets[i], y + (i % 2 == 0 ? -12f : 22f)), new Vector2(sizes[i] * 1.2f, sizes[i] * 0.8f));
-        }
+        // 가운데 큰 구름이 길을 덮고 양옆 구름이 이어 붙는다.
+        AddCloud(content, "PathEndCloud", 1, new Vector2(x - 190f, y - 70f), 1.25f, Color.white);
+        AddCloud(content, "PathEndCloud", 1, new Vector2(x + 185f, y - 50f), 1.15f, Color.white);
+        AddCloud(content, "PathEndCloud", 0, new Vector2(x, y - 110f), 1.3f, Color.white);
     }
 
     private static float Range(System.Random rng, float min, float max)

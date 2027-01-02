@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 // 스테이지 지도 장식 그림 목록(GameDesign 5.2). 03.Data/StageMapArtSet(GameAssets에서 참조)에 땅색 지역마다 한 줄.
-// 그림은 04.Image/StageMap의 PNG이고 Tools/background-svg.py가 만든다. 줄이 없는 지역은 예전 장식(타원 언덕·색 점)으로 그린다.
+// 그림은 04.Image/StageMap의 PNG이고 Tools/background-svg.py가 만든다. 줄이 없는 지역은 언덕·장식 없이 땅색만 보인다.
 [CreateAssetMenu(menuName = "ColorShooter/Stage Map Art Set", fileName = "StageMapArtSet")]
 public class StageMapArtSet : ScriptableObject
 {
@@ -27,7 +27,14 @@ public class StageMapArtSet : ScriptableObject
 
     [SerializeField] private Region[] _regions;
 
+    [Tooltip("지도 위 하늘, 길 끝, 막을 덮은 구름 속에 놓는 구름. 첫 그림이 가장 크다")]
+    [SerializeField] private Sprite[] _clouds;
+    [Tooltip("막을 덮은 구름의 아래 가장자리. 옆으로 이어 붙인다")]
+    [SerializeField] private Sprite _cloudEdge;
+
     public Region[] Regions => _regions;
+    public Sprite[] Clouds => _clouds;
+    public Sprite CloudEdge => _cloudEdge;
 
     public Region Find(int theme)
     {

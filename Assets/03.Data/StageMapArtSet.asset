@@ -36,3 +36,38 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 0546d25582c4330488fd25c30284064a, type: 3}
     - {fileID: 21300000, guid: 3f24c36e221142d44b6f8e8126ab4211, type: 3}
     - {fileID: 21300000, guid: 6ecf81bae3215fd4b9985e5cc8a5e7e2, type: 3}
+  - Theme: 2
+    Large:
+    - {fileID: 21300000, guid: 95d4f6f86eff35c4c99628c6db95c1b2, type: 3}
+    - {fileID: 21300000, guid: ea5ac1feb8f596846a20f678c2b694bd, type: 3}
+    Medium:
+    - {fileID: 21300000, guid: e33b13419737d8f47b0642d98e0a28f9, type: 3}
+    - {fileID: 21300000, guid: 6d15ba3aba05b5545ac85064bdc55275, type: 3}
+    Small:
+    - {fileID: 21300000, guid: a423e73a296bae343a502cee1effa6eb, type: 3}
+    - {fileID: 21300000, guid: cb6fb565dd4c95147bb95105af240a58, type: 3}
+    - {fileID: 21300000, guid: d8051b3721e903146bc4aa42b4e904ca, type: 3}
+  - Theme: 3
+    Large:
+    - {fileID: 21300000, guid: 12cffe93a9ca92f4ca8bb3cf4afbe0b3, type: 3}
+    - {fileID: 21300000, guid: 36a3185ec698a594ca845e4fc783a43e, type: 3}
+    Medium:
+    - {fileID: 21300000, guid: 001008c4094be614da755306412c85c2, type: 3}
+    Small:
+    - {fileID: 21300000, guid: fc2b215f03fcdc440b24c1d7bd147270, type: 3}
+    - {fileID: 21300000, guid: a0ea14190289d6c448cd652f0d23fb7f, type: 3}
+  - Theme: 4
+    Large:
+    - {fileID: 21300000, guid: 85e6e04a888e9034382d03dea398d2b5, type: 3}
+    - {fileID: 21300000, guid: 412627cb1cfa3d5408392a26cec60f91, type: 3}
+    Medium:
+    - {fileID: 21300000, guid: 34c9c5db093563e458b5e8cf194b73dc, type: 3}
+    - {fileID: 21300000, guid: 6f4f426610cb5f04a9e7931cd7edff87, type: 3}
+    Small:
+    - {fileID: 21300000, guid: cb5ffec64a2374b4491e85447fe5c2e5, type: 3}
+    - {fileID: 21300000, guid: da99784b5c90959448a6b79479e38ab3, type: 3}
+    - {fileID: 21300000, guid: c56e39711e6631e4fb9ae613110e4226, type: 3}
+  _clouds:
+  - {fileID: 21300000, guid: 36a3185ec698a594ca845e4fc783a43e, type: 3}
+  - {fileID: 21300000, guid: 001008c4094be614da755306412c85c2, type: 3}
+  _cloudEdge: {fileID: 21300000, guid: 211b7672e29d4184c91faeabfb95e0c4, type: 3}

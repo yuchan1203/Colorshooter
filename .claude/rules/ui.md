@@ -47,7 +47,7 @@ paths:
 - 지도 길 색(`UIPalette`의 길 세 색)과 그라데이션 길이(`StageMapView._pathFadeLength`)는 플레이 중 인스펙터에서 바꾸면 지도를 다시 만들지 않고 길만 다시 칠한다(`UIPalette.Changed`). 바꾼 팔레트 값은 에셋에 남으므로 필드 초깃값과 기획서도 함께 고친다.
 - `StageMapView`는 코드로 만들고 `DontSaveInEditor`라 `FindObjectsByType`으로 찾지 못한다. 지도에 새 오브젝트를 더할 때도 `MapUi`로 만들어야 이 플래그가 붙어 씬에 저장되지 않는다. `StageMap/MapRoot/Viewport/Content` 아래 `Node_01`~`Node_50`, `InfoCard`처럼 경로로 찾는다.
 
-- 지도 장식(GameDesign 5.2)은 `03.Data/StageMapArtSet`(GameAssets에서 참조)에 땅색 지역마다 큰 것·중간·작은 것 그림을 적고, 자리는 `StageMapDecorLayout`(UI 없는 계산, 시험 `StageMapDecorTests`)이 길·노드를 피해 정한다. 언덕 겹은 `HillBandGraphic`이다. 지역을 더할 때는 그림을 굽고(`art.md`) 이 에셋에 한 줄, `StageMapScenery.ArtZones`에 높이 범위 한 칸을 더한다. 줄이 없는 지역은 예전 장식으로 그려진다. 모든 지역의 언덕을 먼저 깔고 물건을 나중에 그린다(순서를 섞으면 위 지역 언덕이 아래 지역 나무를 덮는다).
+- 지도 장식(GameDesign 5.2)은 `03.Data/StageMapArtSet`(GameAssets에서 참조)에 땅색 지역마다 큰 것·중간·작은 것 그림을 적고, 자리는 `StageMapDecorLayout`(UI 없는 계산, 시험 `StageMapDecorTests`)이 길·노드를 피해 정한다. 언덕 겹은 `HillBandGraphic`이다. 지역을 더할 때는 그림을 굽고(`art.md`) 이 에셋에 한 줄, `StageMapScenery.ArtZones`에 높이 범위 한 칸을 더한다. 줄이 없는 지역은 땅색만 보인다. 구름(하늘, 길 끝, 막 공개 덮개)도 이 에셋의 `Clouds`·`CloudEdge`를 쓰고, 덮개 몸통 색은 `CloudEdge` 그림의 구름 색과 같게 둔다. 모든 지역의 언덕을 먼저 깔고 물건을 나중에 그린다(순서를 섞으면 위 지역 언덕이 아래 지역 나무를 덮는다).
 
 - 막 공개(GameDesign 5.2): 공개되지 않은 막은 `StageMapCover`의 구름 덮개가 가리고(`ActCover`), Content 높이는 `StageMapLayout.VisibleHeight`로 줄어 구름 띠 위까지만 스크롤된다. 지도에 새로 그리는 땅·배경은 Content 높이가 아니라 `ContentHeight` 기준 좌표로 놓는다(Content가 짧아져도 눌리지 않게). 시험은 플레이 중 `ColorShooter.ClearedStages`를 바꾸고 `StageMapView.Build`를 리플렉션으로 불러 다시 만든 뒤 `ScrollRect.verticalNormalizedPosition`을 1로 놓고 캡처한다(저장은 `PrefsBackup`).
 

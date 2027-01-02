@@ -40,13 +40,13 @@ paths:
 - GameScene `Background`의 `StageBackground`가 `04.Image/Resources/Backgrounds/Act{막}_{Far|Road|Near|Fast}`를 막마다 불러 정렬 레이어 `Background`(Default 아래)에 타일로 깔고 실제 시간으로 흘린다. 흐름 속도는 `StageManager.State`와 `EnemyRegistry.All`의 보스로 정하므로 `StageManager`는 배경을 모른다.
 - 막 수는 `CampaignProgress.TotalActs`에서 나오고, 그림은 `Act1`~`Act5`(`StageBackground.ArtActCount`)뿐이라 6막부터는 `ArtActFor`가 처음 막 그림부터 되풀이한다. 막이 늘면 새 막의 그림을 만들고 `ArtActCount`를 늘린다(지도 땅색의 다섯 테마도 같은 방식으로 되풀이되며 `StageMapScenery.ThemeKeys`에 지역을 더한다).
 - 타일 줄 수(위아래)와 열 수(옆)는 `StageBackground.Layout`이 카메라가 보는 범위(`PlayfieldCamera.VisibleBottom`과 카메라 크기)로 정한다. 키 큰 화면은 게임 영역 아래로 더 보이므로 줄 수를 고정하면 아래가 빈다. 확인은 Game 뷰 해상도를 1080×2500처럼 길쭉하게 바꿔 본다(`ui.md` 시험).
-- 큰 텍스처라 메모리를 줄이려고 SVG 원본(`04.Image/BackgroundSource~`, 1080×1950, 195px = 1유닛)을 PNG로 구워 압축한다. 1막 원본은 SVG를 직접 고치지 않고 `Tools/background-svg.py`를 고친 뒤 `python Tools/background-svg.py act1`로 SVG와 PNG를 함께 다시 만든다(같은 이름으로 덮어써 `.meta`가 유지된다). 아직 생성기로 옮기지 않은 막은 SVG를 고치고 크롬 헤드리스(`--headless=new --window-size=1080,1950 --default-background-color=00000000 --screenshot`)로 굽는다.
+- 큰 텍스처라 메모리를 줄이려고 SVG 원본(`04.Image/BackgroundSource~`, 1080×1950, 195px = 1유닛)을 PNG로 구워 압축한다. SVG를 직접 고치지 않고 `Tools/background-svg.py`를 고친 뒤 `python Tools/background-svg.py act1`(act1~act5, 여러 개 가능)로 SVG와 PNG를 함께 다시 만든다(크롬 헤드리스로 굽고, 같은 이름으로 덮어써 `.meta`가 유지된다). 속도선(`Fast`)만 생성기에 없고 예전 SVG 그대로다. 고친 뒤에는 첫 줄·끝 줄 픽셀 차를 이웃 줄 차와 비교해 이음새를 본다(굵은 선으로 그린 띠는 끝이 기울어 어긋나므로 면으로 채운다).
 - 위아래(길 외에는 좌우도)로 이어지는 타일이라 원본은 모든 내용을 한 장 크기만큼 옮긴 복사본과 함께 그리고, 줄 맞춘 무늬의 간격은 1950의 약수로 둔다. 가져오기는 스프라이트, ppu 195, 밉맵 없음, Clamp, FullRect다.
 - `Sprite-Unlit-Default` 재질로 그린다(`StageBackground._material`). 씬의 Global Light 2D는 `Default` 레이어만 비춰서, 새 정렬 레이어에 조명 재질(`Sprite-Lit-Default`)로 그리면 검게 나온다. 정렬 레이어를 추가한 직후의 에디터에서는 조명이 새 레이어를 비추는 것처럼 보일 수 있으니 확인은 에디터를 다시 불러온 뒤 메인 화면부터 들어가서 한다.
 
 ## 스테이지 지도 장식 (GameDesign 5.2)
 - `04.Image/StageMap/Map_{지역}_{물건}.png`를 `StageMap.spriteatlasv2` 하나로 묶어 쓴다. 그림은 `Tools/background-svg.py`의 `MAP`에서 고치고 `python Tools/background-svg.py map`으로 SVG 원본(`04.Image/StageMapSource~`)과 PNG를 함께 만든다(Pillow 필요).
-- 지도 표시 크기의 2배로 굽고(`StageMapArtSet.PixelsPerUnit`), 바닥 선은 아래 끝에서 22 위다(`MAP_BASE` = `StageMapArtSet.GroundInset`). 가져오기는 스프라이트 Single, FullRect, 밉맵 켬, Clamp다. 쓰는 법은 `ui.md`.
+- 지도 표시 크기의 2배로 굽고(`StageMapArtSet.PixelsPerUnit`), 바닥 선은 아래 끝에서 22 위다(`MAP_BASE` = `StageMapArtSet.GroundInset`). 가져오기는 스프라이트 Single, FullRect, 밉맵 켬, Clamp, 무압축이다(압축은 아틀라스가 한다). 쓰는 법은 `ui.md`.
 
 ## 아이템 그림 (GameDesign 6.2)
 - `04.Image/Items`의 SVG다. 종류마다 물체 그림 `Item_{종류}`와 같은 모양을 조금 크게 칠한 흰 실루엣 `Item_{종류}_Edge`, 그리고 그림자·반짝임(`Item_Sparkle`) 한 장씩이다. 실루엣에 등급 색(`ItemConfig` 등급 줄)을 곱해 물체 뒤에 깔면 등급 윤곽이 된다. 가져오기 설정은 적 그림과 같다(반짝임은 `textureSize` 64).

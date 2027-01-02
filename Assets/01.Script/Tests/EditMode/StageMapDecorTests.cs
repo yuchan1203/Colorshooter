@@ -31,6 +31,16 @@ public class StageMapDecorTests
     }
 
     [Test]
+    public void ArtSet_CoversEveryThemeAndClouds()
+    {
+        StageMapArtSet art = GameAssets.StageMapArt;
+        for (int theme = 0; theme < 5; theme++) Assert.IsNotNull(art.Find(theme), $"지역 {theme}의 그림 줄이 없다");
+        Assert.IsNotEmpty(art.Clouds);
+        foreach (Sprite sprite in art.Clouds) Assert.IsTrue(sprite != null, "구름 목록에 빈 칸");
+        Assert.IsTrue(art.CloudEdge != null, "막을 덮은 구름의 가장자리 그림이 없다");
+    }
+
+    [Test]
     public void Decor_StaysOffRoadAndInsideRange([Values(1, 2, 3, 4, 5)] int seed)
     {
         StageMapLayout layout = StageMapLayout.Default(CampaignProgress.TotalStages);
