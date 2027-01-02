@@ -6,6 +6,7 @@ public class HudScore : MonoBehaviour
 {
     private const float CountDuration = 0.35f;
     private const float PunchScale = 1.12f;
+    private const float AutoSizeMinRatio = 0.5f;
 
     private TMP_Text _text;
     private RectTransform _punchTarget;
@@ -19,6 +20,13 @@ public class HudScore : MonoBehaviour
     {
         _text = text;
         _punchTarget = text.rectTransform;
+
+        // 칸은 고정하고, 자릿수가 늘어 칸을 넘칠 때만 글자를 줄인다(기본 크기가 최대).
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.overflowMode = TextOverflowModes.Overflow;
+        text.fontSizeMax = text.fontSize;
+        text.fontSizeMin = text.fontSize * AutoSizeMinRatio;
+        text.enableAutoSizing = true;
         SetText(0);
     }
 

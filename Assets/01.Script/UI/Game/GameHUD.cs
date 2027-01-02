@@ -19,6 +19,7 @@ public class GameHUD : MonoBehaviour
     private const float RightCardWidth = 300f;
     private const float HealthCardHeight = 100f;
     private const float ScoreCardHeight = 76f;
+    private const float ScoreLabelGap = 20f;
     private const float ToastTop = 420f;
     private const float PillRadius = 1000f;
     private const float HintMaxWidth = 900f;
@@ -202,7 +203,9 @@ public class GameHUD : MonoBehaviour
         HudUi.Inset(label, 24f, 0f, 24f, body);
 
         TMP_Text value = HudUi.NewWhiteText(card, "ScoreValue", _font, UiText.Body, TextAlignmentOptions.Right);
-        HudUi.Inset(value, 110f, 0f, 24f, body, 1f);
+        // 숫자 칸은 SCORE 글자가 끝나는 곳 오른쪽부터다. 고정 값이면 글꼴이 바뀔 때 겹친다. 튀는 연출이 왼쪽으로 커지는 몫까지 간격에 둔다.
+        label.ForceMeshUpdate();
+        HudUi.Inset(value, 24f + label.preferredWidth + ScoreLabelGap, 0f, 24f, body, 1f);
 
         _score = card.gameObject.AddComponent<HudScore>();
         _score.Bind(value);
