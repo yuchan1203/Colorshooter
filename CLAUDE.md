@@ -96,6 +96,7 @@ Assets/
 - 저장 데이터를 바꾸는 테스트(진행 초기화, 정산, 메인 화면 도형 터뜨리기, GameScene에 적을 세워 보는 그림 확인도 플레이어가 맞아 쓰러지면 게임오버 정산이 된다) 전에는 `PrefsBackup`으로 백업하고, 끝나면 복원한다. 메인 화면에 들어가기만 해도 목표 판정으로 프로필이 저장될 수 있다. 도메인 리로드가 꺼져 있지만 저장 캐시(`MetaProfile`, `GameSettings`, `GoalCatalog`, 설정 에셋)는 플레이를 시작할 때마다(`SubsystemRegistration`) 저장에서 다시 읽으므로, 복원한 뒤 도메인을 다시 불러오지 않아도 된다. 새 정적 캐시를 만들면 같은 초기화를 단다.
 
 ## Git
+- 작업이 끝나면 커밋을 묻지 말고 바로 한다. 작업 단위가 다르면 나눠서 커밋하고, 푸시는 요청이 있을 때만 한다.
 - 커밋 메시지: `type: 설명` + **본문 1줄 이상 필수** (husky `commit-msg` 훅이 검사).
   type: `asset build chore ci design docs feat fix hotfix perf refactor revert style test`
 - 이모지는 직접 쓰지 않는다. 훅이 type에 맞춰 자동으로 붙인다(직접 쓰면 훅에서 거부된다).
