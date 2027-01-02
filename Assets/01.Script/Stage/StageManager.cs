@@ -47,6 +47,8 @@ public class StageManager : MonoBehaviour
     private StageDevTools _dev;
 
     public GameState State { get; private set; } = GameState.Intro;
+    // 마지막 스테이지를 깼고 엔딩(GameDesign 8.13)을 아직 안 봤다. 결과 팝업은 다음 버튼만 보이고 엔딩 장면으로 이어진다.
+    public bool EndingPending { get; private set; }
     public bool IsPaused => _pause != null && _pause.IsPaused;
 
     private void Awake()
@@ -151,6 +153,11 @@ public class StageManager : MonoBehaviour
         {
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) _ending.SkipReveal();
         }
+        else if (EndingPending)
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && (keyboard.nKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)) GoToNextStage();
+        }
         else
         {
             _pause.HandleKeys();
@@ -170,6 +177,11 @@ public class StageManager : MonoBehaviour
     // 결과 팝업의 다음 스테이지 버튼과 N 키가 함께 쓴다.
     private void GoToNextStage()
     {
+        if (EndingPending)
+        {
+            StageNavigation.ToEnding();
+            return;
+        }
         if (State != GameState.StageClear || !HasNextStage()) return;
 
         StageNavigation.ToStage(_stageIndex + 1);
@@ -242,13 +254,14 @@ public class StageManager : MonoBehaviour
         EndPlay();
 
         bool campaignClear = !HasNextStage() && _stageIndex >= CampaignProgress.TotalStages - 1;
+        EndingPending = campaignClear && !CampaignProgress.EndingSeen;
         _ending.Finish(campaignClear);
         GameRules.Reset();
         StageSettlement.Result settlement = SettleRun(cleared: true);
         State = campaignClear ? GameState.CampaignClear : GameState.StageClear;
 
         SetAttackEnabled(false);
-        _ending.ShowClear(settlement, campaignClear, !campaignClear && HasNextStage());
+        _ending.ShowClear(settlement, campaignClear, !campaignClear && HasNextStage(), EndingPending);
     }
 
     private void SetAttackEnabled(bool enabled)

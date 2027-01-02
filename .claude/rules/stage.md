@@ -34,6 +34,7 @@ paths:
 - 스테이지 인트로(GameDesign 7)는 `GameHUD`가 `Overlay` 캔버스에 만드는 `StageIntro`가 게임 시간으로 진행하고, `StageManager.RunStage`가 `GameHUD.Intro.GoReached`를 기다린 뒤 플레이를 시작한다(그때까지 `PlayerAttack`을 끈다). 짧은 인트로 여부는 `StageManager`의 정적 `_lastStartedStage`로 정한다.
 - 끝 전환은 `StageManager`의 `CompleteStage`·`HandlePlayerDied`가 판 상태를 바꾸고 정산하면, `StageEnding`이 피니시 연출과 플레이어 동작(달려 나가기·쓰러지기)을 시작하고 코루틴으로 결과 팝업을 늦게 띄운다.
 - 막 보스를 처음 깨면(`StageSettlement.Result.RevealAct` ≥ 0) `StageEnding`이 결과 팝업을 잠그고 막 공개 연출(`ActRevealView`, GameDesign 5.2)을 끼워 넣는다. 그동안 `StageEnding.InputLocked`가 참이라 `StageManager.Update`가 R·N·Esc 단축키를 넘기지 않고 Esc만 건너뛰기로 쓴다. 이 흐름을 바꿀 때 팝업 쪽(`StageResultPanel.Recede`·`ReturnAndUnlock`·`Unlock`)과 `GoalToastQueue` 대기 조건을 함께 본다.
+- 50번을 깼고 엔딩(GameDesign 8.13)을 아직 안 봤으면 `StageManager.EndingPending`이 참이다. 결과 팝업은 다음 버튼만 보이고(`nextOnly`), 버튼·N·Esc가 `StageNavigation.ToEnding`으로 보낸다. `GameMusic`도 이 값을 보고 결과 화면에서 엔딩 곡을 켜지 않는다. 시험은 저장을 백업하고 `ClearedStages` 49로 만들고 `EndingSeen`을 지운 뒤 50번에서 `DevClearStage`를 부른다.
 - `StageManager`는 흐름(인트로 → 플레이 → 정산)과 판 상태만 맡는다. 점수·피격 기록은 `StageScore`, 끝 연출은 `StageEnding`, 일시정지와 키보드 단축키는 `StagePause`, 씬 이동은 `StageNavigation`, DEV 창은 `StageDevTools`에 더한다.
 - 웨이브 밖의 스테이지 장치(지금은 레이저 레인)는 `StageMechanics`에 모은다. 적 탄 상쇄는 장치가 아니라 언제나 켜진 규칙이다(`Bullet`). 새 장치는 이 클래스의 `Begin`·`Stop`·`Clear`·`Dispose`만 고치고 `StageManager`는 건드리지 않는다.
 

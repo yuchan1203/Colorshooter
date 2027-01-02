@@ -52,7 +52,7 @@ public class StageEnding
     }
 
     // 클리어 정산 직후 목표 알림을 바로 띄우고(결과 팝업의 별·골드 연출을 기다리지 않는다), 결과 팝업은 늦게 띄운다.
-    public void ShowClear(StageSettlement.Result settlement, bool campaignClear, bool hasNext)
+    public void ShowClear(StageSettlement.Result settlement, bool campaignClear, bool hasNext, bool toEnding)
     {
         // 막 공개 연출이 있으면 목표 알림은 연출이 끝나 팝업이 돌아온 뒤에 띄운다(구름 연출 위로 알림이 지나가지 않게).
         int revealAct = _resultPanel != null ? settlement.RevealAct : -1;
@@ -62,7 +62,7 @@ public class StageEnding
 
         string title = campaignClear ? "CAMPAIGN CLEAR!" : "STAGE CLEAR!";
         string subtitle = campaignClear ? "모든 색을 되찾았습니다" : _stageTitle;
-        _host.StartCoroutine(ShowClearLater(title, subtitle, settlement.Stage, settlement.Gold.Total, hasNext, _score.FinishBig, revealAct));
+        _host.StartCoroutine(ShowClearLater(title, subtitle, settlement.Stage, settlement.Gold.Total, hasNext, _score.FinishBig, revealAct, toEnding));
     }
 
     // 건너뛰기(Esc). 연출 중이면 끝 모습으로 보내고, 팝업 연출 중이면 연출 없이 넘어간다.
@@ -82,7 +82,7 @@ public class StageEnding
     }
 
     // 피니시 히트스톱 뒤 플레이어가 달려 나가기 시작하고, 달려 나가는 중에 결과 팝업을 띄운다(실제 시간으로 잰다).
-    private IEnumerator ShowClearLater(string title, string subtitle, StageResult result, int gold, bool hasNext, bool boss, int revealAct)
+    private IEnumerator ShowClearLater(string title, string subtitle, StageResult result, int gold, bool hasNext, bool boss, int revealAct, bool toEnding)
     {
         yield return new WaitForSecondsRealtime(FinishHold);
         if (_playerLook != null) _playerLook.RunOut(RunOutTime);
@@ -90,7 +90,7 @@ public class StageEnding
         if (_resultPanel != null)
         {
             _resultPanel.ShowClear(title, subtitle, result.Stars, _score.Score, result.IsNewBest, result.BestScore, gold, hasNext,
-                locked: revealAct >= 0);
+                locked: revealAct >= 0, nextOnly: toEnding);
             if (revealAct >= 0) yield return _host.StartCoroutine(PlayReveal(revealAct));
         }
         else

@@ -30,20 +30,20 @@
 - 여러 단계로 나뉘는 큰 작업은 `Docs/`에 임시 작업 계획서를 두고 단계를 끝낼 때마다 갱신한다. 계획서에는 기획 내용을 쓰지 않고 GameDesign 절 번호로 참조만 한다. 단계를 끝낸 진행 표시와 결과는 따로 docs 커밋을 만들지 않고 그 단계의 마지막 커밋에 함께 넣는다(진행 표시만 담은 커밋이 이력을 채우지 않게). 작업이 끝나면 남은 확정 사항을 GameDesign(기획)과 CLAUDE·규칙 파일(코드·작업 방식)로 옮기고, 계획서를 지운 뒤 README·CLAUDE의 링크를 정리한다.
 
 ## 씬 흐름
-`MainScene` → `StageSelectScene` → `GameScene` (Build Settings 순서도 같다). `PrologueScene`(GameDesign 8.9)은 빌드 설정 맨 뒤에 있고, 앱을 켜고 메인 화면에 처음 들어올 때 아직 안 봤으면 `MainSceneUI`가 먼저 연다(환경설정에서 다시 보기).
+`MainScene` → `StageSelectScene` → `GameScene` (Build Settings 순서도 같다). `PrologueScene`(GameDesign 8.9)과 `EndingScene`(8.13)은 빌드 설정에서 그 뒤에 있다. 프롤로그는 앱을 켜고 메인 화면에 처음 들어올 때 아직 안 봤으면 `MainSceneUI`가 먼저 연다(환경설정에서 다시 보기). 엔딩은 50번을 깼고 아직 안 봤으면(`CampaignProgress.EndingSeen`) 결과 팝업의 다음 버튼이 열고, 끝나면 `MainScene`으로 간다.
 씬 이름은 문자열을 직접 쓰지 말고 `CampaignProgress.MainSceneName` 등 상수를 쓴다.
 
 ## 코드 지도
 ```
 Assets/
-├─ 00.Scene/         MainScene, StageSelectScene, GameScene, PrologueScene
+├─ 00.Scene/         MainScene, StageSelectScene, GameScene, PrologueScene, EndingScene
 ├─ 01.Script/
 │  ├─ Main/          전역 에셋 루트(GameAssets), 색 규칙(ColorType), 적·색·아이템·소개 요소의 한국어 이름(GameNames), 전역 규칙(GameRules), 적 시계(GameClock), 연출(Juice + 부품), 소리(JuiceAudio, UiAudio, MenuMusic, GameMusic, 클립 목록 SoundSet), 콤보, 체력
 │  ├─ Player/        이동(PlayerMovement, 조이스틱 계산 VirtualStick), 발사(PlayerAttack, 입력 FireInput), 마지막 쏜 색(PlayerColor), 그림·동작(PlayerLook), 아이템 효과(PlayerEffects)
 │  ├─ Enemy/         공통 적(Enemy: 맞는 규칙·처치·움직임 도우미)과 종류별 클래스, 살아 있는 적 목록(EnemyRegistry), 몸 크기·번쩍임 반응(EnemyBodyFx), 씨앗 겉모습(EnemySeed), 스포너, 적 탄, 적 그림(EnemyArtSet, EnemyLook, EnemyDebris), Boss/ (보스 BossEnemy의 부품: 껍질 규칙 BossShells·껍질 그림 BossShellRings·탄 BossGun·소환 BossSummoner, 종류별 패턴 BossPattern)
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류(ItemType 번호표, 등급 찾기 Grade()), 정의(ItemConfig: 등급 ItemGradeDefinition·아이템 ItemDefinition·효과 ItemEffect, 승급 굴림 Roll), 효과 계산(ItemEffectRules), 드롭(ItemDropper), 획득·동작(ItemPickup), 그림(ItemArtSet, 영웅 반짝임 ItemSparkles), 획득 연출(ItemFlyer)
-│  ├─ Story/         프롤로그 장면(PrologueDirector)과 이야기 장면 공용 부품: 막 풍경을 넘기는 배경(StoryBackground), 그림만 있는 슬라임(StorySlime), 장면 글(StoryCaption)
+│  ├─ Story/         프롤로그 장면(PrologueDirector), 엔딩 장면(EndingDirector, 마무리 카드 EndingCard), 공용 부품: 막 풍경을 넘기는 배경(StoryBackground), 그림만 있는 슬라임(StorySlime), 장면 글(StoryCaption)
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 점수(StageScore), 끝 연출(StageEnding), 일시정지·단축키(StagePause), 씬 이동(StageNavigation), DEV 창(StageDevTools), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress), 업그레이드 효과 적용(StageUpgrades)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장 창구(SaveStore), 프로필 저장(MetaProfile), 설정(GameSettings), 업그레이드(UpgradeShop, 정의 UpgradeConfig·UpgradeDefinition), 도감(페이지 CodexConfig·CodexPage, 기록·보상 CodexTracker)
 │  ├─ UI/

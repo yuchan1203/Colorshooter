@@ -15,6 +15,8 @@ public static class StageNavigation
         Load(CampaignProgress.GameSceneName);
     }
 
+    public static void ToEnding() => Load(CampaignProgress.EndingSceneName);
+
     private static void Load(string sceneName)
     {
         Time.timeScale = 1f;

@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00.Scene/PrologueScene.unity
     guid: 2ab80cd05a4f6154a8833bea94d356d2
+  - enabled: 1
+    path: Assets/00.Scene/EndingScene.unity
+    guid: 3241e74020982be4ca6cb5442b962941
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

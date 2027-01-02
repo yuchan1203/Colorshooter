@@ -22,10 +22,11 @@ public class AssetIntegrityTests
     // 검사할 씬은 빌드 설정에서 읽는다(씬을 더해도 테스트를 고치지 않게).
     private static IEnumerable<string> Scenes() => EditorBuildSettings.scenes.Select(s => s.path);
 
-    // 빌드 설정의 씬 순서: 메뉴 흐름 셋, 맨 뒤에 프롤로그(CLAUDE.md 씬 흐름)
+    // 빌드 설정의 씬 순서: 메뉴 흐름 셋, 그 뒤에 프롤로그와 엔딩(CLAUDE.md 씬 흐름)
     private static readonly string[] SceneOrder =
     {
-        CampaignProgress.MainSceneName, CampaignProgress.StageSelectSceneName, CampaignProgress.GameSceneName, CampaignProgress.PrologueSceneName
+        CampaignProgress.MainSceneName, CampaignProgress.StageSelectSceneName, CampaignProgress.GameSceneName, CampaignProgress.PrologueSceneName,
+        CampaignProgress.EndingSceneName
     };
 
     private static IEnumerable<string> SerializedFiles() =>

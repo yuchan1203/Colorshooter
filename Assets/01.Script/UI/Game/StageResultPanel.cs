@@ -81,9 +81,9 @@ public class StageResultPanel : MonoBehaviour
         JellyStyle.MakeButton(button, slime ? null : button.transform.Find("Icon") as RectTransform);
     }
 
-    // locked: 막 공개 연출(GameDesign 5.2)이 끝날 때까지 버튼을 잠근다(Unlock으로 푼다).
+    // locked: 막 공개 연출(GameDesign 5.2)이 끝날 때까지 버튼을 잠근다(Unlock으로 푼다). nextOnly: 엔딩(8.13)으로 이어지므로 다음 버튼만 보인다.
     public void ShowClear(string title, string subtitle, int stars, int score, bool isNewBest, int bestScore,
-        int gold, bool hasNext, bool locked = false)
+        int gold, bool hasNext, bool locked = false, bool nextOnly = false)
     {
         _locked = locked;
         Prepare(title, subtitle);
@@ -97,9 +97,9 @@ public class StageResultPanel : MonoBehaviour
         // 최고 기록은 별·골드 뒤에 소리와 함께 튀어나온다.
         _best.rectTransform.localScale = isNewBest ? Vector3.zero : Vector3.one;
 
-        _nextButton.gameObject.SetActive(hasNext);
-        _retryButton.gameObject.SetActive(true);
-        _homeButton.gameObject.SetActive(true);
+        _nextButton.gameObject.SetActive(hasNext || nextOnly);
+        _retryButton.gameObject.SetActive(!nextOnly);
+        _homeButton.gameObject.SetActive(!nextOnly);
 
         _routine = StartCoroutine(Play(stars, gold, isNewBest));
     }

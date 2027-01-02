@@ -20,6 +20,7 @@ public class GameMusic : MonoBehaviour
     private const float CrossfadeTime = 1f;     // 막이 바뀌거나 보스가 나올 때
     private const float StopTime = 0.3f;        // 클리어·게임오버
     private const float LeaveTime = 0.6f;       // 메뉴로 돌아갈 때
+    private const float EndingSceneFadeTime = 0.3f; // 엔딩 씬은 장면을 곡의 마디에 맞추므로 첫 박부터 들리게 빨리 켠다
     private const float PausedLevel = 0.3f;
     private const float PauseFadeTime = 0.2f;
     private const float MaxFrameTime = 0.1f;
@@ -42,22 +43,34 @@ public class GameMusic : MonoBehaviour
     private float _pauseLevel = 1f;
     private float _clearAge;    // 캠페인 클리어 상태가 된 뒤 지난 시간(실제 시간)
     private bool _leaving;
+    private bool _endingScene;  // 엔딩 씬(StageManager가 없다)에서 엔딩 곡을 트는 중
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => _instance = null;
 
     public static void Attach(StageManager stage, int stageIndex)
     {
-        if (_instance == null)
-        {
-            GameObject obj = new GameObject("GameMusic");
-            DontDestroyOnLoad(obj);
-            _instance = obj.AddComponent<GameMusic>();
-        }
-
+        EnsureInstance();
         _instance._stage = stage;
         _instance._stageIndex = stageIndex;
         _instance._leaving = false;
+        _instance._endingScene = false;
+    }
+
+    // 엔딩 씬(GameDesign 8.13)에서 엔딩 곡을 처음부터 튼다. 다른 씬이 열리면 작아지며 사라진다.
+    public static void PlayEnding()
+    {
+        EnsureInstance();
+        _instance._leaving = false;
+        _instance._endingScene = true;
+    }
+
+    private static void EnsureInstance()
+    {
+        if (_instance != null) return;
+        GameObject obj = new GameObject("GameMusic");
+        DontDestroyOnLoad(obj);
+        _instance = obj.AddComponent<GameMusic>();
     }
 
     private void OnEnable()
@@ -90,6 +103,12 @@ public class GameMusic : MonoBehaviour
             return -1;
         }
 
+        if (_endingScene)
+        {
+            fadeTime = EndingSceneFadeTime;
+            return EndingTrack;
+        }
+
         int act = _stageIndex / CampaignProgress.StagesPerAct;
         switch (_stage.State)
         {
@@ -98,9 +117,9 @@ public class GameMusic : MonoBehaviour
                 fadeTime = StopTime;
                 return -1;
             case GameState.CampaignClear:
-                // 팡파레가 들리도록 먼저 멈추고, 끝난 뒤 엔딩 곡이 커진다(GameDesign 8.1)
+                // 팡파레가 들리도록 먼저 멈추고, 끝난 뒤 엔딩 곡이 커진다(GameDesign 8.1). 엔딩 장면을 앞두었으면 그 장면에서 처음부터 튼다.
                 fadeTime = StopTime;
-                return _clearAge >= EndingDelay ? EndingTrack : -1;
+                return !_stage.EndingPending && _clearAge >= EndingDelay ? EndingTrack : -1;
             case GameState.Playing:
                 if (BossEnemy.Current != null)
                 {
@@ -116,7 +135,7 @@ public class GameMusic : MonoBehaviour
     private void Update()
     {
         // 씬을 옮기는 사이(StageManager가 없을 때)에는 지금 상태를 그대로 둔다.
-        if (_stage == null && !_leaving) return;
+        if (_stage == null && !_leaving && !_endingScene) return;
 
         // 씬을 불러온 첫 프레임은 간격이 커서 페이드가 건너뛰어지므로 한 프레임 몫을 제한한다.
         float dt = Mathf.Min(Time.unscaledDeltaTime, MaxFrameTime);
@@ -149,7 +168,7 @@ public class GameMusic : MonoBehaviour
             }
             if (!wanted || track.Fade >= 1f) track.FadingIn = false;
 
-            float time = track.FadingIn ? FadeInTime : fadeTime;
+            float time = track.FadingIn && !_endingScene ? FadeInTime : fadeTime;
             track.Fade = Mathf.MoveTowards(track.Fade, wanted ? 1f : 0f, dt / time);
             if (!wanted && track.Fade <= 0f && track.Source.isPlaying) track.Source.Pause();
             if (track.Fade > 0f) anyAudible = true;

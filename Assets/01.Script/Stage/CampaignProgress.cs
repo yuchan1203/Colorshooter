@@ -9,6 +9,7 @@ public static class CampaignProgress
     public const string StageSelectSceneName = "StageSelectScene";
     public const string GameSceneName = "GameScene";
     public const string PrologueSceneName = "PrologueScene";
+    public const string EndingSceneName = "EndingScene";
 
     private const string ClearedKey = "ColorShooter.ClearedStages";
     private const string DevUnlockKey = "ColorShooter.DevUnlockAll";
@@ -16,6 +17,7 @@ public static class CampaignProgress
     private const string StarsKeyFormat = "ColorShooter.Stars.{0}";
     private const string SaveVersionKey = "ColorShooter.SaveVersion";
     private const string PrologueSeenKey = "ColorShooter.PrologueSeen";
+    private const string EndingSeenKey = "ColorShooter.EndingSeen";
     private const string ActRevealSeenKey = "ColorShooter.ActRevealSeen";
 
     // 저장 버전. 스테이지 번호 체계가 바뀌면 올리고, 낮은 버전의 저장은 한 번 초기화한다.
@@ -101,6 +103,13 @@ public static class CampaignProgress
         set => SaveStore.SetInt(PrologueSeenKey, value ? 1 : 0);
     }
 
+    // 엔딩(GameDesign 8.13)을 끝까지 보거나 건너뛰었다. 진행 초기화 때 함께 지운다.
+    public static bool EndingSeen
+    {
+        get => SaveStore.GetInt(EndingSeenKey, 0) == 1;
+        set => SaveStore.SetInt(EndingSeenKey, value ? 1 : 0);
+    }
+
     public static int ClearedCount => SaveStore.GetInt(ClearedKey, 0);
 
     // 개발용 우회: 모든 스테이지 입장 허용. 개발자 모드가 켜져 있을 때만 쓸 수 있고 효과가 있다.
@@ -160,11 +169,12 @@ public static class CampaignProgress
         MetaProfile.ResetAll();
     }
 
-    // 스테이지 진행(클리어 수, 최고 점수, 별)과 프롤로그 본 표시를 지운다.
+    // 스테이지 진행(클리어 수, 최고 점수, 별)과 프롤로그·엔딩 본 표시를 지운다.
     public static void ResetCampaign()
     {
         SaveStore.DeleteKey(ClearedKey);
         SaveStore.DeleteKey(PrologueSeenKey);
+        SaveStore.DeleteKey(EndingSeenKey);
         SaveStore.DeleteKey(ActRevealSeenKey);
         for (int i = 0; i < TotalStages; i++)
         {

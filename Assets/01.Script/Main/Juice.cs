@@ -45,6 +45,7 @@ public class Juice : MonoBehaviour
     public static void PlayerDeath(Vector2 pos) => Instance?.DoPlayerDeath(pos);
     public static void ShieldBreak(Vector2 pos) => Instance?.DoShieldBreak(pos);
     public static void ItemPickup(ItemType type, Vector2 pos) => Instance?.DoItemPickup(type, pos);
+    public static void PaintBurst(Vector2 pos, Color color, float size = 1.3f) => Instance?.DoPaintBurst(pos, color, size);
     public static void StageClear(bool campaign = false) => Instance?.DoStageClear(campaign);
     public static void StageFinish(Vector2 pos, bool hasPos, bool big) => Instance?.DoStageFinish(pos, hasPos, big);
     public static void BulletFizzle(Vector2 pos, ColorType color) => Instance?.DoBulletFizzle(pos, color);
@@ -357,6 +358,13 @@ public class Juice : MonoBehaviour
         if (!big) _hitStop.Trigger(0.12f);
         _overlay.Flash(new Color(1f, 1f, 1f, 0.45f), 0.35f);
         PlaySfx(SfxId.Finish, 1f, big ? 0.6f : 1f);
+    }
+
+    // 엔딩(GameDesign 8.13): 되찾은 색 한 덩이가 터진다. 곡의 박자와 어긋나지 않게 히트스톱은 쓰지 않는다. 소리는 부르는 쪽이 낸다.
+    private void DoPaintBurst(Vector2 pos, Color color, float size)
+    {
+        _particles.Splat(pos, color, size, 0.7f);
+        _particles.Drops(pos, color, 9, size * 0.8f, 0.7f);
     }
 
     private void DoBulletFizzle(Vector2 pos, ColorType color)

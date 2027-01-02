@@ -95,6 +95,7 @@ public class SettingsPopup : ListPopup
         Switch("즉시 클리어 버튼", () => GameSettings.DevClearButton, v => GameSettings.DevClearButton = v, indent: true, visible: DevOn),
         Switch("진행 속도 표시", () => GameSettings.DevPaceDisplay, v => GameSettings.DevPaceDisplay = v, indent: true, visible: DevOn),
         ActionRow("프롤로그 다시 보기", "보기", PrologueDirector.Replay, indent: true, visible: DevOn),
+        ActionRow("엔딩 다시 보기", "보기", EndingDirector.Replay, indent: true, visible: DevOn),
         ActionRow("막 해제 연출 다시 보기", "보기", ReplayActReveal, indent: true, visible: DevOn),
 
         Header("진행"),

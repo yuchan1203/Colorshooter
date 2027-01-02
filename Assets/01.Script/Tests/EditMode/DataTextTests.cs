@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
-// 데이터에 쓴 글(목표·스테이지·안내 카드·프롤로그·이름 표·업그레이드)이 화면에 그려지는지 본다.
+// 데이터에 쓴 글(목표·스테이지·안내 카드·프롤로그·엔딩·이름 표·업그레이드)이 화면에 그려지는지 본다.
 // UI 글꼴(BMJUA_ttf SDF 2)은 정적 아틀라스라 없는 글자는 그려지지 않거나 ThirdParty 폴백 글꼴 에셋을 바꾼다(ui.md).
 public class DataTextTests
 {
@@ -64,6 +64,9 @@ public class DataTextTests
         }
 
         foreach (string line in PrologueDirector.Lines) yield return ("프롤로그", line);
+        foreach (string line in EndingDirector.Lines) yield return ("엔딩", line);
+        foreach (string label in new[] { EndingCard.Thanks, EndingCard.StarsLabel, EndingCard.KillsLabel, EndingCard.TimeLabel, EndingCard.HomeLabel })
+            yield return ("엔딩 카드", label);
 
         // 첫 만남 표시(NEW + 적 소개 요소 이름), 아이템 획득 알림, 물풍선 알림의 색 이름. 아이템 소개 요소 이름은 시트 키로만 쓰여 화면에 나오지 않는다.
         yield return ("첫 만남 표시", "NEW");

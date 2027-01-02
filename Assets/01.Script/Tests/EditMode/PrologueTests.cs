@@ -5,7 +5,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
-// 프롤로그(GameDesign 8.9): 문장·길이가 기획서와 같고, 씬이 빌드 설정 맨 뒤에 있는지 확인한다.
+// 프롤로그(GameDesign 8.9): 문장·길이가 기획서와 같고, 씬이 빌드 설정에서 메뉴 흐름 뒤에 있는지 확인한다.
 public class PrologueTests
 {
     // GameDesign 8.9 표의 '글' 칸(장면 번호 순)
@@ -40,10 +40,11 @@ public class PrologueTests
     }
 
     [Test]
-    public void 프롤로그_씬이_빌드_설정_맨_뒤에_있다()
+    public void 프롤로그_씬이_빌드_설정에서_게임_씬_뒤에_있다()
     {
-        // 전체 순서는 AssetIntegrityTests가 본다. 여기서는 프롤로그가 첫 씬(시작 화면)이 아닌 맨 뒤인지만 본다.
+        // 전체 순서는 AssetIntegrityTests가 본다. 여기서는 프롤로그가 첫 씬(시작 화면)이 아니라 게임 씬 뒤인지만 본다.
         string[] scenes = EditorBuildSettings.scenes.Select(s => Path.GetFileNameWithoutExtension(s.path)).ToArray();
-        Assert.That(scenes.Last(), Is.EqualTo(CampaignProgress.PrologueSceneName));
+        int prologue = System.Array.IndexOf(scenes, CampaignProgress.PrologueSceneName);
+        Assert.That(prologue, Is.GreaterThan(System.Array.IndexOf(scenes, CampaignProgress.GameSceneName)));
     }
 }
