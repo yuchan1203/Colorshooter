@@ -2,7 +2,12 @@ using UnityEngine;
 
 public class Bullet : MonoBehaviour
 {
-    private static readonly Color WildColor = new Color(1f, 0.85f, 0.2f);
+    // 지우개(필살탄)는 어느 색 탄과도 헷갈리지 않게 한 발에 무지개 색을 모두 담는다(GameDesign 7.2).
+    private static readonly Color[] RainbowColors =
+    {
+        new Color(1f, 0.3f, 0.37f), new Color(1f, 0.62f, 0.11f), new Color(1f, 0.91f, 0.23f),
+        new Color(0.24f, 0.86f, 0.42f), new Color(0.18f, 0.66f, 1f), new Color(0.71f, 0.36f, 1f)
+    };
 
     private SpriteRenderer _spriteRenderer;
     private bool _consumed;
@@ -11,6 +16,7 @@ public class Bullet : MonoBehaviour
     public bool IsWild { get; private set; }
 
     [SerializeField] private float _destroyTime = 5f;
+    [SerializeField] private Sprite _wildSprite;
 
     private TrailRenderer _trail;
     private static Material _trailMaterial;
@@ -40,7 +46,7 @@ public class Bullet : MonoBehaviour
         _trail.sharedMaterial = _trailMaterial;
         _trail.time = 0.16f;
         _trail.minVertexDistance = 0.05f;
-        _trail.startWidth = 0.14f;
+        _trail.startWidth = 0.07f;
         _trail.endWidth = 0f;
         _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         _trail.receiveShadows = false;
@@ -56,6 +62,17 @@ public class Bullet : MonoBehaviour
         if (_trail == null) return;
         _trail.startColor = color;
         _trail.endColor = new Color(color.r, color.g, color.b, 0f);
+    }
+
+    private void SetRainbowTrail()
+    {
+        if (_trail == null) return;
+        var colors = new GradientColorKey[RainbowColors.Length];
+        for (int i = 0; i < colors.Length; i++)
+            colors[i] = new GradientColorKey(RainbowColors[i], i / (colors.Length - 1f));
+        var gradient = new Gradient();
+        gradient.SetKeys(colors, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+        _trail.colorGradient = gradient;
     }
 
     private void Start()
@@ -82,11 +99,18 @@ public class Bullet : MonoBehaviour
         CurrentColor = colorType;
         IsWild = wild;
 
-        Color display = wild ? WildColor : colorType.ToColor();
-        _spriteRenderer.color = display;
-        if (wild) transform.localScale *= 1.5f;
-
         if (_trail != null) _trail.Clear();
+        if (wild)
+        {
+            if (_wildSprite != null) _spriteRenderer.sprite = _wildSprite;
+            _spriteRenderer.color = Color.white;
+            transform.localScale *= 1.5f;
+            SetRainbowTrail();
+            return;
+        }
+
+        Color display = colorType.ToColor();
+        _spriteRenderer.color = display;
         SetTrailColor(display);
     }
 

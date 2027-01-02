@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="80" viewBox="-15 -40 30 80">
+  <!-- 지우개(필살탄): 내 탄과 같은 방울에 무지개 띠. 색을 곱하지 않는다. -->
+  <defs>
+    <linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="-8" y1="-17" x2="6" y2="30">
+      <stop offset="0" stop-color="#ff4d5e"/>
+      <stop offset="0.2" stop-color="#ff9f1c"/>
+      <stop offset="0.4" stop-color="#ffe93b"/>
+      <stop offset="0.6" stop-color="#3ddc6a"/>
+      <stop offset="0.8" stop-color="#2fa8ff"/>
+      <stop offset="1" stop-color="#b45cff"/>
+    </linearGradient>
+  </defs>
+  <path d="M 0 -16 C 10 -16 13 -4 12 4 C 11 14 5 26 0 38 C -5 26 -11 14 -12 4 C -13 -4 -10 -16 0 -16 Z" fill="url(#rainbow)" stroke="#151c30" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>
