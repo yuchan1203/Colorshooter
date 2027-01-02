@@ -44,6 +44,10 @@ paths:
 - 위아래(길 외에는 좌우도)로 이어지는 타일이라 원본은 모든 내용을 한 장 크기만큼 옮긴 복사본과 함께 그리고, 줄 맞춘 무늬의 간격은 1950의 약수로 둔다. 가져오기는 스프라이트, ppu 195, 밉맵 없음, Clamp, FullRect다.
 - `Sprite-Unlit-Default` 재질로 그린다(`StageBackground._material`). 씬의 Global Light 2D는 `Default` 레이어만 비춰서, 새 정렬 레이어에 조명 재질(`Sprite-Lit-Default`)로 그리면 검게 나온다. 정렬 레이어를 추가한 직후의 에디터에서는 조명이 새 레이어를 비추는 것처럼 보일 수 있으니 확인은 에디터를 다시 불러온 뒤 메인 화면부터 들어가서 한다.
 
+## 스테이지 지도 장식 (GameDesign 5.2)
+- `04.Image/StageMap/Map_{지역}_{물건}.png`를 `StageMap.spriteatlasv2` 하나로 묶어 쓴다. 그림은 `Tools/background-svg.py`의 `MAP`에서 고치고 `python Tools/background-svg.py map`으로 SVG 원본(`04.Image/StageMapSource~`)과 PNG를 함께 만든다(Pillow 필요).
+- 지도 표시 크기의 2배로 굽고(`StageMapArtSet.PixelsPerUnit`), 바닥 선은 아래 끝에서 22 위다(`MAP_BASE` = `StageMapArtSet.GroundInset`). 가져오기는 스프라이트 Single, FullRect, 밉맵 켬, Clamp다. 쓰는 법은 `ui.md`.
+
 ## 아이템 그림 (GameDesign 6.2)
 - `04.Image/Items`의 SVG다. 종류마다 물체 그림 `Item_{종류}`와 같은 모양을 조금 크게 칠한 흰 실루엣 `Item_{종류}_Edge`, 그리고 그림자·반짝임(`Item_Sparkle`) 한 장씩이다. 실루엣에 등급 색(`ItemConfig` 등급 줄)을 곱해 물체 뒤에 깔면 등급 윤곽이 된다. 가져오기 설정은 적 그림과 같다(반짝임은 `textureSize` 64).
 - 새 아이템 그림의 `.meta`는 같은 설정을 가진 기존 아이템의 `.meta`를 복사해 `guid`·`SpriteName`·`SpriteID`만 새로 만들어 두면 처음 가져올 때 설정이 맞는다(2026-12-19 아이템 8종을 이렇게 더했다).

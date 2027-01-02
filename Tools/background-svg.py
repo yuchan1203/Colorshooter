@@ -45,11 +45,13 @@ def blob(rng, rx, ry, n=9, jitter=0.1, cx=0, cy=0):
     return smooth(pts)
 
 def lumps(rx, ry, count, depth=0.16, cx=0, cy=0, flat=1.0, phase=0.0):
-    """둘레가 몽글몽글한 덩이(나무 잎, 덤불, 구름). flat < 1이면 아래쪽을 납작하게 누른다."""
+    """둘레가 몽글몽글한 덩이(나무 잎, 덤불). flat < 1이면 아래쪽을 납작하게 누른다."""
     pts, steps = [], count * 6
     for i in range(steps):
         a = 2 * math.pi * i / steps
         r = 1 - depth + depth * 2 * abs(math.sin((a + phase) * count / 2)) ** 0.7
+        if flat < 0.8 and math.sin(a) > 0:      # 땅에 닿는 덤불은 아래쪽 굴곡을 줄인다
+            r = 1 + (r - 1) * (1 - 0.85 * math.sin(a) ** 0.5)
         y = math.sin(a) * ry * r
         pts.append((cx + math.cos(a) * rx * r, cy + (y * flat if y > 0 else y)))
     return smooth(pts)
@@ -355,15 +357,11 @@ def map_mushroom():
     return (ground_shadow(32, 9, "#3f7d22", 0.35, 5) + jelly("M -14 -4 Q -10 -20 -13 -38 L 13 -38 Q 10 -20 14 -4 Q 0 4 -14 -4 Z", "#fbe9c8", "#a97c4a", sw=5, off=(-4, 0))
             + jelly(cap, "#ff9a7a", "#b4533c", sw=5, off=(-4, -9), extra=dots) + gloss(-24, -58, 4, 7, rot=20))
 
-def map_cloud(rx, ry, count, phase):
-    lit = f'<path d="{lumps(rx * 0.5, ry * 0.4, 5, 0.1, -rx * 0.3, -ry * 1.2)}" fill="#ffffff"/>'
-    return jelly(lumps(rx, ry, count, 0.13, 0, -ry * 0.9, 0.62, phase), "#fbfdff", "#bcd3ee", "#dbe8f8", sw=5, off=(-6, -16), extra=lit)
-
 # 이름: (폭, 높이, 그림). 1080 폭 지도에서의 표시 크기이며 2배로 굽는다. 바닥 선은 아래에서 MAP_BASE 위다.
 MAP_BASE = 22
 MAP = {
-    "Beach_Palm1": (300, 350, lambda: map_palm(26, 5)),
-    "Beach_Palm2": (300, 350, lambda: map_palm(-34, 9)),
+    "Beach_Palm1": (350, 350, lambda: map_palm(26, 5)),
+    "Beach_Palm2": (350, 350, lambda: map_palm(-34, 9)),
     "Beach_Rock1": (190, 120, lambda: at(-20, 0, map_rock(54, 74, 3))),
     "Beach_Rock2": (150, 90, lambda: map_rock(56, 48, 8, friend=False)),
     "Beach_Starfish": (84, 90, lambda: at(0, -26, starfish(32, "#ff9a78", "#c25a3c", "#ffd9c4", 5), 12)),
@@ -377,8 +375,6 @@ MAP = {
     "Meadow_Flowers2": (130, 120, lambda: map_flowers(((-28, -58, 20), (26, -46, 21)), "#fffaf0", "#c9a878", "#ffc94d")),
     "Meadow_Grass": (100, 90, lambda: map_grass("#6db83c", "#3f8527", ((-22, 36, -14), (22, 38, 15), (-7, 56, -6), (9, 50, 7)))),
     "Meadow_Mushroom": (110, 110, lambda: map_mushroom()),
-    "Common_Cloud1": (340, 190, lambda: map_cloud(138, 84, 9, 0.3)),
-    "Common_Cloud2": (270, 160, lambda: map_cloud(106, 70, 7, 0.9)),
 }
 
 def map_svgs():

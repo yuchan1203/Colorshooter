@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89547b4abb222a24581b4704b07e286f, type: 3}
+  m_Name: StageMapArtSet
+  m_EditorClassIdentifier: ColorShooter::StageMapArtSet
+  _regions:
+  - Theme: 0
+    Large:
+    - {fileID: 21300000, guid: 3a34fa0eb92f88649a923369c3f4cab0, type: 3}
+    - {fileID: 21300000, guid: 2ac890476eb6c754f855cdcdb5e53e25, type: 3}
+    Medium:
+    - {fileID: 21300000, guid: 4cce48ae98b994b46819cfd6ec14263b, type: 3}
+    - {fileID: 21300000, guid: cbb578844eae17e449a34726e86c6fb0, type: 3}
+    Small:
+    - {fileID: 21300000, guid: f5cb050461f0e8a47baa840dd0f8f416, type: 3}
+    - {fileID: 21300000, guid: c54c6b9c18206074b9aef086ef48f9f1, type: 3}
+    - {fileID: 21300000, guid: 3bfbfed045e5b4d4ab0129cacc0ab748, type: 3}
+  - Theme: 1
+    Large:
+    - {fileID: 21300000, guid: 970bc914c4ea5a745847c7a27d8c0937, type: 3}
+    - {fileID: 21300000, guid: 2c8c40420e266ed4ba79b06248ef077e, type: 3}
+    Medium:
+    - {fileID: 21300000, guid: 547d64b29831dbf428e2430541032d61, type: 3}
+    - {fileID: 21300000, guid: 679752336b2894640a692b28b3ec427d, type: 3}
+    Small:
+    - {fileID: 21300000, guid: 597befc22d7c54943acdb9b58154402c, type: 3}
+    - {fileID: 21300000, guid: 0546d25582c4330488fd25c30284064a, type: 3}
+    - {fileID: 21300000, guid: 3f24c36e221142d44b6f8e8126ab4211, type: 3}
+    - {fileID: 21300000, guid: 6ecf81bae3215fd4b9985e5cc8a5e7e2, type: 3}

@@ -48,17 +48,17 @@ Assets/
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장 창구(SaveStore), 프로필 저장(MetaProfile), 설정(GameSettings), 업그레이드(UpgradeShop, 정의 UpgradeConfig·UpgradeDefinition), 도감(페이지 CodexConfig·CodexPage, 기록·보상 CodexTracker)
 │  ├─ UI/
 │  │  ├─ Common/     젤리 톤 스타일(색 역할 UIPalette·UIRole, 도우미 JellyStyle·UiText, 글자 뒤 판 TextBacking), 움직임(JellyMotion, 버튼 누름 JellyPress, 슬라임 출렁임 SlimeIdle, 슬라임 만들기 SlimeUi), 코드로 UI 만들기(MapUi, MapArt), 키보드 키캡(KeyCapView), SafeArea, 스크롤 도구, ToggleSwitch, 목표 알림(GoalToastQueue), 골드 연출 계산·예약(GoldFxMath, GoldFx), 커서·클릭 원 이펙트(PointerFx, GameCursor, ClickRippleMath), UI용 아이템 그림(ItemIcon: 그림·등급 윤곽·반짝임·실루엣)
-│  │  ├─ Graphic/    벡터 그래픽(톤 윤곽 판 JellyBoxGraphic, 슬라임 SlimeGraphic·SlimeEyes, 배경 BackdropGraphic, 아이콘 IconGraphic, 로고 버블 글자 BubbleLetterGraphic·BubbleGlyphs, 클릭 원 RippleGraphic, 그 밖의 *Graphic, 공용 도형 VectorShapes·JellyShapes)
+│  │  ├─ Graphic/    벡터 그래픽(톤 윤곽 판 JellyBoxGraphic, 슬라임 SlimeGraphic·SlimeEyes, 배경 BackdropGraphic, 아이콘 IconGraphic, 로고 버블 글자 BubbleLetterGraphic·BubbleGlyphs, 클릭 원 RippleGraphic, 지도 언덕 HillBandGraphic, 그 밖의 *Graphic, 공용 도형 VectorShapes·JellyShapes)
 │  │  ├─ MainScene/  메인 화면(MainSceneUI, 메뉴 버튼 MainMenuButton·열 배치 MainMenuLayout, 로고 BubbleLogo, MainSceneIntro, MainSceneAmbient, Ambient*, GoldDisplay, 골드 연출 그림 층 GoldFxLayer)
-│  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, StageInfoCard, StarTwinkle)
+│  │  ├─ StageSelect/ 스테이지 지도(StageSelectUI, StageMap*, 장식 그림 목록 StageMapArtSet·자리 계산 StageMapDecorLayout, StageInfoCard, StarTwinkle)
 │  │  ├─ Game/       게임 HUD(GameHUD + Hud*), PausePanel, StageIntro, 발사 버튼(FireButtonColumn·FireButton), 결과 팝업(StageResultPanel), 조이스틱 그림(JoystickArt, 게임 중 표시 JoystickView)
 │  │  ├─ Guide/      안내 카드(IntroCards, IntroCardView, FirstEncounter, ControlGuide)
 │  │  └─ Popup/      PopupBase, PopupManager, 목록 팝업 공용 틀(ListPopup), 도감(CodexPopup, 도감별 내용 CodexBook·SlimeCodexBook·ItemCodexBook, 미니 아이콘 묶음 CodexSheets, 그림 CodexPicture)·환경설정·통계·목표 목록·업그레이드 팝업, ResetConfirmButton
 │  ├─ Editor/        스테이지 시트 변환(StageSheet*)과 난이도 어림(StageDifficulty), 목표 목록 변환(GoalSheet*), 두 변환이 함께 쓰는 표 파일 읽기(TextSheets)·파일 도구(SheetFiles)·반영 시점(SheetSource), 에디터 저장 백업·복원(PrefsBackup)
 │  └─ Tests/EditMode/ EditMode 테스트(색 규칙, 한 판 조건식, 시트 검증·생성 파일 일치, 이름 표, 데이터 문구 글꼴·안내 카드 공식, 저장 데이터, 에셋 무결성)
 ├─ 02.Prefab/        적, 탄, 아이템
-├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, UpgradeConfig, CodexConfig, StagePacingConfig, EnemyArtSet, ItemConfig, ItemArtSet, IntroCards, SoundSet), GoalTable.json (Docs/Data/Goals에서 생성)
-├─ 04.Image/         Enemies/ (적 종류별 하위 폴더 + Common) Items/ Bullets/ Player/ (SVG 원본), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
+├─ 03.Data/          CampaignConfig, Stages/ (스테이지 에셋, StageNN), 전역 설정(UIPalette, GoldRewardConfig, UpgradeConfig, CodexConfig, StagePacingConfig, EnemyArtSet, ItemConfig, ItemArtSet, StageMapArtSet, IntroCards, SoundSet), GoalTable.json (Docs/Data/Goals에서 생성)
+├─ 04.Image/         Enemies/ (적 종류별 하위 폴더 + Common) Items/ Bullets/ Player/ (SVG 원본), StageMap/ (지도 장식 PNG와 아틀라스, 원본은 StageMapSource~), Resources/Backgrounds (막별 배경 PNG), BackgroundSource~ (배경 SVG 원본, 유니티가 가져오지 않음)
 ├─ 05.Sound/         Sfx/ (효과음, Combat·Enemy·Item·Stage·UI·MainScene 묶음), Bgm (배경음악 OGG)
 ├─ Plugins/WebGL/    웹 빌드 전용 JS 플러그인(SaveStore.jslib: localStorage 저장)
 ├─ WebGLTemplates/   WebGL 템플릿 ColorShooter(창에 맞춰 9:16 유지, 전체화면은 페이지 전체)
