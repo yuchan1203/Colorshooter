@@ -43,7 +43,7 @@ Assets/
 │  ├─ Enemy/         공통 적(Enemy: 맞는 규칙·처치·움직임 도우미)과 종류별 클래스, 살아 있는 적 목록(EnemyRegistry), 몸 크기·번쩍임 반응(EnemyBodyFx), 씨앗 겉모습(EnemySeed), 스포너, 적 탄, 적 그림(EnemyArtSet, EnemyLook, EnemyDebris), Boss/ (보스 BossEnemy의 부품: 껍질 규칙 BossShells·껍질 그림 BossShellRings·탄 BossGun·소환 BossSummoner, 종류별 패턴 BossPattern)
 │  ├─ Bullet/        플레이어 탄
 │  ├─ Item/          아이템 종류(ItemType 번호표, 등급 찾기 Grade()), 정의(ItemConfig: 등급 ItemGradeDefinition·아이템 ItemDefinition·효과 ItemEffect, 승급 굴림 Roll), 효과 계산(ItemEffectRules), 드롭(ItemDropper), 획득·동작(ItemPickup), 그림(ItemArtSet, 영웅 반짝임 ItemSparkles), 획득 연출(ItemFlyer)
-│  ├─ Prologue/      프롤로그 장면(PrologueDirector), 5막→1막 배경(PrologueBackground), 그림만 있는 슬라임(PrologueSlime)
+│  ├─ Story/         프롤로그 장면(PrologueDirector)과 이야기 장면 공용 부품: 막 풍경을 넘기는 배경(StoryBackground), 그림만 있는 슬라임(StorySlime), 장면 글(StoryCaption)
 │  ├─ Stage/         스테이지 데이터(StageConfig/CampaignConfig), 진행(StageManager, WaveRunner), 점수(StageScore), 끝 연출(StageEnding), 일시정지·단축키(StagePause), 씬 이동(StageNavigation), DEV 창(StageDevTools), 장치(StageMechanics), StageClock, PlayfieldCamera, 진행 속도 보정(StagePacing), 배경(StageBackground), 캠페인 저장(CampaignProgress), 업그레이드 효과 적용(StageUpgrades)
 │  ├─ Meta/          골드(CurrencyWallet), 통계(PlayerStats, RunStats), 정산(StageSettlement), 퀘스트·업적(GoalCatalog, GoalTracker, RunCondition), 저장 창구(SaveStore), 프로필 저장(MetaProfile), 설정(GameSettings), 업그레이드(UpgradeShop, 정의 UpgradeConfig·UpgradeDefinition), 도감(페이지 CodexConfig·CodexPage, 기록·보상 CodexTracker)
 │  ├─ UI/

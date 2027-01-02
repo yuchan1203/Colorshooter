@@ -49,10 +49,10 @@ public class PrologueDirector : MonoBehaviour
     private const float StainAlpha = 0.35f;
     private const float BulletScale = 0.5f;
 
-    private const float CaptionFadeOut = 0.15f;
-    private const float CaptionFadeIn = 0.25f;
+    private const int GrayAct = 1;
+    private const int ColorAct = 5;
 
-    [SerializeField] private PrologueBackground _background;
+    [SerializeField] private StoryBackground _background;
     [SerializeField] private PlayerLook _hero;
     [SerializeField] private Transform _slimeRoot;
     [SerializeField] private TMP_Text _caption;
@@ -64,13 +64,13 @@ public class PrologueDirector : MonoBehaviour
     [SerializeField] private Sprite _bulletBody;
     [SerializeField] private Sprite _bulletShine;
 
-    private readonly List<PrologueSlime> _slimes = new List<PrologueSlime>();
-    private PrologueSlime _target;
+    private readonly List<StorySlime> _slimes = new List<StorySlime>();
+    private StorySlime _target;
     private Transform _bullet;
     private Vector3 _bulletFrom;
     private int _scene = -1;
     private float _sceneTime;
-    private int _captionShown = -1;
+    private StoryCaption _captionView;
     private bool _fired;
     private bool _popped;
     private bool _leaving;
@@ -86,7 +86,7 @@ public class PrologueDirector : MonoBehaviour
     {
         for (int i = 0; i < SlimeColors.Length; i++)
         {
-            PrologueSlime slime = PrologueSlime.Create(_slimeRoot, SlimeColors[i], new Vector3(SlimeSpots[i].x, SlimeStartY, 0f));
+            StorySlime slime = StorySlime.Create(_slimeRoot, SlimeColors[i], new Vector3(SlimeSpots[i].x, SlimeStartY, 0f));
             slime.gameObject.SetActive(false);
             _slimes.Add(slime);
         }
@@ -94,7 +94,7 @@ public class PrologueDirector : MonoBehaviour
         _bullet = CreateBullet();
         if (_hero != null) _hero.gameObject.SetActive(false);
 
-        if (_captionGroup != null) _captionGroup.alpha = 0f;
+        _captionView = new StoryCaption(_caption, _captionGroup);
         if (_skipButton != null)
         {
             UiAudio.AddClick(_skipButton);
@@ -152,6 +152,7 @@ public class PrologueDirector : MonoBehaviour
     {
         _scene = scene;
         _sceneTime = 0f;
+        _captionView.Show(Lines[scene]);
 
         switch (scene)
         {
@@ -179,7 +180,7 @@ public class PrologueDirector : MonoBehaviour
         _sceneTime += Time.deltaTime;
         if (_scene == 3) UpdateShot();
         Apply();
-        UpdateCaption(Time.unscaledDeltaTime);
+        _captionView.Tick(Time.unscaledDeltaTime);
 
         if (_sceneTime >= SceneDurations[_scene]) Next();
     }
@@ -188,11 +189,11 @@ public class PrologueDirector : MonoBehaviour
     private void Apply()
     {
         float drain = _scene < 1 ? 0f : _scene == 1 ? Smooth((_sceneTime - DrainStart) / DrainTime) : 1f;
-        if (_background != null) _background.SetColorAlpha(1f - drain);
+        if (_background != null) _background.Set(GrayAct, ColorAct, 1f - drain);
 
         for (int i = 0; i < _slimes.Count; i++)
         {
-            PrologueSlime slime = _slimes[i];
+            StorySlime slime = _slimes[i];
             if (slime == _target && _popped) continue;
 
             float drop = _scene < 1 ? 0f : _scene == 1 ? Mathf.Clamp01((_sceneTime - SlimeDropStart - i * SlimeDropGap) / SlimeDropTime) : 1f;
@@ -240,36 +241,6 @@ public class PrologueDirector : MonoBehaviour
         float spread = Mathf.Clamp01((_sceneTime - ShotAt - BulletTime) / StainTime);
         float eased = 1f - (1f - spread) * (1f - spread);
         _background.SetStain(target, ColorType.Red.ToColor(), StainRadius * eased, StainAlpha);
-    }
-
-    // 글은 장면이 바뀌면 잠깐 사라졌다가 새 문장으로 나타난다.
-    private void UpdateCaption(float dt)
-    {
-        if (_caption == null || _captionGroup == null) return;
-
-        if (_captionShown != _scene)
-        {
-            _captionGroup.alpha = Mathf.MoveTowards(_captionGroup.alpha, 0f, dt / CaptionFadeOut);
-            if (_captionGroup.alpha > 0f) return;
-            _captionShown = _scene;
-            _caption.text = Balanced(Lines[_scene]);
-        }
-        _captionGroup.alpha = Mathf.MoveTowards(_captionGroup.alpha, 1f, dt / CaptionFadeIn);
-    }
-
-    // 한 줄에 다 안 들어가면 가운데에 가장 가까운 띄어쓰기에서 줄을 바꾼다(한글이 낱자 단위로 끊기지 않게).
-    private string Balanced(string line)
-    {
-        float width = _caption.rectTransform.rect.width;
-        if (width <= 0f || _caption.GetPreferredValues(line).x <= width) return line;
-
-        int best = -1;
-        for (int i = 0; i < line.Length; i++)
-        {
-            if (line[i] != ' ') continue;
-            if (best < 0 || Mathf.Abs(i - line.Length / 2) < Mathf.Abs(best - line.Length / 2)) best = i;
-        }
-        return best < 0 ? line : line.Substring(0, best) + "\n" + line.Substring(best + 1);
     }
 
     private static float Smooth(float t)
